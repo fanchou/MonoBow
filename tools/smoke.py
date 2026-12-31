@@ -463,8 +463,95 @@ def violin_checks(p):
     )
 
 
+def concert_checks(p):
+    """Exercise A/B playback and the delayed, phrase-level feedback."""
+    assert p.locator("#arcPanel").is_visible()
+    assert p.evaluate("""() => {
+        const v=()=>new THREE.Vector3();
+        if(!firstFinal || notes.length!==94 || takes.filter(r=>r.run).length!==188)
+            return false;
+        let impacts=0, shifts=0, cross=0;
+        for (const r of takes) {
+            const failed=!r.run && r.errors>0 && r.groupEnd===r.k;
+            if(failed !== (r.event.impact!=null)) throw Error("verdict "+r.k);
+            if(failed) {
+                impacts++;
+                for(let f=r.event.verdict;f<r.event.ready;f+=2)
+                    stage.pose(f/fps,1,pan);
+                stage.pose(r.event.impact/fps,1,pan);
+                if(r.event.verdict>=r.event.impact ||
+                   stage.tip.getWorldPosition(v()).distanceTo(
+                     stage.shoulder.getWorldPosition(v()))>1e-4)
+                    throw Error("impact "+r.k);
+            }
+            if (r.run!==2) continue;
+            stage.pose(r.start+.31,1,pan);
+            const h=leftSample(r,.31);
+            if (wires[h.slice(26,30).findIndex(f=>f>.001)]!==r.hand.wire)
+                throw Error("lane "+r.k);
+            if(r.bow.lead) shifts++;
+            if (r.bow.join) {
+                cross++;
+                const prev=takes[r.k-1];
+                if (r.hand.wire!==prev.hand.wire || !r.audio.join_in.ok ||
+                    r.motion[0][1]<=.001 || prev.motion.at(-1)[1]<=.001 ||
+                    Math.abs(r.pos[0]-prev.pos.at(-1))>.004) throw Error("join "+r.k);
+            }
+        }
+        return impacts>0 && cross>0 && shifts>0;
+    }""")
+    assert "入选" not in p.inner_text("#alternatives")
+    p.click("#recital")
+    assert p.evaluate(
+        "running && source && track()===2 && buffer.length===DATA.frames*sr/fps"
+    )
+    p.evaluate("seek(startTime()+2.4)")
+    assert p.evaluate("""() => {
+        $('aTrack').click();
+        const a=current.run===1 && running && source && current.index===2 &&
+            Math.abs(position-startTime()-2.4)<.1;
+        seek(startTime()+2.4);
+        $('bTrack').click();
+        return a && current.run===2 && running && current.index===2 &&
+            Math.abs(position-startTime()-2.4)<.1;
+    }""")
+    p.evaluate("seek(startTime()+2.4)")
+    p.click("#phrasePlay")
+    assert p.evaluate("running && preview && Math.abs(preview.end-startTime()-8)<1e-6")
+    p.evaluate("seek(startTime()+2.4)")
+    p.click("#levels button:nth-child(4)")
+    assert p.evaluate("current.run===2 && current.index===3")
+    p.focus("#sheet")
+    p.keyboard.press("ArrowRight")
+    assert p.evaluate("current.run===2 && current.index===4")
+    p.evaluate("seek(endTime())")
+    assert "94 / 94" in p.inner_text("#tally") and "击打 0" in p.inner_text("#tally")
+    p.click("#aTrack")
+    assert p.evaluate("running && current.run===1 && current.index===0")
+    p.evaluate("seek(endTime())")
+    assert p.evaluate("current.run===1 && current.index===93 && !running")
+    p.click("#lesson")
+    p.evaluate("seek(takes.find(x=>x.event.impact).event.impact/fps)")
+    assert p.inner_text("#phase") == "触肩"
+    assert "全句未过" in p.inner_text("#arcStatus")
+    p.evaluate("seek(duration)")
+    assert p.evaluate("buttons.filter(b=>b.textContent==='★').length===94")
+    impacts = p.evaluate("takes.filter(r=>r.event.impact!=null).length")
+    assert f"击打 {impacts}" in p.inner_text("#tally")
+    for w in (1440, 1024, 768, 390, 360):
+        p.set_viewport_size({"width": w, "height": 820})
+        assert p.evaluate("""document.body.scrollWidth<=innerWidth &&
+            ['arcPanel','violinPanel','tools','transport','sheet'].every(id=>
+                $(id).scrollWidth<=$(id).clientWidth+1)"""), w
+    print(
+        "phrase controls, A/B sync, staff, transport, impacts and layout OK", flush=True
+    )
+
+
 def melody_checks(p):
     p.wait_for_function("!!stage && !!current")
+    if p.evaluate("!!DATA.phrasing"):
+        return concert_checks(p)
     if p.evaluate("!!DATA.violin"):
         return violin_checks(p)
     coupled = p.evaluate("!!DATA.physical")

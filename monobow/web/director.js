@@ -480,6 +480,10 @@ function direct(m, lash, camera, t, cam, pan) {
   // Lift off on the verdict and keep the bow free during the return stroke.
   const frame = t * edit.fps;
   const raise = ease(r.event.verdict, r.event.verdict + 6, frame);
+  // At the outer string, lifting straight up with the arm extended can
+  // exceed the two-link reach. Return the frog inwards while off the string.
+  if (edit.violin && r.event.impact != null)
+    m.bow.position.y += 14 * raise * (1 - reset);
   const sample = (field) =>
     lerp(field[Math.floor(a)], field[Math.floor(a) + 1], a % 1);
   const gap = sample(r.gap);

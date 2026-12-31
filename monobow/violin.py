@@ -54,6 +54,29 @@ class PhraseGesture(Gesture):
     vibrato_out: float = 0.09
 
 
+@dataclass(frozen=True)
+class ArcGesture(PhraseGesture):
+    """join connects to the preceding note. lead is the palm's head start."""
+
+    join: bool = False
+    lead: float = 0.0
+    transfer: float = 0.0
+
+
+def handoff(before, after, j, u):
+    """One transfer in boundary time. Seat the nut-side finger first.
+    Only the contact closest to the bridge terminates the speaking string.
+    """
+    u += after.transfer
+    if j == before.finger == after.finger:
+        return 1.0, 1.0
+    if j == after.finger:
+        since = u + (0.093 if j < before.finger else 0.032)
+        return smooth(since / 0.045), smooth((since - 0.035) / 0.040)
+    since = u - (0.026 if j < after.finger else -0.013)
+    return 1 - smooth(since / 0.042), 1 - smooth((since + 0.007) / 0.021)
+
+
 def model():
     """Gravity-balanced wrist and carriage. Each rail samples all four wires."""
     bodies = [
@@ -183,7 +206,38 @@ class Violin:
     def fork(self):
         return copy.deepcopy(self, {id(self.m): self.m})
 
-    def play(self, b):
+    def play(self, b, *, previous=None, following=None):
+        # Both ends of a slur share exactly the same actuator curve.
+        incoming = previous if getattr(b, "join", False) else None
+        outgoing = following if getattr(following, "join", False) else None
+        if getattr(b, "join", False) and previous is None:
+            raise ValueError("missing slur origin")
+        for other in (incoming, outgoing):
+            if other is None:
+                continue
+            if (
+                not other.finger
+                or not b.finger
+                or b.angle != other.angle
+                or b.lateral != other.lateral
+                or b.direction != other.direction
+                or b.shift != other.shift
+                or b.finger == other.finger
+                and abs(b.stop - other.stop) > 0.024
+            ):
+                raise ValueError("incompatible slur")
+        if abs(getattr(b, "transfer", 0)) > 0.021 or (
+            getattr(b, "transfer", 0) and not incoming
+        ):
+            raise ValueError("Invalid transfer timing")
+        lead = getattr(b, "lead", 0)
+        advance = getattr(following, "lead", 0)
+        if (
+            not (0 <= lead <= 0.022 and 0 <= advance <= 0.022)
+            or (incoming and lead)
+            or (outgoing and advance)
+        ):
+            raise ValueError("invalid shift timing")
         s = b.stroke
         onset, cutoff, vib_in, vib_out = 0.095, 0.056, 0.12, 0.09
         if isinstance(b, PhraseGesture):
@@ -229,21 +283,41 @@ class Violin:
         old_dist, _, old_angle, _, old_shift = q[:5].tolist()
         side = q[6::8].tolist()
         wrench = np.zeros(6)
-        correction = 0.0
+        correction = self.correction if incoming else 0.0
+        if incoming and (
+            self.normals.count(0.0) != 3 or self.velocity * b.direction <= 0
+        ):
+            raise ValueError("slur requires a loaded moving bow")
         for k, row in enumerate(trace):
             t = k / HZ
             tail = b.duration - t
             transition = smooth(t / 0.079)
             angle = old_angle + (b.angle - old_angle) * transition
-            down = smooth((t - 0.061) / 0.075) * smooth((tail - 0.022) / 0.082)
+            down = (1 if incoming else smooth((t - 0.061) / 0.075)) * (
+                1 if outgoing else smooth((tail - 0.022) / 0.082)
+            )
             pre = s.load * (1 + (s.accent - 1) * (1 - smooth((t - 0.16) / 0.28)))
+            speed = s.speed
+            if incoming:
+                blend = smooth(t / 0.060)
+                speed = incoming.stroke.speed + (speed - incoming.stroke.speed) * blend
+                pre = incoming.stroke.load + (pre - incoming.stroke.load) * blend
             self.x += (
                 b.direction
-                * s.speed
-                * smooth((t - onset) / s.attack)
-                * smooth((tail - cutoff) / 0.106)
+                * speed
+                * (1 if incoming else smooth((t - onset) / s.attack))
+                * (1 if outgoing else smooth((tail - cutoff) / 0.106))
                 / HZ
             )
+            shift = old_shift + (b.shift - old_shift) * transition
+            if lead:
+                shift = previous.shift + (b.shift - previous.shift) * smooth(
+                    (t + lead) / (0.079 + lead)
+                )
+            if tail < advance:
+                shift = b.shift + (following.shift - b.shift) * smooth(
+                    (advance - tail) / (0.079 + advance)
+                )
             if abs(self.x) > 0.272:
                 raise ValueError("insufficient bow travel")
             d.ctrl[:5] = [
@@ -251,7 +325,7 @@ class Violin:
                 tangent(angle) + 0.004 * (1 - down) - down * (pre + correction) / 1600,
                 angle,
                 self.x,
-                old_shift + (b.shift - old_shift) * transition,
+                shift,
             ]
             d.qfrc_applied[:] = d.qfrc_bias
             d.qfrc_applied[3] -= self.friction
@@ -266,19 +340,44 @@ class Violin:
                 p = 5 + 8 * j
                 ctrl = 5 + 3 * j
                 active = j + 1 == b.finger
-                d.ctrl[ctrl] = b.stop - home + osc if active else 0.0
+                rail = b.stop - home + osc if active else 0.0
                 d.ctrl[ctrl + 1] = side[j] + (b.lateral - side[j]) * smooth(t / 0.05)
-                reach = pressure = 0.0
+                travel = pressure = 0.0
+                force = b.force
                 if active:
-                    reach = (
-                        (LIFT + b.lateral**2 / 0.086)
-                        * smooth((t - 0.043) / 0.045)
-                        * smooth((tail - 0.006) / 0.033)
+                    travel = smooth((t - 0.043) / 0.045) * smooth(
+                        (tail - 0.006) / 0.033
                     )
                     pressure = smooth((t - 0.078) / 0.044) * smooth(
                         (tail - 0.03) / 0.029
                     )
-                d.ctrl[ctrl + 2] = pressure * b.force + (1 - pressure) * 1800 * (
+                if incoming and t < 0.154 and j + 1 in (b.finger, incoming.finger):
+                    travel, pressure = handoff(incoming, b, j + 1, t)
+                    if j + 1 == incoming.finger:
+                        if active:
+                            rail += (incoming.stop - b.stop) * (
+                                1 - smooth((t + 0.027 + b.transfer) / 0.044)
+                            )
+                        else:
+                            rail = (incoming.stop - home) * (
+                                1 - smooth((t - 0.100) / 0.054)
+                            )
+                            force = incoming.force
+                if outgoing and tail < 0.174 and j + 1 in (b.finger, outgoing.finger):
+                    travel, pressure = handoff(b, outgoing, j + 1, -tail)
+                    if j + 1 == outgoing.finger:
+                        if active:
+                            rail += (outgoing.stop - b.stop) * smooth(
+                                (0.027 - tail + outgoing.transfer) / 0.044
+                            )
+                        else:
+                            rail = (outgoing.stop - home) * smooth(
+                                (0.174 - tail) / 0.056
+                            )
+                            force = outgoing.force
+                d.ctrl[ctrl] = rail
+                reach = (LIFT + b.lateral**2 / 0.086) * travel
+                d.ctrl[ctrl + 2] = pressure * force + (1 - pressure) * 1800 * (
                     reach - q[p + 2]
                 )
                 stop = q[4] + home + q[p]
@@ -303,6 +402,8 @@ class Violin:
             norm = [0.0] * 4
             pad = seat = stop = grip = 0.0
             lane = -1
+            bridge_digit = -1
+            seats = [0.0] * 4
             for c, pair in enumerate(contacts.geom.tolist()):
                 kind, j, i = self.pairs[tuple(sorted(pair))]
                 mj.mj_contactForce(m, d, c, wrench)
@@ -310,15 +411,23 @@ class Violin:
                 if kind == "bow":
                     norm[i] += f
                 elif kind == "board":
-                    seat += f
+                    seats[j] += f
                 elif f:
                     if lane != -1:
-                        raise RuntimeError("multiple finger stops")
+                        if i != lane or not (
+                            incoming and t < 0.1 or outgoing and tail < 0.1
+                        ):
+                            raise RuntimeError("multiple finger stops")
+                        if j <= bridge_digit:
+                            continue
+                    bridge_digit = j
                     lane = i
                     stop = contacts.pos[c, 1]
                     bend = q[9 + 8 * j + i]
                     pad = f
                     row[12:14] = q[8 + 8 * j], bend
+            if bridge_digit >= 0:
+                seat = seats[bridge_digit]
             row[18:22] = q[5::8] + HOMES + q[4]
             row[22:26] = q[7::8]
             row[26:30] = q[8::8]
@@ -362,7 +471,7 @@ class Violin:
                     leak,
                     a * (LENGTH - dist),
                 )
-            if 0.14 < t < b.duration - 0.15:
+            if (incoming or 0.14 < t) and (outgoing or t < b.duration - 0.15):
                 correction = min(0.16, max(-0.16, correction + 0.036 * (pre - normal)))
             self.normals = norm
             self.velocity = v
@@ -380,7 +489,7 @@ class Violin:
             )
         if (
             not np.isfinite(trace).all()
-            or d.ncon
+            or (d.ncon and not outgoing)
             or np.any(np.diff(trace[:, 18:22], axis=1) < 2 * PAD)
         ):
             raise RuntimeError("invalid trajectory or loaded transition")
@@ -390,6 +499,7 @@ class Violin:
             )
         # Each call writes the bridge signal from index zero. Rebase the
         # rings without discarding their phase or their decaying tails.
+        self.correction = correction
         self.left = np.roll(self.left, -n * NS, axis=1)
         self.right = np.roll(self.right, -n * NS, axis=1)
         return self.body.emit(loads.sum(axis=0)), trace

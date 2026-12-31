@@ -12,13 +12,25 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 [![MuJoCo 4.2.0](https://img.shields.io/badge/MuJoCo-4.2.0-087F73?style=flat-square)](monobow/arm.xml)
 [![MIT License](https://img.shields.io/badge/License-MIT-253441?style=flat-square)](LICENSE)
 
-[自主选奏 · 01:37.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4) · [四弦《欢乐颂》 · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [双手学琴《小星星》 · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [按谱学琴 · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 轮长弓训练 · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [试听音轨](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [运行演示](#快速开始) · [实验结果](#结果与边界) · [参考来源](#参考来源)
+[听分弓与连弓的差别 · 01:45.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.mp4) · [自主选奏 · 01:37.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4) · [四弦《欢乐颂》 · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [双手学琴《小星星》 · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [按谱学琴 · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 轮长弓训练 · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [试听音轨](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [运行演示](#快速开始) · [实验结果](#结果与边界) · [参考来源](#参考来源)
 
-[![机器人按谱演奏《欢乐颂》，显示手指、实触琴弦、弓角、移把和录音频谱](docs/media/solo.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4)
+[![《欢乐颂》乐句版，同一弓内的换指、同步琴谱、实测频谱和小节进度](docs/media/concert.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.mp4)
 
 </div>
 
+### 第三阶段 · 同一份谱，两种弓法
+
+**先听前两小节，00:08 再听一遍。** A 版每个音重新起弓。B 版从头拉完 96 秒，第二个音过渡到第三个音时，右手继续拉，左手换指。第一次新音晚了 60 ms，机器人根据录音提前换指 20 ms，重试后偏差降到 40 ms。
+
+种子 17 下，机器人试听了 90 次两小节乐句，39 次通过。它从每组中选出一条可行路线，保留 16 处同弓换音。换弦从 38 次减到 19 次，相邻音的平均电平差从 2.78 降到 1.64 dB。最差单音的音偏 P95 从 12.34 升至 12.42 音分。
+
+**两套检查分开看。** B 版按原分弓规则为 78/94。16 处连弓没有新起弓，单独检查前后音高的时刻、声音连续性、弓速和接触。按实际弓法复核为 94/94，稳定窗 2,546/2,546，6 个两拍长音全部通过揉弦复检。每次练习若有错误，整句拉完后挥鞭一次。正式演奏保留仿真原声。
+
+[乐句版原声](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.wav) · [分弓版原声](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.wav) · [听音与规划](monobow/phrasing.py) · [乐句搜索](monobow/ensemble.py) · [全部试听](evidence/concert-search.json) · [复演记录](evidence/concert.json) · [实验方法与限制](CONCERT.md)
+
 ### 第三阶段 · 只给琴谱
+
+[![机器人按谱演奏《欢乐颂》，显示手指、实触琴弦、弓角、移把和录音频谱](docs/media/solo.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4)
 
 **从第一拍开始听。** 机器人先用 22 弓测出四根弦的音高和按弦位置的关系。给定音高和时值后，它可以在同一拍起点换指、换弦、移动手掌、改变弓向和起收时刻，也可以比较直音与揉弦。第 30 音 D4，空弦和按弦都能拉准，最终入选的是 G 弦四指加揉弦。
 
@@ -93,7 +105,13 @@ python -m monobow.studio
 
 Windows PowerShell 请把激活环境的命令换成 `.\.venv\Scripts\Activate.ps1`。
 
-新版第三阶段可以独立运行。用浏览器打开 `run_solo/MonoBow-Solo.html`，点「最终演奏」听整曲，点「学习过程」查看同一音的候选。★ 表示这一音最终选用的动作。
+运行完整的乐句实验。打开 `run_concert/MonoBow-Concert.html`，点「最终演奏」听 B 版，点 A / B 在同一拍切换。「听整句」重播所在的两小节。「乐句练习」展示每次重试和录音反馈。
+
+```bash
+python -m monobow.concert --out run_concert --seed 17 --rounds 2
+```
+
+也可以单独运行逐音分弓版。用浏览器打开 `run_solo/MonoBow-Solo.html`，点「最终演奏」听整曲，点「学习过程」查看同一音的候选。★ 表示这一音最终选用的动作。
 
 ```bash
 python -m monobow.solo --out run_solo --seed 17

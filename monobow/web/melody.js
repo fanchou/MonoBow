@@ -73,6 +73,7 @@ const edit = {
   firstFinal = takes.find((r) => r.run === finalRun),
   duration = DATA.frames / fps,
   pan = { az: 0, el: 0, zoom: 1, lab: true };
+let referenceMode = false;
 let stage,
   camera = 1;
 try {
@@ -95,11 +96,20 @@ let position = 0,
   buffer,
   current,
   viewKey = "";
-const endTime = () => (recital ? takes.at(-1).stop : duration);
+const track = () => (referenceMode ? 1 : finalRun);
+const endTime = () =>
+  !recital
+    ? duration
+    : referenceMode
+      ? firstFinal.start - 0.5 / sr
+      : takes.at(-1).stop;
 let preview = null;
 const clock = () =>
   running ? Math.min(endTime(), origin + ctx.currentTime * rate) : position;
-const startTime = () => (recital ? firstFinal.start : 0);
+const startTime = () =>
+  recital
+    ? (referenceMode ? takes.find((x) => x.run === 1) : firstFinal).start
+    : 0;
 const icon = (d) =>
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
 function icons() {
@@ -173,15 +183,25 @@ function toggle() {
 }
 function go(r, play = running, solo = false) {
   if (!r) return;
-  if (recital && r.run !== finalRun) recital = false;
+  if (recital && r.run !== track()) {
+    recital = false;
+    referenceMode = false;
+  }
   seek(r.start, play, solo ? r : null);
 }
 function mode(whole) {
   if (whole && !firstFinal) return;
+  referenceMode = false;
   recital = whole;
   seek(startTime(), true);
 }
 function tag(r) {
+  if (DATA.phrasing)
+    return r.run === 1
+      ? "A 分弓"
+      : r.run === 2
+        ? "B 乐句"
+        : "整句 " + r.attempt;
   return r.run ? "连奏 " + r.run : "单练 " + r.attempt;
 }
 function seen(r) {
@@ -221,7 +241,14 @@ function records() {
   cell("音符", "group");
   for (const n of notes) cell(n.name, "mark" + (!n.beat ? " bar" : ""));
   for (let run = 0; run <= takes.at(-1).run; run++) {
-    cell(run ? "连奏 " + run : "逐音练", "group");
+    cell(
+      DATA.phrasing
+        ? ["练句", "A 分弓", "B 乐句"][run]
+        : run
+          ? "连奏 " + run
+          : "逐音练",
+      "group",
+    );
     const slots = notes.map(() => cell("", "stack"));
     for (const r of takes.filter((t) => t.run === run)) {
       const slot = slots[r.index];
@@ -237,7 +264,9 @@ function records() {
 // A passed audition can lose to another. Reveal the decision only once
 // the last comparison has finished, even when scrubbing backwards.
 function chosen(r) {
-  return r.selected && seen(byNote[r.index].findLast((x) => !x.run));
+  if (!r.selected) return false;
+  const last = byNote[r.index].findLast((x) => !x.run);
+  return seen(DATA.phrasing ? takes[last.groupEnd] : last);
 }
 function modulation(r) {
   return DATA.autonomous ? r.bow.depth > 0 : r.n.beats === 2;
@@ -283,7 +312,33 @@ function recordState(r) {
       b,
       "b",
     );
-    if (DATA.autonomous) {
+    if (DATA.phrasing) {
+      const complete = x.run || seen(takes[x.groupEnd]);
+      cell(
+        fingerLabel(x) + (x.bow.direction === 1 ? "　下弓" : "　上弓"),
+        "",
+        b,
+        "small",
+      );
+      cell(
+        technique(x) + "　" + (seen(x) ? fmt(x.audio.level) + " dBFS" : "待听"),
+        "",
+        b,
+        "small",
+      );
+      if (!x.run)
+        cell(
+          complete
+            ? "全句 " +
+                (x.errors ? "失误 " + x.errors + " 音" : "通过") +
+                "　评分 " +
+                fmt(x.utility)
+            : "等待全句评估",
+          "",
+          b,
+          "small",
+        );
+    } else if (DATA.autonomous) {
       cell(fingerLabel(x), "", b, "small");
       cell(
         (x.bow.direction === 1 ? "下弓" : "上弓") +
@@ -393,7 +448,9 @@ function recordState(r) {
       ? a.passed
         ? "音准、稳定性和节拍均通过"
         : "未通过 · " + r.reason
-      : "听音中，收弓后判定",
+      : DATA.phrasing
+        ? "听音中，等待本音结束"
+        : "听音中，收弓后判定",
   );
   txt("verdict", done ? (a.passed ? "通过" : "未通过") : "听音中");
   $("verdict").className = "badge" + (done && a.passed ? " good" : "");
@@ -407,7 +464,11 @@ function recordState(r) {
       " N　距桥 " +
       fmt(s.distance * 1000) +
       " mm　" +
-      (done ? (a.passed ? "通过" : r.reason + "，挥鞭一次") : "等待本音结束"),
+      (done
+        ? a.passed
+          ? "通过"
+          : r.reason + (DATA.phrasing ? "，句末反馈" : "，挥鞭一次")
+        : "等待本音结束"),
   );
   for (const [key, v] of Object.entries({
     level: fmt(a.level) + " dBFS",
@@ -424,7 +485,7 @@ function recordState(r) {
   ).length;
   const hits = takes.filter(
     (x) =>
-      x.run >= (recital ? finalRun : 0) &&
+      (!recital || x.run === track()) &&
       x.event.impact <= position * fps + 1e-6,
   ).length;
   txt(
@@ -449,9 +510,10 @@ function recordState(r) {
       : tag(r) + "　·　第 " + (r.index + 1) + " / " + notes.length + " 音",
   );
   $("prev").disabled = r.start <= startTime();
-  $("next").disabled = r === takes.at(-1);
+  $("next").disabled =
+    r === takes.at(-1) || (recital && takes[r.k + 1]?.run !== track());
   $("lesson").classList.toggle("on", !recital);
-  $("recital").classList.toggle("on", recital);
+  $("recital").classList.toggle("on", recital && !referenceMode);
   $("strike").disabled = !done || r.event.impact == null;
   $("lastMiss").disabled = !mistake(-1);
   $("nextMiss").disabled = !mistake(1);
@@ -537,9 +599,24 @@ function staff(r) {
       c.fillStyle = "#cdd7df";
       c.fillText("♯", x - 13, y + 7);
     }
-    const last =
-      (!r.run && byNote[j].find(chosen)) ||
-      byNote[j].findLast((t) => t.run === r.run && seen(t));
+    const here = DATA.phrasing && byNote[j].find((t) => t.group === r.group);
+    if (here?.bow.join) {
+      const prev = heads.find((q) => q.j === j - 1);
+      const from = prev?.x ?? x - 15;
+      const h = Math.max(16, y - 18);
+      c.strokeStyle = "#59c8e6";
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(from + 3, h);
+      c.quadraticCurveTo((x + from) / 2, h - 15, x - 3, h);
+      c.stroke();
+    }
+    const last = here
+      ? seen(here)
+        ? here
+        : null
+      : (!r.run && byNote[j].find(chosen)) ||
+        byNote[j].findLast((t) => t.run === r.run && seen(t));
     let color = last ? (last.audio.passed ? "#6de4cb" : "#ff977e") : "#9caebe";
     if (j === r.index) {
       if (!seen(r)) color = "#ffbf82";
@@ -645,6 +722,7 @@ function draw() {
   if (key !== viewKey) {
     viewKey = key;
     recordState(r);
+    if (DATA.phrasing) arcPanel(r);
   }
   txt(
     "phase",
@@ -832,6 +910,10 @@ $("full").onclick = async () => {
 };
 function match(j) {
   const group = byNote[j] || [];
+  if (DATA.phrasing) {
+    const exact = group.find((x) => x.group === current.group);
+    if (exact) return exact;
+  }
   return group.find((r) => r.run === current.run) || group[0];
 }
 sheet.setAttribute("aria-valuemax", notes.length);
@@ -953,7 +1035,7 @@ if (DATA.violin) {
     "MuJoCo 以 4 kHz 解算弓毛与四弦的接触、左手移把和指腹受力。四路弦波汇入同一琴体发声。弦名高亮显示实际受弓的弦，左手弦名表示目标弦。长音结束后显示由录音测得的揉弦。",
   );
 }
-if (DATA.autonomous) {
+if (DATA.autonomous && !DATA.phrasing) {
   txt("stageLabel", "03　自主选奏");
   txt(
     "policy",
@@ -966,6 +1048,100 @@ if (DATA.autonomous) {
   txt(
     "model",
     "MuJoCo 以 4 kHz 解算四弦接触。每次失败挥鞭一次。对比卡片显示弓的动作时刻和实测声音相对目标的时间差。短音可能不足以测出揉弦周期。",
+  );
+}
+function technique(x) {
+  const t = x.bow;
+  if (t.join)
+    return t.transfer
+      ? (t.transfer > 0 ? "提前换指 " : "延后换指 ") +
+          fmt(Math.abs(t.transfer) * 1000, 0) +
+          " ms"
+      : "同弓换音";
+  if (t.lead)
+    return (
+      "提前移把 " +
+      fmt(t.lead * 1000, 0) +
+      " ms" +
+      (x.audio.join_out ? " · 连弓起点" : "")
+    );
+  return x.audio.join_out ? "连弓起点" : "分弓";
+}
+function segment(r) {
+  const section = Math.floor((r.n.bar - 1) / 2);
+  return takes.filter(
+    (x) => x.group === r.group && Math.floor((x.n.bar - 1) / 2) === section,
+  );
+}
+function compare(run) {
+  const item = byNote[current.index].find((x) => x.run === run);
+  if (!item || !firstFinal) return;
+  const restart = current.run && position >= endTime() - 1 / sr;
+  const delta = Math.min(
+    current.n.duration - 1 / sr,
+    Math.max(0, position - current.start),
+  );
+  referenceMode = run === 1;
+  recital = true;
+  seek(restart ? startTime() : item.start + delta, true);
+}
+function arcPanel(r) {
+  const group = segment(r);
+  const chart = $("levels");
+  chart.replaceChildren();
+  txt(
+    "arcLabel",
+    "第 " + group[0].n.bar + "–" + group.at(-1).n.bar + " 小节　·　" + tag(r),
+  );
+  for (const x of group) {
+    const h = cell(
+      "",
+      (x === r ? "hot " : "") + (x.bow.join ? "linked" : ""),
+      chart,
+      "button",
+    );
+    h.style.flex = x.n.duration + " 1 0";
+    h.onclick = () => go(x);
+    h.title = x.n.name + " · " + technique(x);
+    const completed = seen(x);
+    const bar = cell("", "", h, "i");
+    bar.style.height = completed
+      ? 9 + 38 * clamp((x.audio.level + 30) / 11) + "px"
+      : "3px";
+    cell(completed ? fmt(x.audio.level) : "·", "", h, "small");
+    cell(x.n.name, "", h, "b");
+  }
+  txt(
+    "arcStatus",
+    technique(r) + (r.event.impact && seen(r) ? "　全句未过，挥鞭一次" : ""),
+  );
+  for (const [id, run] of [
+    ["aTrack", 1],
+    ["bTrack", 2],
+  ])
+    $(id).classList.toggle("on", r.run === run);
+}
+if (DATA.phrasing) {
+  document.title = "MonoBow · 乐句学习《" + score.title + "》";
+  $("help").querySelector("h2").textContent = "逐音听辨，整句选奏";
+  $("arcPanel").hidden = false;
+  $("aTrack").onclick = () => compare(1);
+  $("bTrack").onclick = () => compare(2);
+  $("phrasePlay").onclick = () => {
+    const g = segment(current);
+    const end = g.at(-1);
+    seek(g[0].start, true, { end: end.event.impact ? end.end : end.stop });
+  };
+  $("aTrack").disabled = $("bTrack").disabled = !firstFinal;
+  txt("lesson", "乐句练习");
+  txt("stageLabel", "03　乐句学习");
+  txt(
+    "policy",
+    "按两小节为一组，从相同状态比较指法、弓向、换指时刻和力度。★ 在本组最后一次试听完成时揭晓。保留逐音练习中听到的规律揉弦。句内有失误才在句末挥鞭一次，评分先于拟音。A / B 在同一拍切换。",
+  );
+  txt(
+    "model",
+    "连弓处改测前后两个音高的过拍时刻，允许偏差各 50 ms。过拍前后各 100 ms 的 10 ms 音窗不低于 −40 dBFS。实测弓速须同向，弓毛必须持续压在同一根弦上。",
   );
 }
 records();

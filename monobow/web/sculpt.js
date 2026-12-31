@@ -604,7 +604,10 @@ function sculpt(melody = false, physical = false, four = false) {
       sled.position.set(p.x, four ? -sample[30] * scale : p.y, 0);
       if (four) sled.userData.guide.position.x = p.x;
       const depth = Math.max(0, sample[20 + j]);
-      if (depth > offset) {
+      // During an exchange the nearer-to-bridge stop determines pitch.
+      // Match the measured terminal instead of picking the harder press.
+      const terminal = four && sample[1] > 0 && sample[0] > 0;
+      if (terminal ? Math.abs(rail - sample[0]) < 0.002 : depth > offset) {
         offset = depth;
         node = p.clone();
         node.z -= depth * scale;

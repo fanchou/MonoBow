@@ -24,3 +24,6 @@ node_modules/
 
 # Four-string score-only performance.
 !docs/media/solo.mp4
+
+# Phrase-level A/B preview.
+!docs/media/concert.mp4

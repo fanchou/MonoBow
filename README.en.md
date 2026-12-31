@@ -12,13 +12,25 @@ MonoBow is a violin robot that learns by ear in MuJoCo. It starts with one open 
 [![MuJoCo 4.2.0](https://img.shields.io/badge/MuJoCo-4.2.0-087F73?style=flat-square)](monobow/arm.xml)
 [![MIT License](https://img.shields.io/badge/License-MIT-253441?style=flat-square)](LICENSE)
 
-[Score-only performance · 01:37.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4) · [Ode to Joy on four strings · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [Twinkle, Twinkle, Little Star · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [Learning a melody · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 open-string rounds · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [Audio only](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [Quick start](#quick-start) · [Results](#results-and-limits) · [Inspiration](#inspiration)
+[Compare two bowings · 01:45.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.mp4) · [Score-only performance · 01:37.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4) · [Ode to Joy on four strings · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [Twinkle, Twinkle, Little Star · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [Learning a melody · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 open-string rounds · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [Audio only](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [Quick start](#quick-start) · [Results](#results-and-limits) · [Inspiration](#inspiration)
 
-[![Ode to Joy with the chosen finger, measured string, bow tilt, hand travel and spectrum](docs/media/solo.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4)
+[![Ode to Joy with slurs, synchronized notation, recorded spectrum and measure tracker](docs/media/concert.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.mp4)
 
 </div>
 
+### Stage III · One score, two bowings
+
+**Listen to the opening two bars, then hear them again at 00:08.** A starts a new stroke for every note. B plays the full 96 seconds. Between notes two and three the right hand keeps moving while the left hand changes fingers. The new pitch first arrived 60 ms late. The player advanced the exchange by 20 ms, reducing the measured delay to 40 ms.
+
+With seed 17, 39 of 90 two-bar auditions passed. The player retained one feasible route per pair of bars, including 16 changes of pitch within a stroke. String crossings fell from 38 to 19. Mean absolute level change between consecutive notes fell from 2.78 to 1.64 dB. The worst per-note P95 pitch error rose from 12.34 to 12.42 cents.
+
+**The two audits answer different questions.** B scores 78/94 under the original detached-stroke test. At the 16 slurs we check the timing of both pitches, uninterrupted sound, bow speed and contact. B passes 94/94 with articulation-specific timing, 2,546/2,546 sustain windows and all 6 two-beat vibrato tests. A failed practice phrase triggers one whip response at its end. The recital uses the clean simulation audio.
+
+[Phrase audio](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.wav) · [Detached audio](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.wav) · [Listening and planning](monobow/phrasing.py) · [Phrase search](monobow/ensemble.py) · [Every audition](evidence/concert-search.json) · [Fresh take](evidence/concert.json) · [Method and limitations](CONCERT.md)
+
 ### Stage III · Learning from a bare score
+
+[![Ode to Joy with the chosen finger, measured string, bow tilt, hand travel and spectrum](docs/media/solo.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4)
 
 **The video starts at the first beat.** The robot uses 22 probes to hear how finger placement changes pitch on each string. Given pitch and duration, it can try different fingers, strings, shifts, bow directions, attack and release times, straight tones and vibrato from the same point in the phrase. For note 30, both open and stopped D4 were in tune. The robot chose its fourth finger on G with vibrato.
 
@@ -93,7 +105,13 @@ python -m monobow.studio
 
 In Windows PowerShell, activate the environment with `.\.venv\Scripts\Activate.ps1`.
 
-Run the new Stage III independently. Open `run_solo/MonoBow-Solo.html` in a browser. Choose **最终演奏** for the whole take or **学习过程** to compare auditions. A ★ marks the selected action.
+Run the phrase experiment. Open `run_concert/MonoBow-Concert.html` and select **最终演奏** for B. Switch A / B at the same beat, use **听整句** to repeat two bars or **乐句练习** to inspect the auditions.
+
+```bash
+python -m monobow.concert --out run_concert --seed 17 --rounds 2
+```
+
+Run the detached baseline independently. Open `run_solo/MonoBow-Solo.html` in a browser. Choose **最终演奏** for the whole take or **学习过程** to compare auditions. A ★ marks the selected action.
 
 ```bash
 python -m monobow.solo --out run_solo --seed 17

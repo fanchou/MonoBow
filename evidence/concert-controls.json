@@ -1,0 +1,40 @@
+{
+ "full": {
+  "passed": 94,
+  "missed": [],
+  "hits": 2546,
+  "frames": 2546,
+  "shifts": 28,
+  "mean_palm_error_mm_50ms": 3.6878455169722186,
+  "peak_palm_speed_m_s": 0.6914335983381099
+ },
+ "no_transfer": {
+  "passed": 84,
+  "missed": [
+   2,
+   3,
+   4,
+   6,
+   10,
+   18,
+   19,
+   49,
+   50,
+   51
+  ],
+  "hits": 2471,
+  "frames": 2546,
+  "shifts": 28,
+  "mean_palm_error_mm_50ms": 3.6878455169722186,
+  "peak_palm_speed_m_s": 0.6914335983381099
+ },
+ "no_lead": {
+  "passed": 94,
+  "missed": [],
+  "hits": 2546,
+  "frames": 2546,
+  "shifts": 28,
+  "mean_palm_error_mm_50ms": 4.646011237461231,
+  "peak_palm_speed_m_s": 0.8707786262158179
+ }
+}

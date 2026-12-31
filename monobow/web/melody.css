@@ -294,3 +294,90 @@
   color: #092326;
   background: var(--mint);
 }
+
+#arcPanel .between {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#arcLabel,
+#arcHint {
+  color: var(--soft);
+  font-size: 13px;
+}
+#versions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#versions button {
+  padding: 7px 11px;
+  font-size: 13px;
+  background: #21303f;
+  color: #c1d4e5;
+}
+#versions .on {
+  color: #88ead8;
+  background: #1b4745;
+}
+#levels {
+  display: flex;
+  gap: 4px;
+  margin: 14px 0 10px;
+}
+#levels button {
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  height: 80px;
+  gap: 4px;
+  background: #1b2936;
+  color: #bed3e5;
+  padding: 3px 0;
+  font-size: 12px;
+}
+#levels .hot {
+  background: #453a31;
+  color: #ffd5aa;
+}
+#levels i {
+  display: block;
+  background: #5ab8ac;
+  width: 65%;
+  border-radius: 2px;
+}
+#levels .hot i {
+  background: #ffbb80;
+}
+#levels .linked:before {
+  content: "";
+  width: 15px;
+  height: 3px;
+  position: absolute;
+  top: 2px;
+  left: -9px;
+  background: #59c8e6;
+  border-radius: 5px;
+}
+#arcStatus {
+  color: var(--mint);
+  font-size: 13px;
+}
+@media (max-width: 640px) {
+  #levels {
+    gap: 2px;
+  }
+  #levels small {
+    font-size: 9px;
+  }
+  #levels button {
+    min-width: 25px;
+    font-size: 10px;
+  }
+  #versions button {
+    padding: 6px;
+    font-size: 12px;
+  }
+}

@@ -108,9 +108,11 @@ def page(data, *, melody=False):
         )
     s = s.replace(
         "@@DATA@@",
-        json.dumps(data, separators=(",", ":"), ensure_ascii=False).replace(
-            "<", r"\u003c"
-        ),
+        # Keep the entire long recital payload one-byte in the browser.
+        # A few Chinese labels otherwise double the size of all PCM and traces.
+        json.dumps(
+            data, separators=(",", ":"), ensure_ascii=bool(data.get("phrasing"))
+        ).replace("<", r"\u003c"),
     )
     return s.replace("@@LICENSE@@", project_license())
 
