@@ -1,0 +1,480 @@
+// Batch by moving link, preserving positions on the original wood blanks for grain.
+function compileStudio(scene) {
+  const T = THREE,
+    sets = new Map();
+  scene.updateMatrixWorld(true);
+  function visit(obj, link) {
+    if (obj.userData.link) {
+      link = obj;
+      sets.set(link, []);
+    }
+    if (obj.userData.part) sets.get(link).push(obj);
+    for (let child of obj.children) visit(child, link);
+  }
+  visit(scene, null);
+  for (let [anchor, parts] of sets) {
+    if (!parts.length) continue;
+    let vertices = 0,
+      indices = 0;
+    for (const o of parts) {
+      let g = o.userData.part.geo;
+      vertices += g.attributes.position.count;
+      indices += g.index ? g.index.count : g.attributes.position.count;
+    }
+    let G = new T.BufferGeometry(),
+      k = 0,
+      j = 0,
+      idx = new Uint32Array(indices);
+    for (let n of ["position", "normal", "tint", "wood"])
+      G.setAttribute(
+        n,
+        new T.BufferAttribute(new Float32Array(3 * vertices), 3),
+      );
+    const inv = anchor.matrixWorld.clone().invert(),
+      v = new T.Vector3();
+    for (const o of parts) {
+      const { geo: g, c, style } = o.userData.part,
+        m = inv.clone().multiply(o.matrixWorld),
+        nm = new T.Matrix3().getNormalMatrix(m);
+      let n = g.attributes.position.count,
+        off = k;
+      for (let i = 0; i < n; i++, k++) {
+        v.fromBufferAttribute(g.attributes.position, i);
+        G.attributes.wood.setXYZ(k, v.x, v.y, style);
+        v.applyMatrix4(m);
+        G.attributes.position.setXYZ(k, v.x, v.y, v.z);
+        v.fromBufferAttribute(g.attributes.normal, i).applyNormalMatrix(nm);
+        G.attributes.normal.setXYZ(k, ...v);
+        G.attributes.tint.setXYZ(
+          k,
+          (c >> 16) / 255,
+          ((c >> 8) & 255) / 255,
+          (c & 255) / 255,
+        );
+      }
+      if (g.index) for (let a of g.index.array) idx[j++] = off + a;
+      else for (let i = 0; i < n; i++) idx[j++] = i + off;
+    }
+    G.setIndex(new T.BufferAttribute(idx, 1));
+    let a = new T.Mesh(G);
+    anchor.add(a);
+  }
+}
+const vshader = `
+attribute vec3 tint;
+attribute vec3 wood;
+uniform mat4 sun;
+varying vec3 N,C,M,P,shadowPos,world;
+void main(){
+ C=tint;
+ M=wood;
+ world=(modelMatrix*vec4(position,1.)).xyz;
+ P=(modelViewMatrix*vec4(position,1.)).xyz;
+ N=normalMatrix*normal;
+ shadowPos=(sun*vec4(world,1.)).xyz*.5+.5;
+ gl_Position=projectionMatrix*vec4(P,1.);
+}`;
+const fshader = `
+uniform highp sampler2D shadow;
+varying vec3 N,C,M,P,shadowPos,world;
+float occ(vec2 off){
+ float depth=texture2D(shadow,shadowPos.xy+off/1536.).x;
+ return step(depth+.00154,shadowPos.z);
+}
+float occlusion(){
+ if(any(greaterThan(abs(shadowPos.xy-.5),vec2(.49))))return 0.;
+ return .25*(occ(vec2(.5,.5))+occ(vec2(-.5,.5))+occ(vec2(.5,-.5))+occ(vec2(-.5,-.5)));
+}
+float pwr(float x,float n){return pow(max(0.,x),n);}
+vec3 floorShade(float ao){
+ vec2 p=world.xz;
+ float a=smoothstep(-760.,100.,p.y);
+ vec3 c=mix(vec3(.985),vec3(.916,.932,.949),a);
+ float r=length(p-vec2(35,0));
+ float q=length(p-vec2(-384,102));
+ vec2 g=abs(mod(p+vec2(1,0)+32.,64.)-32.);
+ vec2 w=max(vec2(.52),fwidth(p));
+ vec2 grid=1.-smoothstep(vec2(0.),w,g);
+ float detail=max(grid.x,grid.y)*.015+max(grid.x*(1.-smoothstep(1.,5.,g.y)),grid.y*(1.-smoothstep(1.,5.,g.x)))*.091;
+ float line=1.-smoothstep(0.,max(fwidth(r),.4),abs(r-112.));
+ c-=a*(detail+.064*line*step(.0,sin(atan(p.y,p.x-35.)*23.)));
+ c-=vec3(.098,.089,.06)*ao;
+ float d1=length(max(abs(p-vec2(35.,0.))-vec2(59.,58.),vec2(0.)));
+ float d2=length(max(abs(p-vec2(-384.,102.))-vec2(45.,41.),vec2(0.)));
+ c-= .212*exp(-.092*min(d1,d2))+.071*exp(-.000064*min(r*r,q*q));
+ return c;
+}
+void main(){
+ float ao=occlusion();
+ if(M.z>5.5){gl_FragColor=vec4(floorShade(ao),1.);return;}
+ vec3 n=normalize(N),view=normalize(-P);
+ if(!gl_FrontFacing)n=-n;
+ vec3 l=normalize(vec3(-.65,.72,.48)),r=reflect(-view,n);
+ vec3 base=C;
+ float metal=float(base.r<.32 || abs(base.g-.62)<.017);
+ float varnish=0.;
+ if(M.z>.5 && M.z<2.5){
+ float x=M.x,y=M.y;
+ float g=y*6.+.42*sin(.54*x+y)+sin(.027*x+.6*y)+5.*sin(.19*y);
+ float grain=.036*sin(g)+.033*sin(g*1.49)+.02*sin(g*3.5)+.012*sin(g*.49);
+ if(M.z<1.5){
+ float flute=.052*sin(x*.33+.055*y+sin(.042*y))+.024*sin(x*.7+.16*sin(.32*y));
+ float glow=1.-smoothstep(.3,1.,length(vec2(x/92.,y/49.)));
+ base=base*(.9+grain+flute)+vec3(.135,.064,.02)*glow;
+ n=normalize(n+vec3(.28*x/82.,.41*y/48.,0.));
+ varnish=1.;
+ }else base*=1.+grain;
+ }
+ float diff=.723+.198*max(dot(n,l),-.5)+.094*n.y+.105*max(n.z,.0);
+ vec3 col=base*(diff+vec3(-.009,.001,.023)*(1.-dot(n,l)));
+ float fre=pow(1.-clamp(dot(n,view),0.,1.),3.);
+ float key=pwr(dot(r,normalize(vec3(-.7,.62,.45))),13.);
+ float rim=pwr(dot(r,normalize(vec3(.75,.35,-.45))),8.);
+ float strip=pwr(dot(r,normalize(vec3(.65,.45,.41))),50.);
+ float skylight=smoothstep(.23,.34,r.y)*(1.-smoothstep(.7,.85,r.y));
+ float spec=.046*skylight+.105*key+.24*rim+.18*strip+.15*fre;
+ col+=vec3(.96,.982,1.)*(spec*(1.+varnish*.84)+.07*metal*rim);
+ col+=vec3(.125,.091,.048)*pwr(dot(r,normalize(vec3(-.72,-.3,-.69))),12.);
+ if(M.z>4.5){
+ float noise=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+ col=base*diff+noise*.077+fre*.09+key*.018;
+ } else if(M.z>3.5){gl_FragColor=vec4(C,1.);return;}
+ else if(M.z>2.5)col+=vec3(.15,.38,.81)*pwr(dot(r,normalize(vec3(.35,-.6,.64))),16.);
+ if(varnish>.5){
+ float sheen=pwr(dot(n,normalize(vec3(-.12,.04,.98))),7.)*.72+pwr(dot(n,normalize(vec3(-.07,.44,.91))),32.)*.58;
+ col+=vec3(.27,.222,.21)*sheen;
+ }
+ col*=1.-.18*ao;
+ gl_FragColor=vec4(col,1.);
+}`;
+function setupStudio(canvas) {
+  const T = THREE,
+    m = sculpt(),
+    scene = m.scene;
+  compileStudio(scene);
+  let floor = new T.PlaneGeometry(18000, 18000);
+  floor.rotateX(-Math.PI / 2);
+  for (const [k, n] of [
+    ["wood", 6],
+    ["tint", 0],
+  ])
+    floor.setAttribute(
+      k,
+      new T.BufferAttribute(new Float32Array(12).fill(n), 3),
+    );
+  const floorMesh = new T.Mesh(floor);
+  scene.add(floorMesh);
+  const sun = new T.OrthographicCamera(-620, 620, 570, -570, 60, 2200);
+  sun.position.set(-557, 1000, 340);
+  sun.lookAt(0, 130, 0);
+  sun.updateMatrixWorld();
+  const target = new T.WebGLRenderTarget(1536, 1536);
+  target.depthTexture = new T.DepthTexture(1536, 1536);
+  const mat = new T.ShaderMaterial({
+    vertexShader: vshader,
+    fragmentShader: fshader,
+    side: T.DoubleSide,
+    uniforms: {
+      sun: {
+        value: sun.projectionMatrix.clone().multiply(sun.matrixWorldInverse),
+      },
+      shadow: { value: target.depthTexture },
+    },
+  });
+  const depth = new T.MeshBasicMaterial({
+    colorWrite: false,
+    side: T.DoubleSide,
+  });
+  const camera = new T.PerspectiveCamera(16.77, 16 / 9, 2, 18000);
+  const R = new T.WebGLRenderer({
+    canvas,
+    antialias: true,
+    preserveDrawingBuffer: true,
+    alpha: false,
+  });
+  R.setClearColor(0xfbfbfb);
+  const count = 88,
+    sides = 8,
+    warp = new T.BufferGeometry(),
+    size = (count + 1) * sides;
+  for (let k of ["position", "normal", "wood", "tint"])
+    warp.setAttribute(k, new T.BufferAttribute(new Float32Array(size * 3), 3));
+  let ix = [];
+  for (let i = 0; i < count; i++)
+    for (let j = 0; j < sides; j++) {
+      let a = i * sides + j,
+        b = i * sides + ((j + 1) % sides);
+      ix.push(a, b, a + sides, b, b + sides, a + sides);
+    }
+  warp.setIndex(ix);
+  let line = new T.Mesh(warp, mat);
+  line.frustumCulled = false;
+  scene.add(line);
+  function lash(points) {
+    // Resample the guide and project toward a uniform, fixed-length lash.
+    let guide = new T.CatmullRomCurve3(points),
+      knots = guide.getSpacedPoints(16);
+    const rest = 211 / 16;
+    for (let pass = 0; pass < 32; pass++)
+      for (let k = 0; k < 16; k++) {
+        const a = knots[k],
+          b = knots[k + 1],
+          v = b.clone().sub(a);
+        let delta = 1 - rest / Math.max(0.001, v.length());
+        b.addScaledVector(v, -delta * (k ? 0.52 : 1));
+        if (k) a.addScaledVector(v, 0.48 * delta);
+      }
+    let path = new T.CatmullRomCurve3(knots),
+      frames = path.computeFrenetFrames(count, false);
+    for (let i = 0; i <= count; i++) {
+      let p = path.getPointAt(i / count),
+        r = 3.13 - (2.67 * i) / count;
+      for (let j = 0; j < sides; j++) {
+        let angle = (j * 2 * Math.PI) / sides,
+          k = i * sides + j,
+          n = frames.normals[i]
+            .clone()
+            .multiplyScalar(Math.cos(angle))
+            .addScaledVector(frames.binormals[i], Math.sin(angle));
+        warp.attributes.normal.setXYZ(k, ...n);
+        warp.attributes.tint.setXYZ(k, 0.255, 0.114, 0.063);
+        warp.attributes.position.setXYZ(k, ...n.multiplyScalar(r).add(p));
+      }
+    }
+    for (let k of ["position", "normal", "tint"])
+      warp.attributes[k].needsUpdate = true;
+    m.tuft.position.copy(knots.at(-1));
+    m.tuft.quaternion.setFromUnitVectors(
+      new T.Vector3(0, -1, 0),
+      path.getTangent(1),
+    );
+  }
+  return {
+    R,
+    scene,
+    camera,
+    pose: (t, cam, pan) => direct(m, lash, camera, t, cam, pan),
+    draw() {
+      floorMesh.visible = false;
+      scene.overrideMaterial = depth;
+      R.setRenderTarget(target);
+      R.render(scene, sun);
+      scene.overrideMaterial = mat;
+      floorMesh.visible = true;
+      R.setRenderTarget(null);
+      R.render(scene, camera);
+    },
+  };
+}
+const clamp = (x) => Math.max(0, Math.min(1, x)),
+  smooth = (x) => ((x = clamp(x)), x * x * (3 - 2 * x)),
+  lerp = (a, b, u) => a + (b - a) * u;
+function cue(t) {
+  let i = 0;
+  for (let j = 1; j < 4; j++) if (t >= edit.takes[j].start) i = j;
+  const r = edit.takes[i],
+    d = t - r.stop,
+    f = (t - r.start) / (r.stop - r.start),
+    stroke = Math.min(r.strokes - 1, Math.floor(clamp(f) * r.strokes)),
+    phase = clamp(f) * r.strokes - stroke,
+    dt = (r.stop - r.start) / r.strokes,
+    time = phase * dt;
+  const frame = Math.max(
+    0,
+    Math.min(r.ear.length - 1, Math.round((time - 0.03) / 0.02)),
+  );
+  let hz = r.ear[frame][1],
+    cents =
+      hz > 0 && time > 0.09
+        ? Math.round(1200 * Math.log2(hz / edit.target))
+        : null;
+  let m = Math.min(r.marks - 1, Math.floor(clamp(f) * r.marks));
+  return { r, i, d, m, f, stroke, phase, dt, time, cents };
+}
+function direct(m, lash, camera, t, cam, pan) {
+  const { r, i, d, stroke, phase, dt } = cue(t),
+    V = (...a) => new THREE.Vector3(...a);
+  let fault = i < 3,
+    hit = fault ? d : -10;
+  let ease = (a, b, u = hit) => smooth((u - a) / (b - a)),
+    pulse = (a, b, c, e) => ease(a, b) * (1 - ease(c, e));
+  const recoil = pulse(0.79, 1.075, 1.22, 1.83),
+    side =
+      pulse(0.07, 0.43, 0.82, 1.17) +
+      ease(20.31, 20.7, t) * (1 - ease(21, 21.59, t)),
+    blink = pulse(-0.05, 0.06, 1.57, 1.92),
+    nod = Math.sin(clamp((t - 21.21) / 0.81) * Math.PI);
+  m.led.visible = blink < 0.37;
+  m.red.visible = !m.led.visible;
+  m.pivot.rotation.z = -0.217 * recoil + 0.018 * Math.sin(t * 3.7);
+  m.pivot.rotation.y = -0.139 * recoil + 0.03 * Math.sin(t * 2.4);
+  m.head.rotation.order = "YXZ";
+  m.head.rotation.set(
+    0.036 + 0.1 * Math.sin(3.8 * t) + 0.175 * recoil + 0.174 * nod,
+    0.19 +
+      0.093 * Math.sin(2.7 * t) -
+      1.22 * side -
+      0.23 * recoil -
+      0.18 * ease(20, 21.3, t),
+    -0.045 * Math.sin(4.3 * t) - 0.115 * recoil + 0.115 * side,
+  );
+  let a = Math.min(247, phase * dt * 100),
+    walk =
+      (lerp(r.pos[Math.floor(a)], r.pos[Math.floor(a) + 1], a % 1) - r.pos[0]) /
+      (r.pos[Math.round(100 * dt)] - r.pos[0]);
+  const q = lerp(
+    stroke % 2 === 0 ? walk : 1 - walk,
+    0,
+    fault ? ease(1.12, 1.87) : ease(0.2, 0.95, d),
+  );
+  m.violin.rotation.order = "ZYX";
+  m.violin.rotation.set(
+    -0.407 + 0.043 * Math.sin(3 * t),
+    -0.056 + 0.028 * Math.sin(2.9 * t),
+    -0.017 + 0.031 * Math.sin(3 * t) - 0.04 * recoil,
+  );
+  m.bow.position.y = -90 - 79 * q + 63 * recoil;
+  m.contact.rotation.order = "ZXY";
+  m.contact.rotation.set(
+    -0.008 + 0.04 * Math.sin(4 * t),
+    -0.68,
+    -0.068 - 0.23 * q - 0.05 * Math.sin(t * 4) - 0.12 * recoil,
+  );
+  m.digits.forEach((finger, j) => {
+    const lift = (0.5 + 0.5 * Math.sin(t * 12.1 + j * 2.09)) * (1 - blink);
+    finger.rotation.x = 0.037 + 0.427 * lift;
+    finger.rotation.z = (j - 1.5) * 0.061 * (1 + lift);
+    finger.position.z = 12 + 3.4 * lift;
+    finger.position.y = 12 + 3.6 * lift;
+  });
+  m.follow(q);
+  // Joint cue, absolute forearm angle, grip angle, then the lagging lash guide points.
+  let still = [
+    -0.417, -0.307, -0.542, -167, 228, -142, 225, -135, 201, -149, 136, -148,
+    99, -146, 71,
+  ];
+  let keys = [
+    [-0.045, still],
+    [
+      0.21,
+      [
+        -0.35, -0.27, -0.35, -157, 247, -130, 234, -122, 188, -132, 136, -135,
+        85, -134, 62,
+      ],
+    ],
+    [
+      0.56,
+      [
+        -0.083, -0.21, 0.53, -281, 282, -245, 300, -197, 278, -150, 235, -121,
+        195, -106, 151,
+      ],
+    ],
+    [
+      0.745,
+      [
+        0.139, -0.06, 0.037, -267, 310, -310, 331, -345, 310, -328, 260, -281,
+        243, -242, 252,
+      ],
+    ],
+    [
+      0.85,
+      [
+        0.264, 0.184, -1.22, -215, 265, -209, 310, -235, 331, -271, 339, -300,
+        313, -271, 282,
+      ],
+    ],
+    [
+      0.965,
+      [
+        0.267, 0.16, -1.906, -199, 188, -166, 184, -131, 192, -101, 193, -72,
+        179, -40, 171,
+      ],
+    ],
+    [
+      1.085,
+      [
+        0.245, 0.04, -2.01, -199, 162, -161, 151, -131, 165, -99, 174, -74, 169,
+        -53, 158,
+      ],
+    ],
+    [
+      1.27,
+      [
+        0.126, -0.18, -1.65, -181, 158, -153, 131, -121, 118, -96, 136, -76,
+        146, -50, 141,
+      ],
+    ],
+    [
+      1.48,
+      [
+        -0.128, -0.34, -0.864, -144, 186, -118, 149, -141, 108, -105, 75, -68,
+        88, -57, 117,
+      ],
+    ],
+    [
+      1.77,
+      [
+        -0.324, -0.416, -0.508, -136, 215, -116, 206, -118, 162, -138, 120,
+        -108, 83, -83, 68,
+      ],
+    ],
+    [2.03, still],
+  ];
+  let b = keys.findIndex((k) => k[0] > hit);
+  if (b === 0) b = 1;
+  if (b === -1) b = keys.length - 1;
+  let [start, prev] = keys[b - 1],
+    [end, next] = keys[b];
+  let vals = prev.map((v, k) => lerp(v, next[k], ease(start, end)));
+  m.lever.rotation.z = vals[0];
+  m.elbow.rotation.z = vals[1] - vals[0];
+  m.handle.rotation.z = vals[2] - vals[1];
+  let origin = m.ferrule.getWorldPosition(V()),
+    pts = [origin];
+  for (let j = 3; j < vals.length; j += 2)
+    pts.push(
+      V(
+        vals[j] + Math.sin(t * 4 + j * 0.2) * 0.127 * j,
+        vals[j + 1],
+        112 + 1.51 * (j - 3) - recoil * (j - 2) * 5.8,
+      ),
+    );
+  lash(pts);
+  let shot =
+    cam ||
+    (t < 232 / 60
+      ? 1
+      : t < 6.55
+        ? 2
+        : t < 8.55
+          ? 1
+          : t < 586 / 60
+            ? 3
+            : t < 11.85
+              ? 4
+              : t < 15.05
+                ? 1
+                : t < 17.45
+                  ? 5
+                  : 1);
+  // aim X,Y,Z, optical distance, azimuth, elevation
+  let views = [
+    null,
+    [0, 250, 0, 2100 - 23 * Math.sin(t * 0.72), 0.006, 0.175],
+    [44, 224, 15, 1277, 0.815, 0.287],
+    [158, 201, 114, 575, -0.444, 0.552],
+    [200, 213, 119, 459, 0.039, 0.51],
+    [146, 237, 76, 1070, 0.155, 0.18],
+  ];
+  let [x, y, z, dist, az, elev] = views[shot];
+  az += pan.az + (shot === 1 ? 0.009 : 0.037) * Math.sin(t * 1.33);
+  elev += pan.el;
+  dist *= pan.zoom;
+  camera.position.set(
+    x + dist * Math.sin(az) * Math.cos(elev),
+    y + dist * Math.sin(elev),
+    z + dist * Math.cos(az) * Math.cos(elev),
+  );
+  camera.lookAt(x, y, z);
+  camera.updateMatrixWorld();
+}
