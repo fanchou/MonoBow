@@ -26,7 +26,7 @@
  "version": {
   "mujoco": "4.2.0",
   "python": "3.12.16",
-  "model_sha256": "8b33a72e2a2ea80340c16c91ccf461f134ac622608fd07ff2a2e0a2439dba8a7"
+  "model_sha256": "9cbc4e299c3d9dc7c5e31d239a07491e56289edbc41efce3ea84a4f7cc291f49"
  },
  "trials": [
   {

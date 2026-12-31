@@ -1,0 +1,230 @@
+{
+ "champion": 31,
+ "order": [
+  31,
+  36,
+  32
+ ],
+ "panels": {
+  "test": {
+   "passed": 11,
+   "total": 12,
+   "within_budget": 12,
+   "bows": 13,
+   "worst_stable": 0.55,
+   "max_sigma": 1.53527681243079,
+   "max_p95": 4.3383988877376405,
+   "missed": {
+    "test05_1": [
+     {
+      "trial": 31,
+      "hits": 55,
+      "sigma": 1.53527681243079,
+      "passed": false
+     },
+     {
+      "trial": 36,
+      "hits": 100,
+      "sigma": 0.20340041850665438,
+      "passed": true
+     }
+    ]
+   }
+  },
+  "blind": {
+   "passed": 24,
+   "total": 24,
+   "within_budget": 24,
+   "bows": 24,
+   "worst_stable": 0.97,
+   "max_sigma": 0.9529610212029297,
+   "max_p95": 5.790344115444997,
+   "missed": {}
+  },
+  "reserve": {
+   "passed": 31,
+   "total": 32,
+   "within_budget": 32,
+   "bows": 33,
+   "worst_stable": 0.0,
+   "max_sigma": 0.8685886040754442,
+   "max_p95": 5.816884056238761,
+   "missed": {
+    "reserve07_1": [
+     {
+      "trial": 31,
+      "hits": 0,
+      "sigma": 0.8002704502177725,
+      "passed": false
+     },
+     {
+      "trial": 36,
+      "hits": 100,
+      "sigma": 0.15869018769697665,
+      "passed": true
+     }
+    ]
+   }
+  },
+  "fresh": {
+   "passed": 58,
+   "total": 64,
+   "within_budget": 64,
+   "bows": 72,
+   "worst_stable": 0.0,
+   "max_sigma": 2.129776301939345,
+   "max_p95": 5.800760270272311,
+   "missed": {
+    "fresh12_1": [
+     {
+      "trial": 31,
+      "hits": 83,
+      "sigma": 1.4250974387934512,
+      "passed": false
+     },
+     {
+      "trial": 36,
+      "hits": 100,
+      "sigma": 0.9607176941558235,
+      "passed": true
+     }
+    ],
+    "fresh18_1": [
+     {
+      "trial": 31,
+      "hits": 89,
+      "sigma": 0.3688467261024711,
+      "passed": false
+     },
+     {
+      "trial": 36,
+      "hits": 86,
+      "sigma": 1.2249545285786316,
+      "passed": false
+     },
+     {
+      "trial": 32,
+      "hits": 100,
+      "sigma": 0.33241098683623216,
+      "passed": true
+     }
+    ],
+    "fresh31_1": [
+     {
+      "trial": 31,
+      "hits": 95,
+      "sigma": 1.3071113980360967,
+      "passed": false
+     },
+     {
+      "trial": 36,
+      "hits": 100,
+      "sigma": 0.2607721023247342,
+      "passed": true
+     }
+    ],
+    "fresh41_1": [
+     {
+      "trial": 31,
+      "hits": 66,
+      "sigma": 2.129776301939345,
+      "passed": false
+     },
+     {
+      "trial": 36,
+      "hits": 100,
+      "sigma": 0.24805086756110717,
+      "passed": true
+     }
+    ],
+    "fresh42_1": [
+     {
+      "trial": 31,
+      "hits": 77,
+      "sigma": 1.639791941790264,
+      "passed": false
+     },
+     {
+      "trial": 36,
+      "hits": 100,
+      "sigma": 0.13986986250331235,
+      "passed": true
+     }
+    ],
+    "fresh43_1": [
+     {
+      "trial": 31,
+      "hits": 0,
+      "sigma": 0.46423659143991336,
+      "passed": false
+     },
+     {
+      "trial": 36,
+      "hits": 1,
+      "sigma": 0.36197948439826505,
+      "passed": false
+     },
+     {
+      "trial": 32,
+      "hits": 100,
+      "sigma": 0.3111790427919842,
+      "passed": true
+     }
+    ]
+   }
+  },
+  "confirmation": {
+   "passed": 61,
+   "total": 64,
+   "within_budget": 64,
+   "bows": 67,
+   "worst_stable": 0.59,
+   "max_sigma": 1.83079289941121,
+   "max_p95": 5.764906532301231,
+   "missed": {
+    "confirmation20_1": [
+     {
+      "trial": 31,
+      "hits": 90,
+      "sigma": 0.40188801458494233,
+      "passed": false
+     },
+     {
+      "trial": 36,
+      "hits": 100,
+      "sigma": 0.24959657745397373,
+      "passed": true
+     }
+    ],
+    "confirmation47_1": [
+     {
+      "trial": 31,
+      "hits": 93,
+      "sigma": 0.8412079713330591,
+      "passed": false
+     },
+     {
+      "trial": 36,
+      "hits": 100,
+      "sigma": 0.19752105113464638,
+      "passed": true
+     }
+    ],
+    "confirmation48_1": [
+     {
+      "trial": 31,
+      "hits": 59,
+      "sigma": 1.83079289941121,
+      "passed": false
+     },
+     {
+      "trial": 36,
+      "hits": 100,
+      "sigma": 0.18949509377805604,
+      "passed": true
+     }
+    ]
+   }
+  }
+ }
+}

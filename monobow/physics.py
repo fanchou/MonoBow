@@ -43,6 +43,23 @@ def smooth(x):
     return u * u * (3 - 2 * u)
 
 
+def check_contacts(model, data, allowed):
+    """Return the single acoustic contact. Never score a collision as a note."""
+    # The planar wrist never tilts. At every step the ribbon centreline
+    # must remain above the string, even if a large step skipped contact.
+    if data.geom_xpos[allowed[1], 2] <= data.geom_xpos[allowed[0], 2]:
+        raise RuntimeError(f"bow crossed string plane at {data.time:.6f}s")
+    if not data.ncon:
+        return None
+    contact = data.contact[0]
+    if data.ncon != 1 or tuple(contact.geom) != allowed:
+        pairs = [
+            "/".join(model.geom(int(g)).name for g in c.geom) for c in data.contact
+        ]
+        raise RuntimeError(f"unexpected contact at {data.time:.6f}s: {pairs}")
+    return contact
+
+
 def play(stroke, rig=Rig(), duration=2.5, *, feedback=True, regulate=True):
     s = stroke
     if not (
@@ -72,6 +89,8 @@ def play(stroke, rig=Rig(), duration=2.5, *, feedback=True, regulate=True):
     y = -0.125 + s.distance
     data.qpos[:] = [*solve(x, y), 0.003]
     mj.mj_forward(model, data)
+    allowed = (model.geom("string").id, model.geom("hair").id)
+    c = check_contacts(model, data, allowed)
     wrench = np.zeros(6)
     wave = sqrt(rig.tension / DENSITY)
     ft = prev_n = prev_v = correction = 0.0
@@ -88,16 +107,14 @@ def play(stroke, rig=Rig(), duration=2.5, *, feedback=True, regulate=True):
         ]
         data.qfrc_applied[:] = data.qfrc_bias
         data.xfrc_applied[body, :] = 0
-        if feedback and ft and data.ncon:
+        if feedback and ft and c is not None:
             data.xfrc_applied[body, 0] = -ft
-            data.xfrc_applied[body, 5] = ft * (
-                data.contact[0].pos[1] - data.xipos[body, 1]
-            )
+            data.xfrc_applied[body, 5] = ft * (c.pos[1] - data.xipos[body, 1])
         mj.mj_step(model, data)
         n = v = 0.0
         dist = s.distance
-        if data.ncon:
-            c = data.contact[0]
+        c = check_contacts(model, data, allowed)
+        if c is not None:
             mj.mj_contactForce(model, data, 0, wrench)
             n = max(0.0, wrench[0])
             dist = c.pos[1] + 0.125
@@ -131,4 +148,11 @@ def play(stroke, rig=Rig(), duration=2.5, *, feedback=True, regulate=True):
         trace[k, 4:] = n, v, dist, ft, data.xpos[body, 0], data.xpos[body, 1]
     if not np.isfinite(trace).all() or abs(data.time - duration) > 0.001:
         raise RuntimeError("invalid physics run")
+    # mj_step reports contacts for the start of its integration interval.
+    mj.mj_fwdPosition(model, data)
+    check_contacts(model, data, allowed)
+    if (trace[:, :4] < model.jnt_range[:, 0]).any() or (
+        trace[:, :4] > model.jnt_range[:, 1]
+    ).any():
+        raise RuntimeError("joint limit exceeded")
     return radiate(load), trace

@@ -67,6 +67,80 @@ function restartAudio() {
   source.connect(audio.destination);
   source.start(0, t);
 }
+let example = null;
+function stopExample() {
+  if (!example) return;
+  example.source.onended = null;
+  example.source.stop();
+  example.source.disconnect();
+  example.button.classList.remove("playing");
+  example.button.querySelector("b").textContent = example.label;
+  example = null;
+}
+function audition(clip, button) {
+  const again = example?.button === button;
+  pause();
+  if (again) return;
+  initAudio();
+  audio.resume();
+  const pcm = new Int16Array(bytes(clip.pcm).buffer);
+  const buffer = audio.createBuffer(1, pcm.length, edit.sr);
+  const channel = buffer.getChannelData(0);
+  for (let i = 0; i < pcm.length; i++) channel[i] = pcm[i] / 32768;
+  const player = audio.createBufferSource();
+  player.buffer = buffer;
+  player.connect(audio.destination);
+  const label = button.querySelector("b").textContent;
+  example = { source: player, button, label };
+  button.classList.add("playing");
+  button.querySelector("b").textContent = label.replace("▶", "■");
+  player.onended = () => {
+    if (example?.source === player) stopExample();
+  };
+  player.start();
+}
+if (edit.retries) {
+  const { cases, total, first, passed, order } = edit.retries;
+  const picker = $("caseList");
+  $("recovery").hidden = false;
+  $("totals").textContent =
+    `首弓通过 ${first} / ${total}　最多 ${order.length} 弓通过 ${passed} / ${total}　动作顺序 ${order.join(" → ")}`;
+  const titles = {
+    test: "固定",
+    blind: "随机",
+    reserve: "扩展 A",
+    fresh: "扩展 B",
+    confirmation: "独立确认",
+  };
+  cases.forEach((c, i) =>
+    picker.add(
+      new Option(
+        `${titles[c.panel]} · ${String(c.id).padStart(2, "0")}　${c.clips.length} 弓`,
+        i,
+      ),
+    ),
+  );
+  picker.hidden = !cases.length;
+  picker.onchange = () => {
+    stopExample();
+    const { rig, clips } = cases[picker.selectedIndex];
+    $("condition").textContent =
+      `弦高偏移 ${(rig.height * 1e6).toFixed(1)} μm　摩擦系数 ${rig.mu.toFixed(3)}　张力 ${rig.tension.toFixed(3)} N　速度扰动 ${(rig.tracking * 100).toFixed(2)}%`;
+    $("compare").replaceChildren();
+    clips.forEach((clip, i) => {
+      const b = document.createElement("button");
+      const label = document.createElement("b"),
+        stats = document.createElement("span");
+      if (clip.passed) b.className = "ok";
+      label.textContent = `▶　第 ${i + 1} 弓 · 动作 ${clip.trial} · ${clip.passed ? "通过" : "未通过"}`;
+      stats.textContent = `稳定窗 ${clip.hits}/100　波动 ${clip.sigma.toFixed(2)} dB`;
+      b.append(label, stats);
+      b.onclick = () => audition(clip, b);
+      $("compare").append(b);
+    });
+  };
+  if (cases.length) picker.onchange();
+}
 if (edit.uncut)
   $("caption").textContent =
     "逐轮回放标准工况的完整录音。每次收弓后，根据听音结果决定动作。";
@@ -220,6 +294,7 @@ function nextFrame() {
   loop = requestAnimationFrame(nextFrame);
 }
 function pause() {
+  stopExample();
   playing = false;
   film.pause();
   stopAudio();
@@ -227,6 +302,7 @@ function pause() {
   icons();
 }
 function play() {
+  stopExample();
   if (playing) return;
   if (t >= endTime - 0.002) seek(0);
   playing = true;
@@ -384,7 +460,11 @@ $("back").onclick = () => {
   draw();
 };
 document.addEventListener("keydown", (e) => {
-  if (!$("study").hidden || e.target.tagName === "SELECT") return;
+  if (
+    !$("study").hidden ||
+    ["SELECT", "INPUT", "BUTTON"].includes(e.target.tagName)
+  )
+    return;
   if (e.code === "Space") {
     e.preventDefault();
     toggle();

@@ -401,7 +401,7 @@ function createStage(canvas) {
     deck,
     [0, -0.125, 0.19],
     [0, 0.205, 0.19],
-    0.0008,
+    0.00056,
     mat(0xffe6ad, 0.15, 0.3, { emissive: 0x766039 }),
   );
   const marker = group(scene);

@@ -9,7 +9,40 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 
-def main(html, exe, live=False):
+def studio_checks(p):
+    """Seed 17 reference build including the lab and stress-test recordings."""
+    p.wait_for_function(
+        'engine!=null && document.querySelector("#events button")!==null'
+    )
+    p.click('#events button[data-frame="165"]')
+    assert p.inner_text("#phase") == "触肩"
+    p.click("#next")
+    assert p.inner_text("#phase") == "受击"
+    p.click("#prev")
+    assert p.inner_text("#phase") == "触肩"
+    p.click("#takes button:nth-child(4)")
+    for frame, state in [(1216, "等待"), (1242, "通过")]:
+        p.click(f'#events button[data-frame="{frame}"]')
+        assert p.inner_text("#phase") == state
+    assert p.locator("#caseList option").count() == 11
+    p.select_option("#caseList", index=3)
+    assert p.locator("#compare button").count() == 3
+    p.click("#compare button:nth-child(1)")
+    assert p.evaluate("example.source.buffer.duration==2.5 && !playing")
+    p.click("#compare button:nth-child(2)")
+    p.click("#compare button:nth-child(3)")
+    assert p.evaluate("example.button.classList.contains('ok')")
+    p.click("#compare button:nth-child(3)")
+    assert p.evaluate("example===null")
+    p.set_viewport_size({"width": 393, "height": 850})
+    assert p.evaluate("document.body.scrollWidth<=innerWidth")
+    p.click("#toLab")
+    p.frame_locator("#lab").locator("canvas").first.wait_for(state="attached")
+    p.click("#back")
+    print("studio motion, contact, waits, retries, mobile layout and lab OK")
+
+
+def main(html, exe, live=False, studio=False):
     with sync_playwright() as pw, tempfile.TemporaryDirectory() as td:
         b = pw.chromium.launch(
             executable_path=exe,
@@ -52,6 +85,9 @@ def main(html, exe, live=False):
             finally:
                 child.terminate()
                 child.wait(timeout=10)
+        elif studio:
+            p.goto(html.resolve().as_uri())
+            studio_checks(p)
         else:
             p.goto(html.resolve().as_uri())
             assert p.evaluate(
@@ -93,5 +129,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--html", type=Path, default=Path("run/MonoBow.html"))
     ap.add_argument("--exe")
-    ap.add_argument("--live", action="store_true")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--live", action="store_true")
+    mode.add_argument("--studio", action="store_true")
     main(**vars(ap.parse_args()))

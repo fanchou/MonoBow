@@ -402,6 +402,16 @@ p {
 #events strong{font-size:13px;padding:5px 11px 5px 0;min-width:72px}
 #events button{font-size:12px;background:#fff;border:1px solid #dde1e4;padding:6px 10px;font-variant-numeric:tabular-nums}
 #events button:hover,#events button.current{border-color:#c5821e;color:#704504;background:#fff5e3}
+#recovery{border-top:1px solid #e8e9eb;margin-top:15px;padding-top:14px}
+#recovery h2,#recovery select{display:inline-flex;margin-right:14px}
+#recovery select{border:1px solid #d5dadd;color:#30363c;font-size:13px}
+#totals{color:#1d292d;margin:8px 0;font-weight:600}
+#compare{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+#compare button{flex:1 1 200px;flex-direction:column;align-items:flex-start;gap:2px;background:#f3f5f6;border:1px solid transparent}
+#compare button:hover,#compare button.playing{border-color:#d4a044;background:#fff8ec}
+#compare b{color:#a4482a}
+#compare .ok b{color:#13775c}
+#compare span,#condition{font-variant-numeric:tabular-nums;color:#47525d}
 </style>
 </head>
 <body>
@@ -439,7 +449,15 @@ p {
 <div id="takes"></div>
 <article><h2 id="heading"></h2><div id="stats"></div>
 <p><span id="caption">四段画面选自标准工况下的四次试弓，片中有剪辑和重复运弓。</span>上方的 A4 练习谱标记进度，音分来自原录音的听音窗口。试弓结束时，红色百分比显示整段稳定率，红叉和对勾表示验收结果。指标按原始试弓中的两秒持续段计算。点击动作名称可暂停并定位到对应画面。</p>
-<p>弓程取自 MuJoCo 轨迹。转头、指法、挥鞭和躲闪是表演动画。四根可见琴弦中只有 A 弦驱动这次声音实验。切换机位后可拖动旋转、滚轮缩放，双击恢复。</p>
+<p>弓程、距桥位置和落弓间隙取自 MuJoCo 轨迹。双臂按几何约束跟随，转头、指节、挥鞭和躲闪是表演动画。四根可见琴弦中只有 A 弦驱动这次声音实验。切换机位后可拖动旋转、滚轮缩放，双击恢复。</p>
+<section id="recovery" hidden>
+<h2>扰动复测 · 听听机器人如何纠错</h2>
+<select id="caseList" aria-label="选择首弓未通过的工况"></select>
+<p id="totals"></p>
+<p id="condition"></p>
+<div id="compare"></div>
+<p>点击试听每一弓的原始录音，再次点击停止。每弓 2.5 秒，工况固定。听音未通过才按预先冻结的顺序换动作。稳定窗达到 95 个时，仍须通过音准、音量波动和峰值等检查。</p>
+</section>
 </article>
 </main>
 </div>

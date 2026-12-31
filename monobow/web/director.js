@@ -208,34 +208,70 @@ function setupStudio(canvas) {
     }
   warp.setIndex(ix);
   let line = new T.Mesh(warp, mat);
+  line.name = "lash";
   line.frustumCulled = false;
   scene.add(line);
   function lash(points, target, contact) {
-    // Resample the guide and project toward a uniform, fixed-length lash.
-    let guide = new T.CatmullRomCurve3(points),
-      knots = guide.getSpacedPoints(16);
-    const rest = 211 / 16;
-    for (let pass = 0; pass < 32; pass++)
-      for (let k = 0; k < 16; k++) {
-        const a = knots[k],
-          b = knots[k + 1],
-          v = b.clone().sub(a);
-        let delta = 1 - rest / Math.max(0.001, v.length());
-        b.addScaledVector(v, -delta * (k ? 0.52 : 1));
-        if (k) a.addScaledVector(v, 0.48 * delta);
-      }
-    // Guide the terminal section onto the moving shoulder cap only at impact.
-    // Arc-length projection alone lets the tip miss, especially in side views.
-    if (contact > 0) {
-      const delta = target.clone().sub(knots.at(-1));
-      knots.forEach((v, k) =>
-        v.addScaledVector(delta, contact * (k / 16) ** 3),
+    // Project the sampled centreline, not just the sparse guide. Preserve
+    // its length while pinning the handle and blending to the shoulder.
+    const rest = 216;
+    const guide = new T.CatmullRomCurve3(points).getSpacedPoints(count);
+    const knots = [guide[0]];
+    for (let i = 1; i <= count; i++)
+      knots.push(
+        guide[i]
+          .clone()
+          .sub(guide[i - 1])
+          .setLength(rest / count)
+          .add(knots[i - 1]),
       );
+    if (contact > 0) {
+      const start = knots[0],
+        end = knots[count];
+      const goal = end.clone().lerp(target, contact);
+      // The terminal bead approaches the moving cap from outside. Use
+      // the cap normal in world space, including during the recoil.
+      const outward = new T.Vector3(-1, 0, 0).transformDirection(
+        m.impactPoint.matrixWorld,
+      );
+      const delta = goal.clone().sub(target);
+      const axial = delta.dot(outward);
+      const radial = delta.addScaledVector(outward, -axial).length();
+      const weight = 1 - smooth((radial - 31) / 18);
+      goal.addScaledVector(
+        outward,
+        weight * Math.max(0, 8 * (1 - contact) - axial),
+      );
+      if (goal.distanceTo(start) > rest)
+        throw Error("Unreachable lash target " + goal.distanceTo(start));
+      const chord = knots.map((v, i) => start.clone().lerp(goal, i / count));
+      const shape = knots.map((v, i) =>
+        v.clone().sub(start.clone().lerp(end, i / count)),
+      );
+      // The length is convex and minimal at zero lateral displacement.
+      function project(scale) {
+        let n = 0;
+        for (let i = 1; i <= count; i++) {
+          knots[i].copy(chord[i]).addScaledVector(shape[i], scale);
+          n += knots[i].distanceTo(knots[i - 1]);
+        }
+        return n;
+      }
+      let lo = 0,
+        hi = 1;
+      while (project(hi) < rest && hi < 256) hi *= 2;
+      for (let i = 0; i < 28; i++) {
+        let mid = (lo + hi) / 2;
+        if (project(mid) > rest) hi = mid;
+        else lo = mid;
+      }
+      if (Math.abs(project(hi) - rest) > 1e-4)
+        throw Error("Lash projection failed");
     }
     let path = new T.CatmullRomCurve3(knots),
       frames = path.computeFrenetFrames(count, false);
     for (let i = 0; i <= count; i++) {
-      let p = path.getPointAt(i / count),
+      let p = knots[i],
         r = 3.13 - (2.67 * i) / count;
       for (let j = 0; j < sides; j++) {
         let angle = (j * 2 * Math.PI) / sides,
@@ -410,19 +446,21 @@ function direct(m, lash, camera, t, cam, pan) {
     -0.056 + 0.028 * sway(2.9),
     -0.017 + 0.031 * sway(3) - 0.04 * recoil,
   );
-  m.bow.position.y = -90 - 79 * q + 63 * recoil;
-  m.contact.rotation.order = "ZXY";
-  m.contact.rotation.set(
-    -0.008 + 0.04 * sway(4),
-    -0.68,
-    -0.068 - 0.23 * q - 0.05 * sway(4) - 0.12 * recoil,
+  m.bow.position.y = -96 - 78 * q + 9 * recoil;
+  // Lift off on the verdict and keep the bow free during the return stroke.
+  const frame = t * edit.fps;
+  const raise = ease(r.event.verdict, r.event.verdict + 6, frame);
+  const sample = (field) =>
+    lerp(field[Math.floor(a)], field[Math.floor(a) + 1], a % 1);
+  const gap = sample(r.gap);
+  m.placeBow(
+    Math.max(gap, 6 * raise * (1 - reset) + 3 * recoil),
+    sample(r.bridge),
   );
   m.digits.forEach((finger, j) => {
     const lift = 0.5 + 0.5 * sway(12.1, j * 2.09);
-    finger.rotation.x = 0.037 + 0.427 * lift;
-    finger.rotation.z = (j - 1.5) * 0.061 * (1 + lift);
-    finger.position.z = 12 + 3.4 * lift;
-    finger.position.y = 12 + 3.6 * lift;
+    finger.rotation.x = 0.11 + 0.31 * lift;
+    finger.rotation.z = (j - 1.5) * 0.025 * (1 + lift);
   });
   m.follow(q);
   // Joint cue, absolute forearm angle, grip angle, then the lagging lash guide points.

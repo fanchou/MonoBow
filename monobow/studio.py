@@ -126,7 +126,10 @@ def montage(folder, trials=None):
         # Re-analyse the original recording, before any cut, gain or foley.
         metrics, ear = listen(x / 32767.0, sr, data["target"])
         with np.load(folder / (key + ".npz")) as f:
-            pos = f["trace"][::10, 8]
+            tr = f["trace"][::10]
+            pos = tr[:, 8]
+            # A zero plunge brings the hair and string surfaces together.
+            gap = np.maximum(0, tr[:, 3] - r["rig"]["height"]) * (154 / 0.33)
         if uncut:
             start, stop, marks = cursor, cursor + len(x) / sr, 12
         else:
@@ -147,6 +150,8 @@ def montage(folder, trials=None):
                 stroke=t["stroke"],
                 strokes=strokes,
                 pos=pos.round(6).tolist(),
+                gap=gap.round(5).tolist(),
+                bridge=tr[:, 6].round(6).tolist(),
                 ear=ear[:, :3].round(4).tolist(),
                 event=event,
             )
@@ -169,6 +174,73 @@ def montage(folder, trials=None):
         fps=FPS,
         uncut=uncut,
     ), mix
+
+
+def retry_examples(folder):
+    """Embed every first-bow failure and its subsequent unedited recordings."""
+    from dataclasses import asdict
+
+    from .robust import panels
+
+    root = folder / "robust"
+    frozen = json.loads((root / "frozen.json").read_text("utf8"))
+    data = json.loads((folder / "training.json").read_text("utf8"))
+    order = frozen["candidates"][: frozen["max_bows"]]
+    source = {t["id"]: t["stroke"] for t in data["trials"]}
+    if (
+        data["version"] != frozen["version"]
+        or data["gate"] != frozen["gate"]
+        or data["force_regulation"] != frozen["force_regulation"]
+        or any(source[c["id"]] != c["stroke"] for c in order)
+    ):
+        raise ValueError("Retry policy belongs to a different experiment")
+    cases = []
+    total = first = passed = 0
+    for panel, rigs in panels().items():
+        rows = json.loads((root / (panel + ".json")).read_text("utf8"))
+        for i, (rig, seq) in enumerate(zip(rigs, rows, strict=True), 1):
+            total += 1
+            if not 1 <= len(seq) <= len(order):
+                raise ValueError("Invalid bow count")
+            clips = []
+            for k, r in enumerate(seq):
+                key = f"{panel}{i:02d}_{k + 1}"
+                metrics = r["audio"]
+                if (
+                    r["key"] != key
+                    or r["rig"] != asdict(rig)
+                    or r["trial"] != order[k]["id"]
+                    or (metrics["passed"] or k + 1 == len(order)) != (k + 1 == len(seq))
+                ):
+                    raise ValueError("Invalid retry sequence " + key)
+                if seq[0]["audio"]["passed"]:
+                    continue
+                rate, x = wavfile.read(root / (key + ".wav"))
+                if (
+                    rate != data["audio_hz"]
+                    or hashlib.sha256(x.tobytes()).hexdigest() != r["pcm_hash"]
+                ):
+                    raise ValueError("Incorrect audio " + key)
+                clips.append(
+                    dict(
+                        trial=r["trial"],
+                        hits=metrics["hits"],
+                        sigma=metrics["sigma"],
+                        passed=metrics["passed"],
+                        pcm=b64(x),
+                    )
+                )
+            first += seq[0]["audio"]["passed"]
+            passed += seq[-1]["audio"]["passed"]
+            if clips:
+                cases.append(dict(panel=panel, id=i, rig=asdict(rig), clips=clips))
+    return dict(
+        total=total,
+        first=first,
+        passed=passed,
+        cases=cases,
+        order=[c["id"] for c in order],
+    )
 
 
 def build(folder, out, lab=False, wav=None, film=None, trials=None):
@@ -194,6 +266,8 @@ def build(folder, out, lab=False, wav=None, film=None, trials=None):
         "@@FILM@@", base64.b64encode(film.read_bytes()).decode("ascii") if film else ""
     )
     if lab:
+        if (folder / "robust" / "summary.json").is_file():
+            data["retries"] = retry_examples(folder)
         labdata = base64.b64encode((folder / "MonoBow.html").read_bytes()).decode(
             "ascii"
         )

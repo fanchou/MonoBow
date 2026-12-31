@@ -1,0 +1,19 @@
+{
+ "recordings": 365,
+ "poses": 912500,
+ "unexpected_contacts": 0,
+ "contact_poses": 814577,
+ "max_soft_overlap_mm": 0.07584551176449011,
+ "min_gaps_mm": {
+  "hair/bridge": 27.874607359886728,
+  "tip/string": 81.19993953490827,
+  "grip/string": 70.10535617324211,
+  "stick/string": 14.440984600442889
+ },
+ "min_joint_margins_rad_or_m": [
+  0.4464990670179243,
+  0.701774785944965,
+  1.332273723879074,
+  0.007919051659490554
+ ]
+}

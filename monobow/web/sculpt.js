@@ -103,6 +103,7 @@ function sculpt() {
     return o;
   }
   function ring(p, x, y, z, r, f, c, dir = "y", n = 40) {
+    if (c === undefined || f <= 0 || f >= r) throw Error("invalid trim ring");
     let a = shape(
       p,
       cached("t" + [r, f, n].join(), () => new T.TorusGeometry(r, f, 7, n)),
@@ -216,7 +217,7 @@ function sculpt() {
     }
     return a;
   }
-  plinth(35, 0, 53, false);
+  plinth(35, 0, 53, false).name = "pedestal";
   const pivot = joint(root, 35, 57, 0),
     body = link(pivot, 0, -57, 0);
   cyl(body, 0, 88, 0, 29, 56, D);
@@ -314,8 +315,10 @@ function sculpt() {
   box(red, 0, 0, 0, 13, 2.1, 1.7, 0.73, 0xff3028, 4);
 
   // Carved violin. X runs from the button toward the peg box.
-  const violin = joint(body, 79, 215, 105);
-  violin.scale.set(1, 0.855, 1);
+  const violin = joint(body, 79, 215, 114);
+  // Keep the anisotropic modelling transform off moving links.
+  const shell = link(violin);
+  shell.scale.y = 0.855;
   const outline = new T.Shape();
   outline.moveTo(-80, 0);
   for (const i of [1, -1]) {
@@ -338,7 +341,7 @@ function sculpt() {
       }
   }
   function soundboard(z, k, d, r, c) {
-    let a = plate(violin, outline, z, d, r, c, 1);
+    let a = plate(shell, outline, z, d, r, c, 1);
     a.scale.set(k, k, 1);
     return a;
   }
@@ -352,7 +355,7 @@ function sculpt() {
   ]) {
     let path = outline.getPoints(12).map((a) => V(a.x * k, a.y * k, 12.12));
     shape(
-      violin,
+      shell,
       new T.TubeGeometry(new T.CatmullRomCurve3(path, true), 156, r, 6, true),
       c,
     );
@@ -364,27 +367,27 @@ function sculpt() {
     curve.bezierCurveTo(16, 20, 15, 17, 11, 16);
     curve.bezierCurveTo(16, 25, -15, 12, -24, 18);
     curve.lineTo(-24, 21);
-    let f = plate(violin, curve, 12.45, 0.38, 0.05, 0x210b05);
+    let f = plate(shell, curve, 12.45, 0.38, 0.05, 0x210b05);
     f.scale.y = i;
-    cyl(violin, -24, i * 19.6, 12.9, 2.52, 0.5, 0x1c0802, "z");
-    cyl(violin, 12, i * 17, 12.9, 2.34, 0.5, K, "z");
-    rod(violin, [-4, i * 17, 13], [-6, i * 23, 13], 0.92, 0x210b05, 0.08);
+    cyl(shell, -24, i * 19.6, 12.9, 2.52, 0.5, 0x1c0802, "z");
+    cyl(shell, 12, i * 17, 12.9, 2.34, 0.5, K, "z");
+    rod(shell, [-4, i * 17, 13], [-6, i * 23, 13], 0.92, 0x210b05, 0.08);
   }
   // Ebony chin rest, feet, tailpiece, and fine tuners.
   for (let x of [-75, -59]) {
-    rod(violin, [x, 23, -11], [x, 23, 21], 1.45, S);
-    cyl(violin, x, 23, 0, 2.5, 16, B, "z");
+    rod(shell, [x, 23, -11], [x, 23, 21], 1.45, S);
+    cyl(shell, x, 23, 0, 2.5, 16, B, "z");
   }
-  ball(violin, -59, 29, 21, 24, 0x261f1a, 13.7, 5.8, 2).rotation.z = 0.36;
-  cyl(violin, -82, 0, -2, 3.25, 6, K, "x");
+  ball(shell, -59, 29, 21, 24, 0x261f1a, 13.7, 5.8, 2).rotation.z = 0.36;
+  cyl(shell, -82, 0, -2, 3.25, 6, K, "x");
   let tail = new T.Shape();
   tail.moveTo(-79, 3.9);
   tail.lineTo(-39, 10.5);
   tail.lineTo(-39, -10.5);
   tail.lineTo(-79, -3.9);
   tail.closePath();
-  plate(violin, tail, 15, 3.2, 0.94, ebony, 2);
-  box(violin, -39, 0, 18.6, 2, 21.5, 1.43, 0.6, brass);
+  plate(shell, tail, 15, 3.2, 0.94, ebony, 2);
+  box(shell, -39, 0, 18.6, 2, 21.5, 1.43, 0.6, brass);
   // A pierced bridge and its feet.
   for (let i of [-1, 1]) {
     box(violin, -6, 12 * i, 13.6, 4, 8, 2.75, 0.6, 0xf6cc8a);
@@ -407,10 +410,10 @@ function sculpt() {
   // neck, ebony fingerboard and scroll
   box(violin, 119, 0, 6, 107, 18, 17, 7, 0x9a451e, 1);
   let fb = new T.Shape();
-  fb.moveTo(22, 12.9);
+  fb.moveTo(34, 12.9);
   fb.lineTo(149, 7.5);
   fb.lineTo(149, -7.5);
-  fb.lineTo(22, -12.9);
+  fb.lineTo(34, -12.9);
   fb.closePath();
   plate(violin, fb, 14.6, 6, 0.87, 0x271d19, 2);
   box(violin, 148, 0, 20, 3.3, 16.8, 4.2, 0.61, K);
@@ -436,7 +439,10 @@ function sculpt() {
       );
   }
   cyl(violin, 190, 0, 11, 9.9, 15, 0xab4216, "y", 10.3, 40, 1);
+  let active;
   for (let i = 0; i < 4; i++) {
+    const string = link(violin);
+    string.name = "string" + i;
     let off = i - 1.5,
       x = 153 + i * 8.35,
       j = i % 2 ? -1 : 1;
@@ -449,13 +455,14 @@ function sculpt() {
     cyl(violin, -38.6, off * 5.7, 21.32, 1.12, 1, brass, "z");
     let nodes = [
       [-39, off * 5.7, 21.9],
-      [-6, off * 6.53, 25.57 - 0.55 * off * off],
-      [148, off * 3.81, 22.55],
+      [-6, off * 6.53, 25.58 - 0.38 * off * off],
+      [148, off * 3.81, 22.45],
       [x, off * 3, 21],
     ];
+    if (i === 1) active = nodes.slice(1, 3).map((n) => V(...n));
     for (let k = 0; k < 3; k++)
       rod(
-        violin,
+        string,
         nodes[k],
         nodes[k + 1],
         0.24 + i * 0.027,
@@ -464,18 +471,35 @@ function sculpt() {
         8,
       );
   }
-  // The local origin is the hair/string contact. Slide the entire bow through it.
-  const contact = joint(violin, 6, -3.1, 25.84),
+  // A tangent frame on the A string. The arch gives clearance to both neighbours.
+  const contact = joint(violin, 0, 0, 0),
     bow = joint(contact, 0, -102, 0);
-  contact.scale.y = 1.178;
+  const along = active[1].clone().sub(active[0]).normalize();
+  const normal = along
+    .clone()
+    .cross(V(0, 1, 0.061))
+    .normalize();
+  const across = normal.clone().cross(along).normalize();
+  const bowBasis = new T.Matrix4().makeBasis(along, across, normal);
+  const stringRadius = 0.267,
+    hairRadius = 0.53;
+
+  contact.quaternion.setFromRotationMatrix(bowBasis);
+  function placeBow(lift, distance = 0.055) {
+    contact.position
+      .copy(active[0])
+      .lerp(active[1], distance / 0.33)
+      .addScaledVector(normal, stringRadius + hairRadius + lift);
+  }
+  placeBow(0);
   wire(
     bow,
     [
       [0, -34, 9],
       [0, 0, 8.5],
-      [0, 74, 5.9],
-      [0, 213, 5],
-      [0, 280, 6],
+      [-2.65, 74, 5.9],
+      [-3.5, 213, 5],
+      [-1.15, 280, 6],
       [0, 303, 7.9],
     ],
     1.88,
@@ -483,9 +507,11 @@ function sculpt() {
     48,
   );
   box(bow, 0, 299, 4, 4.42, 5.36, 10.8, 0.96, 0x672910);
+  const hairs = link(bow);
+  hairs.name = "hair";
   box(bow, 0, 296, 3, 4.1, 1, 8, 0.4, Iv);
   for (let i of [-1, 0, 1])
-    rod(bow, [i * 0.95, 2, 0], [i * 0.95, 296, 0], 0.53, 0xf8deb2);
+    rod(hairs, [i * 0.95, 13, 0], [i * 0.95, 296, 0], hairRadius, 0xf8deb2);
   box(bow, 0, 1, 4.3, 5.6, 27, 10.9, 1.2, K);
   for (let [y, r, l, c] of [
     [-31, 2.51, 12, S],
@@ -496,39 +522,43 @@ function sculpt() {
     [32, 2.35, 10, brass],
   ])
     cyl(bow, 0, y, 8.6, r, l, c);
-  let fist = link(bow, -15, 1, 7);
-  fist.rotation.y = 0.52;
-  box(fist, -2, 0, 0, 32, 35, 24, 9, K);
-  box(fist, -6, 0, 8, 25, 31, 13, 5, W);
-  box(fist, -3, 0, 14.6, 2.4, 16, 0.52, 0.21, G);
+  // Grip wraps around the frog. Leave the ribbon channel open.
+  const fist = link(bow, -16, 0, 6);
+  box(fist, -3, 0, 0, 26, 35, 23, 8, K);
+  box(fist, -5, 0, 8, 24, 31, 13, 5, W);
+  box(fist, -4, 0, 14.6, 2.4, 16, 0.6, 0.21, G);
   for (let i = 0; i < 4; i++) {
-    let y = (i - 1.5) * 8.28;
-    ball(fist, 7, y, 10, 4.61, B);
-    box(fist, 13.8, y, 9.6, 14, 6.95, 7.6, 3.38, W);
-    ball(fist, 20, y, 8.31, 3.84, K);
-    box(fist, 20.25, y, 3, 7, 6.93, 10, 3, W);
+    const y = (i - 1.5) * 8.4;
+    ball(fist, 6, y, 10.4, 4.05, B);
+    box(fist, 13.7, y, 11.1, 16.2, 7.1, 7.7, 3.4, W);
+    ball(fist, 21.5, y, 10.8, 3.92, K);
+    box(fist, 22.7, y, 3.7, 7, 6.93, 13, 3, W);
   }
-  box(fist, 7, 7, -4, 18, 9, 9, 3.84, W).rotation.z = 0.41;
-  const palm = link(violin, 114, -29, 0);
-  box(palm, 0, 0, 0, 44, 37, 29, 10.5, B);
+  box(fist, 8, 3, -10.6, 18, 9, 8, 3.73, W).rotation.z = 0.41;
+  // Cradle the wooden neck with the thumb. On an open string no finger
+  // may press the speaking length. Each fingertip rotates about a fixed hinge.
+  const palm = link(violin, 114, -31, 3);
+  box(palm, 0, 0, 0, 48, 37, 29, 10.5, B);
   box(palm, 0, -1, -11, 42, 33, 19, 8, W);
-  ball(palm, -10, 8, -9, 12, B);
-  rod(palm, [-11, 0, -14], [-16, 24, -9], 5.94, W);
-  ball(palm, -16, 24, -9, 6, K);
+  box(palm, 0, 18.48, 3, 37, 7, 8, 3.4, K);
+  ball(palm, -10, 7, -10, 10, B);
+  rod(palm, [-11, 0, -14], [-16, 31, -10.93], 5.4, W);
+  ball(palm, -16, 31, -10.93, 5.3, K);
   const digits = [];
   for (let i = 0; i < 4; i++) {
-    let a = joint(palm, (i - 1.5) * 10.6, 12, 12);
+    const x = (i - 1.5) * 11.85;
+    ball(palm, x, 10, 13, 5.32, B);
+    rod(palm, [x, 10, 13], [x, 14.5, 25.7], 4.5, W);
+    const a = joint(palm, x, 14.5, 25.7);
+    a.name = "finger" + i;
     digits.push(a);
-    ball(a, 0, -1, 0, 5.36, K);
-    box(a, 0, 6, 4.66, 9.2, 18, 9.5, 4.37, W).rotation.x = 0.47;
-    ball(a, 0, 14, 8.17, 5.1, B);
-    box(a, 0, 20, 8, 9.3, 13.3, 9.46, 4.25, W);
-    ball(a, 0, 26, 7.4, 4.95, B);
-    bolt(a, 0, 26, 12, 1.56);
-    box(a, 0, 25, 3.24, 8.28, 7.8, 9, 3.71, W);
-    ball(a, 0, 24, -0.5, 4.16, K);
+    ball(a, 0, 0, 0, 5, B);
+    box(a, 0, 9, 1, 9.3, 17, 9.45, 4.26, W);
+    ball(a, 0, 18, 1, 4.95, B);
+    bolt(a, 0, 18, 5.6, 1.45);
+    box(a, 0, 18, -1, 8.3, 7.8, 6, 2.94, W);
+    ball(a, 0, 18, -1.25, 4, K);
   }
-
   // The two forearms track the instrument and frog. End bearings remain fixed size.
   function limb(p, l, r, reverse = false) {
     const a = joint(p, 0, 0, 0);
@@ -553,27 +583,51 @@ function sculpt() {
       1.71,
       K,
     );
-    return (u, v) => {
-      between(a, u, v);
-      a.scale.y = axis(u, v).length() / l;
-    };
+    return Object.assign(
+      (u, v) => {
+        between(a, u, v);
+        if (Math.abs(axis(u, v).length() - l) > 1e-5)
+          throw Error("link length changed");
+      },
+      { link: a },
+    );
   }
   function arm(sign) {
     let a = link(body, sign * 83, 161, 0);
     cyl(a, 0, 0, 0, 29, 38, W, "x");
     cyl(a, sign * 8, 0, 0, 29.4, 3.3, G, "x");
     servo(a, 20 * sign, 0, 0, 28, sign > 0 ? "x" : "-x", true);
-    const upper = limb(body, 107, 18.8),
-      lower = limb(body, 110, 17.1, true),
+    const L = sign < 0 ? 129 : 118,
+      R = sign < 0 ? 145 : 116;
+    const upper = limb(body, L, 18.8),
+      lower = limb(body, R, 17.1, true),
       el = joint(body, 0, 0, 0),
       wr = joint(body, 0, 0, 0);
+    const id = sign === -1 ? "bow" : "neck";
+    a.name = id + "Shoulder";
+    upper.link.name = id + "Upper";
+    lower.link.name = id + "Fore";
+    el.name = id + "Elbow";
+    wr.name = id + "Wrist";
     ball(el, 0, 0, 0, 22, D);
     servo(el, sign * 9, 0, 12, 19.8, "z", true);
     ball(wr, 0, 0, 0, 17, D);
     cyl(wr, 0, 0, 0, 14, 21, S, "x");
     ball(wr, 0, 0, 7, 11, B);
-    return (end, mid) => {
-      let start = [sign * 83, 160, 8];
+    return (end, pole) => {
+      const start = [sign * 83, 160, 8];
+      const dir = axis(start, end),
+        d = dir.length();
+      if (d >= L + R || d <= Math.abs(L - R))
+        throw Error("wrist unreachable: " + d);
+      dir.normalize();
+      const along = (L * L - R * R + d * d) / (2 * d);
+      const ortho = axis(start, pole);
+      ortho.addScaledVector(dir, -ortho.dot(dir)).normalize();
+      const mid = V(...start)
+        .addScaledVector(dir, along)
+        .addScaledVector(ortho, Math.sqrt(L * L - along * along))
+        .toArray();
       el.position.set(...mid);
       el.rotation.y = 0.78 * sign;
       el.rotation.z = sign * 0.35;
@@ -587,8 +641,8 @@ function sculpt() {
   function follow(s) {
     let u = body.worldToLocal(fist.localToWorld(V(-19, 0, -4))).toArray(),
       v = body.worldToLocal(palm.localToWorld(V(0, -9, -4))).toArray();
-    right(u, [-53 + (u[0] - 20) * 0.23, 67 + (u[1] - 100) * 0.27, 62 + s * 21]);
-    left(v, [164 + (v[0] - 190) * 0.32, 97 + (v[1] - 170) * 0.37, 68]);
+    right(u, [-104, 49, 72 + 5 * s]);
+    left(v, [175, 80, 66]);
   }
   // Independent industrial arm with reinforced power cable and rotary wrist.
   let base = plinth(-384, 102, 38, true);
@@ -654,10 +708,10 @@ function sculpt() {
   cyl(handle, 0, 0, 0, 4.24, 82, brown, "y", 4.95);
   for (let y of [-39, -34, -8, 8, 34, 39]) {
     cyl(handle, 0, y, 0, 6, 3, K);
-    ring(handle, 0, y + 1, 5.48, 1, brass);
+    ring(handle, 0, y + 1, 0, 5.48, 1, brass);
   }
   for (let i = 0; i < 18; i++)
-    ring(handle, 0, (i - 8) * 3.25, 4.46, 0.46, 0x391806).rotation.z = 0.23;
+    ring(handle, 0, (i - 8) * 3.25, 0, 4.46, 0.46, 0x391806).rotation.z = 0.23;
   wire(
     handle,
     [
@@ -674,9 +728,9 @@ function sculpt() {
   let ferrule = link(handle, 0, 40, 0);
   ball(ferrule, 0, 0, 0, 4.54, brown);
   const tuft = joint(root, 0, 0, 0);
-  cyl(tuft, 0, 0, 0, 1.1, 6, 0x341c11, "y", 0.56);
+  ball(tuft, 0, 0, 0, 1.15, 0x341c11);
   for (let j = -1; j <= 1; j++)
-    rod(tuft, [0, -2, 0], [j * 1.52, -7, j], 0.48, 0x341910, 0.16);
+    rod(tuft, [0, 0, 0], [j * 0.8, 5, j * 0.6], 0.38, 0x341910, 0.17);
   // Boom microphone with paired links, tension spring, shock mount & XLR loop.
   const boom = link(root, 285, 290, 41);
   boom.rotation.z = 0.452;
@@ -745,11 +799,29 @@ function sculpt() {
     K,
     33,
   );
+  for (const [name, object] of Object.entries({
+    root,
+    body,
+    head,
+    violin,
+    bow,
+    fist,
+    palm,
+    base,
+    shoulder,
+    lever,
+    elbow,
+    handle,
+    tuft,
+    boom,
+  }))
+    object.name = name;
   return {
     scene,
     root,
     pivot,
-    impactPoint: link(body, -119.5, 165, 6),
+    placeBow,
+    impactPoint: link(body, -120.92201, 165, 6),
     head,
     led,
     red,

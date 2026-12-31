@@ -1,0 +1,71 @@
+{
+ "frames": 1323,
+ "samples": 1659,
+ "checks": 924063,
+ "groups": 35,
+ "assemblyPairs": 38,
+ "result": {},
+ "ranges": {
+  "bowUpper": {
+   "min": 1,
+   "max": 1,
+   "low": 0,
+   "high": 0
+  },
+  "bowFore": {
+   "min": 1,
+   "max": 1,
+   "low": 0,
+   "high": 0
+  },
+  "neckUpper": {
+   "min": 1,
+   "max": 1,
+   "low": 0,
+   "high": 0
+  },
+  "neckFore": {
+   "min": 1,
+   "max": 1,
+   "low": 0,
+   "high": 0
+  },
+  "lashLength": {
+   "min": 215.99997797455538,
+   "max": 216.000022225846,
+   "low": 441.375,
+   "high": 442
+  },
+  "hairGap0": {
+   "min": 0.2503063814748916,
+   "max": 9.283460267333423,
+   "low": 522,
+   "high": 168
+  },
+  "hairGap1": {
+   "min": -1.1391665388771344e-11,
+   "max": 9.000000000000258,
+   "low": 655,
+   "high": 168
+  },
+  "hairGap2": {
+   "min": 0.33217542190587174,
+   "max": 9.341450405618604,
+   "low": 522,
+   "high": 168
+  },
+  "hairGap3": {
+   "min": 1.2475964336098557,
+   "max": 10.30845351486612,
+   "low": 522,
+   "high": 168
+  }
+ },
+ "tangent": 828,
+ "touches": [
+  165,
+  447,
+  837
+ ],
+ "errors": []
+}
