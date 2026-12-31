@@ -16,7 +16,7 @@ build-backend = "setuptools.build_meta"
 packages = ["monobow"]
 
 [tool.setuptools.package-data]
-monobow = ["arm.xml", "web/*.js", "web/*.html", "web/*.css", "web/vendor/*"]
+monobow = ["arm.xml", "etude.json", "web/*.js", "web/*.html", "web/*.css", "web/vendor/*"]
 
 [tool.setuptools.dynamic]
 dependencies = {file = ["requirements.txt"]}

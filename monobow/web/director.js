@@ -160,7 +160,7 @@ void main(){
 }`;
 function setupStudio(canvas, lab = false) {
   const T = THREE,
-    m = sculpt(),
+    m = sculpt(typeof edit !== "undefined" && edit.melody),
     scene = m.scene;
   compileStudio(scene);
   let floor = new T.PlaneGeometry(18000, 18000);
@@ -292,7 +292,12 @@ function setupStudio(canvas, lab = false) {
             .multiplyScalar(Math.cos(angle))
             .addScaledVector(frames.binormals[i], Math.sin(angle));
         warp.attributes.normal.setXYZ(k, ...n);
-        warp.attributes.tint.setXYZ(k, lab ? 0.48 : 0.255, lab ? 0.242 : 0.114, lab ? 0.108 : 0.063);
+        warp.attributes.tint.setXYZ(
+          k,
+          lab ? 0.48 : 0.255,
+          lab ? 0.242 : 0.114,
+          lab ? 0.108 : 0.063,
+        );
         warp.attributes.position.setXYZ(k, ...n.multiplyScalar(r).add(p));
       }
     }
@@ -328,7 +333,8 @@ const clamp = (x) => Math.max(0, Math.min(1, x)),
   lerp = (a, b, u) => a + (b - a) * u;
 // A 60 ms listening window becomes available 30 ms after its centre.
 function completedWindow(ear, time) {
-  let lo = 0, hi = ear.length;
+  let lo = 0,
+    hi = ear.length;
   while (lo < hi) {
     const mid = (lo + hi) >> 1;
     if (ear[mid][0] + 0.03 <= time + 1e-6) lo = mid + 1;
@@ -349,7 +355,10 @@ function cue(t) {
     time = phase * dt;
   const frame = completedWindow(r.ear, time);
   const hz = r.ear[frame]?.[1];
-  const cents = hz > 0 ? Math.round(1200 * Math.log2(hz / edit.target)) : null;
+  const cents =
+    hz > 0
+      ? Math.round(1200 * Math.log2(hz / (r.target ?? edit.target)))
+      : null;
   // A seek to an exact note boundary must survive the absolute time offset.
   const m = Math.min(r.marks - 1, Math.floor(clamp(f) * r.marks + 1e-7));
   return { r, i, d, m, f, stroke, phase, dt, time, cents };
@@ -438,7 +447,17 @@ function direct(m, lash, camera, t, cam, pan) {
     walk =
       (lerp(r.pos[Math.floor(a)], r.pos[Math.floor(a) + 1], a % 1) - r.pos[0]) /
       (r.pos[Math.min(r.pos.length - 1, Math.round(100 * dt))] - r.pos[0]);
-  const q = lerp(stroke % 2 === 0 ? walk : 1 - walk, 0, reset);
+  // Map the measured carriage range to the stage robot's reachable bow.
+  const q = edit.melody
+    ? lerp(
+        clamp(
+          (lerp(r.pos[Math.floor(a)], r.pos[Math.floor(a) + 1], a % 1) + 0.59) /
+            0.52,
+        ),
+        r.returnTo,
+        reset,
+      )
+    : lerp(stroke % 2 === 0 ? walk : 1 - walk, 0, reset);
   m.violin.rotation.order = "ZYX";
   m.violin.rotation.set(
     -0.407 + 0.043 * sway(3),
@@ -456,6 +475,11 @@ function direct(m, lash, camera, t, cam, pan) {
     Math.max(gap, 6 * raise * (1 - reset) + 3 * recoil),
     sample(r.bridge),
   );
+  if (edit.melody) {
+    const press =
+      ease(0, 0.106, t - r.start) * (1 - ease(r.stop - 0.106, r.stop, t));
+    m.fingerStop(r.finger, r.bow.stop, press);
+  }
   m.digits.forEach((finger, j) => {
     const lift = 0.5 + 0.5 * sway(12.1, j * 2.09);
     finger.rotation.x = 0.11 + 0.31 * lift;
@@ -563,7 +587,9 @@ function direct(m, lash, camera, t, cam, pan) {
     [0, 250, 0, 2100 - 23 * Math.sin(t * 0.72), 0.006, 0.175],
     [44, 224, 15, 1277, 0.815, 0.287],
     [158, 201, 114, 575, -0.444, 0.552],
-    [200, 213, 119, 459, 0.039, 0.51],
+    edit.melody
+      ? [196, 213, 133, 317, -0.48, 0.98]
+      : [200, 213, 119, 459, 0.039, 0.51],
     [146, 237, 76, 1070, 0.155, 0.18],
   ];
   let [x, y, z, dist, az, elev] = views[shot];

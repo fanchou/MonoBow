@@ -32,24 +32,7 @@
           <canvas id="sheet" width="1760" height="210" role="slider" tabindex="0"
             aria-label="A 弦练习谱，左右键切换进度标记" aria-valuemin="0" aria-valuenow="0"
             title="点击音符或拖动定位，左右键切换进度标记，空格播放或暂停"></canvas>
-          <div id="space">
-            <canvas id="scene" aria-label="07 号机器人运弓、收弓和听音反馈"></canvas>
-            <div class="overlay">
-              <div>
-                <div class="overline" id="sceneTag"></div>
-                <h1 id="action"></h1>
-              </div>
-              <div id="views" class="tabs">
-                <button class="on">全景</button><button>侧面</button><button>琴桥</button><button>指尖</button><button>分镜</button>
-              </div>
-            </div>
-            <div id="sceneState"><i></i><b id="phase"></b></div>
-            <div id="resultLine" class="tele" hidden></div>
-            <div class="tele" id="measure">
-              <span>接触力 <b id="load"></b> N</span><span>弓速 <b id="speed"></b> mm/s</span
-              ><span>距琴桥 <b id="dist"></b> mm</span>
-            </div>
-          </div>
+@@scene.html@@
           <div id="transport">
             <button id="prev" title="前一次" aria-label="前一次">
               <svg viewBox="0 0 24 24"><path d="M5 5h2v14H5zM19 5v14L8 12z" /></svg>
@@ -177,6 +160,7 @@
       @@sculpt.js@@
       @@director.js@@
       @@score.js@@
+      @@spectrum.js@@
     </script>
     <script id="payload" type="application/json">
       @@DATA@@

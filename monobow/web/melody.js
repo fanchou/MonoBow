@@ -1,0 +1,678 @@
+"use strict";
+const $ = (id) => document.getElementById(id),
+  txt = (id, v) => ($(id).textContent = v),
+  dataBytes = (raw) => Uint8Array.from(atob(raw), (c) => c.charCodeAt(0)),
+  fmt = (v, n = 1) => (v == null ? "—" : v.toFixed(n)),
+  signed = (v, n = 0) => (v == null ? "—" : (v > 0 ? "+" : "") + fmt(v, n));
+const { notes, score, rows, fps, sr } = DATA;
+const fingers = { A4: -1, B4: 3, C5: 2, D5: 1, E5: 0 };
+const takes = rows.map((row, k) => {
+  const n = notes[row.index],
+    start = row.start / fps;
+  return {
+    ...row,
+    k,
+    n,
+    start,
+    stop: start + n.duration,
+    end: start + row.frames / fps,
+    event: Object.fromEntries(
+      Object.entries(row.event).map(([key, v]) => [key, v + row.start]),
+    ),
+    finger: fingers[n.name],
+    trial: row.index + 1,
+    rig: row.run,
+    strokes: 1,
+    marks: 1,
+    target: n.hz,
+    pos: row.motion.map((q) => q[4]),
+    gap: row.motion.map(
+      (q) => (Math.max(0, q[0] - DATA.rig.height) * 154) / 0.33,
+    ),
+    bridge: row.motion.map((q) => q[3]),
+  };
+});
+for (const r of takes)
+  r.returnTo = clamp(((takes[r.k + 1] || r).pos[0] + 0.59) / 0.52);
+const edit = { fps, melody: true, takes },
+  sheet = $("sheet"),
+  surface = $("scene"),
+  finalRun = DATA.passed ? takes.at(-1).run : -1,
+  firstFinal = takes.find((r) => r.run === finalRun),
+  duration = DATA.frames / fps,
+  pan = { az: 0, el: 0, zoom: 1, lab: true };
+let stage,
+  camera = 1;
+try {
+  stage = setupStudio(surface, true);
+} catch (e) {
+  console.warn(e);
+  surface.hidden = true;
+  $("views").textContent = "WebGL 不可用 · 听音模式";
+}
+let position = 0,
+  running = false,
+  recital = false,
+  rate = 1,
+  origin = 0,
+  ctx,
+  source,
+  gain,
+  raf,
+  muted = false,
+  buffer,
+  current,
+  viewKey = "";
+const endTime = () => (recital ? takes.at(-1).stop : duration);
+let preview = null;
+const clock = () =>
+  running ? Math.min(endTime(), origin + ctx.currentTime * rate) : position;
+const startTime = () => (recital ? firstFinal.start : 0);
+const icon = (d) =>
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
+function icons() {
+  $("play").innerHTML = icon(
+    running ? "M6 4h4v16H6zM14 4h4v16h-4z" : "M6 3l15 9-15 9z",
+  );
+  $("play").ariaLabel = running ? "暂停" : "播放";
+  $("sound").innerHTML = icon(
+    "M2 9h4l6-5v16l-6-5H2z" +
+      (muted
+        ? "M15 8l7 7-1 1-7-7zM21 8l1 1-7 7-1-1z"
+        : "M14 8a5 5 0 010 8v-2a3 3 0 000-4zM17 5a8 8 0 010 14v-2a6 6 0 000-10z"),
+  );
+  $("sound").ariaLabel = muted ? "取消静音" : "静音";
+}
+function seek(t, resume = false, solo = null) {
+  preview = solo;
+  if (source) {
+    source.stop();
+    source.disconnect();
+    source = null;
+  }
+  cancelAnimationFrame(raf);
+  position = Math.max(startTime(), Math.min(t, endTime()));
+  running = resume && position < endTime();
+  if (running) {
+    if (!ctx) {
+      ctx = new AudioContext();
+      gain = ctx.createGain();
+      gain.connect(ctx.destination);
+      const samples = new Int16Array(dataBytes(DATA.pcm).buffer);
+      buffer = ctx.createBuffer(1, samples.length, sr);
+      const channel = buffer.getChannelData(0);
+      for (let j = 0; j < samples.length; j++) channel[j] = samples[j] / 32768;
+    }
+    ctx.resume();
+    gain.gain.value = muted ? 0 : 0.67;
+    source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.playbackRate.value = rate;
+    source.connect(gain);
+    const now = ctx.currentTime;
+    origin = position - now * rate;
+    source.start(now, position, (preview?.end ?? endTime()) - position);
+  }
+  icons();
+  tick();
+}
+function tick() {
+  if (running) position = clock();
+  // Hold the last sample on a comparison. Never start the next note
+  // or display its statistics when auditioning just one attempt.
+  if (running && preview && position >= preview.end)
+    return seek(preview.end - 0.5 / sr);
+  if (running && position >= endTime()) return seek(endTime());
+  draw();
+  if (running) raf = requestAnimationFrame(tick);
+}
+function toggle() {
+  seek(position >= endTime() ? startTime() : clock(), !running);
+}
+function go(r, play = running, solo = false) {
+  if (!r) return;
+  if (recital && r.run !== finalRun) recital = false;
+  seek(r.start, play, solo ? r : null);
+}
+function mode(whole) {
+  if (whole && !firstFinal) return;
+  recital = whole;
+  seek(startTime(), true);
+}
+function tag(r) {
+  return r.run ? "连奏 " + r.run : "单练 " + r.attempt;
+}
+function seen(r) {
+  return position + 0.51 / sr >= r.stop;
+}
+function beat(n) {
+  return (n.bar - 1) * 4 + n.beat;
+}
+function state(r) {
+  return !seen(r) ? "" : r.audio.passed ? "pass" : "fail";
+}
+const matrix = $("takes"),
+  buttons = [],
+  byNote = notes.map(() => []);
+function cell(label, cn, parent = matrix, kind = "div") {
+  const el = document.createElement(kind);
+  el.className = cn;
+  el.textContent = label;
+  parent.append(el);
+  return el;
+}
+function records() {
+  matrix.style.gridTemplateColumns =
+    "60px repeat(" + notes.length + ",minmax(44px,1fr))";
+  matrix.style.minWidth = 64 + notes.length * 50 + "px";
+  cell("音符", "group");
+  for (const n of notes) cell(n.name, "mark" + (!n.beat ? " bar" : ""));
+  for (let run = 0; run <= takes.at(-1).run; run++) {
+    cell(run ? "连奏 " + run : "逐音练", "group");
+    const slots = notes.map(() => cell("", "stack"));
+    for (const r of takes.filter((t) => t.run === run)) {
+      const slot = slots[r.index];
+      r.attempt = slot.children.length + 1;
+      byNote[r.index].push(r);
+      const b = cell("·", "", slot, "button");
+      b.title = tag(r) + " · 第 " + (r.index + 1) + " 音 " + r.n.name;
+      b.onclick = () => go(r);
+      buttons.push(b);
+    }
+  }
+}
+function recordState(r) {
+  for (const x of takes) {
+    const b = buttons[x.k];
+    b.className = state(x) + (r === x ? " active" : "");
+    b.textContent = seen(x)
+      ? x.audio.passed
+        ? "✓"
+        : "×"
+      : r === x
+        ? "▶"
+        : "·";
+    b.ariaLabel = b.title + " " + (seen(x) ? x.reason : "待听");
+  }
+  const rail = matrix.parentElement,
+    slot = buttons[r.k].parentElement;
+  const box = slot.getBoundingClientRect(),
+    bounds = rail.getBoundingClientRect();
+  if (box.left < bounds.left + 62 || box.right > bounds.right)
+    rail.scrollLeft += box.left - (bounds.left + bounds.width / 2);
+  const related = byNote[r.index];
+  txt(
+    "changeTitle",
+    "第 " + (r.index + 1) + " 音 · " + r.n.name + "　点击试听",
+  );
+  $("alternatives").replaceChildren();
+  for (const x of related) {
+    const b = cell(
+      "",
+      state(x) + (x === r ? " on" : ""),
+      $("alternatives"),
+      "button",
+    );
+    cell(tag(x) + "　" + (seen(x) ? x.reason : "待听"), "", b, "b");
+    cell(
+      seen(x)
+        ? fmt(x.audio.pitch, 2) +
+            " Hz　" +
+            signed(x.audio.cents, 1) +
+            " ¢　" +
+            x.audio.hits +
+            "/" +
+            x.audio.frames
+        : "— Hz　·　— ¢",
+      "",
+      b,
+      "small",
+    );
+    cell(
+      "按弦 " +
+        fmt(x.bow.stop * 1000) +
+        " mm　弓压 " +
+        fmt(x.bow.stroke.load, 3) +
+        " N",
+      "",
+      b,
+      "small",
+    );
+    cell(
+      "距桥 " + fmt(x.bow.stroke.distance * 1000) + " mm　" + x.rule,
+      "",
+      b,
+      "small",
+    );
+    b.onclick = () => go(x, true, true);
+  }
+  const a = r.audio,
+    done = seen(r),
+    s = r.bow.stroke;
+  txt("action", done ? r.reason : r.rule);
+  txt(
+    "note",
+    done
+      ? a.passed
+        ? "音准、稳定性和节拍均通过"
+        : "未通过 · " + r.reason
+      : "听音中，收弓后判定",
+  );
+  txt("verdict", done ? (a.passed ? "通过" : "未通过") : "听音中");
+  $("verdict").className = "badge" + (done && a.passed ? " good" : "");
+  txt("score", tag(r) + " · " + r.n.name + "　" + r.rule);
+  txt(
+    "message",
+    "按弦 " +
+      fmt(r.bow.stop * 1000) +
+      " mm　弓压 " +
+      fmt(s.load, 3) +
+      " N　距桥 " +
+      fmt(s.distance * 1000) +
+      " mm　" +
+      (done ? (a.passed ? "通过" : r.reason + "，挥鞭一次") : "等待本音结束"),
+  );
+  for (const [key, v] of Object.entries({
+    level: fmt(a.level) + " dBFS",
+    sigma: fmt(a.sigma, 2) + " dB",
+    err: fmt(a.p95) + " ¢",
+    attack: signed(a.attack_ms) + " ms",
+    release: signed(a.release_ms) + " ms",
+  }))
+    txt(key, done ? v : "—");
+  const count = takes.filter(
+    (x) => x.run === r.run && seen(x) && x.audio.passed,
+  ).length;
+  const hits = takes.filter(
+    (x) =>
+      x.run >= (recital ? finalRun : 0) &&
+      x.event.impact <= position * fps + 1e-6,
+  ).length;
+  txt(
+    "tally",
+    "本遍通过 " + count + " / " + notes.length + "　累计击打 " + hits,
+  );
+  txt(
+    "session",
+    position >= endTime()
+      ? DATA.passed
+        ? "完整通过 · " + notes.length + " 音"
+        : "练习预算用尽"
+      : tag(r) + "　·　第 " + (r.index + 1) + " / " + notes.length + " 音",
+  );
+  $("prev").disabled = r.start <= startTime();
+  $("next").disabled = r === takes.at(-1);
+  $("lesson").classList.toggle("on", !recital);
+  $("recital").classList.toggle("on", recital);
+  $("strike").disabled = !done || r.event.impact == null;
+  $("lastMiss").disabled = !mistake(-1);
+  $("nextMiss").disabled = !mistake(1);
+}
+function mistake(d) {
+  for (let k = current.k + d; k >= 0 && k < takes.length; k += d)
+    if (takes[k].event.impact != null && takes[k].start >= startTime())
+      return takes[k];
+}
+// Four natural scale steps above A4. Quarter and half notes occupy
+// their actual beat widths. Only completed hearings change colour.
+function layout() {
+  const w = (sheet.width * 128) / sheet.height;
+  const span = Math.min(score.bars.length, w < 920 ? 2 : 4);
+  const first = Math.min(
+    Math.floor((current.n.bar - 1) / span) * span,
+    score.bars.length - span,
+  );
+  const unit = (w - 113) / (4 * span);
+  return {
+    w,
+    first,
+    unit,
+    span,
+    heads: notes
+      .map((n, j) => ({ j, n, x: 92 + (beat(n) - 4 * first + 0.42) * unit }))
+      .filter((o) => o.n.bar > first && o.n.bar <= first + span),
+  };
+}
+function staff(r) {
+  if (sheet.hidden) return;
+  const dpr = Math.max(2, Math.min(3, devicePixelRatio));
+  const width = Math.round(sheet.clientWidth * dpr),
+    height = Math.round(sheet.clientHeight * dpr);
+  if (!height || !width) return;
+  if (sheet.width !== width || sheet.height !== height) {
+    sheet.width = width;
+    sheet.height = height;
+  }
+  const c = sheet.getContext("2d"),
+    z = height / 128,
+    { w, first, span, unit, heads } = layout();
+  c.setTransform(z, 0, 0, z, 0, 0);
+  c.fillStyle = "#0e141d";
+  c.fillRect(0, 0, w, 128);
+  c.translate(0, -6);
+  function line(x, y, a, b, color, weight = 1.2) {
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(a, b);
+    c.strokeStyle = color;
+    c.lineWidth = weight;
+    c.stroke();
+  }
+  for (let j = 0; j < 5; j++)
+    line(10, 45 + j * 10.4, w - 16, 45 + j * 10.4, "#53687d");
+  clef(c, 6, "#e0f0fa");
+  c.textAlign = "center";
+  for (let i = 0; i <= span; i++) {
+    const x = 92 + 4 * unit * i;
+    line(x, 45, x, 87, "#8aa0b4", i === span ? 3 : 1.3);
+    if (i < span) {
+      c.fillStyle = "#859cb1";
+      c.font = "14px Arial";
+      c.fillText(String(first + i + 1).padStart(2, "0"), x + 6, 28);
+    }
+  }
+  for (const { j, x, n } of heads) {
+    const y = 71 - 5.2 * (fingers[n.name] < 0 ? 0 : 4 - fingers[n.name]);
+    const last = byNote[j].findLast((t) => t.run === r.run && seen(t));
+    let color = last ? (last.audio.passed ? "#6de4cb" : "#ff977e") : "#9caebe";
+    if (j === r.index) {
+      if (!seen(r)) color = "#ffbf82";
+      c.fillStyle = color + "23";
+      c.fillRect(x - 13, 18, 26, 79);
+      line(
+        x - 11,
+        97,
+        x - 11 + 22 * clamp((position - r.start) / n.duration),
+        97,
+        color,
+        2.6,
+      );
+    }
+    const up = n.name === "A4";
+    const stem = x + (up ? 6 : -6);
+    line(stem, y, stem, y + (up ? -33 : 33), color, 2);
+    c.beginPath();
+    c.ellipse(x, y, 6.7, 4.2, -0.46, 0, Math.PI * 2);
+    c.strokeStyle = c.fillStyle = color;
+    c.lineWidth = 2;
+    if (n.beats === 2) c.stroke();
+    else c.fill();
+    c.font = "bold 15px Arial";
+    c.fillText(n.name, x, 117);
+  }
+  sheet.setAttribute("aria-valuenow", r.index + 1);
+  sheet.setAttribute(
+    "aria-valuetext",
+    r.n.name + "，第 " + r.n.bar + " 小节，第 " + (r.n.beat + 1) + " 拍",
+  );
+}
+function draw() {
+  const { r, time, cents } = cue(position),
+    at = position * fps;
+  const phase = acting(r.event, at).phase,
+    a = r.audio;
+  if (current !== r) {
+    current = r;
+    paintSpectrum(r, r.n.duration, r.target);
+    txt("half", fmt(r.n.duration / 2, 2));
+    txt("stop", r.n.duration + " s");
+    txt(
+      "target",
+      "目标 " +
+        r.n.name +
+        " / " +
+        fmt(r.target, 2) +
+        " Hz　·　" +
+        r.n.beats +
+        " 拍",
+    );
+    txt(
+      "finger",
+      r.finger < 0
+        ? "A 弦 · 空弦"
+        : "A 弦 · " + (4 - r.finger) + " 指　" + fmt(r.bow.stop * 1000) + " mm",
+    );
+    txt(
+      "sceneTag",
+      "第 " +
+        r.n.bar +
+        " 小节 · " +
+        r.n.name +
+        " · " +
+        (r.bow.direction === 1 ? "下弓" : "上弓"),
+    );
+    $("spectrum").setAttribute("aria-valuemax", r.n.duration);
+  }
+  const key = [
+    r.k,
+    seen(r),
+    recital,
+    at + 1e-6 >= r.event.impact,
+    position >= endTime(),
+  ].join("/");
+  if (key !== viewKey) {
+    viewKey = key;
+    recordState(r);
+  }
+  txt(
+    "phase",
+    {
+      playing: "运弓",
+      freeze: "收弓",
+      look: "回望",
+      wind: "扬鞭",
+      impact: "触肩",
+      recoil: "受击",
+      reset: "复位",
+      ready: "待命",
+      waiting: "等待",
+      passed: "通过",
+    }[phase],
+  );
+  $("sceneState").classList.toggle("fail", seen(r) && !a.passed);
+  const m = r.motion[Math.min(r.motion.length - 1, Math.floor(time * 100))];
+  txt("load", fmt(m[1], 3));
+  txt("speed", fmt(m[2] * 1000));
+  txt("dist", fmt(m[3] * 1000));
+  if (stage) {
+    const d = Math.min(
+      devicePixelRatio,
+      1.75,
+      1600 / Math.max(1, surface.clientWidth),
+    );
+    const w = Math.max(1, Math.round(surface.clientWidth * d)),
+      h = Math.max(1, Math.round(surface.clientHeight * d));
+    if (surface.width !== w || surface.height !== h) {
+      stage.R.setSize(w, h, false);
+      stage.camera.aspect = w / h;
+      stage.camera.fov =
+        (2 *
+          Math.atan(
+            Math.tan((16.77 * Math.PI) / 360) * Math.max(1.04, (1.87 * h) / w),
+          ) *
+          180) /
+        Math.PI;
+      stage.camera.updateProjectionMatrix();
+    }
+    stage.pose(position, camera, pan);
+    stage.draw();
+  }
+  staff(r);
+  const j = completedWindow(r.ear, time),
+    win = r.ear[j];
+  const frames = r.ear
+    .slice(0, j + 1)
+    .filter((f) => f[0] >= 0.3 && f[0] <= r.n.duration - 0.2);
+  txt("hit", frames.filter((v) => v[5]).length + " / " + frames.length);
+  txt(
+    "readout",
+    win
+      ? cents == null
+        ? "未检出基频"
+        : signed(cents) + " ¢　" + fmt(win[2]) + " dBFS"
+      : "等待起音",
+  );
+  txt("pitch", fmt(seen(r) ? a.pitch : win?.[1] || null, 2));
+  $("cursor").style.left = (100 * time) / r.n.duration + "%";
+  $("spectrum").setAttribute("aria-valuenow", time.toFixed(3));
+  $("seek").max = endTime() - startTime();
+  $("seek").value = position - startTime();
+  txt(
+    "clock",
+    fmt(position - startTime(), 2) +
+      " / " +
+      fmt(endTime() - startTime(), 2) +
+      " s",
+  );
+}
+$("play").onclick = toggle;
+$("prev").onclick = () => go(takes[current.k - 1]);
+$("next").onclick = () => go(takes[current.k + 1]);
+$("recital").onclick = () => mode(true);
+$("recital").disabled = !firstFinal;
+$("lesson").onclick = () => mode(false);
+$("lastMiss").onclick = () => go(mistake(-1));
+$("nextMiss").onclick = () => go(mistake(1));
+$("strike").onclick = () => seek(current.event.impact / fps);
+$("info").onclick = () => $("help").showModal();
+$("close").onclick = () => $("help").close();
+$("sound").onclick = () => {
+  muted = !muted;
+  if (gain) gain.gain.value = muted ? 0 : 0.67;
+  icons();
+};
+$("rate").onchange = () => {
+  const at = clock();
+  rate = +$("rate").value;
+  seek(at, running, preview);
+};
+let resume = false;
+$("seek").oninput = (e) => {
+  resume = resume || running;
+  seek(startTime() + Number(e.target.value));
+};
+$("seek").onchange = (e) => {
+  seek(startTime() + Number(e.target.value), resume);
+  resume = false;
+};
+bindScrub(
+  $("spectrum"),
+  () => ({
+    key: current,
+    start: current.start,
+    stop: current.stop,
+    position,
+    playing: running,
+  }),
+  (t, play) => seek(Math.min(current.stop - 1 / sr, t), play),
+);
+$("notation").onclick = () => {
+  sheet.hidden = !sheet.hidden;
+  $("notation").classList.toggle("on", !sheet.hidden);
+  $("notation").setAttribute("aria-pressed", !sheet.hidden);
+  draw();
+};
+const lab = document.querySelector(".lab");
+$("full").onclick = async () => {
+  if (document.fullscreenElement) return document.exitFullscreen();
+  try {
+    await lab.requestFullscreen();
+  } catch {
+    lab.classList.toggle("expanded");
+  }
+};
+function match(j) {
+  const group = byNote[j] || [];
+  return group.find((r) => r.run === current.run) || group[0];
+}
+sheet.setAttribute("aria-valuemax", notes.length);
+sheet.onpointerdown = (e) => {
+  if (e.button !== 0 || !e.isPrimary) return;
+  e.preventDefault();
+  sheet.focus({ preventScroll: true });
+  sheet.setPointerCapture(e.pointerId);
+  resume = running;
+  pick(e, false);
+};
+function pick(e, play) {
+  const b = sheet.getBoundingClientRect(),
+    { w, heads } = layout();
+  const x = ((e.clientX - b.left) * w) / b.width;
+  const nearest = heads.reduce((a, h) =>
+    Math.abs(x - h.x) < Math.abs(x - a.x) ? h : a,
+  );
+  const r = match(nearest.j);
+  if (r) go(r, play);
+}
+sheet.onpointermove = (e) => {
+  if (sheet.hasPointerCapture(e.pointerId)) pick(e, false);
+};
+sheet.onpointerup = sheet.onpointercancel = (e) => {
+  if (!sheet.hasPointerCapture(e.pointerId)) return;
+  if (resume) seek(position, true);
+  resume = false;
+};
+sheet.onkeydown = (e) => {
+  const i = {
+    Home: 0,
+    End: notes.length - 1,
+    ArrowRight: current.index + 1,
+    ArrowLeft: current.index - 1,
+  }[e.key];
+  if (i == null) return;
+  e.stopPropagation();
+  e.preventDefault();
+  go(match(i));
+};
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") lab.classList.remove("expanded");
+  if ($("help").open || ["SELECT", "INPUT"].includes(e.target.tagName)) return;
+  if (e.code === "Space") {
+    e.preventDefault();
+    toggle();
+  }
+  if (e.key === "ArrowLeft" && !$("prev").disabled) $("prev").click();
+  if (e.key === "ArrowRight") $("next").click();
+});
+function view(j) {
+  camera = [1, 2, 3, 4, 0][j];
+  Object.assign(pan, { az: 0, el: 0, zoom: 1 });
+  Array.from($("views").children).forEach((b, i) =>
+    b.classList.toggle("on", i === j),
+  );
+  draw();
+}
+Array.from($("views").children).forEach((b, j) => (b.onclick = () => view(j)));
+let drag;
+surface.onpointerdown = (e) => {
+  surface.setPointerCapture(e.pointerId);
+  drag = { ...pan, x: e.clientX, y: e.clientY };
+};
+surface.onpointermove = (e) => {
+  if (!drag) return;
+  pan.az = drag.az - (e.clientX - drag.x) * 0.005;
+  pan.el = Math.max(
+    -0.22,
+    Math.min(0.87, drag.el + (e.clientY - drag.y) * 0.005),
+  );
+  if (!running) draw();
+};
+surface.onpointerup = surface.onpointercancel = () => (drag = null);
+surface.ondblclick = () => view([1, 2, 3, 4, 0].indexOf(camera));
+surface.onwheel = (e) => {
+  e.preventDefault();
+  pan.zoom = Math.max(
+    0.5,
+    Math.min(2.1, pan.zoom * Math.exp(e.deltaY * 0.001)),
+  );
+  if (!running) draw();
+};
+txt("title", "《" + score.title + "》");
+txt("tempo", "A 弦　4/4　♩ = " + score.bpm + "　·　" + notes.length + " 音");
+records();
+seek(0);
+const resize = new ResizeObserver(() => {
+  if (!running) draw();
+});
+resize.observe($("space"));
+resize.observe(sheet);

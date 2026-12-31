@@ -1,6 +1,6 @@
 // Studio scale: one unit is about a millimetre on this tabletop model.
 // Rigid parts are merged once per articulated link by compileStudio().
-function sculpt() {
+function sculpt(melody = false) {
   const T = THREE,
     pi = Math.PI,
     h = pi / 2,
@@ -544,8 +544,39 @@ function sculpt() {
   ball(palm, -10, 7, -10, 10, B);
   rod(palm, [-11, 0, -14], [-16, 31, -10.93], 5.4, W);
   ball(palm, -16, 31, -10.93, 5.3, K);
-  const digits = [];
+  const digits = [],
+    plungers = [];
+  // Stage II uses four narrow linear plungers. Each tip has a small
+  // longitudinal slide, with a vertical actuator for pressing and releasing.
+  const homes = [96, 109, 122, 134];
+  function fingerStop(index, stop, press) {
+    const target = active[1].clone().lerp(active[0], stop / 0.33);
+    plungers.forEach(({ sled, tip }, j) => {
+      const u = j === index ? press : 0;
+      const x = homes[j] + u * (target.x - homes[j]);
+      const point = active[0].clone().lerp(active[1], (x + 6) / 154);
+      sled.position.set(x, point.y, 0);
+      tip.position.z = point.z + stringRadius + 1.4 + (1 - u) * 5.4;
+    });
+  }
   for (let i = 0; i < 4; i++) {
+    if (melody) {
+      const x = homes[i] - 114;
+      ball(palm, x, 10, 13, 4.8, B);
+      rod(palm, [x, 10, 13], [x, 14, 30], 3.6, W);
+      box(palm, x, 20, 30, 6.5, 18, 5.8, 2.4, W);
+      box(palm, x, 28.6, 30, 10, 4, 3, 1.3, K);
+      const sled = joint(violin, 0, 0, 0),
+        tip = joint(sled, 0, 0, 0);
+      sled.name = "finger" + i;
+      tip.name = "stop" + i;
+      box(sled, 0, 0, 34, 5.2, 5.2, 6, 1.6, B);
+      cyl(sled, 0, 0, 30.8, 2.2, 2, G, "z");
+      rod(tip, [0, 0, 0], [0, 0, 8.7], 0.91, S);
+      ball(tip, 0, 0, 0, 1.4, K);
+      plungers.push({ sled, tip });
+      continue;
+    }
     const x = (i - 1.5) * 11.85;
     ball(palm, x, 10, 13, 5.32, B);
     rod(palm, [x, 10, 13], [x, 14.5, 25.7], 4.5, W);
@@ -821,6 +852,7 @@ function sculpt() {
     root,
     pivot,
     placeBow,
+    fingerStop,
     impactPoint: link(body, -120.92201, 165, 6),
     head,
     led,

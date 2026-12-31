@@ -361,6 +361,93 @@ def dashboard_checks(p, full):
     )
 
 
+def melody_checks(p):
+    p.wait_for_function("!!stage && !!current")
+    assert p.evaluate("noteCount=>notes.length===noteCount && !!firstFinal", 14)
+    assert p.locator("#sheet").is_visible()
+    assert p.evaluate("""() => {
+      const point = () => stage.tip.getWorldPosition(new THREE.Vector3());
+      const shoulder = () => stage.shoulder.getWorldPosition(new THREE.Vector3());
+      for (const r of takes) {
+        const pose = t=>stage.pose(t,1,pan);
+        pose(r.start+.45);
+        const violin=stage.scene.getObjectByName("violin");
+        for (let j=0;j<4;j++) {
+          const node=stage.scene.getObjectByName("stop"+j);
+          if (!node.userData.link || !node.children.some(o=>o.isMesh)) return false;
+          const tip=violin.worldToLocal(node.getWorldPosition(new THREE.Vector3()));
+          const z=25.485+(22.45-25.485)*(tip.x+6)/154;
+          if (j===r.finger) {
+            if (Math.abs(tip.x-148+r.bow.stop*154/.33)>1e-6 ||
+                Math.abs(tip.z-z-1.667)>1e-6) return false;
+          } else if (tip.z-z<6) return false;
+        }
+        if (r.audio.passed) {
+          if (r.event.impact!=null) return false;
+          continue;
+        }
+        const frame=r.event.impact;
+        pose((frame-1)/fps);
+        if (point().distanceTo(shoulder())<.1) return false;
+        pose(frame/fps);
+        if (point().distanceTo(shoulder())>1e-4) return false;
+      }
+      return true;
+    }""")
+    print("all stops and failed-note shoulder frames OK", flush=True)
+    p.click("#nextMiss")
+    assert p.evaluate("!current.audio.passed && position===current.start")
+    p.evaluate("seek(current.event.impact/fps)")
+    assert p.inner_text("#phase") == "触肩"
+    assert "击打 1" in p.inner_text("#tally")
+    assert "未通过" in p.inner_text("#verdict")
+    p.click("#prev")
+    p.keyboard.press("ArrowRight")
+    assert p.evaluate("current.index===1")
+    p.click("#notation")
+    assert p.locator("#sheet").is_hidden()
+    p.click("#notation")
+    p.click("#views button:nth-child(4)")
+    assert p.evaluate("camera===4")
+    p.locator("#sheet").scroll_into_view_if_needed()
+    x, y = p.evaluate("""() => {
+      const b=sheet.getBoundingClientRect(), l=layout();
+      return [b.x+b.width*l.heads[3].x/l.w,b.y+b.height/2];
+    }""")
+    p.mouse.click(x, y)
+    assert p.evaluate("!running && current.index===3")
+    p.keyboard.press("ArrowRight")
+    assert p.evaluate("current.index===4 && current.n.name==='E5'")
+    p.click("#alternatives button:first-child")
+    p.wait_for_function("!running && seen(current)")
+    assert p.evaluate("current.index===4 && !current.audio.passed && !source")
+    p.click("#recital")
+    assert p.evaluate("""recital && running && source && ctx.state==='running' &&
+        endTime()-startTime()===16 && current.run===finalRun""")
+    p.evaluate("seek(startTime()+7.4)")
+    assert p.evaluate("current.index===6 && current.n.beats===2")
+    p.keyboard.press("ArrowRight")
+    assert p.evaluate("current.n.name==='C5' && current.index===7")
+    p.evaluate("seek(endTime()-.1,true)")
+    p.wait_for_function("!running && position===endTime()")
+    assert "14 / 14" in p.inner_text("#tally")
+    assert "击打 0" in p.inner_text("#tally")
+    p.click("#lesson")
+    p.evaluate("seek(duration)")
+    assert "击打 7" in p.inner_text("#tally")
+    assert p.evaluate("!recital && !running")
+    for width in (1440, 1024, 768, 390, 360):
+        p.set_viewport_size({"width": width, "height": 820})
+        assert p.evaluate("""document.body.scrollWidth<=innerWidth &&
+            ['tools','transport','sheet'].every(id=>$(id).scrollWidth<=$(id).clientWidth+1)"""), (
+            width
+        )
+    print(
+        "melody notes, replay, whole performance, counters and responsive layout OK",
+        flush=True,
+    )
+
+
 def main(html, exe, live=False, studio=False):
     with sync_playwright() as pw, tempfile.TemporaryDirectory() as td:
         b = pw.chromium.launch(
@@ -423,7 +510,9 @@ def main(html, exe, live=False, studio=False):
                 child.wait(timeout=10)
         else:
             p.goto(html.resolve().as_uri())
-            if p.locator("#presentation").count():
+            if p.locator("#recital").count():
+                melody_checks(p)
+            elif p.locator("#presentation").count():
                 studio_checks(p)
             else:
                 dashboard_checks(p, studio)

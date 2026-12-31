@@ -16,3 +16,6 @@ node_modules/
 
 # Small README preview. Full renders stay outside Git.
 !docs/media/preview.mp4
+
+# Second-stage learning movie.
+!docs/media/melody.mp4

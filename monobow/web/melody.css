@@ -1,0 +1,238 @@
+.song {
+  margin: 0 3px 16px;
+  gap: 18px;
+}
+.song h2 {
+  font-size: 21px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.song span,
+#finger,
+#changeTitle {
+  font-size: 13px;
+  color: var(--soft);
+}
+#session {
+  margin-left: auto;
+  color: var(--mint);
+}
+#sheet {
+  cursor: pointer;
+}
+.front {
+  --staff-height: clamp(90px, 7vw, 112px);
+}
+#sceneTag {
+  letter-spacing: 1px;
+}
+.ear #note {
+  min-height: 20px;
+  line-height: 1.6;
+}
+#tools select {
+  width: auto;
+}
+#tools button:disabled {
+  opacity: 0.45;
+}
+#tools #strike {
+  color: var(--hot);
+}
+#readout {
+  pointer-events: none;
+}
+#verdict {
+  white-space: nowrap;
+}
+#tally {
+  margin-left: auto;
+}
+.legend .miss:before {
+  background: #d88c66;
+}
+.matrix {
+  margin: 16px 0 11px;
+  overflow: auto;
+  padding: 3px 2px 10px;
+  scrollbar-width: thin;
+}
+#takes {
+  display: grid;
+  gap: 5px;
+  align-items: stretch;
+}
+#takes button,
+#takes .empty {
+  font-size: 13px;
+  line-height: 1.25;
+  background: #21303f;
+  color: #98a9ba;
+  font-variant-numeric: tabular-nums;
+  padding: 7px 1px;
+  border-radius: 5px;
+  min-width: 0;
+}
+#takes .empty {
+  background: #15202a;
+}
+#takes .mark {
+  text-align: center;
+  font-size: 12px;
+  color: #b3c6d5;
+  padding: 0 0 6px;
+}
+#takes .bar {
+  color: var(--mint);
+}
+#takes .group {
+  position: sticky;
+  left: 0;
+  background: var(--panel);
+  display: flex;
+  align-items: center;
+  z-index: 1;
+  font-size: 12px;
+  color: #b0c2d4;
+}
+#takes button.pass {
+  background: #1d4745;
+  color: #8ae7d2;
+}
+#takes button.fail {
+  background: #4a302b;
+  color: #ffb185;
+}
+#takes button.active,
+#takes button:hover {
+  outline: 2px solid #ffd39c;
+  outline-offset: 0;
+  color: #ffdfb1;
+}
+#takes button.active {
+  background: #503d2e;
+}
+.outcome {
+  line-height: 1.6;
+  flex-wrap: wrap;
+}
+#alternatives {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+#alternatives button {
+  text-align: left;
+  border: 1px solid var(--edge);
+  flex: 1;
+  min-width: 188px;
+  padding: 10px 14px;
+  line-height: 1.9;
+}
+#alternatives button.on {
+  border-color: #51ab99;
+}
+#alternatives b {
+  display: block;
+  color: #edf7ff;
+  font-weight: 550;
+}
+#alternatives small {
+  display: block;
+  white-space: normal;
+  font-size: 12px;
+}
+#alternatives .fail b {
+  color: #ffb68b;
+}
+#alternatives .pass b {
+  color: var(--mint);
+}
+@media (max-width: 950px) {
+  .front {
+    --staff-height: 86px;
+  }
+}
+@media (max-width: 650px) {
+  .front {
+    --staff-height: 72px;
+  }
+  .song {
+    gap: 6px 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .song h2 {
+    font-size: 17px;
+  }
+  .song span,
+  #tally,
+  #changeTitle {
+    font-size: 11px;
+  }
+  .history .between {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+  .history .legend {
+    gap: 8px;
+    flex: none;
+  }
+  .legend span {
+    white-space: nowrap;
+  }
+  #alternatives button {
+    min-width: 100%;
+  }
+  #action {
+    font-size: 15px;
+  }
+  #sceneTag {
+    font-size: 10px;
+  }
+  #tools {
+    min-height: 34px;
+    padding-bottom: 6px;
+  }
+  #tools select {
+    width: auto;
+  }
+  #transport time {
+    font-size: 10px;
+  }
+  #tally {
+    width: 100%;
+    margin: 4px 0;
+  }
+  #takes .group {
+    font-size: 11px;
+  }
+  #takes button {
+    font-size: 12px;
+  }
+  #takes {
+    gap: 4px;
+  }
+  .ear .metrics {
+    row-gap: 8px;
+  }
+  #title {
+    max-width: 54vw;
+  }
+}
+.stack {
+  display: flex;
+  gap: 3px;
+  min-width: 0;
+  min-height: 30px;
+  background: #16212d;
+  border-radius: 5px;
+}
+.stack button {
+  flex: 1;
+  min-width: 0;
+}
+#takes .stack button {
+  padding: 7px 0;
+}

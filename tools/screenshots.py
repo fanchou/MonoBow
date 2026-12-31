@@ -18,6 +18,16 @@ def capture(lab, out, exe=None):
         p.set_default_timeout(90000)
         p.on("pageerror", lambda e: errors.append(str(e)))
         p.goto(lab.resolve().as_uri())
+        if p.locator("#recital").count():
+            p.wait_for_function("!!stage && !!firstFinal")
+            p.evaluate("document.fonts.ready.then(()=>true)")
+            p.evaluate("seek(firstFinal.start+9.35)")
+            assert p.evaluate("current.index===7 && current.run===finalRun")
+            p.screenshot(path=out / "melody.jpg", quality=94, full_page=True)
+            browser.close()
+            if errors:
+                raise RuntimeError(errors)
+            return
         p.wait_for_function("!!stage.pose && train.length===40 && queue.length===120")
         p.evaluate("document.fonts.ready.then(()=>true)")
         p.click("#marks button:last-child")

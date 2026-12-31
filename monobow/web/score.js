@@ -122,26 +122,7 @@ function paintScore(canvas, state, dark = false) {
   const middle = (xs[5] + xs[6]) / 2;
   for (const x of [left, middle, right - 7, right])
     line(x, 44.6, x, 87.1, x === right ? 3.6 : 1.36);
-  c.save();
-  c.translate(left - 153, 0);
-  // Hand-drawn treble clef, barlines and signature.
-  c.fillStyle = ink;
-  c.fill(
-    new Path2D(
-      "M185 23 C168 38 184 69 186 94 C188 108 177 108 174 104 C180 104 181 96 175 96 C168 96 170 108 179 108 C188 108 189 101 187 92 C182 68 173 39 185 31 C191 28 191 39 182 48 C173 57 163 63 165 75 C167 91 193 96 197 78 C200 61 175 58 175 73 C175 79 179 81 181 81 C174 74 181 66 188 69 C199 74 192 93 176 86 C160 77 178 61 185 53 C194 43 195 30 185 23Z",
-    ),
-  );
-  for (let y of [46, 67]) {
-    c.save();
-    c.translate(208, y);
-    c.fill(
-      new Path2D(
-        "M10 0 L16 0 L3 13 L10 13 L10 10 L14 8 L14 13 L19 13 L19 15 L14 15 L14 17 L17 17 L17 19 L7 19 L7 17 L10 17 L10 15 L0 15 L0 12 Z",
-      ),
-    );
-    c.restore();
-  }
-  c.restore();
+  clef(c, left, ink);
   for (let j = 0; j < 12; j++) {
     let x = xs[j],
       y = 71,
@@ -268,4 +249,27 @@ function bindScrub(element, read, move, staff = false) {
     };
     move(start + Math.max(0, Math.min(duration, values[e.key])), playing);
   };
+}
+
+function clef(c, left, ink) {
+  c.save();
+  c.translate(left - 153, 0);
+  // Hand-drawn treble clef, barlines and signature.
+  c.fillStyle = ink;
+  c.fill(
+    new Path2D(
+      "M185 23 C168 38 184 69 186 94 C188 108 177 108 174 104 C180 104 181 96 175 96 C168 96 170 108 179 108 C188 108 189 101 187 92 C182 68 173 39 185 31 C191 28 191 39 182 48 C173 57 163 63 165 75 C167 91 193 96 197 78 C200 61 175 58 175 73 C175 79 179 81 181 81 C174 74 181 66 188 69 C199 74 192 93 176 86 C160 77 178 61 185 53 C194 43 195 30 185 23Z",
+    ),
+  );
+  for (let y of [46, 67]) {
+    c.save();
+    c.translate(208, y);
+    c.fill(
+      new Path2D(
+        "M10 0 L16 0 L3 13 L10 13 L10 10 L14 8 L14 13 L19 13 L19 15 L14 15 L14 17 L17 17 L17 19 L7 19 L7 17 L10 17 L10 15 L0 15 L0 12 Z",
+      ),
+    );
+    c.restore();
+  }
+  c.restore();
 }

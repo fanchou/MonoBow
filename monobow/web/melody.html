@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MonoBow · 按谱学琴</title>
+  <style>
+    @@style.css@@
+    @@melody.css@@
+  </style>
+  <body>
+    <header>
+      <div class="wrap top">
+        <div class="brand">
+          <svg
+            viewBox="0 0 40 40"
+            width="36"
+            height="36"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3.4"
+            stroke-linecap="round"
+          >
+            <path d="M3 17v6m7-12v18m7-25v32m7-23v14m7-18v22m7-14v6" /></svg
+          >MonoBow <span>旋律实验室</span>
+        </div>
+        <nav><button id="lesson" class="on">学习过程</button><button id="recital">最终演奏</button></nav>
+        <div class="end"><span class="engine">MuJoCo · 1 kHz</span><button id="info">评分说明</button></div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="song between"><h2 id="title"></h2><span id="tempo"></span><span id="session"></span></div>
+      <section class="front">
+        <article class="lab">
+          <canvas id="sheet" role="slider" tabindex="0" aria-label="演奏谱，点击音符定位，左右键切换" aria-valuemin="1" title="点音符定位，左右键切换音符，空格播放"></canvas>
+@@scene.html@@
+          <div id="transport">
+            <button id="prev" title="前一次" aria-label="前一次">
+              <svg viewBox="0 0 24 24"><path d="M5 5h2v14H5zM19 5v14L8 12z" /></svg>
+            </button>
+            <button id="play" aria-label="播放" title="播放 / 暂停"></button>
+            <button id="next" title="后一次" aria-label="后一次">
+              <svg viewBox="0 0 24 24"><path d="M17 5h2v14h-2zM5 5v14l11-7z" /></svg>
+            </button>
+            <input id="seek" type="range" min="0" max="2.5" step="0.001" value="0" aria-label="播放位置" />
+            <time id="clock"></time><button id="sound" title="打开或关闭声音" aria-label="静音"></button>
+            </div>
+          <div id="tools">
+            <select id="rate" aria-label="速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1.0×</option><option value="1.5">1.5×</option></select>
+            <button id="lastMiss">上次失误</button><button id="nextMiss">下次失误</button>
+            <button id="strike">看触肩</button><button id="notation" class="on" aria-controls="sheet" aria-pressed="true">乐谱</button>
+            <button id="full">全屏</button>
+          </div>
+        </article>
+        <article class="ear">
+          <div class="between"><h2><i></i>逐音反馈</h2><span id="finger"></span></div>
+          <div class="summary">
+            <div><strong id="pitch"></strong> <em>Hz</em><div class="sub" id="target"></div></div>
+            <span class="badge" id="verdict"></span>
+          </div>
+          <div class="plot" id="spectrum" role="slider" aria-label="拖动定位当前音" tabindex="0" aria-valuemin="0">
+            <canvas id="spec"></canvas><span class="topHz">4 kHz</span><span id="cursor"></span><output id="readout"></output>
+          </div>
+          <div class="scale"><span>0 s</span><span id="half"></span><span id="stop"></span></div>
+          <div class="metrics">
+            <div>稳定窗<b id="hit"></b></div><div>电平<b id="level"></b></div>
+            <div>音偏 P95<b id="err"></b></div><div>音量波动<b id="sigma"></b></div>
+            <div>起音偏差<b id="attack"></b></div><div>收音偏差<b id="release"></b></div>
+          </div>
+          <div id="note"></div>
+        </article>
+      </section>
+      <article class="history">
+        <div class="between"><h2>逐音记录</h2><div class="legend"><span class="pass">通过</span><span class="miss">未通过</span><span>待听</span></div><span id="tally"></span></div>
+        <div class="matrix"><div id="takes"></div></div>
+        <div class="outcome"><b id="score"></b><span id="message"></span></div>
+      </article>
+      <article class="history" id="changes"><div class="between"><h2>同一音符对比</h2><span id="changeTitle"></span></div>
+        <div id="alternatives"></div>
+      </article>
+      <footer>
+        MonoBow &nbsp; / &nbsp; 02 &nbsp; 按谱学琴 &nbsp; · &nbsp; 物理仿真数据回放 &nbsp; · &nbsp; 音频 24
+        kHz &nbsp; · &nbsp; 拖动场景可旋转，滚轮缩放，空格播放，方向键切换<br />参考来源　<a href="https://x.com/Trinkle23897/status/2138156935421755597" target="_blank" rel="noopener noreferrer">启发式学习 · @Trinkle23897</a>　<a href="https://x.com/0xfflock/status/2138420825946759246" target="_blank" rel="noopener noreferrer">场景与节奏 · @0xfflock</a>
+      </footer>
+    </main>
+    <dialog id="help"><button id="close">关闭</button><h2>一音一判，整曲复验</h2>
+      <p>先按谱逐音练习。每个音结束后再判定，失败就挥鞭一次并重试。通过后记住指位和运弓。连奏失败时只改出错的位置，从第一拍重新开始。最后一遍必须按谱连续通过，不能拼接单练录音。</p>
+      <p>每 20 ms 检测一个 60 ms 窗。持续段取起弓后 0.30 秒至收弓前 0.20 秒。稳定窗至少占 95%，音偏 P95 不超过 15 音分，电平 −30 至 −19 dBFS，波动不超过 1.2 dB，峰值不超过 0.99。每个稳定窗的周期相关度至少 0.90，目标附近 ±36 Hz 的能量占比至少 38%。</p>
+      <p>按分弓奏法，起音在每个音的首拍后 170 ms，收音在音符结束前 50 ms，均允许偏差 50 ms。音符的高低、时值和顺序来自谱面。MuJoCo 求解运弓，按弦采用理想截弦点。画面中的手指和挥鞭是动作示意，拟音不参与评分。</p>
+      <p>点击上方音符、下方记录或拖动频谱定位。点对比卡片可单独试听这一弓和随后的反应。按空格播放，左右键换试弓。右侧显示最近一个完整听音窗，收弓后显示整音统计。此页为仿真数据回放。</p>
+    </dialog>
+    <script>
+      @@vendor/three.min.js@@
+    </script>
+    <script>
+      @@sculpt.js@@
+      @@director.js@@
+      @@score.js@@
+      @@spectrum.js@@
+    </script>
+    <script id="payload" type="application/json">
+      @@DATA@@
+    </script>
+    <script>
+      const DATA=JSON.parse(document.getElementById('payload').textContent);document.getElementById('payload').remove();
+    </script>
+    <script>
+      @@melody.js@@
+    </script>
+    <!-- @@LICENSE@@ -->
+<!-- @@vendor/THREE-LICENSE.txt@@ -->
+  </body>
+</html>

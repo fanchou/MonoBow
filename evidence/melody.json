@@ -1,0 +1,2064 @@
+{
+ "score": {
+  "title": "回汐",
+  "bpm": 60,
+  "bars": [
+   [
+    [
+     "A4",
+     1
+    ],
+    [
+     "B4",
+     1
+    ],
+    [
+     "D5",
+     1
+    ],
+    [
+     "C5",
+     1
+    ]
+   ],
+   [
+    [
+     "E5",
+     1
+    ],
+    [
+     "D5",
+     1
+    ],
+    [
+     "B4",
+     2
+    ]
+   ],
+   [
+    [
+     "C5",
+     2
+    ],
+    [
+     "A4",
+     1
+    ],
+    [
+     "C5",
+     1
+    ]
+   ],
+   [
+    [
+     "D5",
+     1
+    ],
+    [
+     "E5",
+     1
+    ],
+    [
+     "B4",
+     1
+    ],
+    [
+     "A4",
+     1
+    ]
+   ]
+  ]
+ },
+ "notes": [
+  {
+   "name": "A4",
+   "beats": 1,
+   "bar": 1,
+   "beat": 0,
+   "duration": 1.0,
+   "hz": 440.0
+  },
+  {
+   "name": "B4",
+   "beats": 1,
+   "bar": 1,
+   "beat": 1,
+   "duration": 1.0,
+   "hz": 493.8833012561241
+  },
+  {
+   "name": "D5",
+   "beats": 1,
+   "bar": 1,
+   "beat": 2,
+   "duration": 1.0,
+   "hz": 587.3295358348151
+  },
+  {
+   "name": "C5",
+   "beats": 1,
+   "bar": 1,
+   "beat": 3,
+   "duration": 1.0,
+   "hz": 523.2511306011972
+  },
+  {
+   "name": "E5",
+   "beats": 1,
+   "bar": 2,
+   "beat": 0,
+   "duration": 1.0,
+   "hz": 659.2551138257398
+  },
+  {
+   "name": "D5",
+   "beats": 1,
+   "bar": 2,
+   "beat": 1,
+   "duration": 1.0,
+   "hz": 587.3295358348151
+  },
+  {
+   "name": "B4",
+   "beats": 2,
+   "bar": 2,
+   "beat": 2,
+   "duration": 2.0,
+   "hz": 493.8833012561241
+  },
+  {
+   "name": "C5",
+   "beats": 2,
+   "bar": 3,
+   "beat": 0,
+   "duration": 2.0,
+   "hz": 523.2511306011972
+  },
+  {
+   "name": "A4",
+   "beats": 1,
+   "bar": 3,
+   "beat": 2,
+   "duration": 1.0,
+   "hz": 440.0
+  },
+  {
+   "name": "C5",
+   "beats": 1,
+   "bar": 3,
+   "beat": 3,
+   "duration": 1.0,
+   "hz": 523.2511306011972
+  },
+  {
+   "name": "D5",
+   "beats": 1,
+   "bar": 4,
+   "beat": 0,
+   "duration": 1.0,
+   "hz": 587.3295358348151
+  },
+  {
+   "name": "E5",
+   "beats": 1,
+   "bar": 4,
+   "beat": 1,
+   "duration": 1.0,
+   "hz": 659.2551138257398
+  },
+  {
+   "name": "B4",
+   "beats": 1,
+   "bar": 4,
+   "beat": 2,
+   "duration": 1.0,
+   "hz": 493.8833012561241
+  },
+  {
+   "name": "A4",
+   "beats": 1,
+   "bar": 4,
+   "beat": 3,
+   "duration": 1.0,
+   "hz": 440.0
+  }
+ ],
+ "origin": -0.45,
+ "seed": 17,
+ "limit": 16,
+ "gate": {
+  "stable_min": 0.95,
+  "pitch_p95_max": 15.0,
+  "level_std_max": 1.2,
+  "level_min": -30.0,
+  "level_max": -19.0,
+  "fundamental_min": 0.38,
+  "coherence_min": 0.9,
+  "peak_max": 0.99
+ },
+ "rig": {
+  "height": 0.0,
+  "mu": 0.77,
+  "tension": 55.659,
+  "tracking": 0.0
+ },
+ "passed": true,
+ "frames": 3783,
+ "rows": [
+  {
+   "index": 0,
+   "run": 0,
+   "rule": "沿用空弦运弓",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.0,
+    "direction": 1
+   },
+   "audio": {
+    "score": 96.6327,
+    "passed": true,
+    "stable": 1.0,
+    "level": -23.303282554343344,
+    "sigma": 0.047075399096609155,
+    "p95": 0.26700462175937767,
+    "pitch": 439.95821639247026,
+    "fundamental": 0.8477627267065273,
+    "coherence": 0.9992782270046507,
+    "peak": 0.16888943144016846,
+    "frames": 25,
+    "hits": 25,
+    "cents": -0.1644105430352776,
+    "attack_ms": 10,
+    "release_ms": 20,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 0,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 1,
+   "run": 0,
+   "rule": "按指距估计落点",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.03,
+    "direction": -1
+   },
+   "audio": {
+    "score": 45.0197,
+    "passed": false,
+    "stable": 0.0,
+    "level": -24.112029060196633,
+    "sigma": 0.048107978289544995,
+    "p95": 35.32342265342846,
+    "pitch": 483.9289049379908,
+    "fundamental": 0.8227527222964155,
+    "coherence": 0.9992145399641289,
+    "peak": 0.13708914456617938,
+    "frames": 25,
+    "hits": 0,
+    "cents": -35.25009222893386,
+    "attack_ms": 0,
+    "release_ms": 10,
+    "timing": true
+   },
+   "reason": "偏低",
+   "start": 60,
+   "frames": 171,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "wind": 75,
+    "impact": 108,
+    "ready": 168
+   }
+  },
+  {
+   "index": 1,
+   "run": 0,
+   "rule": "偏低，向琴桥移指",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.035287513834340076,
+    "direction": -1
+   },
+   "audio": {
+    "score": 95.3838,
+    "passed": true,
+    "stable": 1.0,
+    "level": -24.58035212579773,
+    "sigma": 0.07767320195132649,
+    "p95": 4.975275307508957,
+    "pitch": 492.4844870444691,
+    "fundamental": 0.8232562211919463,
+    "coherence": 0.9995677891910607,
+    "peak": 0.12485122226630452,
+    "frames": 25,
+    "hits": 25,
+    "cents": -4.910290955774715,
+    "attack_ms": 0,
+    "release_ms": 10,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 231,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 2,
+   "run": 0,
+   "rule": "按指距估计落点",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.075,
+    "direction": 1
+   },
+   "audio": {
+    "score": 37.9432,
+    "passed": false,
+    "stable": 0.0,
+    "level": -24.96180629661019,
+    "sigma": 0.022654511648529132,
+    "p95": 53.62164658015689,
+    "pitch": 569.4519478292171,
+    "fundamental": 0.6427478618368303,
+    "coherence": 0.9994313512557014,
+    "peak": 0.10388500625629445,
+    "frames": 25,
+    "hits": 0,
+    "cents": -53.51529906483012,
+    "attack_ms": 0,
+    "release_ms": -10,
+    "timing": true
+   },
+   "reason": "偏低",
+   "start": 291,
+   "frames": 171,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "wind": 75,
+    "impact": 108,
+    "ready": 168
+   }
+  },
+  {
+   "index": 2,
+   "run": 0,
+   "rule": "偏低，向琴桥移指",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.08302729485972452,
+    "direction": 1
+   },
+   "audio": {
+    "score": 92.4098,
+    "passed": true,
+    "stable": 1.0,
+    "level": -25.372934475706657,
+    "sigma": 0.024752704459979888,
+    "p95": 1.980202875259307,
+    "pitch": 587.9769883569159,
+    "fundamental": 0.6541640802872556,
+    "coherence": 0.9989903066432018,
+    "peak": 0.1042207098605304,
+    "frames": 25,
+    "hits": 25,
+    "cents": 1.907403629143928,
+    "attack_ms": 0,
+    "release_ms": -10,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 462,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 3,
+   "run": 0,
+   "rule": "按指距估计落点",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.045,
+    "direction": -1
+   },
+   "audio": {
+    "score": 41.0472,
+    "passed": false,
+    "stable": 0.0,
+    "level": -25.30607896797668,
+    "sigma": 0.03725122804930043,
+    "p95": 46.28962299351105,
+    "pitch": 509.48428948426067,
+    "fundamental": 0.7745167504551647,
+    "coherence": 0.9997641419316247,
+    "peak": 0.10779137546922209,
+    "frames": 25,
+    "hits": 0,
+    "cents": -46.15903653840937,
+    "attack_ms": 0,
+    "release_ms": 0,
+    "timing": true
+   },
+   "reason": "偏低",
+   "start": 522,
+   "frames": 171,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "wind": 75,
+    "impact": 108,
+    "ready": 168
+   }
+  },
+  {
+   "index": 3,
+   "run": 0,
+   "rule": "偏低，向琴桥移指",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.0519238554807614,
+    "direction": -1
+   },
+   "audio": {
+    "score": 93.503,
+    "passed": true,
+    "stable": 1.0,
+    "level": -25.521333455188607,
+    "sigma": 0.03418296854442264,
+    "p95": 4.1791752478416875,
+    "pitch": 522.0263640907734,
+    "fundamental": 0.7324573296204814,
+    "coherence": 0.9998973547021194,
+    "peak": 0.10638752403332621,
+    "frames": 25,
+    "hits": 25,
+    "cents": -4.057024983560612,
+    "attack_ms": 0,
+    "release_ms": 0,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 693,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 4,
+   "run": 0,
+   "rule": "按指距估计落点",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.105,
+    "direction": 1
+   },
+   "audio": {
+    "score": 35.0336,
+    "passed": false,
+    "stable": 0.0,
+    "level": -29.153921530968915,
+    "sigma": 0.12198084567153057,
+    "p95": 36.53592938277923,
+    "pitch": 645.5285733457124,
+    "fundamental": 0.6218169185118272,
+    "coherence": 0.997334555100024,
+    "peak": 0.07602160710470901,
+    "frames": 25,
+    "hits": 0,
+    "cents": -36.42708170885938,
+    "attack_ms": 0,
+    "release_ms": -20,
+    "timing": true
+   },
+   "reason": "偏低",
+   "start": 753,
+   "frames": 171,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "wind": 75,
+    "impact": 108,
+    "ready": 168
+   }
+  },
+  {
+   "index": 4,
+   "run": 0,
+   "rule": "偏低，向琴桥移指",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.1104640622563289,
+    "direction": 1
+   },
+   "audio": {
+    "score": 40.2571,
+    "passed": false,
+    "stable": 0.0,
+    "level": -30.140663582356787,
+    "sigma": 0.10394784641190821,
+    "p95": 6.973254311999055,
+    "pitch": 661.8562236646834,
+    "fundamental": 0.14916584536127053,
+    "coherence": 0.9970368787347228,
+    "peak": 0.0696127201147496,
+    "frames": 25,
+    "hits": 0,
+    "cents": 6.817193387935144,
+    "attack_ms": 0,
+    "release_ms": -40,
+    "timing": true
+   },
+   "reason": "琴声偏弱",
+   "start": 924,
+   "frames": 171,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "wind": 75,
+    "impact": 108,
+    "ready": 168
+   }
+  },
+  {
+   "index": 4,
+   "run": 0,
+   "rule": "偏高，向弦枕移指",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.10960268652505037,
+    "direction": 1
+   },
+   "audio": {
+    "score": 42.1644,
+    "passed": false,
+    "stable": 0.0,
+    "level": -30.229238958732175,
+    "sigma": 0.05189595855251009,
+    "p95": 0.8583056443126323,
+    "pitch": 658.9800926232687,
+    "fundamental": 0.18222692454367162,
+    "coherence": 0.9938569260793726,
+    "peak": 0.05737479781487472,
+    "frames": 25,
+    "hits": 0,
+    "cents": -0.7223689285675865,
+    "attack_ms": 0,
+    "release_ms": -40,
+    "timing": true
+   },
+   "reason": "琴声偏弱",
+   "start": 1095,
+   "frames": 171,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "wind": 75,
+    "impact": 108,
+    "ready": 168
+   }
+  },
+  {
+   "index": 4,
+   "run": 0,
+   "rule": "增强基频，靠近琴桥",
+   "bow": {
+    "stroke": {
+     "load": 0.11112467222322835,
+     "speed": 0.208,
+     "distance": 0.050893612972425874,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.10960268652505037,
+    "direction": 1
+   },
+   "audio": {
+    "score": 86.3852,
+    "passed": true,
+    "stable": 1.0,
+    "level": -28.124144925372484,
+    "sigma": 0.03288577088474918,
+    "p95": 1.3778180112552993,
+    "pitch": 658.7649124795935,
+    "fundamental": 0.511744460280011,
+    "coherence": 0.996743830107755,
+    "peak": 0.07971434675130466,
+    "frames": 25,
+    "hits": 25,
+    "cents": -1.2877699633385975,
+    "attack_ms": 0,
+    "release_ms": -30,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 1266,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 5,
+   "run": 0,
+   "rule": "迁移已学指位",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.08302729485972452,
+    "direction": -1
+   },
+   "audio": {
+    "score": 92.0606,
+    "passed": true,
+    "stable": 1.0,
+    "level": -25.965509489886834,
+    "sigma": 0.04142027443269235,
+    "p95": 1.8958310860700556,
+    "pitch": 587.9457391405119,
+    "fundamental": 0.6623726795827358,
+    "coherence": 0.9986617237187023,
+    "peak": 0.09833063753166295,
+    "frames": 25,
+    "hits": 25,
+    "cents": 1.8153912780045067,
+    "attack_ms": 10,
+    "release_ms": -10,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 1326,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 6,
+   "run": 0,
+   "rule": "迁移已学指位",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 2.0,
+    "stop": 0.035287513834340076,
+    "direction": 1
+   },
+   "audio": {
+    "score": 94.5606,
+    "passed": true,
+    "stable": 1.0,
+    "level": -23.82569151128126,
+    "sigma": 0.13447649787255025,
+    "p95": 4.852639676961064,
+    "pitch": 492.53339089092583,
+    "fundamental": 0.7875061589462383,
+    "coherence": 0.9996607903429012,
+    "peak": 0.1390728476821192,
+    "frames": 75,
+    "hits": 75,
+    "cents": -4.73838746837159,
+    "attack_ms": 10,
+    "release_ms": 0,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 1386,
+   "frames": 120,
+   "event": {
+    "verdict": 120,
+    "look": 126,
+    "confirm": 150,
+    "ready": 225
+   }
+  },
+  {
+   "index": 7,
+   "run": 0,
+   "rule": "迁移已学指位",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 2.0,
+    "stop": 0.0519238554807614,
+    "direction": -1
+   },
+   "audio": {
+    "score": 93.4396,
+    "passed": true,
+    "stable": 1.0,
+    "level": -25.523287833784224,
+    "sigma": 0.04302413815663371,
+    "p95": 4.175766765373031,
+    "pitch": 522.0626154336893,
+    "fundamental": 0.7303429520222421,
+    "coherence": 0.9998828268579837,
+    "peak": 0.10718100527970215,
+    "frames": 75,
+    "hits": 75,
+    "cents": -3.9368061891162096,
+    "attack_ms": 0,
+    "release_ms": 0,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 1506,
+   "frames": 120,
+   "event": {
+    "verdict": 120,
+    "look": 126,
+    "confirm": 150,
+    "ready": 225
+   }
+  },
+  {
+   "index": 8,
+   "run": 0,
+   "rule": "迁移已学指位",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.0,
+    "direction": 1
+   },
+   "audio": {
+    "score": 96.6327,
+    "passed": true,
+    "stable": 1.0,
+    "level": -23.303282554343344,
+    "sigma": 0.047075399096609155,
+    "p95": 0.26700462175937767,
+    "pitch": 439.95821639247026,
+    "fundamental": 0.8477627267065273,
+    "coherence": 0.9992782270046507,
+    "peak": 0.16888943144016846,
+    "frames": 25,
+    "hits": 25,
+    "cents": -0.1644105430352776,
+    "attack_ms": 10,
+    "release_ms": 20,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 1626,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 9,
+   "run": 0,
+   "rule": "迁移已学指位",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.0519238554807614,
+    "direction": -1
+   },
+   "audio": {
+    "score": 93.503,
+    "passed": true,
+    "stable": 1.0,
+    "level": -25.521333455188607,
+    "sigma": 0.03418296854442264,
+    "p95": 4.1791752478416875,
+    "pitch": 522.0263640907734,
+    "fundamental": 0.7324573296204814,
+    "coherence": 0.9998973547021194,
+    "peak": 0.10638752403332621,
+    "frames": 25,
+    "hits": 25,
+    "cents": -4.057024983560612,
+    "attack_ms": 0,
+    "release_ms": 0,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 1686,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 10,
+   "run": 0,
+   "rule": "迁移已学指位",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.08302729485972452,
+    "direction": 1
+   },
+   "audio": {
+    "score": 92.4098,
+    "passed": true,
+    "stable": 1.0,
+    "level": -25.372934475706657,
+    "sigma": 0.024752704459979888,
+    "p95": 1.980202875259307,
+    "pitch": 587.9769883569159,
+    "fundamental": 0.6541640802872556,
+    "coherence": 0.9989903066432018,
+    "peak": 0.1042207098605304,
+    "frames": 25,
+    "hits": 25,
+    "cents": 1.907403629143928,
+    "attack_ms": 0,
+    "release_ms": -10,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 1746,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 11,
+   "run": 0,
+   "rule": "迁移已学指位",
+   "bow": {
+    "stroke": {
+     "load": 0.11112467222322835,
+     "speed": 0.208,
+     "distance": 0.050893612972425874,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.10960268652505037,
+    "direction": -1
+   },
+   "audio": {
+    "score": 85.6228,
+    "passed": true,
+    "stable": 1.0,
+    "level": -29.30815188868532,
+    "sigma": 0.08505175991971704,
+    "p95": 1.3603226708199583,
+    "pitch": 658.7658636804576,
+    "fundamental": 0.5824881720893241,
+    "coherence": 0.9951070213223874,
+    "peak": 0.07217627491073336,
+    "frames": 25,
+    "hits": 25,
+    "cents": -1.2852702094757575,
+    "attack_ms": 0,
+    "release_ms": -20,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 1806,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 12,
+   "run": 0,
+   "rule": "迁移已学指位",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.035287513834340076,
+    "direction": 1
+   },
+   "audio": {
+    "score": 94.8631,
+    "passed": true,
+    "stable": 1.0,
+    "level": -23.840407910908155,
+    "sigma": 0.044917842307928356,
+    "p95": 4.878507419226134,
+    "pitch": 492.51137163144216,
+    "fundamental": 0.7859773452098813,
+    "coherence": 0.9996492059171388,
+    "peak": 0.1389202551347392,
+    "frames": 25,
+    "hits": 25,
+    "cents": -4.815785964785304,
+    "attack_ms": 0,
+    "release_ms": 0,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 1866,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 13,
+   "run": 0,
+   "rule": "迁移已学指位",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.0,
+    "direction": -1
+   },
+   "audio": {
+    "score": 96.3738,
+    "passed": true,
+    "stable": 1.0,
+    "level": -23.65203084753216,
+    "sigma": 0.04202002948661455,
+    "p95": 0.16494197387219373,
+    "pitch": 439.98436846324404,
+    "fundamental": 0.8294570693361265,
+    "coherence": 0.9993135929506611,
+    "peak": 0.15268410290841394,
+    "frames": 25,
+    "hits": 25,
+    "cents": -0.06150529405708202,
+    "attack_ms": 10,
+    "release_ms": 20,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 1926,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 0,
+   "run": 1,
+   "rule": "整曲连奏",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.0,
+    "direction": 1
+   },
+   "audio": {
+    "score": 96.4448,
+    "passed": true,
+    "stable": 1.0,
+    "level": -23.209412578249477,
+    "sigma": 0.07181813934948329,
+    "p95": 0.21015657308271285,
+    "pitch": 439.9726947893095,
+    "fundamental": 0.8448182516895725,
+    "coherence": 0.9992762276895084,
+    "peak": 0.17355876338999604,
+    "frames": 25,
+    "hits": 25,
+    "cents": -0.10743903932331801,
+    "attack_ms": 10,
+    "release_ms": 10,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 1986,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 1,
+   "run": 1,
+   "rule": "整曲连奏",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.035287513834340076,
+    "direction": -1
+   },
+   "audio": {
+    "score": 95.51,
+    "passed": true,
+    "stable": 1.0,
+    "level": -24.689439996490215,
+    "sigma": 0.07643639609096026,
+    "p95": 4.90873843746001,
+    "pitch": 492.5052746533392,
+    "fundamental": 0.8301146842835303,
+    "coherence": 0.9995996788963631,
+    "peak": 0.119602038636433,
+    "frames": 25,
+    "hits": 25,
+    "cents": -4.837217675870043,
+    "attack_ms": 0,
+    "release_ms": 10,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 2046,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 2,
+   "run": 1,
+   "rule": "整曲连奏",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.08302729485972452,
+    "direction": 1
+   },
+   "audio": {
+    "score": 92.4972,
+    "passed": true,
+    "stable": 1.0,
+    "level": -25.318764385220934,
+    "sigma": 0.029659029696914772,
+    "p95": 2.1049501164396958,
+    "pitch": 587.9768832242813,
+    "fundamental": 0.6577764704974198,
+    "coherence": 0.9990111809465883,
+    "peak": 0.10501419110690634,
+    "frames": 25,
+    "hits": 25,
+    "cents": 1.907094077551936,
+    "attack_ms": 0,
+    "release_ms": -10,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 2106,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 3,
+   "run": 1,
+   "rule": "整曲连奏",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.0519238554807614,
+    "direction": -1
+   },
+   "audio": {
+    "score": 93.4084,
+    "passed": true,
+    "stable": 1.0,
+    "level": -25.544203437081546,
+    "sigma": 0.03142984911699561,
+    "p95": 4.1077477282493735,
+    "pitch": 522.0667948751448,
+    "fundamental": 0.7269519713971896,
+    "coherence": 0.9998826602821262,
+    "peak": 0.10477004303109837,
+    "frames": 25,
+    "hits": 25,
+    "cents": -3.9229466209777817,
+    "attack_ms": 0,
+    "release_ms": 0,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 2166,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 4,
+   "run": 1,
+   "rule": "整曲连奏",
+   "bow": {
+    "stroke": {
+     "load": 0.11112467222322835,
+     "speed": 0.208,
+     "distance": 0.050893612972425874,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.10960268652505037,
+    "direction": 1
+   },
+   "audio": {
+    "score": 86.3568,
+    "passed": true,
+    "stable": 1.0,
+    "level": -27.982012761405763,
+    "sigma": 0.05766554363985505,
+    "p95": 1.6547422099058484,
+    "pitch": 658.6659043784181,
+    "fundamental": 0.5064906606283744,
+    "coherence": 0.9959182526298338,
+    "peak": 0.07998901333658864,
+    "frames": 25,
+    "hits": 25,
+    "cents": -1.5479827866878237,
+    "attack_ms": 0,
+    "release_ms": -30,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 2226,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 5,
+   "run": 1,
+   "rule": "整曲连奏",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.08302729485972452,
+    "direction": -1
+   },
+   "audio": {
+    "score": 92.0318,
+    "passed": true,
+    "stable": 1.0,
+    "level": -26.099821413369458,
+    "sigma": 0.061103722208878906,
+    "p95": 1.8905398431074882,
+    "pitch": 587.9416126473595,
+    "fundamental": 0.670411024720537,
+    "coherence": 0.9988761480926539,
+    "peak": 0.09799493392742699,
+    "frames": 25,
+    "hits": 25,
+    "cents": 1.8032405810215126,
+    "attack_ms": 0,
+    "release_ms": -10,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 2286,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 6,
+   "run": 1,
+   "rule": "整曲连奏",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 2.0,
+    "stop": 0.035287513834340076,
+    "direction": 1
+   },
+   "audio": {
+    "score": 94.681,
+    "passed": true,
+    "stable": 1.0,
+    "level": -23.89712217366932,
+    "sigma": 0.10938483865968175,
+    "p95": 4.882741160125968,
+    "pitch": 492.53551460986785,
+    "fundamental": 0.7884283478385434,
+    "coherence": 0.9996548579431663,
+    "peak": 0.1389507736442152,
+    "frames": 75,
+    "hits": 75,
+    "cents": -4.730922702155638,
+    "attack_ms": 0,
+    "release_ms": 10,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 2346,
+   "frames": 120,
+   "event": {
+    "verdict": 120,
+    "look": 126,
+    "confirm": 150,
+    "ready": 225
+   }
+  },
+  {
+   "index": 7,
+   "run": 1,
+   "rule": "整曲连奏",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 2.0,
+    "stop": 0.0519238554807614,
+    "direction": -1
+   },
+   "audio": {
+    "score": 85.9571,
+    "passed": false,
+    "stable": 0.9333333333333333,
+    "level": -26.102895458936256,
+    "sigma": 0.5533936266625342,
+    "p95": 4.163079260936179,
+    "pitch": 522.1027288852998,
+    "fundamental": 0.5839089066434098,
+    "coherence": 0.9993121895359057,
+    "peak": 0.10263374736777856,
+    "frames": 75,
+    "hits": 70,
+    "cents": -3.8037893758964905,
+    "attack_ms": 10,
+    "release_ms": 10,
+    "timing": true
+   },
+   "reason": "音色失稳",
+   "start": 2466,
+   "frames": 249,
+   "event": {
+    "verdict": 120,
+    "look": 126,
+    "wind": 150,
+    "impact": 186,
+    "ready": 246
+   }
+  },
+  {
+   "index": 0,
+   "run": 2,
+   "rule": "全曲复验",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.0,
+    "direction": 1
+   },
+   "audio": {
+    "score": 96.4448,
+    "passed": true,
+    "stable": 1.0,
+    "level": -23.209412578249477,
+    "sigma": 0.07181813934948329,
+    "p95": 0.21015657308271285,
+    "pitch": 439.9726947893095,
+    "fundamental": 0.8448182516895725,
+    "coherence": 0.9992762276895084,
+    "peak": 0.17355876338999604,
+    "frames": 25,
+    "hits": 25,
+    "cents": -0.10743903932331801,
+    "attack_ms": 10,
+    "release_ms": 10,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 2715,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 1,
+   "run": 2,
+   "rule": "全曲复验",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.035287513834340076,
+    "direction": -1
+   },
+   "audio": {
+    "score": 95.51,
+    "passed": true,
+    "stable": 1.0,
+    "level": -24.689439996490215,
+    "sigma": 0.07643639609096026,
+    "p95": 4.90873843746001,
+    "pitch": 492.5052746533392,
+    "fundamental": 0.8301146842835303,
+    "coherence": 0.9995996788963631,
+    "peak": 0.119602038636433,
+    "frames": 25,
+    "hits": 25,
+    "cents": -4.837217675870043,
+    "attack_ms": 0,
+    "release_ms": 10,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 2775,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 2,
+   "run": 2,
+   "rule": "全曲复验",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.08302729485972452,
+    "direction": 1
+   },
+   "audio": {
+    "score": 92.4972,
+    "passed": true,
+    "stable": 1.0,
+    "level": -25.318764385220934,
+    "sigma": 0.029659029696914772,
+    "p95": 2.1049501164396958,
+    "pitch": 587.9768832242813,
+    "fundamental": 0.6577764704974198,
+    "coherence": 0.9990111809465883,
+    "peak": 0.10501419110690634,
+    "frames": 25,
+    "hits": 25,
+    "cents": 1.907094077551936,
+    "attack_ms": 0,
+    "release_ms": -10,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 2835,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 3,
+   "run": 2,
+   "rule": "全曲复验",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.0519238554807614,
+    "direction": -1
+   },
+   "audio": {
+    "score": 93.4084,
+    "passed": true,
+    "stable": 1.0,
+    "level": -25.544203437081546,
+    "sigma": 0.03142984911699561,
+    "p95": 4.1077477282493735,
+    "pitch": 522.0667948751448,
+    "fundamental": 0.7269519713971896,
+    "coherence": 0.9998826602821262,
+    "peak": 0.10477004303109837,
+    "frames": 25,
+    "hits": 25,
+    "cents": -3.9229466209777817,
+    "attack_ms": 0,
+    "release_ms": 0,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 2895,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 4,
+   "run": 2,
+   "rule": "全曲复验",
+   "bow": {
+    "stroke": {
+     "load": 0.11112467222322835,
+     "speed": 0.208,
+     "distance": 0.050893612972425874,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.10960268652505037,
+    "direction": 1
+   },
+   "audio": {
+    "score": 86.3568,
+    "passed": true,
+    "stable": 1.0,
+    "level": -27.982012761405763,
+    "sigma": 0.05766554363985505,
+    "p95": 1.6547422099058484,
+    "pitch": 658.6659043784181,
+    "fundamental": 0.5064906606283744,
+    "coherence": 0.9959182526298338,
+    "peak": 0.07998901333658864,
+    "frames": 25,
+    "hits": 25,
+    "cents": -1.5479827866878237,
+    "attack_ms": 0,
+    "release_ms": -30,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 2955,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 5,
+   "run": 2,
+   "rule": "全曲复验",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.08302729485972452,
+    "direction": -1
+   },
+   "audio": {
+    "score": 92.0318,
+    "passed": true,
+    "stable": 1.0,
+    "level": -26.099821413369458,
+    "sigma": 0.061103722208878906,
+    "p95": 1.8905398431074882,
+    "pitch": 587.9416126473595,
+    "fundamental": 0.670411024720537,
+    "coherence": 0.9988761480926539,
+    "peak": 0.09799493392742699,
+    "frames": 25,
+    "hits": 25,
+    "cents": 1.8032405810215126,
+    "attack_ms": 0,
+    "release_ms": -10,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 3015,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 6,
+   "run": 2,
+   "rule": "全曲复验",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 2.0,
+    "stop": 0.035287513834340076,
+    "direction": 1
+   },
+   "audio": {
+    "score": 94.681,
+    "passed": true,
+    "stable": 1.0,
+    "level": -23.89712217366932,
+    "sigma": 0.10938483865968175,
+    "p95": 4.882741160125968,
+    "pitch": 492.53551460986785,
+    "fundamental": 0.7884283478385434,
+    "coherence": 0.9996548579431663,
+    "peak": 0.1389507736442152,
+    "frames": 75,
+    "hits": 75,
+    "cents": -4.730922702155638,
+    "attack_ms": 0,
+    "release_ms": 10,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 3075,
+   "frames": 120,
+   "event": {
+    "verdict": 120,
+    "look": 126,
+    "confirm": 150,
+    "ready": 225
+   }
+  },
+  {
+   "index": 7,
+   "run": 2,
+   "rule": "从最佳试弓微调",
+   "bow": {
+    "stroke": {
+     "load": 0.11362204536311477,
+     "speed": 0.208,
+     "distance": 0.061910017945475515,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 2.0,
+    "stop": 0.0519238554807614,
+    "direction": -1
+   },
+   "audio": {
+    "score": 91.9657,
+    "passed": true,
+    "stable": 1.0,
+    "level": -26.04942441835966,
+    "sigma": 0.10036199397844918,
+    "p95": 4.372417376964121,
+    "pitch": 521.995788756535,
+    "fundamental": 0.6911527434661882,
+    "coherence": 0.9999154072910043,
+    "peak": 0.11490218817712942,
+    "frames": 75,
+    "hits": 75,
+    "cents": -4.158427160834099,
+    "attack_ms": 0,
+    "release_ms": 0,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 3195,
+   "frames": 120,
+   "event": {
+    "verdict": 120,
+    "look": 126,
+    "confirm": 150,
+    "ready": 225
+   }
+  },
+  {
+   "index": 8,
+   "run": 2,
+   "rule": "全曲复验",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.0,
+    "direction": 1
+   },
+   "audio": {
+    "score": 91.8921,
+    "passed": true,
+    "stable": 1.0,
+    "level": -24.0232738786381,
+    "sigma": 1.1501598412829068,
+    "p95": 0.27683825385440475,
+    "pitch": 439.97024225095913,
+    "fundamental": 0.7860597625185004,
+    "coherence": 0.9989756106344321,
+    "peak": 0.16284676656392102,
+    "frames": 25,
+    "hits": 25,
+    "cents": -0.11708947850554366,
+    "attack_ms": 30,
+    "release_ms": 40,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 3315,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 9,
+   "run": 2,
+   "rule": "全曲复验",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.0519238554807614,
+    "direction": -1
+   },
+   "audio": {
+    "score": 93.4031,
+    "passed": true,
+    "stable": 1.0,
+    "level": -25.543808603536615,
+    "sigma": 0.03171663965969746,
+    "p95": 4.156673836439515,
+    "pitch": 522.0640596969681,
+    "fundamental": 0.7269037641249616,
+    "coherence": 0.9998804784622998,
+    "peak": 0.10498367259743034,
+    "frames": 25,
+    "hits": 25,
+    "cents": -3.9320168128390915,
+    "attack_ms": 0,
+    "release_ms": 0,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 3375,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 10,
+   "run": 2,
+   "rule": "全曲复验",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.08302729485972452,
+    "direction": 1
+   },
+   "audio": {
+    "score": 92.4911,
+    "passed": true,
+    "stable": 1.0,
+    "level": -25.31744178367903,
+    "sigma": 0.030364665896504536,
+    "p95": 2.1280048253558093,
+    "pitch": 587.9693925354512,
+    "fundamental": 0.6575819708486123,
+    "coherence": 0.9990057993878041,
+    "peak": 0.10516678365428632,
+    "frames": 25,
+    "hits": 25,
+    "cents": 1.8850384176616457,
+    "attack_ms": 0,
+    "release_ms": -10,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 3435,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 11,
+   "run": 2,
+   "rule": "全曲复验",
+   "bow": {
+    "stroke": {
+     "load": 0.11112467222322835,
+     "speed": 0.208,
+     "distance": 0.050893612972425874,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.10960268652505037,
+    "direction": -1
+   },
+   "audio": {
+    "score": 85.3719,
+    "passed": true,
+    "stable": 1.0,
+    "level": -29.51441891435672,
+    "sigma": 0.14990424622539641,
+    "p95": 1.3391833842583836,
+    "pitch": 658.7786688536473,
+    "fundamental": 0.5994934737309858,
+    "coherence": 0.9950762471832648,
+    "peak": 0.06979583117160558,
+    "frames": 25,
+    "hits": 25,
+    "cents": -1.251618592724364,
+    "attack_ms": 10,
+    "release_ms": -30,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 3495,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 12,
+   "run": 2,
+   "rule": "全曲复验",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.035287513834340076,
+    "direction": 1
+   },
+   "audio": {
+    "score": 94.9147,
+    "passed": true,
+    "stable": 1.0,
+    "level": -23.763942360530205,
+    "sigma": 0.03950096705390061,
+    "p95": 4.870268639064398,
+    "pitch": 492.54029768797875,
+    "fundamental": 0.7869519585874438,
+    "coherence": 0.9996777586939994,
+    "peak": 0.1382488479262673,
+    "frames": 25,
+    "hits": 25,
+    "cents": -4.714110538905571,
+    "attack_ms": 0,
+    "release_ms": 0,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 3555,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 13,
+   "run": 2,
+   "rule": "全曲复验",
+   "bow": {
+    "stroke": {
+     "load": 0.10704218931858972,
+     "speed": 0.208,
+     "distance": 0.05579259245799223,
+     "attack": 0.10407767793316311,
+     "accent": 0.8810635972912011
+    },
+    "duration": 1.0,
+    "stop": 0.0,
+    "direction": -1
+   },
+   "audio": {
+    "score": 95.9175,
+    "passed": true,
+    "stable": 1.0,
+    "level": -23.75542313455197,
+    "sigma": 0.1480044493907872,
+    "p95": 0.3905679786222988,
+    "pitch": 439.9694176403698,
+    "fundamental": 0.8265160578240285,
+    "coherence": 0.9992429227521565,
+    "peak": 0.14792321543015838,
+    "frames": 25,
+    "hits": 25,
+    "cents": -0.12033423265074597,
+    "attack_ms": 20,
+    "release_ms": 20,
+    "timing": true
+   },
+   "reason": "通过",
+   "start": 3615,
+   "frames": 168,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  }
+ ]
+}

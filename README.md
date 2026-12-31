@@ -4,7 +4,7 @@
 
 **机器人如何靠听觉反馈学会运弓？**
 
-MonoBow 是一项基于 MuJoCo 的启发式学习实验。机器人根据琴声调整弓压、弓速和触弦位置，练习在小提琴的 A 弦上拉出两秒长的 A4（440 Hz），让音高和音量都保持稳定。
+MonoBow 是一项基于 MuJoCo 的启发式学习实验。机器人根据琴声调整弓压、弓速和触弦位置，先在小提琴 A 弦上拉稳两秒的 A4（440 Hz），再学习按弦、换弓，并按谱拉完一段旋律。
 
 简体中文 · [English](README.en.md)
 
@@ -12,7 +12,7 @@ MonoBow 是一项基于 MuJoCo 的启发式学习实验。机器人根据琴声�
 [![MuJoCo 4.2.0](https://img.shields.io/badge/MuJoCo-4.2.0-087F73?style=flat-square)](monobow/arm.xml)
 [![MIT License](https://img.shields.io/badge/License-MIT-253441?style=flat-square)](LICENSE)
 
-[观看 40 轮训练 · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [试听音轨](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [运行演示](#快速开始) · [实验结果](#结果与边界) · [参考来源](#参考来源)
+[按谱学琴 · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 轮长弓训练 · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [试听音轨](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [运行演示](#快速开始) · [实验结果](#结果与边界) · [参考来源](#参考来源)
 
 [![单弦实验室，07 号机器人练琴，顶部显示同步乐谱，右侧显示频谱，下方显示 40 轮学习曲线及启发式策略](docs/media/learning.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4)
 
@@ -30,6 +30,16 @@ MonoBow 是一项基于 MuJoCo 的启发式学习实验。机器人根据琴声�
 | --- | --- |
 | ![琴弓与琴桥之间的距离及弓毛接触位置](docs/media/bridge.jpg) | ![第 16 轮标准工况，鞭梢碰到机器人的肩盖，稳定窗为 94/100](docs/media/contact.jpg) |
 
+### 第二阶段 · 按谱拉完《回汐》
+
+[![《回汐》的五线谱、指位、实测频谱和逐音训练记录](docs/media/melody.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4)
+
+[观看学习过程](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [听最后一遍演奏，16 秒原声](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/etude.wav) · [乐谱](monobow/etude.json) · [逐音记录](evidence/melody.json)
+
+第 8 个音 C5，单练时 75 个稳定窗全部通过。接在两拍的 B4 后面，同一套动作只过了 70 个窗。机器人停弓，机械臂挥鞭。学习器保留指位，把弓压从 0.107 调到 0.114 N，距琴桥从 55.8 调到 61.9 mm。**从 00:45.25 开始听第二遍**，14 个音连续通过，450/450 个窗稳定。
+
+这首原创练习曲有 4 小节，速度为每分钟 60 拍。第一阶段学到的运弓作为起点。逐音试奏失败 6 次，第一次连奏失败 1 次，第二次连奏没有失败。每次失败都在听完当前音后触发一次挥鞭。连奏从第一拍运行到最后一拍，沿用同一份 MuJoCo 状态和弦振动历史。左手使用理想截弦点，尚未模拟指腹形变和按弦力。
+
 ### 快速开始
 
 在安装了 **Python 3.12** 的电脑上执行以下命令。首次运行会编译部分数值计算代码。无需 API 密钥、模型权重或外部音频素材。
@@ -45,7 +55,15 @@ python -m monobow.studio
 
 Windows PowerShell 请把激活环境的命令换成 `.\.venv\Scripts\Activate.ps1`。
 
-用支持 WebGL 2 的浏览器打开 **`MonoBow-Studio.html`**，先调低音量。程序从仓库保存的动作参数重新仿真 40 轮，页面可以离线播放。默认包含学习回放和扰动验证。需要第三个「失败重试」标签时，运行下方完整实验。
+第二阶段在安装依赖后可直接运行，无需先训练第一阶段。输出目录需为新目录。
+
+```bash
+python -m monobow.melody --out run_melody --seed 17
+```
+
+打开 `run_melody/MonoBow-Melody.html`。点「最终演奏」听全曲。点「学习过程」看每次试错，点音符或下方记录跳转，点对比卡片单独试听。可用 `--score` 传入另一份同格式 JSON。详见[逐音学习与验收](MELODY.md)。
+
+第一阶段用支持 WebGL 2 的浏览器打开 **`MonoBow-Studio.html`**，先调低音量。程序从仓库保存的动作参数重新仿真 40 轮，页面可以离线播放。默认包含学习回放和扰动验证。需要第三个「失败重试」标签时，运行下方完整实验。
 
 - **逐弓反馈** 默认按训练顺序播放全部 120 弓。听完一弓，失败就挥鞭一次，通过就等待、点头。跳到第 10 轮，看同一个动作在三种工况下依次通过、失败、通过。
 - **每轮一弓** 与上方视频一致。优先播放失败中得分最低的一弓，三弓都通过时播放其中得分最低的一弓。种子 17 的 40 轮中有 9 轮通过，31 轮触发击打。
@@ -76,7 +94,7 @@ python -m monobow.live --studio --out run_live --seed 17 --attempts 40
 | 另行筛选的策略，196 组扰动 | 首弓通过 185 组，第二弓新增 9 组，第三弓新增 2 组 |
 | 其中最后 64 组独立确认 | 首弓 61/64，最多三弓 64/64 |
 
-仿真使用四轴机构和一根预先调到 A4 的空弦。页面将仿真的弓程映射到双臂机器人，另外三根弦仅用于显示。听音结果决定是否挥鞭，失准程度影响反应时间。挥鞭和受击由程序动画呈现，拟音在评分后混入。当前结果仅覆盖仿真，尚未在实机上验证。
+第一阶段使用四轴机构和一根预先调到 A4 的空弦。页面将仿真的弓程映射到双臂机器人，另外三根弦仅用于显示。听音结果决定是否挥鞭，失准程度影响反应时间。挥鞭和受击由程序动画呈现，拟音在评分后混入。当前结果仅覆盖仿真，尚未在实机上验证。
 
 <details>
 <summary><strong>复现完整实验，并在一个页面里对比失败和重试录音</strong></summary>

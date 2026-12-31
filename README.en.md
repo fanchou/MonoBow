@@ -4,7 +4,7 @@
 
 **How does a robot learn to bow a violin by ear?**
 
-MonoBow is a heuristic learning experiment in MuJoCo. A robot listens to a single violin string and adjusts bow pressure, speed and contact point. Its goal is to sustain A4 (440 Hz) for two seconds with steady pitch and volume.
+MonoBow is a heuristic learning experiment in MuJoCo. A robot listens to a single violin string and adjusts bow pressure, speed and contact point. It first sustains A4 (440 Hz) for two seconds, then learns where to stop the string and how to play a complete melody from a score.
 
 [简体中文](README.md) · English
 
@@ -12,7 +12,7 @@ MonoBow is a heuristic learning experiment in MuJoCo. A robot listens to a singl
 [![MuJoCo 4.2.0](https://img.shields.io/badge/MuJoCo-4.2.0-087F73?style=flat-square)](monobow/arm.xml)
 [![MIT License](https://img.shields.io/badge/License-MIT-253441?style=flat-square)](LICENSE)
 
-[Watch all 40 rounds · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [Audio only](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [Quick start](#quick-start) · [Results](#results-and-limits) · [Inspiration](#inspiration)
+[Learning a melody · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 open-string rounds · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [Audio only](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [Quick start](#quick-start) · [Results](#results-and-limits) · [Inspiration](#inspiration)
 
 [![Robot 07 with its synchronized staff, spectrogram, 40-round learning curve and policy statistics](docs/media/learning.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4)
 
@@ -30,6 +30,16 @@ The learner tests each action under three conditions. A round passes only if all
 | --- | --- |
 | ![Close-up of bow hair, strings and bridge](docs/media/bridge.jpg) | ![Round 16 under nominal conditions. The whip touches the shoulder after 94/100 windows pass](docs/media/contact.jpg) |
 
+### Stage II · Learning Returning Tide
+
+[![The score, finger positions, measured spectrum and note-by-note practice log](docs/media/melody.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4)
+
+[Watch the lesson](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [Hear the final 16-second take](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/etude.wav) · [Score](monobow/etude.json) · [Note log](evidence/melody.json)
+
+The eighth note, C5, passed all 75 windows in isolation. After a two-beat B4, the same action passed only 70. The robot stopped and the arm struck once. The learner kept the finger position, increased bow pressure from 0.107 to 0.114 N and moved the bow from 55.8 to 61.9 mm from the bridge. **Start at 00:45.25 to hear the second take.** All 14 notes passed in sequence, with 450/450 stable windows.
+
+This original four-bar study runs at 60 BPM. The learner starts with the bowing action from Stage I. Six isolated attempts failed, followed by one failure in the first full run and none in the second. Each failure triggers one strike after the note ends. Each run carries a single MuJoCo state and the string’s vibration history across beats. The left hand uses an ideal stop. Finger pad deformation and pressing force are outside the model.
+
 ### Quick start
 
 Use **Python 3.12**. The first run compiles some numerical routines. No API keys, model weights or audio downloads are required.
@@ -45,7 +55,15 @@ python -m monobow.studio
 
 In Windows PowerShell, activate the environment with `.\.venv\Scripts\Activate.ps1`.
 
-Open **`MonoBow-Studio.html`** in a WebGL 2 browser. The command re-simulates all 40 rounds from saved parameters. The result plays offline with training and held-out validation in one view. Run the full experiment below to add the failed-case retry tab. Start at low volume. The viewer labels are in Chinese.
+Stage II can run as soon as the dependencies are installed. It includes the Stage I starting action. Use a new output directory.
+
+```bash
+python -m monobow.melody --out run_melody --seed 17
+```
+
+Open `run_melody/MonoBow-Melody.html`. Select **最终演奏** for the uninterrupted take or **学习过程** for the full lesson. Click a note or an attempt to seek. Select a comparison card to hear that attempt alone. Pass another JSON score in the same format with `--score`. See the [training and acceptance guide, Chinese](MELODY.md).
+
+For Stage I, open **`MonoBow-Studio.html`** in a WebGL 2 browser. The command re-simulates all 40 rounds from saved parameters. The result plays offline with training and held-out validation in one view. Run the full experiment below to add the failed-case retry tab. Start at low volume. The viewer labels are in Chinese.
 
 - **Every stroke (逐弓反馈)** plays all 120 strokes in training order by default. A failed stroke triggers one strike. On a pass, the arm waits and the robot nods. In round 10, the same action passes, fails and passes across the three conditions.
 - **One stroke per round (每轮一弓)** matches the video. You hear the lowest-scoring failed stroke or, if all three pass, the lowest-scoring pass. With seed 17, 9 of 40 rounds pass and 31 trigger a strike.
@@ -76,7 +94,7 @@ Each bar shows the combined score for one round. The step line tracks the best a
 | Separate retry policy on 196 perturbed rigs | 185 passed on the first bow, 9 on the second and 2 on the third |
 | Final independent panel of 64 rigs, included above | 61/64 on the first bow, 64/64 within three bows |
 
-The simulation uses a four-axis mechanism and one open string tuned to A4. The viewer maps the simulated bow travel onto a two-armed robot. The other three strings are visual details. The listening result determines whether the arm strikes, and the size of the error affects the timing. The reaction and whip motion are animated. Sound effects are mixed in after scoring. These results have only been verified in simulation.
+Stage I uses a four-axis mechanism and one open string tuned to A4. The viewer maps the simulated bow travel onto a two-armed robot. The other three strings are visual details. The listening result determines whether the arm strikes, and the size of the error affects the timing. The reaction and whip motion are animated. Sound effects are mixed in after scoring. These results have only been verified in simulation.
 
 <details>
 <summary><strong>Reproduce the run and compare the original failed recordings with retries</strong></summary>

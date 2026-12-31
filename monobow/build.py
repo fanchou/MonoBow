@@ -55,13 +55,17 @@ def enrich(folder, row, sr, duration):
         audio = np.zeros((event["ready"] + 3) * (sr // FPS))
         foley(audio, event, sr, np.random.default_rng(seed), FPS)
         row["tail"] = b64(np.rint(audio[round(duration * sr) :] * 32767).astype("<i2"))
+    row["spec"] = spectrum(pcm)
+
+
+def spectrum(pcm):
     # Hann window, 10 ms hop. 160 bins of 25 Hz, shared -86..-18 dBFS scale.
     w = np.hanning(960)
     windows = np.lib.stride_tricks.sliding_window_view(
         np.pad(pcm / 32768.0, (480, 479)), 960
     )[::240]
     a = np.abs(np.fft.rfft(windows * w))[:, :160] * 2 / w.sum()
-    row["spec"] = b64(
+    return b64(
         np.clip((20 * np.log10(a + 1.0e-10) + 86) * 255 / 68, 0, 255).astype("u1")
     )
 
@@ -83,15 +87,17 @@ def build(folder, out, mode="bows"):
     print(out, out.stat().st_size)
 
 
-def page(data):
-    s = (WEB / "index.html").read_text(encoding="utf8")
+def page(data, *, melody=False):
+    s = (WEB / ("melody.html" if melody else "index.html")).read_text(encoding="utf8")
     for filename in (
+        "scene.html",
+        "spectrum.js",
+        *(("melody.js", "melody.css") if melody else ("app.js",)),
         "style.css",
         "vendor/three.min.js",
         "sculpt.js",
         "director.js",
         "score.js",
-        "app.js",
         "vendor/THREE-LICENSE.txt",
     ):
         s = s.replace(
