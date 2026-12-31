@@ -9,9 +9,9 @@ from pathlib import Path
 
 import numpy as np
 from scipy.io import wavfile
-from scipy.signal import butter, sosfilt
 
-from .build import WEB, b64
+from .build import WEB, b64, project_license
+from .foley import foley
 from .listener import listen
 
 FPS = 60
@@ -44,22 +44,6 @@ def reaction(passed, stop, quick=False):
         impact=impact,
         ready=impact + 60,
     )
-
-
-def foley(audio, event, sr, rng):
-    """Mix a single whoosh and synchronous snap only after a failed verdict."""
-    if "impact" not in event:
-        return
-    for offset, dur, freq, gain in (
-        (-17, 0.31, 720, 0.018),
-        (0, 0.12, 4300, 0.083),
-        (0, 0.21, 390, 0.062),
-    ):
-        s = np.arange(round(dur * sr)) / sr
-        y = sosfilt(butter(2, freq, fs=sr, output="sos"), rng.standard_normal(len(s)))
-        env = np.sin(np.pi * s / dur) ** 3 if offset < 0 else np.exp(-55 * s)
-        q = round((event["impact"] + offset) * sr / FPS)
-        audio[q : q + len(y)] += gain * env * y
 
 
 def bow_clip(x, n, sr):
@@ -162,7 +146,7 @@ def montage(folder, trials=None):
     for row, clip in zip(rows, clips, strict=True):
         k = round(row["start"] * sr)
         audio[k : k + len(clip)] += clip
-        foley(audio, row["event"], sr, rng)
+        foley(audio, row["event"], sr, rng, FPS)
     gain = min(1.32, 0.98 / max(1e-9, float(np.max(np.abs(audio)))))
     mix = np.round(audio * gain * 32767).astype("<i2")
     return dict(
@@ -265,6 +249,7 @@ def build(folder, out, lab=False, wav=None, film=None, trials=None):
     template = template.replace(
         "@@FILM@@", base64.b64encode(film.read_bytes()).decode("ascii") if film else ""
     )
+    template = template.replace("@@LICENSE@@", project_license())
     if lab:
         if (folder / "robust" / "summary.json").is_file():
             data["retries"] = retry_examples(folder)

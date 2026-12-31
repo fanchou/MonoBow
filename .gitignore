@@ -13,3 +13,6 @@ dist/
 MonoBow.html
 MonoBow-Studio.html
 node_modules/
+
+# Small README preview. Full renders stay outside Git.
+!docs/media/preview.mp4

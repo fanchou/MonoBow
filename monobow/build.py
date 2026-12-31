@@ -4,12 +4,24 @@ import argparse
 import base64
 import hashlib
 import json
+from importlib.metadata import distribution
 from pathlib import Path
 
 import numpy as np
 from scipy.io import wavfile
 
 WEB = Path(__file__).resolve().parent / "web"
+
+
+def project_license():
+    """Keep the MIT notice in standalone exports, including installed wheels."""
+    source = WEB.parents[1] / "LICENSE"
+    if source.is_file() and (source.parent / "pyproject.toml").is_file():
+        return source.read_text(encoding="utf8")
+    notice = distribution("monobow").read_text("licenses/LICENSE")
+    if not notice:
+        raise FileNotFoundError("MonoBow MIT notice missing")
+    return notice
 
 
 def b64(x):
@@ -72,7 +84,7 @@ def page(data):
             "<", r"\u003c"
         ),
     )
-    return s
+    return s.replace("@@LICENSE@@", project_license())
 
 
 if __name__ == "__main__":

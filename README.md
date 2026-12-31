@@ -1,131 +1,104 @@
-# MonoBow · 第一阶段
+<div align="center">
 
-让四轴机械臂在一根事先调到 A4 的空弦上自主找到能维持两秒的运弓动作。每次试弓由 MuJoCo 和弦振动模型重新求解。给学习器的反馈只有声音分析结果。所有实验都在本地完成，无须 API 密钥或模型权重。
+# MonoBow
 
-[查看第一阶段验收和复现步骤](ACCEPTANCE.md)。标准工况首个三组达标动作出现在第 17 轮。新增的扰动复测策略在 196 个工况中首弓通过 185 个，允许听音后换动作、每组最多三弓时通过 196 个。原实验和复测分别计分。
+**让机器人听着自己拉出来的声音，学会拉稳一根琴弦。**
 
-## 摄影棚版
+简体中文 · [English](README.en.md)
 
-从源码运行时，先用 Python 3.12 安装依赖。下面的命令从已保存的运弓参数重新求解四次 MuJoCo 试弓和弦振动，分析原始音频，生成可离线打开的 `MonoBow-Studio.html`。不需要下载录音或安装视频编码器。
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square)](pyproject.toml)
+[![MuJoCo 4.2.0](https://img.shields.io/badge/MuJoCo-4.2.0-087F73?style=flat-square)](monobow/arm.xml)
+[![MIT License](https://img.shields.io/badge/License-MIT-253441?style=flat-square)](LICENSE)
+
+[演示视频 · 22 秒](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [试听音轨](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [运行演示](#快速开始) · [实验结果](ACCEPTANCE.md) · [参考来源](#参考来源)
+
+[![07 号机器人完成 A 弦练习，辅助机械臂静止，谱面显示通过](docs/media/studio.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4)
+
+</div>
+
+第 16 轮，机器人拉出了接近 440 Hz 的声音。100 个检测窗里有 94 个合格，离过关只差一个。它停弓、转头，旁边的机械臂挥了一鞭。第 17 轮，三组训练工况首次全部通过。
+
+**机器人如何知道下一弓该怎么拉？** 每一轮，MuJoCo 求解弓弦接触，琴弦模型把摩擦和振动变成声音。听音器从波形测量音准、周期性和音量变化。学习器只读这份听音结果，调整弓压、弓速、距桥位置、起弓时间和起弓压力倍率。
+
+| 琴桥特写 · 运弓 | 第 16 轮 · 判定失败后触肩 |
+| --- | --- |
+| ![琴弓与琴桥之间的距离及弓毛接触位置](docs/media/bridge.jpg) | ![第 837 帧，鞭梢碰到机器人的肩盖，稳定率为 94%](docs/media/contact.jpg) |
+
+### 快速开始
+
+在安装了 **Python 3.12** 的电脑上执行以下命令。首次运行会编译部分数值计算代码。无需 API 密钥、模型权重或外部音频素材。
 
 ```bash
+git clone https://github.com/fanchou/MonoBow.git
+cd MonoBow
+python -m venv .venv
+source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m monobow.studio
 ```
 
-打开页面后，点播放器下的「判错」「转头」「扬鞭」「触肩」可以逐帧对照。要验证是声音判定决定是否挥鞭，可运行 `python -m monobow.studio --trials 32 16 17 --out replay.html`。三段完整录音中，仅第 16 轮触发一次挥鞭。
+Windows PowerShell 请把激活环境的命令换成 `.\.venv\Scripts\Activate.ps1`。
 
-发行包打开 `run/MonoBow-Studio.html`，可以切换五个机位、逐帧查看 07 号机器人的演奏，或回到原始实验室。新版网页的四段表演使用实测仿真录音和弓程，附加关节动作由动画驱动。详见 [场景说明和重建步骤](STUDIO.md)。
+用支持 WebGL 2 的桌面浏览器打开生成的 **`MonoBow-Studio.html`**。程序会根据仓库中保存的动作参数重新仿真四次试弓。页面可离线播放，先调低音量。
 
-## 先听一遍
+- 在前三段点击 **试听挥鞭与触肩**。先听鞭身破空、鞭梢脆响，再听肩壳受击和金属支架的余振。第四段通过，机械臂保持静止。
+- 用空格播放或暂停，左右方向键逐帧查看。切到琴桥机位，拖动旋转，双击复位。
+- 试试 `python -m monobow.studio --trials 32 16 17 --out replay.html`。三次完整试弓换了顺序，只有中间一次触发挥鞭。
 
-发行包中直接打开 `run/MonoBow.html`。单文件包含所有原始录音、频谱和用于回放的关节采样，不需要启动服务。浏览器需允许 JavaScript 和音频，推荐使用支持 WebGL 2 的桌面浏览器。无 WebGL 时使用二维俯视图。
-
-1. 先调低扬声器音量，初始试弓的高频较强。选“单次”后，点“起点 01”和播放键。暂停时默认显示接触中的一帧，开始播放会从弓毛落下前开始。
-2. 切到第 10 轮，在右上角轮换三种训练工况。相同动作分别得到 95、40 和 100 个稳定帧。
-3. 点“首次达标 17”和“最终最优 32”。用鼠标拖动旋转，滚轮缩放，点“弓弦”观察接触位置。绿色圆环标注接触，力和速度来自仿真。
-4. 选择“扰动验证”，对比 V01、B17 两个失效样本。B17 的 100 个分析窗都满足逐帧要求，但整段音量波动仍然过大。
-5. 柱子表示各轮得分，橙色柱子指示当前轮次。阶梯线显示按通过优先规则保留的历史最优动作分数。下方给出五项动作参数和各策略的使用次数、平均奖励。谱图横轴为时间，纵轴为 0 至 4 kHz，亮度表示幅度，底部色带逐帧标示稳定与失稳。
-
-播放器展示的是记录的物理仿真。三维机壳、木纹琴身与琴桥为示意模型，转动相机不会改变本次结果。内部 1 kHz 轨迹按 100 Hz 重采样给浏览器插值，毫秒级冲击峰可查看原始数组。录音采用共同增益，不逐段归一化。
-
-## 本地训练
-
-参考环境为 Python 3.12、MuJoCo 4.2.0、NumPy 2.3.5、SciPy 1.17.0、Numba 0.68.1。在项目根目录执行以下命令。Windows PowerShell 用 `.venv\Scripts\Activate.ps1` 激活环境。
+### 看机器人从第一弓学起
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m monobow.live --out run_new --seed 17 --attempts 40
+python -m monobow.live --out run_live --seed 17 --attempts 40
 ```
 
-训练会启动仅监听 127.0.0.1 的只读页面，自动打开浏览器。第一轮需等待 Numba 编译。单轮完成三个工况后更新界面。“跟随最新”会自动显示最新一轮的接触快照和频谱。点击某一轮或播放键可停留试听，训练继续进行。冻结动作后再解锁验证标签。完成后生成 `run_new/MonoBow.html`，Ctrl+C 退出服务器。没有桌面时可传 `--no-browser`。每次运行请换新输出目录，避免覆盖记录。
+浏览器会随每次试弓更新频谱、动作参数和学习曲线。结束后打开 `run_live/MonoBow.html` 可以逐轮回听。再次训练请换用新目录。
 
-批处理、核验、重建页面和复测动作可以分别执行。
+![单弦实验室的第 32 轮，展示四轴机构、439.98 Hz 频谱、40 轮得分和策略统计](docs/media/learning.jpg)
+
+图中的柱子表示每轮得分，阶梯线记录当前最优动作。可以先听第 1 轮，再跳到第 17 和 32 轮，最后打开扰动验证的 B17。即使 100 个窗口都合格，整段音量波动过大仍然会失败。
+
+### 结果与边界
+
+| 实验 | 种子 17 的结果 |
+| --- | --- |
+| 40 轮学习，每轮 3 组工况 | 第 17 轮首次全部达标，第 32 轮综合分最高 |
+| 第 32 轮，标准工况，持续 2 秒 | 439.98 Hz，100/100 个稳定窗，电平标准差 0.204 dB |
+| 另行筛选的策略，196 组扰动 | 首弓通过 185 组，第二弓新增 9 组，第三弓新增 2 组 |
+| 其中最后 64 组独立确认 | 首弓 61/64，最多三弓 64/64 |
+
+空弦已调到 A4。实验室中的四轴机构负责单弦发声。摄影棚把弓程映射到双臂机器人，另外三根弦仅用于显示。头部反应、挥鞭和触肩属于编排动画，拟音在评分完成后混入。当前结果仅覆盖仿真，尚未在实机上验证。
+
+<details>
+<summary><strong>复现完整实验，并在一个页面里对比失败和重试录音</strong></summary>
 
 ```bash
-python -m monobow.train --out run_batch --seed 17 --attempts 40
-python tools/audit.py run_batch
-python -m monobow.build run_batch --out run_batch/MonoBow.html
-python -m monobow.evaluate evidence/frozen.json --out run_custom --height-um -32 --mu 0.715 --tension 55.436364 --ripple -0.026
-python -m unittest discover -v
+python -m monobow.train --out run_demo --seed 17 --attempts 40
+python -m monobow.robust run_demo
+python tools/audit.py run_demo --robust
+python -m monobow.build run_demo --out run_demo/MonoBow.html
+python -m monobow.studio run_demo --lab --out run_demo/Studio.html
 ```
 
-复测命令的数值对应 V01。去掉四个扰动选项即可复现标准工况。独立复测不改变已学参数或听音标准。
+打开 `run_demo/Studio.html`，在「扰动复测」选「扩展 B · 18」。听同一工况下的三次动作，稳定窗由 89 变为 86，再达到 100。策略在复测前已经冻结，每次失败才允许换动作。
 
-## 物理和学习怎样耦合
+</details>
 
-| 文件 | 职责 |
-|---|---|
-| `monobow/arm.xml`、`physics.py` | 四轴 SCARA。两个平面旋转关节、腕部角度与垂直压弓关节。逆运动学、位置伺服、重力补偿与有限幅值的法向力积分纠偏。 |
-| `monobow/string.py` | 96 kHz 双向数字波导、分数延迟、固定端反射损耗和速度相关黏滑摩擦。琴桥负载经固定线性共振与滤波降采样至 24 kHz。 |
-| `monobow/listener.py` | 只分析波形。用归一化自相关和抛物线插值估算周期，用 Hann 窗频谱测量目标频带能量。 |
-| `monobow/learner.py` | 在线更新五种启发式策略的奖励，根据探索奖励和历史表现产生下一轮动作。 |
-| `monobow/train.py`、`replicate.py`、`ablate.py` | 训练、冻结、独立工况复测、同预算搜索对照与固定动作消融。 |
-| `monobow/live.py`、`build.py`、`web/` | 增量训练页面、离线封装、Three.js 和 Web Audio 同步回放。 |
+### 代码与贡献
 
-MuJoCo 每毫秒求解一次弓毛和弦的法向接触。用求解器得到的接触力、接触点运动速度和距琴桥位置，驱动 96 个弦模型子步。弦在摩擦力允许时跟随弓毛，超出极限时滑动。切向反力取该毫秒的平均值，下一步施加给机械臂。音频模拟使用的是弦波在琴桥端的反射信号。弦长 330 mm，线密度 0.00066 kg/m，标称张力 55.659 N。弦长、张力和线密度决定自由振动频率。听音器的目标 440 Hz 不传给合成模型。
+| 想了解什么 | 从这里开始 |
+| --- | --- |
+| 接触力如何变成琴声 | [四轴机构](monobow/physics.py) · [琴弦波导](monobow/string.py) |
+| 下一弓如何选择 | [听音评分](monobow/listener.py) · [启发式学习](monobow/learner.py) · [重试策略](monobow/robust.py) |
+| 怎样制作三维演示和音效 | [分镜与视频导出](STUDIO.md) · [程序拟音](monobow/foley.py) |
+| 如何复现实验 | [训练与对照实验](docs/EXPERIMENTS.md) · [验收报告](ACCEPTANCE.md) · [原始指标](evidence/) |
 
-人指定了单向长弓动作模板、搜索范围、初始动作、启发式规则和听音标准。学习器每轮联合选择目标弓压 0.012 至 3.0 N、弓速 35 至 208 mm/s、距桥 25 至 84 mm、起弓时间 35 至 300 ms、起弓压力倍率 0.35 至 1.65。弓压在对数域搜索，其余参数用线性域。规则分别为范围探索、根据最差录音纠偏、沿历史有效方向前进、重组较优候选与局部扰动。策略的平均奖励由 30% 综合分比例、35% 三组通过标志和 35% 刷新最优标志组成。选择时加入置信上界探索项和少量随机扰动，定期强制探索。
+欢迎提交 [Issue](https://github.com/fanchou/MonoBow/issues) 或 Pull Request。请附上操作系统、Python 版本、随机种子、运行命令和异常轮次。修改算法时请保留失败样本，使用相同预算和评分门槛比较结果。提交前运行 `python -m unittest discover -v`，安装 Node.js 后可一并运行三维场景测试。
 
-每轮只在三组训练工况上评分。先比较是否三组都合格，同级按 60% 最低分和 40% 平均分排序。连续分综合稳定帧比例、音准与周期性、目标频带能量、响度和波动，并对峰值过高扣分。二元验收独立执行。首次合格后继续探索，失败动作不会覆盖已经保留的优胜动作。模型没有神经网络训练，也没有从零发现机械臂结构或自行调弦。
+### 参考来源
 
-## 验收和复现结果
+- [@Trinkle23897 关于 Heuristic Learning 的讨论](https://x.com/Trinkle23897/status/2138156935421755597) 启发了本项目根据试验反馈选择和调整运弓策略的做法。
+- [@0xfflock 分享的机器人练琴视频](https://x.com/0xfflock/status/2138420825946759246) 是摄影棚构图、停弓回望、挥鞭节奏和通过后等待动作的视觉参考。
 
-每弓 2.5 秒。以 60 ms 窗、20 ms 步长分析，窗中心落在 0.30 至 2.30 秒的 100 帧参与持续段评分。单帧音偏不超过 15 音分，周期相关度至少 0.90，440 ± 36 Hz 频带能量占比至少 38%，电平在 −30 至 −19 dBFS。整段还要求至少 95 帧通过，绝对音偏 P95 不超过 15 音分，电平标准差不超过 1.2 dB，平均电平在上述区间内，整弓绝对峰值不超过 0.99。原始浮点波形用于评分，存档音频为 16 位 PCM。窗之间有重叠，100 帧不代表 100 次独立实验。
+### 许可证
 
-| 指标 | 第 1 轮 | 第 17 轮 | 第 32 轮 |
-|---|---:|---:|---:|
-| 标准工况稳定帧 | 0/100 | 100/100 | 100/100 |
-| 基频估计中位数 | 2406.40 Hz | 440.00 Hz | 439.98 Hz |
-| 音量波动 | 0.74 dB | 0.08 dB | 0.20 dB |
-| 目标频带能量占比 | 3.0% | 83.6% | 84.2% |
-| 三组训练通过数 | 0/3 | 3/3 | 3/3 |
-
-种子 17，40 轮有 9 轮三组全部通过。第 32 轮综合分 95.73，目标弓压 0.107 N，弓速 208 mm/s，离桥约 55.8 mm，起弓 104 ms，起弓压力倍率 0.881。持续段实测平均弓压 0.107 N、弓速 208.0 mm/s、距桥 54.1 mm。后续动作继续探索，最终保留第 32 轮。
-
-| 仿真实验 | 固定网格 | 随机扰动 |
-|---|---:|---:|
-| 关闭力纠偏重新训练 40 轮 | 7/12 | 13/24 |
-| 冻结第 32 轮，仅关掉力纠偏 | 8/12 | 12/24 |
-| 冻结第 32 轮，保持力纠偏 | 11/12 | 23/24 |
-
-固定网格覆盖三档弦高、两档摩擦、两档张力，附带速度扰动。该网格曾用于定位控制器问题。控制器改进后，另用种子 6071 生成 24 个工况，弦高偏移 ±60 μm、摩擦系数 0.69 至 0.85、张力偏移 ±0.6%、速度扰动幅度至 4%。这些工况不参与搜索和动作选择。V01 只有 61 帧稳定，电平标准差 1.95 dB。B17 虽然逐帧通过，电平标准差达到 1.90 dB。
-
-再用种子 17 至 24 比较两种搜索。每组相同初始动作、每种子 40 次提案、每次三组工况，冻结后使用相同的 24 组随机扰动。随机基线在相同归一化参数空间均匀采样，采用相同选择和评分规则。
-
-| 8 个种子的结果 | 启发式学习 | 随机搜索 |
-|---|---:|---:|
-| 平均首次达标轮次，越小越快 | 10.25 | 8.00 |
-| 最优动作平均综合分 | 96.11 | 94.10 |
-| 扰动通过次数 | 179/192 | 167/192 |
-
-在这批样本中，启发式学习最终得分和扰动通过次数较高，首次达标平均较慢。样本规模小，重复使用同一组测试条件，不能推断所有场景的优劣。
-
-```bash
-python -m monobow.train --open-loop --out run_control
-python -m monobow.ablate evidence/frozen.json --out ablation.json
-python -m monobow.replicate --workers 4 --out comparison.json
-```
-
-## 数据与边界
-
-- `evidence/` 提供主实验、关闭力纠偏的训练日志、固定动作消融、8 个种子对照和冻结策略。发行包的 `run/` 附带完整主实验的 WAV、NPZ、JSON 以及离线页面。
-- 文件名 `t032_0` 表示第 32 轮标准工况，末位 1 和 2 是另两种训练工况。V 与 B 前缀分别对应固定和随机验证。
-- NPZ 的 `trace` 每行是 3 个关节角、垂直位移、接触法向力、接触切向速度、弓桥距离、切向反力、夹持器 x 与 y，单位为弧度、米、牛顿、米每秒。`listener` 每行是秒、Hz、dBFS、周期相关度、目标频带能量占比、逐帧合格标记。
-- `tools/audit.py` 校验录音摘要、轨迹形状、有限性、关键指标与选择结果。相同软件和平台下重复训练可比较 JSON 与音频摘要，跨平台浮点差异可能引起后续搜索分叉。
-- 琴弦模型只考虑一个横振方向，摩擦与琴体响应未经实琴标定。MuJoCo 中弓毛与单弦的法向接触驱动声音，另检查非配合部件碰撞与关节限位。尚未全面验证连续碰撞、真实弓毛弹性、连续换弓、落弓安全或实机迁移。最佳动作在落弓瞬间的峰值约 1.08 N，明显高于持续段，且速度已触及搜索上界。此配置只用于仿真。
-- `monobow/web/vendor` 随附 Three.js 0.160.1 及其 MIT 许可。可视化不依赖外部 CDN。
-
-## 可选的浏览器检查与视频
-
-需要 Playwright 和 Chromium。生成视频还需要带 H.264、AAC 编码器的 FFmpeg 和中文字体。影片按原时长串联 16 段仿真录音，字幕对应附带的种子 17 主实验。更改实验时请按新指标更新字幕。
-
-```bash
-python -m pip install playwright
-python -m playwright install chromium
-python tools/smoke.py --html run/MonoBow.html
-python tools/smoke.py --live
-python tools/film.py run --output MonoBow.mp4
-```
+© 2026 Fan Zhou · [MIT](LICENSE)。允许使用、修改、分发和商用，请保留版权及许可声明。随附的 [Three.js](monobow/web/vendor/THREE-LICENSE.txt) 保留原许可。以上外部帖子和视频的权利归各自权利人，未包含在本项目的 MIT 授权中。

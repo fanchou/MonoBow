@@ -2,11 +2,14 @@
 name = "monobow"
 version = "0.1.0"
 description = "One-string autonomous bowing experiment in MuJoCo"
+license = "MIT"
+license-files = ["LICENSE", "monobow/web/vendor/THREE-LICENSE.txt"]
+authors = [{name = "Fan Zhou"}]
 requires-python = ">=3.12"
 dynamic = ["dependencies"]
 
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]

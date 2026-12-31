@@ -64,6 +64,13 @@ class StudioTimeline(unittest.TestCase):
             self.assertNotIn("@@", html)
             self.assertNotIn("<script src=", html)
             self.assertIn("function setupStudio(", html)
+            self.assertIn((ROOT / "LICENSE").read_text(encoding="utf8"), html)
+            self.assertIn("three.js authors", html)
+            for url in (
+                "Trinkle23897/status/2138156935421755597",
+                "0xfflock/status/2138420825946759246",
+            ):
+                self.assertIn("https://x.com/" + url, html)
 
     @unittest.skipUnless(
         shutil.which("node"),

@@ -14,6 +14,8 @@ def studio_checks(p):
     p.wait_for_function(
         'engine!=null && document.querySelector("#events button")!==null'
     )
+    p.click("#swing")
+    p.wait_for_function("!playing && Math.abs(t - 201/60)<1e-6")
     p.click('#events button[data-frame="165"]')
     assert p.inner_text("#phase") == "触肩"
     p.click("#next")
@@ -21,6 +23,7 @@ def studio_checks(p):
     p.click("#prev")
     assert p.inner_text("#phase") == "触肩"
     p.click("#takes button:nth-child(4)")
+    assert p.locator("#swing").count() == 0
     for frame, state in [(1216, "等待"), (1242, "通过")]:
         p.click(f'#events button[data-frame="{frame}"]')
         assert p.inner_text("#phase") == state

@@ -16,6 +16,7 @@ let engine = null,
   selection = -1;
 let noticeID, drag, loop, source, audio, track, began, at;
 const endTime = edit.duration;
+let playUntil = endTime;
 timeline.max = endTime;
 function note(s, persist = false) {
   clearTimeout(noticeID);
@@ -65,7 +66,7 @@ function restartAudio() {
   source.buffer = track;
   source.playbackRate.value = rate;
   source.connect(audio.destination);
-  source.start(0, t);
+  source.start(0, t, playUntil - t);
 }
 let example = null;
 function stopExample() {
@@ -187,6 +188,19 @@ function markers(e) {
     };
     $("events").appendChild(b);
   }
+  if (e.impact != null) {
+    const preview = document.createElement("button");
+    preview.id = "swing";
+    preview.textContent = "▶ 试听挥鞭与触肩";
+    preview.onclick = () => {
+      pause();
+      seek(e.wind / edit.fps);
+      if (muted) note("当前已静音，点击扬声器可开启声音");
+      playUntil = Math.min(endTime, (e.impact + 36) / edit.fps);
+      play();
+    };
+    $("events").appendChild(preview);
+  }
 }
 function showTake() {
   const { r, i } = cue(t);
@@ -194,7 +208,7 @@ function showTake() {
   const state = acting(r.event, frame);
   $("phase").textContent = phases[state.phase];
   if (selection !== i) markers(r.event);
-  const buttons = $("events").querySelectorAll("button");
+  const buttons = $("events").querySelectorAll("button[data-frame]");
   buttons.forEach((b, k) =>
     b.classList.toggle(
       "current",
@@ -283,17 +297,19 @@ function draw() {
 function nextFrame() {
   if (!playing) return;
   t = Math.min(
-    endTime,
+    playUntil,
     videoMode ? film.currentTime : at + (audio.currentTime - began) * rate,
   );
   draw();
-  if (t >= endTime) {
+  if (t >= playUntil) {
     pause();
+    if (videoMode && t < endTime) film.currentTime = t;
     return;
   }
   loop = requestAnimationFrame(nextFrame);
 }
 function pause() {
+  playUntil = endTime;
   stopExample();
   playing = false;
   film.pause();
@@ -315,6 +331,7 @@ function play() {
   loop = requestAnimationFrame(nextFrame);
 }
 function seek(s) {
+  playUntil = endTime;
   t = Math.max(0, Math.min(endTime, s));
   if (videoMode) film.currentTime = t;
   else if (playing) restartAudio();
