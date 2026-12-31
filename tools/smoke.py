@@ -92,15 +92,70 @@ def studio_checks(p):
     print("studio motion, contact, waits, retries, mobile layout and lab OK")
 
 
+def window_checks(p):
+    counts = p.evaluate("""() => {
+      const rows=[...train.flatMap(t=>t.rows),...tests,...cases.flatMap(c=>c.clips)];
+      let windows=0;
+      for (const row of rows) {
+        spec(row);
+        let total=0,hits=0;
+        for (const [i,frame] of row.ear.entries()) {
+          const [t,hz,,,,ok]=frame;
+          if(t>=.30&&t<=2.30){total++;hits+=ok;}
+          const w=analysisWindows[i];
+          if(w.hz!==hz || w.total!==total || w.hits!==hits)
+            throw Error('Spectral readout mismatch for '+row.key);
+          showWindow(t+.029);
+          if(lastWindow!==i-1) throw Error('Early analysis window for '+row.key);
+          showWindow(t+.030);
+          if(lastWindow!==i) throw Error('Late analysis window for '+row.key);
+          windows++;
+        }
+        if(total!==row.audio.frames || hits!==row.audio.hits)
+          throw Error('Final count mismatch for '+row.key);
+      }
+      spec(current);showWindow(position);
+      return [rows.length,windows];
+    }""")
+    print(f"{counts[0]} recordings and {counts[1]} analysis windows OK", flush=True)
+    return counts
+
+
 def dashboard_checks(p, full):
     p.wait_for_function("!!stage.pose && train.length===40 && tests.length===36")
     assert p.locator("iframe").count() == 0
+    if full:
+        assert window_checks(p) == [180, 22140]
+    else:
+        window_checks(p)
     assert p.evaluate(
         "queue.length===120 && queue.filter(q=>q.row.event.impact!=null).length===62"
     )
     p.click("#marks button:last-child")
     assert p.inner_text("#pitch") == "439.98" and p.inner_text("#hit") == "100 / 100"
     assert p.evaluate("current.key==='t032_0' && idx===31 && index===93")
+    plot = p.locator("#spectrum")
+    plot.scroll_into_view_if_needed()
+    box = plot.bounding_box()
+    y = box["y"] + box["height"] * 0.5
+    p.mouse.move(box["x"] + box["width"] * 0.2, y)
+    p.mouse.down()
+    p.mouse.move(box["x"] + box["width"] * 0.6, y, steps=3)
+    p.mouse.up()
+    assert p.evaluate(
+        "Math.abs(position-1.5)<.01 && !running && current.key==='t032_0'"
+    )
+    before = p.evaluate("position")
+    p.keyboard.press("ArrowLeft")
+    assert p.evaluate(
+        "t=>Math.abs(position-(t-.02))<1e-6 && idx===31 && index===93", before
+    )
+    p.keyboard.press("Home")
+    assert p.inner_text("#readout") == "等待首个分析窗"
+    p.keyboard.press("End")
+    assert p.evaluate("position===2.5") and "100/100" in p.inner_text("#readout")
+    assert p.evaluate("""()=>{showWindow(.059); const before=lastWindow;showWindow(.06);
+        return before===-1 && lastWindow===0}""")
     p.select_option("#rig", index=1)
     assert p.evaluate("current.key==='t032_1' && edit.takes[0].audio===current.audio")
     p.click("#views button:nth-child(3)")
@@ -129,7 +184,14 @@ def dashboard_checks(p, full):
     p.click("#nextFrame")
     assert "击打 28" in p.inner_text("#tally")
     print("trajectory, spectral feedback and exact shoulder pose OK", flush=True)
-    p.click("#audition")
+    assert p.evaluate("""()=>{
+      document.querySelector('#audition').click();
+      const end=previewEnd;
+      toggle();
+      if (running || queued || pausedLimit!==end)return false;
+      toggle();
+      return running && !queued && previewEnd===end && end===(current.event.impact+36)/60;
+    }""")
     p.wait_for_function(
         "!running && Math.abs(position-(current.event.impact+36)/60)<1e-6"
     )
@@ -137,14 +199,16 @@ def dashboard_checks(p, full):
     p.click("#sound")
     assert p.evaluate("gain.gain.value===0")
     p.evaluate("seek(1.4,true)")
-    assert p.evaluate("""running && ctx.state==='running' && src.playbackRate.value===.5 &&
+    assert p.evaluate("""running && queued.row.key==='t010_2' &&
+      Math.abs(queued.when-began-duration/rate)<1e-6 &&
+      ctx.state==='running' && src.playbackRate.value===.5 &&
       src.buffer.length===Math.round(duration*24000) && src.buffer.sampleRate===24000""")
     p.evaluate("""()=>{const el=document.querySelector('#seek');el.value=.73;
         el.dispatchEvent(new Event('input'));el.dispatchEvent(new Event('change'))}""")
     assert p.evaluate("running && position>=.73")
     p.click("#play")
     p.click("#sound")
-    assert p.evaluate("!running && gain.gain.value>.6 && !src")
+    assert p.evaluate("!running && gain.gain.value>.6 && !src && !queued")
     print("audio preview and seeking OK", flush=True)
     p.select_option("#rate", value="1")
     p.evaluate("seek(duration-.03,true)")
@@ -155,7 +219,7 @@ def dashboard_checks(p, full):
     p.wait_for_function("""() => {
         if(current.key!=='t011_0'||!running) return false;
         document.querySelector('#auto').click();
-        return !auto;
+        return !auto && !queued;
     }""")
     p.evaluate("seek(duration-.05,true)")
     p.wait_for_function("!running")

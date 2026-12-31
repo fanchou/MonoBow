@@ -43,6 +43,7 @@ Open **`MonoBow-Studio.html`** in a WebGL 2 browser. The command re-simulates al
 
 - **逐弓反馈** plays all 120 bows in training order by default. Each failed bow triggers one strike. The arm stays still on a pass. Try round 10, where the same action passes, fails and passes under the three conditions.
 - **每轮一弓** matches the video above. A round passes only if all three conditions pass. For a failed round the viewer plays the lowest-scoring failure.
+- **Scrub the spectrogram** to inspect a moment in the stroke. The readout shows pitch from the last complete window and the running count of stable windows. With the plot focused, step by 20 ms using the arrow keys or by 100 ms with Shift.
 - Click a bar for a round or a cell below the chart for a particular stroke. The robot, spectrogram, telemetry and policy update together. Space toggles playback, arrow keys change strokes and the ±1 controls step through frames. Click **收弓** to jump to the decision. After a failure, **听挥鞭** isolates the swing, snap and shoulder impact.
 
 ### Watch the learner

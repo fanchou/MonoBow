@@ -1263,3 +1263,40 @@ footer {
     font-size: 10px;
   }
 }
+
+#spectrum {
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+#spectrum:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+#spectrum:active {
+  cursor: ew-resize;
+}
+#readout {
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  font-size: 11px;
+  background: #08121fde;
+  border: 1px solid #94c9c332;
+  border-radius: 5px;
+  padding: 4px 8px;
+  color: #e5f8f6;
+  letter-spacing: 0.15px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#readout[data-state='pass'] {
+  color: var(--mint);
+}
+#readout[data-state='miss'] {
+  color: var(--hot);
+}
+#cursor {
+  pointer-events: none;
+  transform: translateX(-1px);
+}

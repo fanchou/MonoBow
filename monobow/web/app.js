@@ -80,7 +80,21 @@ const txt = (id, s) => ($(id).textContent = s);
 const show = (id, on) => ($(id).style.display = on ? '' : 'none');
 const pct = (v) => fmt(100 * v, 0) + '%';
 
+let analysisWindows = [],
+  lastWindow = -2;
 function spec(row) {
+  // Measurements become available at the end of each 60 ms window.
+  let hits = 0,
+    total = 0;
+  lastWindow = -2;
+  analysisWindows = row.ear.map(([t, hz, , , , ok]) => {
+    const active = t >= 0.3 && t <= 2.3;
+    if (active) {
+      total++;
+      hits += Number(ok);
+    }
+    return { end: t + 0.03, hz, hits, total, state: !active ? '' : ok ? 'pass' : 'miss' };
+  });
   const c = $('spec'),
     g = c.getContext('2d'),
     a = dataBytes(row.spec);
@@ -391,7 +405,7 @@ function install(i) {
   const a = current.audio,
     e = current.event;
   const delta = item.offset;
-  duration = (e.ready + 3) / edit.fps;
+  duration = lengthOf(current);
   $('seek').max = duration;
   const take = {
     trial: t.id,
@@ -446,8 +460,8 @@ function install(i) {
 function statusAt(t) {
   const frame = t * 60 + 1e-7,
     e = current.event;
-  const state = acting(e, frame).phase;
-  if ($('phase').textContent !== phases[state]) txt('phase', phases[state]);
+  const state = pending ? '等待下一轮' : phases[acting(e, frame).phase];
+  if ($('phase').textContent !== state) txt('phase', state);
   const judged = frame >= (e.confirm ?? e.verdict),
     hit = frame >= (e.impact ?? Infinity);
   const signature = [index, judged, hit, running, started, frame >= e.verdict, queue.length].join('/');
@@ -488,6 +502,23 @@ function statusAt(t) {
     q.cell.className =
       (n < count ? (q.row.audio.passed ? 'pass' : 'fail') : '') + (n === index ? ' active' : '');
   });
+}
+function showWindow(t) {
+  const el = $('spectrum');
+  el.setAttribute('aria-valuenow', t.toFixed(3));
+  let k = analysisWindows.length - 1;
+  while (k >= 0 && analysisWindows[k].end > t + 1e-6) k--;
+  if (k === lastWindow) return;
+  lastWindow = k;
+  const w = analysisWindows[k];
+  const text = w
+    ? (w.hz > 0 ? fmt(w.hz, 1) + ' Hz' : '未检出基频') +
+      '　' +
+      (w.total ? '稳定 ' + w.hits + '/' + w.total : '起弓')
+    : '等待首个分析窗';
+  $('readout').dataset.state = w?.state ?? '';
+  txt('readout', text);
+  el.setAttribute('aria-valuetext', fmt(t, 2) + ' 秒，' + text);
 }
 function draw(t, angle = 0) {
   position = Math.min(Math.max(0, t), duration);
@@ -530,6 +561,7 @@ function draw(t, angle = 0) {
   txt('load', active ? fmt(m[4], 3) : '—');
   txt('speed', active ? fmt(m[5] * 1000) : '—');
   txt('dist', active ? fmt(m[6] * 1000) : '—');
+  showWindow(sample);
   $('cursor').style.left = ((100 * sample) / DATA.duration).toFixed(3) + '%';
   $('seek').value = position;
   txt('clock', fmt(position, 2) + ' / ' + fmt(duration, 2) + ' s');
@@ -547,7 +579,18 @@ function buttons() {
   $('auto').classList.toggle('on', auto);
   txt('auto', auto ? '连播' : '单次');
 }
+// Schedule sound on the Web Audio clock. The next stroke must not wait for a
+// paint callback. Keep only one successor so users can cancel or change course.
+let queued = null,
+  pausedLimit = Infinity;
+function cancelQueued() {
+  if (!queued) return;
+  queued.player.stop();
+  queued.player.disconnect();
+  queued = null;
+}
 function stop() {
+  cancelQueued();
   if (src) {
     src.stop();
     src.disconnect();
@@ -555,21 +598,63 @@ function stop() {
   }
   cancelAnimationFrame(raf);
   running = pending = false;
-  previewEnd = Infinity;
+  pausedLimit = previewEnd = Infinity;
   buttons();
+}
+function lengthOf(row) {
+  return (row.event.ready + 3) / edit.fps;
+}
+function makeSource(row) {
+  const buffer = ctx.createBuffer(1, Math.round(lengthOf(row) * DATA.audio_hz), DATA.audio_hz);
+  const dst = buffer.getChannelData(0);
+  function copy(raw, offset) {
+    const values = new Int16Array(dataBytes(raw).buffer);
+    for (let i = 0; i < values.length; i++) dst[i + offset] = values[i] / 32768;
+  }
+  copy(row.pcm, 0);
+  if (row.tail) copy(row.tail, Math.round(DATA.duration * DATA.audio_hz));
+  const player = ctx.createBufferSource();
+  player.buffer = buffer;
+  player.playbackRate.value = rate;
+  player.connect(gain);
+  return player;
+}
+function scheduleNext() {
+  const next = queue[index + 1];
+  if (!running || !auto || Number.isFinite(previewEnd) || !next) {
+    cancelQueued();
+    return;
+  }
+  if (queued?.row === next.row) return;
+  cancelQueued();
+  const player = makeSource(next.row);
+  const when = Math.max(began + duration / rate, ctx.currentTime);
+  player.start(when, 0, lengthOf(next.row));
+  queued = { player, when, row: next.row };
+}
+function audioPosition() {
+  if (!running) return position;
+  if (queued && ctx.currentTime >= queued.when) {
+    const next = queue[index + 1];
+    src.disconnect();
+    src = queued.player;
+    began = queued.when;
+    queued = null;
+    if (!testing) rig = next.j;
+    install(next.i);
+    scheduleNext();
+  }
+  return Math.max(0, (ctx.currentTime - began) * rate);
 }
 function tick() {
   if (!running) return;
-  const t = (ctx.currentTime - began) * rate;
-  if (t >= Math.min(duration, previewEnd)) {
-    const target = Math.min(duration, previewEnd),
-      preview = Number.isFinite(previewEnd);
+  const t = audioPosition();
+  const end = Math.min(duration, previewEnd);
+  if (t >= end && !queued) {
+    const wait = DATA.live && auto && !Number.isFinite(previewEnd);
     stop();
-    if (!preview && auto && index + 1 < queue.length) playEntry(index + 1, true);
-    else {
-      pending = DATA.live && auto && !preview;
-      draw(target);
-    }
+    pending = wait;
+    draw(end);
   } else {
     draw(t);
     raf = requestAnimationFrame(tick);
@@ -583,22 +668,14 @@ function start(t, end = Infinity) {
   }
   ctx.resume();
   gain.gain.value = silent ? 0 : 0.68;
-  const buffer = ctx.createBuffer(1, Math.round(duration * DATA.audio_hz), DATA.audio_hz);
-  const dst = buffer.getChannelData(0);
-  function copy(raw, offset) {
-    const values = new Int16Array(dataBytes(raw).buffer);
-    for (let i = 0; i < values.length; i++) dst[i + offset] = values[i] / 32768;
-  }
-  copy(current.pcm, 0);
-  if (current.tail) copy(current.tail, Math.round(DATA.duration * DATA.audio_hz));
-  src = ctx.createBufferSource();
-  src.buffer = buffer;
-  src.playbackRate.value = rate;
-  src.connect(gain);
-  began = ctx.currentTime - t / rate;
+  src = makeSource(current);
+  const when = ctx.currentTime;
+  began = when - t / rate;
   previewEnd = end;
-  src.start(0, t, Math.min(duration, end) - t);
+  pausedLimit = Infinity;
+  src.start(when, t, Math.min(duration, end) - t);
   started = running = true;
+  scheduleNext();
   buttons();
   tick();
 }
@@ -606,14 +683,21 @@ function manual() {
   if (DATA.live && $('follow')) follow(false);
   pending = false;
 }
+function pause() {
+  if (!running) return;
+  const limit = previewEnd;
+  const at = Math.min(limit, audioPosition());
+  stop();
+  if (at < limit) pausedLimit = limit;
+  draw(at);
+}
 function toggle() {
   manual();
   if (running) {
-    stop();
-    draw(position);
+    pause();
     return;
   }
-  start(started && position < duration - 0.001 ? position : 0);
+  start(started && position < duration - 0.001 ? position : 0, pausedLimit);
 }
 function choose(i, j, resume = running) {
   manual();
@@ -640,15 +724,57 @@ function seek(t, resume = false, end = Infinity) {
   if (resume && t < duration) start(t, end);
   else draw(t);
 }
+const spectrum = $('spectrum');
+let scrub = null,
+  scrubFrame;
+function plotTime(e) {
+  const box = spectrum.getBoundingClientRect();
+  return clamp((e.clientX - box.left) / box.width) * DATA.duration;
+}
+spectrum.onpointerdown = (e) => {
+  if (scrub || e.button !== 0) return;
+  e.preventDefault();
+  spectrum.focus({ preventScroll: true });
+  spectrum.setPointerCapture(e.pointerId);
+  scrub = { id: e.pointerId, resume: running, recording: current };
+  seek(plotTime(e));
+};
+spectrum.onpointermove = (e) => {
+  if (scrub?.id !== e.pointerId) return;
+  const t = plotTime(e);
+  cancelAnimationFrame(scrubFrame);
+  scrubFrame = requestAnimationFrame(() => {
+    if (scrub?.recording === current) draw(t);
+  });
+};
+function finishScrub(e) {
+  if (scrub?.id !== e.pointerId) return;
+  cancelAnimationFrame(scrubFrame);
+  const { resume, recording } = scrub;
+  scrub = null;
+  if (recording === current && !running) seek(e.type === 'pointerup' ? plotTime(e) : position, resume);
+}
+spectrum.onpointerup = spectrum.onpointercancel = spectrum.onlostpointercapture = finishScrub;
+spectrum.onkeydown = (e) => {
+  const step = e.shiftKey ? 0.1 : 0.02;
+  const t = Math.min(DATA.duration, audioPosition());
+  const values = { Home: 0, End: DATA.duration, ArrowLeft: t - step, ArrowRight: t + step };
+  if (!Object.hasOwn(values, e.key)) return;
+  e.stopPropagation();
+  e.preventDefault();
+  seek(Math.min(DATA.duration, values[e.key]), running);
+};
 const remembered = {};
 function mode(name) {
   if (DATA.live && name !== 'train') return;
   if (name === 'retry' && !cases.length) return;
+  pause();
   if (current)
     remembered[retrying ? 'retry' : testing ? 'test' : 'train'] = {
       i: idx,
       j: rig,
       t: position,
+      pausedLimit,
       started,
     };
   manual();
@@ -667,6 +793,7 @@ function mode(name) {
   chart();
   install(prev?.i ?? 0);
   started = prev?.started ?? false;
+  pausedLimit = prev?.pausedLimit ?? Infinity;
   draw(prev?.t ?? 0.68);
 }
 function compare() {
@@ -744,9 +871,12 @@ $('sound').onclick = () => {
   buttons();
 };
 $('auto').onclick = () => {
+  const at = audioPosition();
   auto = !auto;
   pending = false;
+  scheduleNext();
   buttons();
+  if (!running) draw(at);
 };
 $('seek').oninput = () => {
   resumeSeek = resumeSeek || running;
@@ -762,8 +892,9 @@ $('finishBow').onclick = () => seek(DATA.duration);
 $('reaction').onclick = () => seek((current.event.impact ?? current.event.confirm) / 60);
 $('audition').onclick = () => seek(current.event.wind / 60, true, (current.event.impact + 36) / 60);
 $('rate').onchange = () => {
+  const at = audioPosition();
   rate = +$('rate').value;
-  if (running) seek(position, true, previewEnd);
+  if (running) seek(at, true, previewEnd);
 };
 $('notation').onclick = () => {
   $('sheet').hidden = !$('sheet').hidden;
@@ -782,7 +913,7 @@ $('full').onclick = async () => {
   }
 };
 $('info').onclick = () => {
-  stop();
+  pause();
   $('help').showModal();
 };
 $('close').onclick = () => $('help').close();
@@ -886,6 +1017,8 @@ if (DATA.live) {
           draw(0.68);
         } else {
           install(idx);
+          scheduleNext();
+          if (!DATA.live && index + 1 === queue.length) pending = false;
           if (pending && index + 1 < queue.length) playEntry(index + 1, true);
           else if (!running) draw(position);
         }
