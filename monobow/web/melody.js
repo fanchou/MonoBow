@@ -86,6 +86,7 @@ try {
 }
 let position = 0,
   running = false,
+  contextLost = false,
   recital = false,
   rate = 1,
   origin = 0,
@@ -126,16 +127,40 @@ function icons() {
   );
   $("sound").ariaLabel = muted ? "取消静音" : "静音";
 }
-function seek(t, resume = false, solo = null) {
-  preview = solo;
+function stopTransport() {
+  running = false;
+  cancelAnimationFrame(raf);
   if (source) {
     source.stop();
     source.disconnect();
     source = null;
   }
-  cancelAnimationFrame(raf);
+}
+// Web Audio keeps running independently of requestAnimationFrame. A failed
+// draw must stop both clocks without calling seek() on the same bad pose.
+function interruptPlayback(message) {
+  stopTransport();
+  icons();
+  viewKey = "";
+  $("sceneState").classList.add("fail");
+  txt("phase", message);
+}
+if (stage) {
+  surface.addEventListener("webglcontextlost", (event) => {
+    event.preventDefault();
+    contextLost = true;
+    interruptPlayback("画面中断，已暂停，等待恢复");
+  });
+  surface.addEventListener("webglcontextrestored", () => {
+    contextLost = false;
+    draw();
+  });
+}
+function seek(t, resume = false, solo = null) {
+  stopTransport();
+  preview = solo;
   position = Math.max(startTime(), Math.min(t, endTime()));
-  running = resume && position < endTime();
+  running = resume && !contextLost && position < endTime();
   if (running) {
     if (!ctx) {
       ctx = new AudioContext();
@@ -682,6 +707,15 @@ function staff(r) {
   );
 }
 function draw() {
+  if (contextLost) return;
+  try {
+    drawFrame();
+  } catch (error) {
+    interruptPlayback("画面异常，已暂停。请重试或切换音符");
+    console.error("MonoBow frame failed at", position, error);
+  }
+}
+function drawFrame() {
   const { r, time, cents } = cue(position),
     at = position * fps;
   const phase = acting(r.event, at).phase,

@@ -361,6 +361,53 @@ def dashboard_checks(p, full):
     )
 
 
+def playback_checks(p):
+    """Exercise a late G-string reach, then interrupt a live audio source."""
+    assert p.evaluate("""() => {
+        const pan = {az:0, el:0, zoom:1, lab:true};
+        const wrist = stage.scene.getObjectByName('bowWrist');
+        const elbow = stage.scene.getObjectByName('bowElbow');
+        const start = new THREE.Vector3(-83,160,8);
+        const grip = stage.scene.getObjectByName('fist');
+        const body = stage.scene.getObjectByName('body');
+        // Long strokes can overextend the wrist before the verdict even
+        // when the attack and the instant of impact are both reachable.
+        let count = 0;
+        for (const r of takes) {
+          if (r.hand.wire !== 'G' || r.n.duration < 2) continue;
+          for (let j = 0; j < r.frames; ++j) {
+            stage.pose(r.start + (j + .5) / fps, 1, pan);
+            const target = body.worldToLocal(grip.localToWorld(new THREE.Vector3(-19,0,-4)));
+            if (!(Math.abs(elbow.position.distanceTo(start)-142)<1e-5 &&
+                  Math.abs(elbow.position.distanceTo(wrist.position)-157)<1e-5 &&
+                  wrist.position.distanceTo(target)<1e-5))
+                throw Error("bow arm or grip detached at "+r.k+"/"+j);
+            count++;
+          }
+        }
+        return count>0;
+    }""")
+    assert p.evaluate("""() => {
+        const render = stage.draw;
+        const log = console.error;
+        let reported = false;
+        try {
+            stage.draw = () => {throw Error("test interrupted frame")};
+            console.error = (...args) => {reported = args.at(-1)?.message === "test interrupted frame"};
+            seek(.25,true);
+            if (!reported || running || source || !$('phase').textContent.includes('已暂停'))
+                return false;
+        } finally {
+            stage.draw = render;
+            console.error = log;
+        }
+        toggle();
+        const resumed = running && !!source && !$('phase').textContent.includes('已暂停');
+        seek(0);
+        return resumed;
+    }""")
+
+
 def violin_checks(p):
     """Check the solved string, both wrists, the stopped wire and the audio clock."""
     assert p.evaluate(
@@ -423,6 +470,7 @@ def violin_checks(p):
       return wireNames.size===4;
     }""")
     if p.evaluate("!!DATA.dexterous"):
+        playback_checks(p)
         p.click("#views button:nth-child(5)")
         assert p.evaluate("camera===6 && parseFloat($('support').textContent)>0")
         p.click("#views button:first-child")

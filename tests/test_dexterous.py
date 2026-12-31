@@ -1,6 +1,8 @@
 """Independent motor, contact, replay and microphone checks for the five-digit hand."""
 
 import json
+import shutil
+import subprocess
 import unittest
 from dataclasses import asdict, replace
 from pathlib import Path
@@ -9,6 +11,7 @@ import mujoco as mj
 import numpy as np
 from scipy.io import wavfile
 
+from monobow.build import FPS, WEB
 from monobow.dexterous import DIGITS, HAND_FIELDS, LIMIT, LINKS, THUMB, HandViolin
 from monobow.explore import PROBE, Player, calibrate
 from monobow.hand import HOMES, PAD, RADIUS
@@ -169,6 +172,70 @@ class Recital(unittest.TestCase):
         cls.data = json.loads((ROOT / "evidence/dex.json").read_text())
         cls.notes = read_score(cls.data["score"])
         cls.final = [row for row in cls.data["rows"] if row["run"]]
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_long_g_stroke_through_release(self):
+        # Trial 83 used to exhaust the right arm 350 ms before the verdict.
+        row = self.data["rows"][82]
+        b = row["bow"]
+        self.assertEqual(row["hand"]["wire"], "G")
+        gesture = PhraseGesture(**{**b, "stroke": Stroke(**b["stroke"])})
+        cases = []
+        for g in (
+            gesture,
+            replace(
+                gesture, angle=-0.48, stroke=replace(gesture.stroke, distance=0.085)
+            ),
+        ):
+            _, trace = HandViolin().play(g)
+            tr = trace[::10]
+            cases.append(
+                dict(
+                    start=row["start"] / FPS,
+                    stop=row["start"] / FPS + g.duration,
+                    event={k: v + row["start"] for k, v in row["event"].items()},
+                    audio=row["audio"],
+                    pos=tr[:, 8].tolist(),
+                    bridge=tr[:, 6].tolist(),
+                    gap=(
+                        np.maximum(tr[:, 3] - self.data["rig"]["height"], 0)
+                        * 154
+                        / 0.33
+                    ).tolist(),
+                    left=tr[:, 10:].tolist(),
+                    strokes=1,
+                    marks=1,
+                    returnTo=0.5,
+                    ear=[],
+                )
+            )
+        code = """
+        const THREE = require("./vendor/three.min.js");
+        THREE.WebGLRenderer = class {setClearColor() {}};
+        const assert = require("node:assert/strict");
+        const {fps,frames,cases} = JSON.parse(require("fs").readFileSync(0,"utf8"));
+        const edit = {fps,melody:true,physical:true,violin:true,dexterous:true};
+        const stage = setupStudio(null,true);
+        const wrist = stage.scene.getObjectByName("bowWrist");
+        const shoulder = new THREE.Vector3(-83,160,8);
+        for (const r of cases) {
+          edit.takes = [r];
+          for (let j=0; j<2*frames; j++) {
+            stage.pose(r.start+j/(2*fps),1,{az:0,el:0,zoom:1,lab:true});
+            assert.ok(wrist.position.distanceTo(shoulder)<142+157);
+          }
+        }
+        """
+        script = "\n".join(
+            (WEB / p).read_text(encoding="utf8") for p in ("sculpt.js", "director.js")
+        )
+        subprocess.run(
+            ["node", "-e", script + code],
+            input=json.dumps(dict(fps=FPS, frames=row["frames"], cases=cases)),
+            text=True,
+            check=True,
+            cwd=WEB,
+        )
 
     def test_score_and_microphone_recover_frozen_actions(self):
         self.assertEqual(self.data["score"], score()[0])

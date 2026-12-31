@@ -495,14 +495,17 @@ function direct(m, lash, camera, t, cam, pan) {
     -0.056 + 0.028 * sway(2.9),
     -0.017 + 0.031 * sway(3) - 0.04 * recoil,
   );
-  m.bow.position.y = -96 - 78 * q + 9 * recoil;
+  const hand = r.left && leftSample(r, phase * dt);
+  // On the G side the tilted frog travels away from the right shoulder.
+  // Move the whole 78 mm working span towards the frog as the bow rolls
+  // past D. At the rig limit (-0.48 rad, 85 mm from the bridge) the wrist
+  // needs ~30 mm of return along the hair to stay clear of full extension.
+  // Keep the span fixed during a steady stroke, including before verdict.
+  const inset = edit.violin ? 32 * ease(0.12, 0.48, -hand[24]) : 0;
+  m.bow.position.y = -96 + inset - 78 * q + 9 * recoil;
   // Lift off on the verdict and keep the bow free during the return stroke.
   const frame = t * edit.fps;
   const raise = ease(r.event.verdict, r.event.verdict + 6, frame);
-  // At the outer string, lifting straight up with the arm extended can
-  // exceed the two-link reach. Return the frog inwards while off the string.
-  if (edit.violin && r.event.impact != null)
-    m.bow.position.y += 14 * raise * (1 - reset);
   const sample = (field) =>
     lerp(field[Math.floor(a)], field[Math.floor(a) + 1], a % 1);
   const gap = sample(r.gap);
@@ -510,8 +513,8 @@ function direct(m, lash, camera, t, cam, pan) {
     Math.max(gap, 6 * raise * (1 - reset) + 3 * recoil),
     sample(r.bridge),
   );
-  if (r.left) {
-    m.poseHand(leftSample(r, phase * dt), sample(r.bridge));
+  if (hand) {
+    m.poseHand(hand, sample(r.bridge));
   } else if (edit.melody) {
     const press =
       ease(0, 0.106, t - r.start) * (1 - ease(r.stop - 0.106, r.stop, t));
