@@ -266,6 +266,59 @@ class StudioTimeline(unittest.TestCase):
         shutil.which("node"),
         "needs node",
     )
+    def test_microphone_floor_contact_and_wide_shot(self):
+        edit, _ = montage(self.folder)
+        del edit["pcm"]
+        code = """
+        const edit = JSON.parse(require("fs").readFileSync(0, "utf8"));
+        const assert = require("node:assert/strict");
+        const THREE = require("./vendor/three.min.js");
+        THREE.WebGLRenderer = class {setClearColor() {}};
+        const inst = setupStudio(null, true);
+        let foot, stand;
+        inst.scene.traverse(node => {
+          if (node.userData.micFoot) foot = node;
+          if (node.userData.micStand) stand = node;
+        });
+        assert.ok(stand && foot && foot.parent === stand);
+        const vertices = node => {
+          const p = node.userData.part.geo.attributes.position;
+          return Array.from({length:p.count}, (_, i) =>
+            node.localToWorld(new THREE.Vector3().fromBufferAttribute(p, i)));
+        };
+        const sole = vertices(foot);
+        assert.ok(Math.abs(Math.min(...sole.map(p => p.y))) < 1e-5);
+        stand.traverse(node => {
+          if (node.userData.part)
+            assert.ok(vertices(node).every(p => p.y >= -1e-4), "stand below ground");
+        });
+        const camera = inst.camera;
+        for (const aspect of [4/3,16/9,21/9]) {
+          camera.aspect = aspect;
+          camera.fov = 360/Math.PI*Math.atan(Math.tan(16.77*Math.PI/360)*Math.max(1.04,1.87/aspect));
+          camera.updateProjectionMatrix();
+          for (const r of edit.takes) {
+            inst.pose(r.start,1,{az:0,el:0,zoom:1,lab:true});
+            for (const point of sole) {
+              const p = point.clone().project(camera);
+              assert.ok(Math.max(Math.abs(p.x),Math.abs(p.y),Math.abs(p.z)) < 1,
+                "wide shot crops microphone foot");
+            }
+          }
+        }
+        """
+        script = "\n".join(
+            (WEB / p).read_text(encoding="utf8") for p in ("sculpt.js", "director.js")
+        )
+        subprocess.run(
+            ["node", "-e", script + code],
+            input=json.dumps(edit),
+            text=True,
+            check=True,
+            cwd=WEB,
+        )
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
     def test_shoulder_contact_and_random_seeks(self):
         edit, _ = montage(self.folder)
         del edit["pcm"]

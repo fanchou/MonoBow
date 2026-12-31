@@ -101,12 +101,14 @@ vec3 floorShade(float ao){
  c-=vec3(.098,.089,.06)*ao;
  float d1=length(max(abs(p-vec2(35.,0.))-vec2(59.,58.),vec2(0.)));
  float d2=length(max(abs(p-vec2(-384.,102.))-vec2(45.,41.),vec2(0.)));
- c-= .212*exp(-.092*min(d1,d2))+.071*exp(-.000064*min(r*r,q*q));
+ float d3=max(0.,length(p-vec2(523.,31.))-46.);
+ float contact=min(min(d1,d2),d3);
+ c-= .212*exp(-.092*contact)+.071*exp(-.000064*min(r*r,q*q));
  #ifdef LAB_STAGE
  float glow=exp(-dot(p,p)*.00000145);
  vec3 slate=mix(vec3(.09,.134,.19),vec3(.245,.296,.35),glow);
  slate+=.92*a*detail+.029*line;
- slate*=1.-.37*ao-.5*exp(-.061*min(d1,d2));
+ slate*=1.-.37*ao-.5*exp(-.061*contact);
  return slate;
  #else
  return c;
@@ -123,15 +125,25 @@ void main(){
  float varnish=0.;
  if(M.z>.5 && M.z<2.5){
  float x=M.x,y=M.y;
- float g=y*6.+.42*sin(.54*x+y)+sin(.027*x+.6*y)+5.*sin(.19*y);
- float grain=.036*sin(g)+.033*sin(g*1.49)+.02*sin(g*3.5)+.012*sin(g*.49);
+ float phase=y*5.4+1.6*sin(.054*x+.17*y)+.57*sin(.22*y+.12*x)+.17*sin(.71*y+.4*x);
+ float grain=.031*sin(phase)+.018*sin(phase*1.73)+.018*sin(y*2.3+.35*sin(.18*x))+.028*sin(y*.97+.17*sin(.4*x));
  if(M.z<1.5){
- float flute=.052*sin(x*.33+.055*y+sin(.042*y))+.024*sin(x*.7+.16*sin(.32*y));
- float glow=1.-smoothstep(.3,1.,length(vec2(x/92.,y/49.)));
- base=base*(.9+grain+flute)+vec3(.135,.064,.02)*glow;
- n=normalize(n+vec3(.28*x/82.,.41*y/48.,0.));
- varnish=1.;
- }else base*=1.+grain;
+  varnish=1.;
+  if(M.z>1.1){
+   // Quarter-sawn spruce with a warm centre, darker bouts and a fine joint.
+   float cut=exp(-.0021*(x-4.)*(x-4.));
+   float edge=max(abs(x)/79.,abs(y)/(48.-20.*cut));
+   float amber=1.-smoothstep(.4,1.06,edge);
+   float stripe=.026*sin(.31*x+.15*y)+.031*sin(.11*x-.04*y);
+   stripe+=.023*sin(.57*x+.18*y+.5*sin(y*.36));
+   base=mix(vec3(.47,.145,.048),vec3(.835,.41,.123),amber);
+   base*=1.+grain+stripe+.016*sign(y)-.13*exp(-abs(y)*6.);
+   base*=1.-.27*exp(-.030*(x+6.)*(x+6.)-.023*(abs(y)-12.)*(abs(y)-12.));
+  }else{
+   float curl=.39*x+.29*sin(y*.33)+.7*sin(.16*x+.31*y);
+   base*=.96+grain+.095*sin(curl)+.055*sin(curl*1.84);
+  }
+ }else base*=.92+grain*.65;
  }
  float diff=.723+.198*max(dot(n,l),-.5)+.094*n.y+.105*max(n.z,.0);
  vec3 col=base*(diff+vec3(-.009,.001,.023)*(1.-dot(n,l)));
@@ -141,7 +153,7 @@ void main(){
  float strip=pwr(dot(r,normalize(vec3(.65,.45,.41))),50.);
  float skylight=smoothstep(.23,.34,r.y)*(1.-smoothstep(.7,.85,r.y));
  float spec=.046*skylight+.105*key+.24*rim+.18*strip+.15*fre;
- col+=vec3(.96,.982,1.)*(spec*(1.+varnish*.84)+.07*metal*rim);
+ col+=vec3(.96,.982,1.)*(spec*(1.+varnish*.38)+.07*metal*rim);
  col+=vec3(.125,.091,.048)*pwr(dot(r,normalize(vec3(-.72,-.3,-.69))),12.);
  if(M.z>4.5){
  float noise=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
@@ -149,8 +161,14 @@ void main(){
  } else if(M.z>3.5){gl_FragColor=vec4(C,1.);return;}
  else if(M.z>2.5)col+=vec3(.15,.38,.81)*pwr(dot(r,normalize(vec3(.35,-.6,.64))),16.);
  if(varnish>.5){
- float sheen=pwr(dot(n,normalize(vec3(-.12,.04,.98))),7.)*.72+pwr(dot(n,normalize(vec3(-.07,.44,.91))),32.)*.58;
- col+=vec3(.27,.222,.21)*sheen;
+  // The curved top catches broad studio softboxes as the violin turns.
+  float boxLight=pwr(dot(r,normalize(vec3(-.55,.56,.72))),18.);
+  float lineLight=pwr(dot(r,normalize(vec3(-.15,.74,.68))),70.);
+  float edgeLight=pwr(dot(r,normalize(vec3(.61,-.13,.8))),26.);
+  float wash=pwr(dot(n,normalize(vec3(-.18,.36,.91))),26.);
+  float glint=pwr(dot(n,normalize(vec3(-.30,.32,.9))),145.);
+  float finish=.18*boxLight+.33*lineLight+.14*edgeLight+.16*wash+.23*glint;
+  col+=vec3(.99,.92,.81)*(finish+.093*fre);
  }
  #ifdef LAB_STAGE
  col+=vec3(.07,.16,.18)*fre*(1.-base.r);
@@ -612,24 +630,27 @@ function direct(m, lash, camera, t, cam, pan) {
     [146, 237, 76, 1070, 0.155, 0.18],
   ];
   let [x, y, z, dist, az, elev] = views[shot === 6 ? 4 : shot];
-  if (shot === 1 && pan.lab) y -= 65;
+  if (shot === 1) {
+    x = 35;
+    if (pan.lab) y -= 65;
+  }
   az += pan.az + (shot === 1 ? 0.009 : 0.037) * Math.sin(t * 1.33);
   elev += pan.el;
   dist *= pan.zoom;
   camera.up.set(0, 1, 0);
   if ((shot === 4 || shot === 6) && edit.violin) {
-    // Sight along the fingerboard from above the far edge. Approaching
-    // from the pad side separates the bearing, fingertip and string.
+    // Keep the neck still during fast shifts. A near-frontal view shows
+    // which finger leaves the palm. Orbit to see the pad meet the wire.
     const underneath = shot === 6;
     const focus = m.violin.localToWorld(
       underneath
         ? V(m.violin.getObjectByName("palm").position.x + 13, -11, 12)
         : edit.dexterous
-          ? V(103, -13, 30)
+          ? V(98, -11, 29)
           : V(102, -11, 23),
     );
-    const a = (underneath ? 0.45 : edit.dexterous ? -0.38 : -0.51) + pan.az,
-      b = (underneath ? 2.34 : edit.dexterous ? 1.02 : 1.29) + pan.el;
+    const a = (underneath ? 0.45 : edit.dexterous ? -0.17 : -0.51) + pan.az,
+      b = (underneath ? 2.34 : edit.dexterous ? 0.36 : 1.29) + pan.el;
     const rotation = m.violin.getWorldQuaternion(new THREE.Quaternion());
     const ray = V(
       Math.sin(a),
@@ -639,10 +660,13 @@ function direct(m, lash, camera, t, cam, pan) {
     camera.up
       .copy(V(0, Math.cos(b), -Math.sin(b)))
       .applyQuaternion(rotation)
-      .applyAxisAngle(ray, -0.18);
+      .applyAxisAngle(ray, edit.dexterous && !underneath ? 0.09 : -0.18);
     camera.position
       .copy(focus)
-      .addScaledVector(ray, (underneath ? 132 : 194) * pan.zoom);
+      .addScaledVector(
+        ray,
+        (underneath ? 132 : edit.dexterous ? 279 : 194) * pan.zoom,
+      );
     camera.lookAt(focus);
     camera.updateMatrixWorld();
     return;

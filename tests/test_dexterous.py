@@ -11,7 +11,7 @@ from scipy.io import wavfile
 
 from monobow.dexterous import DIGITS, HAND_FIELDS, LIMIT, LINKS, THUMB, HandViolin
 from monobow.explore import PROBE, Player, calibrate
-from monobow.hand import HOMES
+from monobow.hand import HOMES, PAD, RADIUS
 from monobow.melody import pcm
 from monobow.ode import audit, score, verify_contacts
 from monobow.physics import Stroke
@@ -76,6 +76,29 @@ class HandTest(unittest.TestCase):
                         atol=1e-12,
                     )
         self.assertLess(max(rig.peak.values()), LIMIT)
+
+    def test_idle_fingers_fold_outside_the_strings(self):
+        rig = HandViolin()
+        # Alternate between the two outer strings, then play an open string.
+        # Measure pad centres from forward kinematics, not the targets.
+        plan = [
+            stopped(0, 0),
+            stopped(3, 3),
+            replace(stopped(0), finger=0, force=0, stop=0),
+        ]
+        for b in plan:
+            _, tr = rig.play(b)
+            sounding = tr[tr[:, 4] > 0.001]
+            self.assertGreater(len(sounding), 0)
+            tips = sounding[:, 45:93].reshape(-1, 4, 4, 3)[:, :, 3, :]
+            idle = np.arange(1, 5) != b.finger
+            self.assertGreater(tips[:, idle, 0].min() - PAD, max(X) + RADIUS)
+            if b.finger:
+                np.testing.assert_allclose(
+                    tips[:, b.finger - 1, 0], b.lateral, atol=0.0001, rtol=0
+                )
+            else:
+                self.assertTrue(np.all(tr[:, 126] == 0))
 
     def test_support_loss_stops_performance(self):
         rig = HandViolin()

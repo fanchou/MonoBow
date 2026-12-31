@@ -350,39 +350,144 @@ function sculpt(melody = false, physical = false, four = false, dex = false) {
     return a;
   }
   soundboard(-16, 0.99, 2, 1.4, 0x813111);
-  soundboard(-13, 0.966, 20, 1.6, 0x883314);
-  soundboard(9, 0.998, 2, 1.35, 0xad4218);
-  for (let [k, r, c] of [
-    [0.995, 0.69, 0xf1ad53],
-    [0.962, 0.8, 0x48180b],
-    [0.945, 0.42, 0xe1a560],
+  soundboard(-13, 0.966, 20, 1.6, 0x793115);
+  // Spruce top with real apertures. Keep the crown under the existing
+  // bridge feet, and leave the neck, string and bow coordinates unchanged.
+  const top = new T.Shape(outline.getPoints(14));
+  for (const side of [-1, 1]) {
+    const f = new T.Path();
+    const move = (x, y) => f.moveTo(x, side * (y + 2.15));
+    const line = (x, y) => f.lineTo(x, side * (y + 2.15));
+    const bend = (x, y, u, v, a, b) =>
+      f.bezierCurveTo(
+        x,
+        side * (y + 2.15),
+        u,
+        side * (v + 2.15),
+        a,
+        side * (b + 2.15),
+      );
+    move(-21, 21.4);
+    bend(-26, 17.7, -28.4, 26, -22.5, 25.6);
+    bend(-18.3, 25.1, -20.4, 16, -13.8, 16.9);
+    bend(-11, 17.3, -8.6, 18.3, -6.3, 19.3);
+    line(-6.9, 17.15);
+    line(-4.6, 20.03);
+    bend(6, 24.6, 10.9, 25.3, 13.5, 19.1);
+    bend(18.3, 20.5, 17.5, 13.15, 13.2, 15.14);
+    bend(10.1, 16.5, 12.7, 24.1, 5, 21.5);
+    bend(1.8, 20.45, -2.3, 18.2, -5.2, 16.95);
+    line(-4.9, 14.9);
+    line(-6.8, 16.24);
+    bend(-17, 11.8, -21.2, 15.4, -21, 21.4);
+    top.holes.push(f);
+  }
+  function height(x, y) {
+    const width = 48 - 20 * Math.exp(-(((x - 4) / 23) ** 2));
+    const t = Math.max(0, 1 - (x / 80) ** 2 - (y / width) ** 2);
+    return 10.45 + 2.48 * t * t;
+  }
+  // The default triangulation spans the whole plate. Bisect long edges
+  // before bending it, sharing each new vertex with its neighbour.
+  const cap = new T.ShapeGeometry(top, 12);
+  const pos = cap.attributes.position,
+    index = cap.index.array;
+  const points = Array.from(
+    { length: pos.count },
+    (_, i) => new T.Vector2(pos.getX(i), pos.getY(i)),
+  );
+  const faces = [],
+    halves = new Map();
+  function refine(a, b, c) {
+    const ab = points[a].distanceToSquared(points[b]),
+      bc = points[b].distanceToSquared(points[c]),
+      ca = points[c].distanceToSquared(points[a]);
+    if (Math.max(ab, bc, ca) <= 25) {
+      faces.push(a, b, c);
+      return;
+    }
+    if (bc > ab && bc >= ca) [a, b, c] = [b, c, a];
+    else if (ca > ab && ca > bc) [a, b, c] = [c, a, b];
+    const key = Math.min(a, b) + "/" + Math.max(a, b);
+    if (!halves.has(key)) {
+      halves.set(key, points.length);
+      points.push(points[a].clone().lerp(points[b], 0.5));
+    }
+    const m = halves.get(key);
+    refine(a, m, c);
+    refine(m, b, c);
+  }
+  for (let i = 0; i < index.length; i += 3)
+    refine(index[i], index[i + 1], index[i + 2]);
+  const spruce = new T.BufferGeometry().setFromPoints(
+    points.map(({ x, y }) => V(x, y, height(x, y))),
+  );
+  spruce.setIndex(faces);
+  // Use the local slope even at the lip of an opening.
+  const normals = points.flatMap(({ x, y }) =>
+    V(
+      height(x - 0.05, y) - height(x + 0.05, y),
+      height(x, y - 0.05) - height(x, y + 0.05),
+      0.1,
+    )
+      .normalize()
+      .toArray(),
+  );
+  spruce.setAttribute("normal", new T.Float32BufferAttribute(normals, 3));
+  shape(shell, spruce, 0xb15a22, 0, 0, 0, 1.2);
+  // A recessed, dark interior behind the apertures and maple edge walls.
+  const recess = plate(shell, outline, 8.44, 0.18, 0, 0x170b06);
+  recess.scale.set(0.99, 0.99, 1);
+  for (const loop of [top, ...top.holes]) {
+    const edge = loop.getPoints(12),
+      vertices = [],
+      indices = [];
+    for (const { x, y } of edge) {
+      const i = vertices.length / 3;
+      vertices.push(x, y, 8.45, x, y, height(x, y));
+      if (i) indices.push(i - 2, i - 1, i, i, i - 1, i + 1);
+    }
+    const wall = new T.BufferGeometry();
+    wall.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
+    wall.setIndex(indices);
+    wall.computeVertexNormals();
+    shape(shell, wall, loop === top ? 0x9b4215 : 0x401909, 0, 0, 0);
+  }
+  // Raised amber edge and two thin dark purfling strips.
+  for (const [k, r, c] of [
+    [0.999, 0.59, 0xda8739],
+    [0.958, 0.34, 0x40180a],
+    [0.943, 0.26, 0x532211],
   ]) {
-    let path = outline.getPoints(12).map((a) => V(a.x * k, a.y * k, 12.12));
+    const path = outline
+      .getPoints(14)
+      .slice(0, -1)
+      .map(({ x, y }) => V(x * k, y * k, height(x * k, y * k) - 0.07));
     shape(
       shell,
-      new T.TubeGeometry(new T.CatmullRomCurve3(path, true), 156, r, 6, true),
+      new T.TubeGeometry(new T.CatmullRomCurve3(path, true), 248, r, 8, true),
       c,
     );
-  }
-  for (let i of [1, -1]) {
-    let curve = new T.Shape();
-    curve.moveTo(-24, 21);
-    curve.bezierCurveTo(-17, 13, 4, 27, 11, 23);
-    curve.bezierCurveTo(16, 20, 15, 17, 11, 16);
-    curve.bezierCurveTo(16, 25, -15, 12, -24, 18);
-    curve.lineTo(-24, 21);
-    let f = plate(shell, curve, 12.45, 0.38, 0.05, 0x210b05);
-    f.scale.y = i;
-    cyl(shell, -24, i * 19.6, 12.9, 2.52, 0.5, 0x1c0802, "z");
-    cyl(shell, 12, i * 17, 12.9, 2.34, 0.5, K, "z");
-    rod(shell, [-4, i * 17, 13], [-6, i * 23, 13], 0.92, 0x210b05, 0.08);
   }
   // Ebony chin rest, feet, tailpiece, and fine tuners.
   for (let x of [-75, -59]) {
     rod(shell, [x, 23, -11], [x, 23, 21], 1.45, S);
     cyl(shell, x, 23, 0, 2.5, 16, B, "z");
   }
-  ball(shell, -59, 29, 21, 24, 0x261f1a, 13.7, 5.8, 2).rotation.z = 0.36;
+  ball(shell, -59, 29, 21, 24, 0x211812, 13.7, 5.8, 2).rotation.z = 0.36;
+  for (const side of [-1, 1]) {
+    wire(
+      shell,
+      [
+        [-77, side * 2.5, 16],
+        [-81.6, side * 2.4, 13],
+        [-82.9, side * 2.15, 1],
+        [-82.6, side * 1.35, -2],
+      ],
+      0.68,
+      K,
+    );
+  }
   cyl(shell, -82, 0, -2, 3.25, 6, K, "x");
   let tail = new T.Shape();
   tail.moveTo(-79, 3.9);
@@ -394,21 +499,56 @@ function sculpt(melody = false, physical = false, four = false, dex = false) {
   box(shell, -39, 0, 18.6, 2, 21.5, 1.43, 0.6, brass);
   // A pierced bridge and its feet.
   for (let i of [-1, 1]) {
-    box(violin, -6, 12 * i, 13.6, 4, 8, 2.75, 0.6, 0xf6cc8a);
-    box(violin, -6, 12 * i, 17, 3, 4.5, 6, 0.86, 0xe3aa61);
+    // Fit each maple sole to the curved surface without changing string height.
+    const foot = new T.BoxGeometry(3.6, 6.2, 1, 3, 8, 1);
+    const p = foot.attributes.position;
+    for (let k = 0; k < p.count; k++) {
+      const x = -6 + p.getX(k),
+        y = 10.6 * i + p.getY(k);
+      p.setXYZ(
+        k,
+        x,
+        y,
+        p.getZ(k) > 0 ? 14.75 : height(x, y / shell.scale.y) - 0.02,
+      );
+    }
+    foot.computeVertexNormals();
+    shape(violin, foot, 0xf1c581, 0, 0, 0, 2);
+    box(violin, -6, 10.6 * i, 17, 3, 4.5, 6, 0.86, 0xe3aa61);
   }
-  let bridge = new T.Shape();
-  bridge.moveTo(-14, 17);
-  bridge.bezierCurveTo(-7, 21, 7, 21, 14, 17);
-  bridge.lineTo(15, 23);
-  bridge.quadraticCurveTo(0, 27, -15, 23);
+  // The bridge crown follows the four-string arc. Cut out the heart
+  // and the two kidneys instead of painting holes on the front.
+  const bridge = new T.Shape();
+  bridge.moveTo(-14.4, 16.5);
+  bridge.quadraticCurveTo(-9.5, 18.5, -7, 18.8);
+  bridge.quadraticCurveTo(0, 20.5, 7, 18.8);
+  bridge.quadraticCurveTo(9.5, 18.5, 14.4, 16.5);
+  bridge.lineTo(12.6, 19.1);
+  bridge.bezierCurveTo(9.4, 20.1, 10.2, 22.7, 13.8, 22.45);
+  if (four) {
+    for (let i = 14; i >= -14; i--) {
+      bridge.lineTo(i, 25.58 - 0.267 - 0.1 - (i * i) / (0.086 * (154 / 0.33)));
+    }
+  } else {
+    bridge.lineTo(14, 23);
+    bridge.quadraticCurveTo(0, 27, -14, 23);
+  }
+  bridge.lineTo(-13.8, 22.45);
+  bridge.bezierCurveTo(-10.2, 22.7, -9.4, 20.1, -12.6, 19.1);
   bridge.closePath();
-  for (let y of [-8, 0, 8]) {
-    let hole = new T.Path();
-    hole.absellipse(y, 21.55, 1.94, 1.29, 0, tau);
-    bridge.holes.push(hole);
+  for (const side of [-1, 1]) {
+    const cut = new T.Path();
+    cut.moveTo(4.6 * side, 21);
+    cut.bezierCurveTo(3 * side, 23.2, 9.1 * side, 23.4, 8.9 * side, 21.5);
+    cut.bezierCurveTo(8.6 * side, 19.4, 6.2 * side, 19.5, 4.6 * side, 21);
+    bridge.holes.push(cut);
   }
-  let bd = plate(violin, bridge, -1.22, 2.44, 0.28, 0xecc086);
+  const heart = new T.Path();
+  heart.moveTo(0, 20.4);
+  heart.bezierCurveTo(-5.7, 22.7, -1.5, 24.7, 0, 23);
+  heart.bezierCurveTo(1.5, 24.7, 5.7, 22.7, 0, 20.4);
+  bridge.holes.push(heart);
+  const bd = plate(violin, bridge, -1.12, 2.24, 0.1, 0xeabd7b, 2);
   bd.rotation.set(h, 0, h, "ZXY");
   bd.position.x = -6;
   // neck, ebony fingerboard and scroll
@@ -459,7 +599,23 @@ function sculpt(melody = false, physical = false, four = false, dex = false) {
     }
     board.computeVertexNormals();
     shape(violin, board, ebony, 0, 0, 0, 2);
-    box(violin, 148, 0, 18.83, 1.6, 17, 7.1, 0.37, K);
+    if (dex) {
+      // The close-up looks across the nut. Its crown follows the four
+      // strings, so a flat top cannot occlude the two outer wires.
+      const nut = new T.BoxGeometry(1.6, 17, 1, 2, 48, 1);
+      const v = nut.attributes.position;
+      for (let i = 0; i < v.count; i++) {
+        const drop = v.getY(i) ** 2 / (0.086 * (154 / 0.33));
+        v.setZ(
+          i,
+          v.getZ(i) > 0
+            ? 22.45 - 0.267 - drop - 0.26 * Math.abs(v.getX(i))
+            : 15.28,
+        );
+      }
+      nut.computeVertexNormals();
+      shape(violin, nut, K, 148, 0, 0);
+    } else box(violin, 148, 0, 18.83, 1.6, 17, 7.1, 0.37, K);
   } else {
     plate(violin, fb, 14.6, 6, 0.87, 0x271d19, 2);
     box(violin, 148, 0, 20, 3.3, 16.8, 4.2, 0.61, K);
@@ -512,6 +668,10 @@ function sculpt(melody = false, physical = false, four = false, dex = false) {
       const rise = (off * off * (154 / 0.33) * 0.01 ** 2) / 0.086;
       nodes[1] = [-6, (off * 154) / 33, 25.58 - rise];
       nodes[2] = [148, (off * 154) / 33, 22.45 - rise];
+      if (dex) {
+        for (let loop = -1; loop <= 1; loop++)
+          ring(violin, x, off * 3 + loop * 0.54, 19, 2.04, 0.267, 0xe0d6cf);
+      }
       lines.push(nodes.slice(1, 3).map((n) => V(...n)));
     }
     if (i === 1) active = nodes.slice(1, 3).map((n) => V(...n));
@@ -607,12 +767,13 @@ function sculpt(melody = false, physical = false, four = false, dex = false) {
   // may press the speaking length. Each fingertip rotates about a fixed hinge.
   const palm = four ? joint(violin, 114, -36, 6) : link(violin, 114, -31, 3);
   if (dex) {
-    box(palm, 0, 0, 0, 51, 11.2, 18.6, 4, B);
-    box(palm, 0, -0.25, -2, 49, 11.1, 13, 3.6, W);
-    box(palm, 0, 0, 9.3, 27, 5, 1, 0.5, K);
-    box(palm, 0, 0, 9.8, 16, 1.5, 0.5, 0.24, G);
-    rod(palm, [0, -4, 1], [0, -17.7, 5.6], 5.3, D);
-    rod(palm, [13.53, 1, -5.6], [13.53, 4.2, -12.1], 3.73, W);
+    // Shell and wrist are in the palm frame of the MuJoCo hand.
+    box(palm, 0, 0, 0, 51, 21.4, 14, 6.6, B);
+    box(palm, 0, -0.5, -3, 49, 19, 8.1, 3.9, D);
+    box(palm, 0, -1, 6.84, 23, 3, 0.4, 0.2, K);
+    box(palm, 0, -1, 7.04, 13, 1.1, 0.3, 0.15, G);
+    rod(palm, [0, -4, 1], [0, -21, 7], 6.5, D);
+    rod(palm, [13.53, -2.33, -4.48], [13.53, 0.93, -11], 3.73, W);
   } else if (four) {
     box(palm, 0, 0, 0, 48, 29, 26, 9, B);
     box(palm, 0, -1, -8, 45, 26, 16, 7, W);
@@ -677,9 +838,51 @@ function sculpt(melody = false, physical = false, four = false, dex = false) {
         ][i];
     const [upper, middle, nail] = lengths;
     if (!dex) ball(palm, ...root.toArray(), 4.4, B);
+    const playingFinger = dex && i !== 4;
     const links = lengths.map((length, k) => {
       const a = joint(violin, 0, 0, 0);
       a.name = ["proximal", "middle", "distal"][k] + i;
+      if (playingFinger) {
+        // Keep the smooth white covers inside the collision capsules. The
+        // black knuckle spans both links, leaving the bearing visible.
+        const r = [4.2, 3.96, 2.33][k];
+        const end = length - (k === 2 ? 2.35 : 1.8);
+        const pivot = [4.2, 4.2, 3.96][k];
+        ball(a, 0, 0, 0, pivot, B);
+        cyl(a, 0, 0, 0, pivot * 0.55, pivot * 1.93, D, "x");
+        for (const side of [-1, 1]) {
+          cyl(a, side * pivot * 0.965, 0, 0, 1.26, 0.32, S, "x");
+          cyl(a, side * pivot, 0, 0, 0.72, 0.19, K, "x", 0.72, 6);
+        }
+        cyl(
+          a,
+          0,
+          length * 0.5,
+          0,
+          r * 0.8,
+          length,
+          K,
+          "y",
+          k === 2 ? 1.16 : r * 0.8,
+        );
+        cyl(
+          a,
+          0,
+          (end + 1.6) * 0.5,
+          0,
+          r,
+          end - 1.6,
+          W,
+          "y",
+          k === 2 ? 1.8 : r * 0.99,
+        );
+        if (k !== 2) {
+          cyl(a, 0, 1.24, 0, r * 0.9, 0.72, W, "y", r);
+          cyl(a, 0, end + 0.32, 0, r * 0.99, 0.64, W, "y", r * 0.9);
+        }
+        if (k === 2) cyl(a, 0, end + 0.48, 0, 1.78, 1.03, K, "y", 1.52);
+        return a;
+      }
       const w = dex ? [5.1, 4.15, 2.75][k] : [6.7, 5.9, 4.55][k];
       const radius = w * 0.52;
       // Axles run crosswise, with the last link narrowing to the silicone tip.
@@ -748,22 +951,25 @@ function sculpt(melody = false, physical = false, four = false, dex = false) {
     indicator.name = "pressure" + i;
     cyl(indicator, 0, 0, 0, 1.91, 1.1, 0x49ebc4, "y", 1.83, 24, 4);
     const light = joint(links[1], 0, middle * 0.5, 0);
-    box(
-      light,
-      0,
-      0,
-      0,
-      dex ? 4.34 : 6.12,
-      1.1,
-      dex ? 4.3 : 6.05,
-      0.48,
-      0x49ebc4,
-      4,
-    );
-    function align(part, from, to) {
+    if (playingFinger) {
+      cyl(light, 0, 0, 0, 4.01, 0.74, 0x49ebc4, "y", 4.01, 32, 4);
+    } else
+      box(
+        light,
+        0,
+        0,
+        0,
+        dex ? 4.34 : 6.12,
+        1.1,
+        dex ? 4.3 : 6.05,
+        0.48,
+        0x49ebc4,
+        4,
+      );
+    function align(part, from, to, hinge = V(1, 0, 0)) {
       // Lock the roll of the shells to their transverse joint axes.
       const tangent = to.clone().sub(from).normalize();
-      const normal = V(1, 0, 0).cross(tangent).normalize();
+      const normal = hinge.clone().cross(tangent).normalize();
       const axis = tangent.clone().cross(normal);
       part.position.copy(from);
       part.quaternion.setFromRotationMatrix(
@@ -774,7 +980,11 @@ function sculpt(melody = false, physical = false, four = false, dex = false) {
       return (sample, j, pressed) => {
         indicator.visible = light.visible = pressed;
         const points = Array.from({ length: 4 }, (_, k) => point(sample, j, k));
-        for (let k = 0; k < 3; k++) align(links[k], points[k], points[k + 1]);
+        // A yawed digit has one transverse axis for all three hinges.
+        const yaw = sample[95 + 4 * j];
+        const hinge = V(Math.cos(yaw), -Math.sin(yaw), 0);
+        for (let k = 0; k < 3; k++)
+          align(links[k], points[k], points[k + 1], hinge);
         return points[3];
       };
     return (target, plunge, pressed) => {
@@ -826,8 +1036,8 @@ function sculpt(melody = false, physical = false, four = false, dex = false) {
       palm.position.z =
         22.45 +
         ((0.073 + sample[25]) * 3.13) / 0.33 +
-        scale * (sample[34] - 0.003);
-      palm.position.y = -0.061 * scale;
+        scale * (sample[34] - 0.006);
+      palm.position.y = -0.054 * scale;
       support.position.copy(thumb(sample, 4, sample[33] > 0.01));
     }
     if (four) palm.position.x = 114 - scale * sample[25];
@@ -1051,7 +1261,7 @@ function sculpt(melody = false, physical = false, four = false, dex = false) {
   function follow(s) {
     let u = body.worldToLocal(fist.localToWorld(V(-19, 0, -4))).toArray(),
       v = body
-        .worldToLocal(palm.localToWorld(dex ? V(0, -17.7, 5.6) : V(0, -9, -4)))
+        .worldToLocal(palm.localToWorld(dex ? V(0, -21, 7) : V(0, -9, -4)))
         .toArray();
     right(u, [-104, 49, 72 + 5 * s]);
     left(v, [175, 80, 66]);
@@ -1168,21 +1378,12 @@ function sculpt(melody = false, physical = false, four = false, dex = false) {
       K,
       "x",
     );
-  wire(
-    boom,
-    [
-      [36, -10, 0],
-      [35, -26, 0],
-      [51, -63, 0],
-      [63, -76, 0],
-      [115, -38, 0],
-    ],
-    1.8,
-    K,
-  );
-  let mount = boom.localToWorld(V(24, -45, 0)).toArray(),
-    hinge = [465, 348, 38],
-    end = [585, 113, 31];
+  // Route the XLR from the rear socket to a strain relief at the lower pivot.
+  cyl(boom, 56, 0, 0, 6, 11, D, "x");
+  cyl(boom, 64, 0, 0, 4.4, 7, K, "x", 2.8);
+  const mount = boom.localToWorld(V(24, -45, 0)).toArray(),
+    hinge = [435, 348, 38],
+    end = [523, 113, 31];
   for (let [u, v] of [
     [mount, hinge],
     [hinge, end],
@@ -1204,13 +1405,73 @@ function sculpt(melody = false, physical = false, four = false, dex = false) {
     let o = ring(root, ...m, 4.21, 0.76, D);
     o.quaternion.setFromUnitVectors(Y, axis(hinge, end).normalize());
   }
+  // The two boom links terminate on the same yoke. Its weighted foot
+  // sits on the studio floor at y = 0, independent of the camera crop.
+  const stand = link(root, end[0], 0, end[2]);
+  stand.userData.micStand = true;
+  cyl(stand, 0, 1.5, 0, 46, 3, K, "y", 46, 72).userData.micFoot = true;
+  cyl(stand, 0, 6.5, 0, 47, 7, B, "y", 45.5, 72);
+  cyl(stand, 0, 10.5, 0, 45.5, 1, S, "y", 45, 72);
+  cyl(stand, 0, 13, 0, 45, 4, D, "y", 39, 72);
+  cyl(stand, 0, 18, 0, 16, 6, B, "y", 12);
+  cyl(stand, 0, 23, 0, 12, 4, K);
+  cyl(stand, 0, 25, 0, 11.5, 1.5, brass);
+  cyl(stand, 0, 47, 0, 9.5, 44, B);
+  cyl(stand, 0, 67, 0, 11.2, 10, K);
+  cyl(stand, 0, 71, 0, 11.4, 1.5, S);
+  cyl(stand, 0, 83, 0, 7, 22, S);
+  cyl(stand, 0, 94, 0, 9, 10, B);
+  box(stand, 0, end[1] - 6.5, 0, 16, 26, 10, 4, B);
+  cyl(stand, 11, 66, 0, 3.1, 11, S, "x");
+  cyl(stand, 17, 66, 0, 6, 6, D, "x", 6, 12);
+  for (const z of [-1, 1]) {
+    rod(stand, [0, 93, 6 * z], [0, end[1], 6 * z], 3, D);
+    cyl(stand, 0, end[1], 7 * z, 5, 3.4, S, "z");
+  }
   wire(
     root,
-    [mount, [352, 272, 69], [410, 302, 62], [470, 163, 62], [555, 89, 45]],
-    2.09,
+    [
+      boom.localToWorld(V(67, 0, 0)).toArray(),
+      [360, 315, 45],
+      [373, 290, 52],
+      [415, 329, 49],
+      [441, 337, 47],
+      [481, 220, 46],
+      [522, 114, 43],
+      [509, 83, 35],
+      [510, 42, 31],
+      [509, 14, 31],
+    ],
+    1.78,
     K,
-    33,
+    78,
   );
+  // A separate lead exits the base. Horizontal end tangents keep the
+  // cable on the ground without dipping through it.
+  cyl(stand, 46, 7, 0, 3.7, 8, B, "x");
+  const lead = new T.CubicBezierCurve3(
+    V(50, 7, 0),
+    V(58, 7, 0),
+    V(59, 1.7, 0),
+    V(67, 1.7, 0),
+  );
+  shape(stand, new T.TubeGeometry(lead, 16, 1.7, 10, false), K);
+  wire(
+    stand,
+    [
+      [67, 1.7, 0],
+      [84, 1.7, 0],
+      [123, 1.7, -18],
+      [162, 1.7, -69],
+      [217, 1.7, -88],
+      [312, 1.7, -85],
+    ],
+    1.7,
+    K,
+    64,
+  );
+  cyl(stand, 317, 3.3, -85, 3.3, 13, D, "x");
+  cyl(stand, 327, 3.3, -85, 2.9, 8, S, "x");
   for (const [name, object] of Object.entries({
     root,
     body,

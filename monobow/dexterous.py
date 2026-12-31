@@ -19,13 +19,17 @@ DIGITS = ("index", "middle", "ring", "little", "thumb")
 JOINTS = ("yaw", "base", "middle", "end")
 LINKS = (0.039, 0.033, 0.020)
 THUMB = (0.024, 0.020, 0.012)
+FINGER_RADII = (0.009, 0.0085, 0.005)
+THUMB_RADII = (0.0058, 0.0048, 0.003)
 KP = (120, 120, 70, 30)
 BASE_X, BASE_Z = 0.049, 0.012
 UNDER = -0.024
 CUSHION = 0.005
 GRASP = (-0.41, 0.19, 1.34)
 LIMIT = 0.00006
-REST_X = (-0.005, 0.004, -0.002, 0.007)
+# Fold inactive digits on the palm side of E, clear of the speaking
+# strings. Only the selected finger travels across the neck before descent.
+REST_X = (0.024, 0.022, 0.022, 0.025)
 REST_Z = 0.012
 # Bow 0:4, wrist 4:6, each digit: 4 hinges + 1 passive pad, wires 31:35
 WIRE = 31
@@ -88,7 +92,7 @@ def model():
     <body name="palm">
     <joint name="hand" type="slide" axis="0 1 0" range="-.002 .062"/>
     <joint name="give" type="slide" axis="0 0 1" stiffness="14000" damping="77" range="-.002 .002"/>
-    <geom name="palm_shell" type="box" pos=".061 .073 -.003" size=".012 .055 .020" mass=".072"/>
+    <geom name="palm_shell" type="box" pos=".054 .073 -.006" size=".023 .055 .015" mass=".072"/>
     <geom name="wrist_hub" type="sphere" pos=".099 .073 .009" size=".031" mass=".035"/>
     <geom name="thenar" type="capsule" fromto=".059 .044 -.015 .052 .044 -.029" size=".008" mass=".015"/>"""
         ]
@@ -96,6 +100,7 @@ def model():
     for j, name in enumerate(DIGITS):
         thumb = j == 4
         lengths = THUMB if thumb else LINKS
+        radii = THUMB_RADII if thumb else FINGER_RADII
         z = (
             UNDER - CUSHION - sum(r * sin(t) for r, t in zip(THUMB, GRASP, strict=True))
             if thumb
@@ -122,7 +127,7 @@ def model():
                 f'<position joint="{joint}" kp="{KP[i]}" kv="{kv}" forcerange="{-cap} {cap}"/>'
             )
             if i:
-                radius = (0.0058, 0.0048, 0.003)[i - 1]
+                radius = radii[i - 1]
                 mass = (0.008, 0.005, 0.003)[i - 1]
                 length = lengths[i - 1] - (0.005 if i == 3 else 0)
                 bodies.append(

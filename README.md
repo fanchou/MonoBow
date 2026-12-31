@@ -12,7 +12,7 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 [![MuJoCo 4.2.0](https://img.shields.io/badge/MuJoCo-4.2.0-087F73?style=flat-square)](monobow/arm.xml)
 [![MIT License](https://img.shields.io/badge/License-MIT-253441?style=flat-square)](LICENSE)
 
-[五指演奏《欢乐颂》 · 01:44.30](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.mp4) · [听分弓与连弓的差别 · 01:45.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.mp4) · [自主选奏 · 01:37.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4) · [四弦《欢乐颂》 · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [双手学琴《小星星》 · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [按谱学琴 · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 轮长弓训练 · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [试听音轨](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [运行演示](#快速开始) · [实验结果](#结果与边界) · [参考来源](#参考来源)
+[从试奏到完整演奏《欢乐颂》 · 02:19.90](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.mp4) · [听分弓与连弓的差别 · 01:45.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.mp4) · [自主选奏 · 01:37.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4) · [四弦《欢乐颂》 · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [双手学琴《小星星》 · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [按谱学琴 · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 轮长弓训练 · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [试听音轨](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [运行演示](#快速开始) · [实验结果](#结果与边界) · [参考来源](#参考来源)
 
 [![五指版《欢乐颂》回放，显示机器人演奏、同步琴谱、频谱、按弦力和拇指支撑力](docs/media/dex.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.mp4)
 
@@ -20,7 +20,7 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 
 ### 第三阶段 · 五指灵巧手
 
-[看五指演奏 · 01:44.30](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.mp4) · [完整原声](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.wav) · [逐次试奏与接触记录](evidence/dex.json) · [物理模型](monobow/dexterous.py)
+[从第一次失误到整曲通过 · 02:19.90](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.mp4) · [完整原声](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.wav) · [逐次试奏与接触记录](evidence/dex.json) · [物理模型](monobow/dexterous.py)
 
 | 指尖按弦 | 拇指支撑 |
 | :---: | :---: |
@@ -28,13 +28,17 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 
 第 20 小节的同一瞬间，左图是无名指按 D 弦，右图是拇指托住琴颈。按弦力为 2.65 N，拇指支撑力为 2.95 N。
 
-**00:08.30 开始完整演奏。** 开头节选了第一音的四次试奏，两次收音提前 60 ms，重新调整节奏后通过。进入正片后，指尖特写与琴颈下方的拇指视角交替出现。绿色灯环显示实际受力，底栏同步显示按弦力、拇指支撑力和移把距离。
+[看左手调整前后的对比 · 00:12](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex-compare.mp4)　同一机位，八分之一速度，无声。左右两边选取了相同的指法。留意中指松开 D 弦后停在哪里，再看食指与小指如何跨弦交接。
 
-这次用同一份 24 小节《欢乐颂》练习谱重新学习分弓。22 次听音标定后，机器人试听了 379 个候选动作，其中 134 次未通过。冻结所选动作，从初始状态连续复演 96 秒，再从 WAV 逐音验收。94 个音、2,546 个持续段音窗、6 个两拍长音的揉弦全部通过。食指到小指分别负责 20、28、20、17 个音，另有 9 个空弦音。演奏覆盖 G、D、A、E 四弦，换弦 14 次。
+**00:42.10 开始完整演奏。** 开场按顺序节选了 357 次试奏中的 15 次。画面里有 6 次没通过，每次都触发了挥鞭。字幕说明机器人听到了什么、下一次改了什么。比如从第 11 次到第 12 次，机器人把弓速从 180 降到 135 mm/s，同时调整弓压、触弦位置和收弓时机。基频能量占比从 35.3% 升至 51.7%，越过了 38% 的门槛。
 
-每指有四个限扭转动关节和一个弹性指腹。控制器先给出关节目标，再由 MuJoCo 解算实际运动。拇指在琴颈下方施力，控制环使用按弦力和琴颈反力调整预紧，手腕可被动升降。指弦接触的位置、弦下沉量和指板反力进入四路声学波导。学习器只接收声音分析结果。网页用实测坐标回放，不用音符生成姿势。
+连续演奏时，琴谱逐音跟随全部 94 个音。绿色灯环标出正在受力的指腹，底栏同步显示按弦力、拇指支撑力和移把距离。[全屏看挥鞭瞬间](docs/media/dex-wide.jpg)可以看到完整的话筒支架。在播放器中切到「琴桥」，可以近看拱形面板、F 形音孔和琴身边缘的镶线。
 
-**仿真边界**　琴颈固定，手腕沿琴颈移动，重力已补偿。碰撞采用简化几何体，按弦区每根弦用一个法向自由度近似。模型没有模拟整琴平衡、指腹切向摩擦或多指和弦。38.4 万个子步中拇指支撑力为 2.07–2.95 N，最大软接触重叠为 22.25 µm，原门槛为 60 µm。测试另行覆盖了四根手指与四根琴弦的 16 种组合。
+这次用同一份 24 小节《欢乐颂》练习谱重新学习分弓。22 次听音标定后，机器人试听了 357 个候选动作，其中 105 次未通过。冻结所选动作，从初始状态连续复演 96 秒，再从 WAV 逐音验收。94 个音、2,546 个持续段音窗、6 个两拍长音的揉弦全部通过。食指到小指分别负责 19、35、18、22 个音。这次选出的指法覆盖 G、D、A、E 四弦，换弦 22 次，未使用空弦。
+
+空闲手指弯曲收在 E 弦外侧。选中的手指先越过琴弦，再用指腹按下。每指有四个限扭转动关节和一个弹性指腹。控制器先给出关节目标，再由 MuJoCo 解算实际运动。拇指在琴颈下方施力，控制环使用按弦力和琴颈反力调整预紧，手腕可被动升降。指弦接触的位置、弦下沉量和指板反力进入四路声学波导。学习器只接收声音分析结果。网页用实测坐标回放，不用音符生成姿势。
+
+**仿真边界**　琴颈固定，手腕沿琴颈移动，重力已补偿。碰撞采用简化几何体，按弦区每根弦用一个法向自由度近似。模型没有模拟整琴平衡、指腹切向摩擦或多指和弦。38.4 万个子步中拇指支撑力为 2.00–2.95 N，最大软接触重叠为 21.13 µm，原门槛为 60 µm。测试另行覆盖了四根手指与四根琴弦的 16 种组合。
 
 运行五指版。打开 `run_dex/MonoBow-Dexterous.html`，在「学习回放」和「最终演奏」之间切换。点「指尖」观察换弦，点「拇指」查看琴颈支撑。
 
@@ -220,7 +224,7 @@ python -m monobow.studio run_demo --lab --out run_demo/Studio.html
 ### 参考来源
 
 - [@Trinkle23897 关于 Heuristic Learning 的讨论](https://x.com/Trinkle23897/status/2138156935421755597) 启发了本项目根据试验反馈选择和调整运弓策略的做法。
-- [@0xfflock 分享的机器人练琴视频](https://x.com/0xfflock/status/2138420825946759246) 是摄影棚构图、停弓回望、挥鞭节奏和通过后等待动作的视觉参考。
+- [@0xfflock 分享的机器人练琴视频](https://x.com/0xfflock/status/2138420825946759246) 是摄影棚构图、停弓回望、挥鞭节奏和通过后等待动作的视觉参考。左手的轮廓和收指姿势参考了 00:09–00:11 的特写。关节尺寸、控制方式和指法由本项目独立实现。
 
 ### 许可证
 

@@ -382,12 +382,23 @@ def violin_checks(p):
             throw Error("missing support or wrong digit "+r.k);
           for(let j=0;j<5;j++){
             const id=j===4 ? 4 : 3-j;
+            if(j<4 && j+1!==r.bow.finger && h[44+12*j]-.003<=.01556)
+              throw Error("idle finger over strings "+j+" "+r.k);
             const names=["proximal"+id,"middle"+id,"distal"+id,
               j===4 ? "thumbPad" : "stop"+id];
             names.forEach((name,k)=>{
               const u=35+j*12+k*3, point=new THREE.Vector3(
                 148-h[u+1]*scale,-h[u]*scale,22.45+h[u+1]*3.13/.33+h[u+2]*scale);
-              const actual=s.worldToLocal(s.getObjectByName(name).getWorldPosition(v()));
+              const part=s.getObjectByName(name);
+              const actual=s.worldToLocal(part.getWorldPosition(v()));
+              if(k<3){
+                const yaw=h[95+4*j];
+                const across=new THREE.Vector3(Math.cos(yaw),-Math.sin(yaw),0);
+                const along=v().set(0,1,0).applyQuaternion(part.quaternion);
+                across.addScaledVector(along,-across.dot(along)).normalize();
+                if(v().set(1,0,0).applyQuaternion(part.quaternion).distanceTo(across)>.00001)
+                  throw Error("hinge axis "+name+" "+r.k);
+              }
               if(actual.distanceTo(point)>.00001)throw Error("hand FK "+name+" "+r.k);
             });
           }
