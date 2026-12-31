@@ -98,12 +98,19 @@ python -m monobow.studio run --lab --mode rounds --film run/rounds.mp4 --wav run
 
 编码时会写入同名的 `.timeline.json`。内嵌影片前需保留这份文件，程序会核对影片、录音和事件。旧影片需重新生成。
 
-## 复现首页截图和预览
+## 首页截图和视频预览
 
-首页采用种子 17 的实际 Chromium 页面截图。先完成训练、扰动复测及上面的页面封装、影片导出。影片的注释元数据中保留了项目地址和两条参考来源。截图建议安装中文字体，可传入 `--exe` 指定浏览器路径。
+首页采用种子 17 的实际 Chromium 页面截图。视频使用「每轮一弓」时间线，40 轮原速回放共 175.5 秒，另有 3 秒结果和来源。片中每轮结束才揭示分数，第 17 轮首次全部通过，第 32 轮综合分最高。片尾列出第 32 轮标准工况的结果，右侧保留最后一弓的读数。项目地址和两条参考来源也保存在视频元数据中。
+
+上面的命令导出三维场景与谱面。首页的仪表盘版本另行合成了学习曲线、频谱、参数和逐轮说明。下列命令更新截图与试听音轨，截图建议安装中文字体，可传入 `--exe` 指定浏览器路径。
 
 ```bash
 python tools/screenshots.py run/MonoBow-Studio.html
 ffmpeg -i run/rounds.wav -i run/rounds.mp4 -map 0:a -map_metadata 1 -c:a libmp3lame -b:a 80k docs/media/studio.mp3
-ffmpeg -i run/rounds.mp4 -vf scale=800:450 -c:v libx264 -crf 26 -c:a aac -b:a 96k -movflags +faststart docs/media/preview.mp4
+```
+
+已有仪表盘母版时，用以下命令生成首页的 720p 预览，保留音轨和章节。
+
+```bash
+ffmpeg -i MonoBow-40-Rounds-Lab.mp4 -map 0:v:0 -map 0:a:0 -map_metadata 0 -map_chapters 0 -vf scale=1280:720:flags=lanczos -c:v libx264 -preset veryfast -crf 26 -g 100 -force_key_frames chapters -c:a copy -movflags +faststart docs/media/preview.mp4
 ```

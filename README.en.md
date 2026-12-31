@@ -2,7 +2,9 @@
 
 # MonoBow
 
-**A robot learns to sustain a single note by listening to its own bow strokes.**
+**How does a robot learn to bow a violin by ear?**
+
+MonoBow is a heuristic learning experiment in MuJoCo. A robot listens to a single violin string and adjusts bow pressure, speed and contact point. Its goal is to sustain A4 (440 Hz) for two seconds with steady pitch and volume.
 
 [简体中文](README.md) · English
 
@@ -10,19 +12,23 @@
 [![MuJoCo 4.2.0](https://img.shields.io/badge/MuJoCo-4.2.0-087F73?style=flat-square)](monobow/arm.xml)
 [![MIT License](https://img.shields.io/badge/License-MIT-253441?style=flat-square)](LICENSE)
 
-[All 40 rounds · one bow per round](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [Audio only](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [Quick start](#quick-start) · [Results](#results) · [Inspiration](#inspiration)
+[Watch all 40 rounds · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [Audio only](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [Quick start](#quick-start) · [Results](#results-and-limits) · [Inspiration](#inspiration)
 
 [![Robot 07 with its synchronized spectrogram, 40-round learning curve and policy statistics](docs/media/learning.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4)
 
 </div>
 
-On trial 16 under nominal conditions, the robot gets close to 440 Hz. It passes 94 of the 100 analysis windows, one short of the minimum. It stops, looks over its shoulder, and the other arm cracks a whip. On trial 17 it passes all three training conditions for the first time. The arm stays still. On trial 18 the high-string condition fails and the whip returns.
+The video plays one stroke per round at its original speed, with the original sound. Start at **01:05** to see the robot clear the threshold for the first time. The highest-scoring round, number 32, begins at **02:16**.
 
-**What changes between strokes?** MuJoCo solves the contact between bow and string. A digital waveguide turns friction and string vibration into audio. The listener measures pitch, periodicity, spectral energy and level stability from the waveform. Using only those reports, the learner adjusts bow pressure, speed, distance from the bridge, attack time and initial pressure.
+In **round 16**, the robot gets close to 440 Hz under nominal conditions. Only 94 of 100 analysis windows pass, one short of the minimum. The robot stops and looks over its shoulder. The arm beside it cracks the whip. In **round 17**, all three conditions pass for the first time. The arm stays still. In **round 18**, the stroke fails with the string set higher, and the whip cracks again.
 
-| Bow placement near the bridge | Trial 16 after a failed stroke |
+**How does the robot choose its next stroke?** MuJoCo computes the contact between bow and string. A digital waveguide turns friction and string vibration into sound. The listener measures pitch accuracy, periodicity, energy near the fundamental and changes in volume. The learner uses these measurements to adjust bow pressure, bow speed, distance from the bridge, attack time and the initial pressure multiplier.
+
+The learner tests each action under three conditions. A round passes only if all three strokes pass. It keeps the best action so far, then chooses whether to continue a promising adjustment, fine-tune a parameter or explore a new region. The whip makes a failed listening test visible. The learner never uses the sound of the whip.
+
+| Bow placement near the bridge | Round 16 · shoulder contact after a failed stroke |
 | --- | --- |
-| ![Close-up of bow hair, strings and bridge](docs/media/bridge.jpg) | ![Whip tip at the shoulder in the nominal condition with a score of 94 percent](docs/media/contact.jpg) |
+| ![Close-up of bow hair, strings and bridge](docs/media/bridge.jpg) | ![Round 16 under nominal conditions. The whip touches the shoulder after 94/100 windows pass](docs/media/contact.jpg) |
 
 ### Quick start
 
@@ -41,10 +47,10 @@ In Windows PowerShell, activate the environment with `.\.venv\Scripts\Activate.p
 
 Open **`MonoBow-Studio.html`** in a WebGL 2 browser. The command re-simulates all 40 rounds from saved parameters. The result plays offline with training and held-out validation in one view. Run the full experiment below to add the failed-case retry tab. Start at low volume. The viewer labels are in Chinese.
 
-- **逐弓反馈** plays all 120 bows in training order by default. Each failed bow triggers one strike. The arm stays still on a pass. Try round 10, where the same action passes, fails and passes under the three conditions.
-- **每轮一弓** matches the video above. A round passes only if all three conditions pass. For a failed round the viewer plays the lowest-scoring failure.
-- **Scrub the spectrogram** to inspect a moment in the stroke. The readout shows pitch from the last complete window and the running count of stable windows. With the plot focused, step by 20 ms using the arrow keys or by 100 ms with Shift.
-- Click a bar for a round or a cell below the chart for a particular stroke. The robot, spectrogram, telemetry and policy update together. Space toggles playback, arrow keys change strokes and the ±1 controls step through frames. Click **收弓** to jump to the decision. After a failure, **听挥鞭** isolates the swing, snap and shoulder impact.
+- **Every stroke (逐弓反馈)** plays all 120 strokes in training order by default. A failed stroke triggers one strike. On a pass, the arm waits and the robot nods. In round 10, the same action passes, fails and passes across the three conditions.
+- **One stroke per round (每轮一弓)** matches the video. You hear the lowest-scoring failed stroke or, if all three pass, the lowest-scoring pass. With seed 17, 9 of 40 rounds pass and 31 trigger a strike.
+- **Scrub the spectrogram** to move the robot and audio together. The top-right readout shows the pitch of the last complete window and the running count of stable windows. With the plot focused, the left and right arrows step by 20 ms, or 100 ms with Shift.
+- Click a bar for a round or a cell below the chart for a particular stroke. The robot, spectrogram, telemetry and policy update together. Space toggles playback, arrow keys change strokes and the ±1 controls step through frames. Click **End stroke (收弓)** to jump to the decision. After a failure, **Replay strike (听挥鞭)** isolates the swing, crack and shoulder impact.
 
 ### Watch the learner
 
@@ -56,20 +62,20 @@ Press play when the first round arrives. As each round finishes, the viewer queu
 
 ![The full timeline with 28, 15, 10 and 9 impacts in consecutive groups of ten rounds](docs/media/feedback.jpg)
 
-Each cell shows a pass in green, a failure in orange or a pending result in grey. Seed 17 produced [62 strikes](evidence/feedback.json) across 120 bows. With seed 29 the same gates produced [46](evidence/feedback-seed29.json).
+In the default view, each cell represents one stroke. Green means pass, orange means fail and grey means pending. Across 120 strokes, [seed 17](evidence/feedback.json) produced 62 strikes and [seed 29](evidence/feedback-seed29.json) produced 46. [Compare the listening results and contact events](ACCEPTANCE.md#听音与击打).
 
-The bars show individual scores. The step line tracks the best retained action. Compare trials 1, 17 and 32, then inspect case B17 under **扰动验证**. It passes every individual window but fails the whole-stroke level stability check.
+Each bar shows the combined score for one round. The step line tracks the best action retained so far. Compare rounds 1, 17 and 32, then open B17 under **Perturbation tests (扰动验证)**. All 100 windows pass, but the volume varies too much across the full sustain.
 
-### Results
+### Results and limits
 
 | Experiment | Seed 17 |
 | --- | --- |
-| 40 attempts in three training conditions each | First pass on trial 17, best training score on trial 32 |
-| Trial 32, nominal rig, two-second sustain | 439.98 Hz, 100/100 stable windows, 0.204 dB level deviation |
+| 40 rounds, 3 training conditions per round | First pass across all three conditions in round 17, highest combined score in round 32 |
+| Round 32, nominal conditions, 2-second sustain | 439.98 Hz median pitch, 100/100 stable windows, 0.204 dB standard deviation in level |
 | Separate retry policy on 196 perturbed rigs | 185 passed on the first bow, 9 on the second and 2 on the third |
 | Final independent panel of 64 rigs, included above | 61/64 on the first bow, 64/64 within three bows |
 
-The physical experiment uses a four-axis rig and one open string tuned to A4. The studio maps the recorded bow travel to a two-armed character. Three strings are visual details. The listener determines whether to strike and the size of the error affects reaction time. The gestures are animated. The learner receives only measurements of the original bow signal. Sound effects enter the mix after scoring. Validation covers simulation only.
+The simulation uses a four-axis mechanism and one open string tuned to A4. The viewer maps the simulated bow travel onto a two-armed robot. The other three strings are visual details. The listening result determines whether the arm strikes, and the size of the error affects the timing. The reaction and whip motion are animated. Sound effects are mixed in after scoring. These results have only been verified in simulation.
 
 <details>
 <summary><strong>Reproduce the run and compare the original failed recordings with retries</strong></summary>
@@ -82,7 +88,7 @@ python -m monobow.build run_demo --out run_demo/MonoBow.html
 python -m monobow.studio run_demo --lab --out run_demo/Studio.html
 ```
 
-Open `run_demo/Studio.html` and select **扩展 B · 18** under **失败重试**. The three strokes pass 89, 86 and 100 windows on the same rig. The candidate order is frozen before evaluation. Only a failed listening report unlocks the next bow.
+Open `run_demo/Studio.html` and select **Extended B, case 18 (扩展 B · 18)** under **Retry failures (失败重试)**. The three strokes pass 89, 86 and 100 windows on the same rig. The candidate order is frozen before evaluation. Only a failed listening report unlocks the next bow.
 
 </details>
 
@@ -95,7 +101,7 @@ Open `run_demo/Studio.html` and select **扩展 B · 18** under **失败重试**
 | Studio and sound design | [Animation and export guide, Chinese](STUDIO.md) · [Procedural foley](monobow/foley.py) |
 | Reproducibility | [Experiments, Chinese](docs/EXPERIMENTS.md) · [Validation, Chinese](ACCEPTANCE.md) · [Data](evidence/) |
 
-[Issues](https://github.com/fanchou/MonoBow/issues) and pull requests are welcome. Include the OS, Python version, seed, command and trial number. For algorithm changes, keep failed examples and compare results with the same search budget and acceptance thresholds. Run `python -m unittest discover -v` before submitting. Install Node.js to include the 3D scene checks.
+[Issues](https://github.com/fanchou/MonoBow/issues) and pull requests are welcome. Include the OS, Python version, seed, command and round number. For algorithm changes, keep failed examples and compare results with the same search budget and acceptance thresholds. Run `python -m unittest discover -v` before submitting. Install Node.js to include the 3D scene checks.
 
 ### Inspiration
 
