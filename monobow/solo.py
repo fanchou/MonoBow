@@ -90,6 +90,7 @@ def learn(notes, seed, limit, expression=1.0, *, factory=Violin):
         expression,
         travel=getattr(initial, "travel_limit", 0.269),
         coupled_drives=getattr(initial, "coupled_drives", False),
+        soft_landing=getattr(initial, "soft_landing", False),
     )
     rows, media, record = recorder(notes, seed, listen_trial)
     rig = initial
@@ -106,7 +107,18 @@ def learn(notes, seed, limit, expression=1.0, *, factory=Violin):
             states.append((candidate, g))
             return a
 
-        pick = player.choose(note.hz, note.duration, audition, limit)
+        def admissible(index, states=states, offset=offset):
+            candidate, _ = states[index]
+            rows[offset + index]["review_peak_N"] = candidate.stroke_peak
+            return candidate.stroke_peak <= candidate.peak_limit
+
+        pick = player.choose(
+            note.hz,
+            note.duration,
+            audition,
+            limit,
+            admissible=admissible if hasattr(rig, "peak_limit") else None,
+        )
         if pick is None:
             break
         rows[offset + pick]["selected"] = True
@@ -167,6 +179,8 @@ def train(out, seed=17, limit=32, sheet=None, expression=1.0, *, factory=Violin)
         traces = []
         for i, g in enumerate(frozen):
             w, tr = fresh.play(g)
+            if hasattr(fresh, "peak_limit") and fresh.stroke_peak > fresh.peak_limit:
+                raise RuntimeError(f"Bow force limit exceeded on note {i + 1}")
             a = record(i, g, 1, "冻结动作复演", w, tr)
             waves.append(w)
             traces.append(tr)

@@ -1,22 +1,55 @@
-"""Relearn the unmarked Ode score using the coupled shoulder, elbow and wrist drives."""
+"""Learn the unmarked Ode with coupled arms and controlled bow landings."""
 
 import argparse
 from pathlib import Path
 
-from .arms import DualViolin
-from .build import page
+import numpy as np
+
+from .arms import DualViolin, SoftViolin
+from .build import b64, page
+from .hand import SUBSTEPS
 from .melody import replay
+from .physics import HZ
 from .solo import train
+
+
+def export(out, result, media):
+    """Attach every final bow-force sample without expanding the JSON arrays."""
+    if not result["passed"]:
+        raise ValueError("Uncertified take. Review lesson.json.")
+    data = replay(result, media, packed="peak_step" in result["arm_safety"])
+    if "peak_step" in result["arm_safety"]:
+        with np.load(out / "performance.npz") as recording:
+            force = recording["trace"][:, SoftViolin.bow_samples :].reshape(-1)
+        safety = result["arm_safety"]
+        if (
+            len(force) != result["safety"]["substeps"]
+            or force.max() != safety["peak_bow_N"]
+            or force.argmax() != safety["peak_step"]
+        ):
+            raise ValueError("Mismatched bow force trace")
+        offset = 0
+        for row in data["rows"]:
+            if row["run"]:
+                stop = offset + round(row["bow"]["duration"] * HZ * SUBSTEPS)
+                row["bowForce"] = b64(force[offset:stop].astype("<f4"))
+                offset = stop
+        if offset != len(force):
+            raise ValueError("Incomplete bow force recording")
+    (out / "MonoBow-Dual.html").write_text(page(data, melody=True), encoding="utf8")
+
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--out", type=Path, required=True)
     cli.add_argument("--seed", type=int, default=17)
+    cli.add_argument(
+        "--legacy", action="store_true", help="Use the original dual-arm controller"
+    )
     args = cli.parse_args()
-    result, media = train(args.out, seed=args.seed, factory=DualViolin)
+    factory = DualViolin if args.legacy else SoftViolin
+    result, media = train(args.out, seed=args.seed, factory=factory)
     if not result["passed"]:
         raise SystemExit("Uncertified take. Review lesson.json.")
     print(result["safety"], flush=True)
-    (args.out / "MonoBow-Dual.html").write_text(
-        page(replay(result, media), melody=True), encoding="utf8"
-    )
+    export(args.out, result, media)

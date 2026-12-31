@@ -137,9 +137,17 @@ def timing(g, a):
 
 class Player:
     def __init__(
-        self, stations, seed=17, expression=1.0, *, travel=0.269, coupled_drives=False
+        self,
+        stations,
+        seed=17,
+        expression=1.0,
+        *,
+        travel=0.269,
+        coupled_drives=False,
+        soft_landing=False,
     ):
         self.coupled_drives = coupled_drives
+        self.soft_landing = soft_landing
         self.travel = travel
         self.stations = stations
         self.rng = np.random.default_rng(seed)
@@ -287,11 +295,13 @@ class Player:
             rate=clip(g.rate + 5.35 - a["rate"], 2.0, 7.0),
         )
 
-    def choose(self, hz, duration, play, limit=32):
+    def choose(self, hz, duration, play, limit=32, *, admissible=None):
         """Audition competing gestures at the same musical boundary.
 
         play returns a report of the audio, never a MuJoCo state. The
         environment commits the checkpoint of the winner by trial index.
+        A mechanical interlock may veto a nomination by index. It gives
+        the search no force, geometry, pitch or string information.
         """
         key = (hz, duration)
         prior = self.cache.get(key)
@@ -369,6 +379,47 @@ class Player:
             before = len(trials)
             b, a, _, _ = best(trials)
             improve(self.adjust(b, a, hz, 3), "探索新的弓压与距桥", 1)
+            if len(trials) == before and self.soft_landing:
+                # A timing correction can saturate at either edge. Explore
+                # new attacks near the most stable audible stroke instead
+                # of returning the same candidate until the budget expires.
+                anchor, heard, *_ = max(trials, key=lambda x: (x[1]["stable"], x[2]))
+                # A strong preceding tail can mask the attack entirely.
+                # Vary speed and bridge distance to gain audible contrast,
+                # including when moving the onset later did not help.
+                masked = heard["attack_ms"] <= -100
+                for spread in (0.012, 0.025, 0.044):
+                    stroke = replace(
+                        anchor.stroke,
+                        load=clip(
+                            self.rng.normal(anchor.stroke.load, 0.036), 0.078, 0.26
+                        ),
+                        speed=clip(
+                            self.rng.normal(
+                                anchor.stroke.speed + (0.048 if masked else 0), 0.02
+                            ),
+                            0.135,
+                            0.231,
+                        ),
+                        distance=clip(
+                            self.rng.normal(anchor.stroke.distance, spread),
+                            0.026,
+                            0.084,
+                        ),
+                        attack=clip(
+                            self.rng.normal(anchor.stroke.attack, spread), 0.044, 0.144
+                        ),
+                    )
+                    probe = replace(
+                        anchor,
+                        stroke=stroke,
+                        onset=float(self.rng.uniform(0.085, 0.142)),
+                    )
+                    if attempt(
+                        probe,
+                        "调整弓速，分离前音余响" if masked else "重试起弓时机与压力",
+                    ):
+                        break
             if len(trials) == before:
                 break
         if not prior or count == 3:
@@ -439,6 +490,26 @@ class Player:
         g, a, _, idx = best(trials)
         if not a["passed"]:
             return None
+        if admissible is not None and not admissible(idx):
+            # Move the acceleration ramp relative to contact, keeping
+            # signed travel fixed so the following note stays reachable.
+            for delta in (-0.005, 0.005, -0.010, 0.010, -0.015, 0.015, -0.020, 0.020):
+                onset = g.onset + delta
+                if not 0.055 <= onset <= 0.15:
+                    continue
+                speed = g.stroke.speed * length(g) / (length(g) - delta)
+                if not 0.08 <= speed <= 0.27:
+                    continue
+                probe = replace(g, onset=onset, stroke=replace(g.stroke, speed=speed))
+                entry = attempt(probe, "错开触弦与加速")
+                if entry and entry[1]["passed"] and admissible(entry[3]):
+                    g, a, _, idx = entry
+                    break
+            else:
+                safe = [x for x in trials if x[1]["passed"] and admissible(x[3])]
+                if not safe:
+                    return None
+                g, a, _, idx = best(safe)
         for b, r, v, _ in trials:
             if r["passed"]:
                 route = (hz, b.angle, b.finger)

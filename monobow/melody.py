@@ -408,7 +408,20 @@ def train(score, out, seed=17, limit=16, rig=None, *, physical=True):
     return result, media
 
 
-def replay(result, media):
+def pack_pose(samples):
+    """Store the same eight decimal places as the JSON poses, one take at a time."""
+    if samples.ndim != 2 or not np.isfinite(samples).all():
+        raise ValueError("Invalid pose samples")
+    values = np.rint(samples * 1e8)
+    # Force and tension can exceed the fixed-point range. Preserve those
+    # columns separately rather than clipping or reducing precision.
+    wide = np.flatnonzero(np.max(abs(values), axis=0) > np.iinfo(np.int32).max)
+    extra = {str(j): values[:, j].tolist() for j in wide}
+    values[:, wide] = 0
+    return dict(i32=b64(values.astype("<i4")), extra=extra)
+
+
+def replay(result, media, *, packed=False):
     """Pack measured trajectories, blind listening tracks and one continuous audio clock."""
     takes = []
     for row, (clip, tr, ear) in zip(result["rows"], media, strict=True):
@@ -424,7 +437,13 @@ def replay(result, media):
                     else {}
                 ),
                 **(
-                    {"left": tr[:, 10:].round(8).tolist()} if result["physical"] else {}
+                    {
+                        "left": pack_pose(tr[:, 10:])
+                        if packed
+                        else tr[:, 10:].round(8).tolist()
+                    }
+                    if result["physical"]
+                    else {}
                 ),
                 spec=spectrum(clip[:n]),
             )

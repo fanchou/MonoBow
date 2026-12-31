@@ -13,8 +13,9 @@ import numpy as np
 
 from .dexterous import HAND_FIELDS, WRIST, HandViolin, model
 from .hand import SUBSTEPS
-from .physics import HZ
+from .physics import HZ, smooth
 from .string import LENGTH
+from .violin import tangent
 
 SCALE = 154 / LENGTH
 WELD_SCALE = 0.055  # converts rotational residuals to solver length units
@@ -347,6 +348,9 @@ class DualViolin(HandViolin):
             )
         return super().inspect(row, wrench)
 
+    def trim_height(self, t):
+        """Optional fine correction after computing the arm reference."""
+
     def step_hand(self, row, limits, wrench, k, *args):
         d = self.d
         ref = np.array(command(*d.ctrl[:5], 0.0))
@@ -358,6 +362,7 @@ class DualViolin(HandViolin):
         d.ctrl[ACT_START:] = ref + (vel * self.kv + self.effort[JOINT_START:]) / self.kp
         self.vel = vel
         self.ref = ref
+        self.trim_height(k / HZ - self.landing_delay)
         result = super().step_hand(row, limits, wrench, k, *args)
         # The transforms in mjData are those entering the last integration
         # substep. Use that same instant for angles, just as for the fingers.
@@ -404,5 +409,89 @@ class DualViolin(HandViolin):
             peak_bow_N=self.peak_bow,
             peak_torque_Nm=self.peak_effort.tolist(),
             ranges_deg=np.rad2deg(np.stack([self.angle_min, self.angle_max])).tolist(),
+        )
+        return report
+
+
+class SoftViolin(DualViolin):
+    """Land by tracking the gap and its closing speed before applying load.
+
+    The gross arm follows a smooth reference. Only the height actuator
+    receives the fast gap correction, so its derivatives are never fed
+    forward through the shoulder. Force feedback takes over after contact.
+    """
+
+    # An additional load guard on nominated gestures, separate from
+    # the original microphone grade and the collision tolerances.
+    peak_limit = 1.0
+    soft_landing = True
+    bow_samples = DualViolin.columns
+    columns = bow_samples + SUBSTEPS
+    approach = 0.039
+    hover = 0.116
+    seat = 0.140
+    clearance = 0.000024
+
+    def play(self, b, *, previous=None, following=None):
+        wave, trace = super().play(b, previous=previous, following=following)
+        self.stroke_peak = float(trace[:, self.bow_samples :].max())
+        return wave, trace
+
+    def approach_delay(self, transition_time):
+        # Large rolls need more time above the strings. Gate the force
+        # integrator on the same clock so it cannot wind up during the lift.
+        return transition_time - 0.079
+
+    def landing(self, t):
+        # Quintic descent with zero endpoint velocity and acceleration,
+        # then a short, slow approach to the tangent of the nearest wire.
+        span = self.hover - self.approach
+        u = max(0.0, min(1.0, (t - self.approach) / span))
+        v = max(0.0, min(1.0, (t - self.hover) / (self.seat - self.hover)))
+        drop = 0.004 - self.clearance
+        gap = drop * (1 - u**3 * (10 - 15 * u + 6 * u * u))
+        gap += self.clearance * (1 - smooth(v))
+        speed = -drop * 30 * u * u * (1 - u) ** 2 / span
+        speed -= self.clearance * 6 * v * (1 - v) / (self.seat - self.hover)
+        return gap, speed
+
+    def bow_height(self, angle, down, load, t):
+        if t >= self.seat + 0.018:
+            return super().bow_height(angle, down, load, t)
+        self.target_gap, self.target_speed = self.landing(t)
+        preload = load * smooth((t - self.seat + 0.002) / 0.017)
+        return tangent(angle) + self.target_gap - preload / 1600
+
+    def trim_height(self, t):
+        if not 0.086 < t < self.seat + 0.018:
+            return
+        d = self.d
+        angle = d.qpos[2]
+        surface = tangent(angle)
+        # Include the wire-relative normal velocity while rolling the bow.
+        slope = (tangent(angle + 1e-6) - surface) * 1e6
+        gap = d.qpos[1] - surface
+        speed = d.qvel[1] - slope * d.qvel[2]
+        weight = smooth((t - 0.086) / 0.022) * (1 - smooth((t - self.seat) / 0.018))
+        trim = (
+            6000 * (self.target_gap - gap)
+            + 38 * (self.target_speed - speed)
+            + 19 * self.target_speed
+        ) / 1600
+        d.ctrl[1] += weight * (trim + surface - tangent(d.ctrl[2]))
+
+    def audit_hand(self, trace, plan):
+        report = super().audit_hand(trace, plan)
+        report["hand_fields"] += tuple(f"bow_N_{j}" for j in range(SUBSTEPS))
+        forces = trace[:, self.bow_samples :]
+        if not np.array_equal(forces[:, -1], trace[:, 4]):
+            raise RuntimeError("Bow force samples out of phase")
+        report["arm_safety"].update(
+            peak_bow_N=float(forces.max()),
+            peak_limit_N=self.peak_limit,
+            peak_bow_1khz_N=float(trace[:, 4].max()),
+            peak_step=int(forces.argmax()),
+            above_1N=int(np.count_nonzero(forces > 1)),
+            loaded_median_N=float(np.median(forces[forces > 0.001])),
         )
         return report

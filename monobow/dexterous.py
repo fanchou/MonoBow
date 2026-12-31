@@ -280,6 +280,8 @@ class HandViolin(Violin):
         if np.any(q < self.m.jnt_range[:, 0]) or np.any(q > self.m.jnt_range[:, 1]):
             raise RuntimeError(f"Joint limit at {self.d.time}: {q}")
 
+    bow_samples = None
+
     def inspect(self, row, wrench):
         d, m = self.d, self.m
         support = 0.0
@@ -298,6 +300,9 @@ class HandViolin(Violin):
             col = 41 if kind == "bow" else 17
             row[col] = max(row[col], -dist)
             self.peak[kind] = max(self.peak.get(kind, 0.0), -dist)
+            if kind == "bow" and self.bow_samples is not None:
+                mj.mj_contactForce(m, d, idx, wrench)
+                row[self.bow_samples + self.count % SUBSTEPS] += max(0.0, wrench[0])
             if kind == "support":
                 mj.mj_contactForce(m, d, idx, wrench)
                 support = wrench[0]

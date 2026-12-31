@@ -34,3 +34,4 @@ node_modules/
 
 # Coupled arm and finger demonstration.
 !docs/media/dual-v1.mp4
+!docs/media/dual-v2.mp4

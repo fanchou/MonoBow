@@ -32,7 +32,7 @@ const { scene, pose, cue, leftSample, edit } = new Function(
   "THREE",
   "DATA",
   src +
-    page.slice(page.indexOf("const { notes,"), page.indexOf("const edit =")) +
+    page.slice(page.indexOf("function dataBytes("), page.indexOf("const edit =")) +
     "const edit={takes, fps, melody:true, physical:true, violin:true, dexterous:true, hand_geometry:DATA.hand_geometry}; return {...setupStudio(null),edit,cue,leftSample}",
 )(T, DATA);
 const parts = {},

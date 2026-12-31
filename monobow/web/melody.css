@@ -386,3 +386,75 @@
     grid-template-columns: 1.08fr repeat(6, 1fr);
   }
 }
+#pressurePanel:not([hidden]) {
+  display: grid;
+  margin-top: 16px;
+  padding: 14px 24px;
+  align-items: center;
+  gap: 18px;
+  grid-template-columns: 144px minmax(0, 1fr) 96px 96px 108px auto;
+  color: var(--soft);
+  font-size: 13px;
+}
+#pressurePanel h2 {
+  color: var(--title);
+  margin-bottom: 5px;
+}
+#pressurePanel b {
+  display: block;
+  margin-top: 4px;
+  color: var(--title);
+  font-size: 16px;
+  font-weight: 550;
+}
+#pressurePanel #forcePeak {
+  color: var(--hot);
+}
+#pressurePanel #forceNow {
+  color: var(--mint);
+}
+#pressure {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 56px;
+  cursor: crosshair;
+  touch-action: none;
+}
+#peakSeek {
+  background: #6de4cb0f;
+  color: var(--mint);
+  border: 1px solid #6de4cb40;
+}
+#peakSeek:enabled:hover {
+  background: #6de4cb24;
+}
+@media (max-width: 900px) {
+  #pressurePanel:not([hidden]) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 14px;
+    gap: 12px;
+    font-size: 12px;
+  }
+  #pressurePanel b {
+    font-size: 13px;
+  }
+  #pressurePanel div:first-child {
+    grid-column: span 2;
+  }
+  #pressurePanel h2 {
+    display: inline;
+    margin-right: 8px;
+  }
+  #pressure {
+    grid-column: 1 / -1;
+  }
+  #peakSeek {
+    grid-column: 3;
+    grid-row: 1;
+    padding: 6px;
+  }
+}
+#takes button.overload,
+#alternatives .overload b,
+#alternatives small.overload { color: var(--hot); }

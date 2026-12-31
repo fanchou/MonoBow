@@ -14,11 +14,42 @@ MonoBow is a violin robot that learns by ear in MuJoCo. It starts with one open 
 
 [Earlier Ode to Joy demo · 02:19.90](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.mp4) · [Compare two bowings · 01:45.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.mp4) · [Score-only performance · 01:37.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4) · [Ode to Joy on four strings · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [Twinkle, Twinkle, Little Star · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [Learning a melody · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 open-string rounds · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [Audio only](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [Quick start](#quick-start) · [Results](#results-and-limits) · [Inspiration](#inspiration)
 
-[![Dual-arm Ode to Joy replay with the score, joint angles, string contact and per-note feedback](docs/media/dual-v1.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dual-v1.mp4)
+[![Dual-arm Ode to Joy replay with the score, joint angles, string contact and per-note feedback](docs/media/dual-v2.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dual-v2.mp4)
 
 </div>
 
-### Stage III · Playing with both arms
+### Stage III · A lighter bow landing
+
+[Watch the correction on note 31 and a performance excerpt · 00:12.00](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dual-v2.mp4) · [Full 96-second take](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dual-v2.wav) · [Practice and recital log](evidence/dual-v2.json) · [Controlled comparison](evidence/landing-comparison.json) · [Frame audit](evidence/dual-v2-geometry.json)
+
+Listen to the start of the clip. The fundamental of note 31 is weak. The whip sounds after the stroke ends and the recording fails its check. The robot changes bow speed and contact point to separate the new attack from the preceding note’s decay. Trial 316 passes. The clip then cuts to seconds 74–82 of the continuous performance. Drag the force curve in the viewer or click “定位峰值” to revisit the highest load so far in the current note. Practice curves show 100 Hz samples. Candidate peak checks and the full performance use 4 kHz data.
+
+| Side view | Fingertips |
+| :---: | :---: |
+| [![Bowing and shifting with both arms](docs/media/dual-v2-side.jpg)](docs/media/dual-v2-side.jpg) | [![Pressing and lifting the left fingers](docs/media/dual-v2-fingers.jpg)](docs/media/dual-v2-fingers.jpg) |
+
+[Supporting thumb](docs/media/dual-v2-thumb.jpg) · [Response to a failed trial](docs/media/dual-v2-wide.jpg)
+
+**Reducing the impact**　The controller uses the gap and closing speed relative to the strings to slow the bow hair before gradually applying force. Replaying the old actions reduced the peak to 0.535 N, but only 52 notes passed. The robot tried 693 gestures during retraining, with 334 failed audio checks. On note 70 one candidate passed the audio check but reached 1.311 N, above the 1 N selection limit for this simulation. The learner received only a yes or no from the force check. It advanced acceleration by 5 ms while keeping bow travel constant. All 25/25 windows passed. This limit applies only to simulated gesture selection.
+
+| Same score, checked at 4 kHz | Peak bow force | Steps above 1 N | Notes passed |
+| --- | ---: | ---: | ---: |
+| Original controller and actions | 4.124 N | 135 | 94/94 |
+| New controller and original actions | 0.535 N | 0 | 52/94 |
+| New controller and retrained actions | 0.914 N | 0 | 94/94 |
+
+**Continuous verification**　The frozen gestures ran for 96 seconds from a fresh state, using all four strings with 31 string changes. Under the original criteria, 2,546/2,546 sustained windows and all 6 long-note vibratos passed. Across 384,000 physics steps, wrist attachment error stayed below 0.0063 mm. Peak overlap at allowed contacts was 0.0238 mm against the unchanged 0.060 mm limit. Across 87,405 frames of practice and performance at 60 fps, the left forearm-to-palm angle ranged from 13.4° to 18.1°. The audit found no reversed elbows, hyperextension of the four stopping fingers or intersections between arm shells and the tested surroundings or floor. See the dual-arm model below for scope and simplifications.
+
+After installing the dependencies, run the commands below. Open `run_dual/MonoBow-Dual.html` to explore practice and the full performance. The second command retests the old actions independently. The last two check the viewer meshes.
+
+```bash
+python -m monobow.dual --out run_dual --seed 17
+python -m tools.landing_audit --out landing-comparison.json
+npm ci --prefix tools
+node tools/arm_audit.cjs run_dual/MonoBow-Dual.html
+```
+
+### Stage III · Playing with both arms (previous version)
 
 [Watch practice and performance · 00:15.85](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dual-v1.mp4) · [Full 96-second recording](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dual.wav) · [Trials and verification](evidence/dual.json) · [Arm model](monobow/arms.py) · [Browser mesh audit](tools/arm_audit.cjs) · [Frame audit](evidence/dual-geometry.json)
 
@@ -32,18 +63,18 @@ Listen for the first note. The first stroke has a weak fundamental. The whip fol
 
 **Learning again**　The robot received the same 24-bar study without fingering marks. It tried 695 candidates and failed 381 times. The performance includes 38 string changes. On note 61 it struggled on the G string, switched to D and adjusted the timing. Attempt 18 passed. The robot froze 94 actions and played from a fresh simulation state. The original audio checks passed for 94/94 notes, 2,545/2,546 sustained windows and all 6 two-beat vibratos. Note 27 missed one window. Its 24/25 met the original minimum of 95% per note.
 
-**Joints and contacts**　Each arm has 3 shoulder axes, 1 elbow axis and 3 wrist axes. The solver couples 14 torque-limited drives to the 20 active left-hand joints, bow and four strings. Across 384,000 substeps, right elbow flexion was 40.1°–117.8° and left elbow flexion was 87.7°–99.1°. The largest wrist attachment displacement was 0.0060 mm. Peak overlap at allowed contacts was 0.0276 mm against the original 0.060 mm limit. Median bow force under load was 0.145 N. A brief 4.03 N peak at the attack of note 76 shows room for improvement during string changes.
+**Joints and contacts**　Each arm has 3 shoulder axes, 1 elbow axis and 3 wrist axes. The solver couples 14 torque-limited drives to the 20 active left-hand joints, bow and four strings. Across 384,000 substeps, right elbow flexion was 40.1°–117.8° and left elbow flexion was 87.7°–99.1°. The largest wrist attachment displacement was 0.0060 mm. Peak overlap at allowed contacts was 0.0276 mm against the original 0.060 mm limit. Median bow force under load was 0.145 N. The original 1 kHz trace peaked at 4.03 N on note 76. The 4 kHz comparison above caught a higher peak on note 74.
 
 **Replay checks**　Across 92,712 frames of practice and performance at 60 fps, the angle between the left forearm and palm ranged from 13.4° to 18.1°. The audit found no reversed elbows, hyperextension of the four stopping fingers or intersections between the arm shells and surrounding parts or floor. It excludes fitted joints and mating surfaces.
 
 **Scope**　The neck is fixed and the model assumes gravity compensation. Guide stages share the bow and shift loads. The right hand has a fixed grip. The learner chooses gestures from audio feedback. The controller tracks those gestures with limited motor torque. The viewer samples measured joint states at 100 Hz. Physics uses simplified collision shapes. A separate triangle test checks the visible arm shells against nearby parts. The whip is a replay response to a failed grade.
 
-After installing the dependencies in Quick start, run the commands below. Open `run_dual/MonoBow-Dual.html` to compare attempts or play the full take. The last two commands check the replay meshes.
+After installing the dependencies in Quick start, run the commands below. Open `run_dual_v1/MonoBow-Dual.html` to compare attempts or play the full take. The last two commands check the replay meshes.
 
 ```bash
-python -m monobow.dual --out run_dual --seed 17
+python -m monobow.dual --legacy --out run_dual_v1 --seed 17
 npm ci --prefix tools
-node tools/arm_audit.cjs run_dual/MonoBow-Dual.html
+node tools/arm_audit.cjs run_dual_v1/MonoBow-Dual.html
 ```
 
 ### Stage III · Five articulated digits (previous version)

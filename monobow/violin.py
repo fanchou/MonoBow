@@ -294,6 +294,7 @@ class Violin:
         # The drive's mean roll-rate bound applies only to the initial
         # crossing. The strike and release schedule stays on the score clock.
         transition_time = max(0.079, abs(b.angle - old_angle) / self.roll_rate)
+        self.landing_delay = self.approach_delay(transition_time)
         side = self.initial_hand()
         wrench = np.zeros(6)
         correction = self.correction if incoming else 0.0
@@ -335,7 +336,7 @@ class Violin:
                 raise ValueError("insufficient bow travel")
             d.ctrl[:5] = [
                 old_dist + (s.distance - old_dist) * transition,
-                tangent(angle) + 0.004 * (1 - down) - down * (pre + correction) / 1600,
+                self.bow_height(angle, down, pre + correction, t - self.landing_delay),
                 angle,
                 self.x,
                 shift,
@@ -388,7 +389,9 @@ class Violin:
                     leak,
                     a * (LENGTH - dist),
                 )
-            if (incoming or 0.14 < t) and (outgoing or t < b.duration - 0.15):
+            if (incoming or 0.14 + self.landing_delay < t) and (
+                outgoing or t < b.duration - 0.15
+            ):
                 correction = min(0.16, max(-0.16, correction + 0.036 * (pre - normal)))
             self.normals = norm
             self.velocity = v
@@ -422,6 +425,12 @@ class Violin:
         return self.body.emit(loads.sum(axis=0)), trace
 
     columns = 34 + len(EXTRA)
+
+    def approach_delay(self, transition_time):
+        return 0.0
+
+    def bow_height(self, angle, down, load, t):
+        return tangent(angle) + 0.004 * (1 - down) - down * load / 1600
 
     def initial_hand(self):
         return self.d.qpos[6::8].tolist()

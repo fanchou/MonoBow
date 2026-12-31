@@ -428,7 +428,9 @@ def violin_checks(p):
           throw Error("wrong string "+r.k);
         if(i<0 || wires[i]!==r.hand.wire){
           const observed=r.left.map(sample=>sample.slice(26,30).findIndex(f=>f>.001));
-          if(r.run || r.audio.passed || !observed.includes(-1) || !observed.includes(intended) ||
+          const missed=!observed.includes(intended);
+          if(r.run || r.audio.passed || !observed.includes(-1) ||
+             (missed && (r.hand.wire!==null || r.hand.loads.some(f=>f>.001))) ||
              observed.some(j=>j!==-1 && j!==intended) ||
              (r.hand.wire!==null && r.hand.wire!==wires[intended]))
             throw Error("unexpected loss of contact "+r.k);
@@ -509,6 +511,22 @@ def violin_checks(p):
     }""")
     if p.evaluate("!!DATA.dexterous"):
         playback_checks(p)
+        if p.evaluate("!!firstFinal.bowForce"):
+            assert p.evaluate("""() => {
+              for(const r of takes.filter(x=>x.review_peak_N > DATA.arm_safety.peak_limit_N)){
+                seek(r.start + .1);
+                if(buttons[r.k].textContent !== "▶" || $("verdict").textContent !== "听音中")
+                  return false;
+                seek(r.stop - .5/sr);
+                if(r.event.impact != null || r.selected || !r.audio.passed ||
+                   buttons[r.k].textContent !== "!" || $("verdict").textContent !== "弓压超限" ||
+                   $("action").textContent !== "弓压超限" ||
+                   !$("message").textContent.includes("超限，未选用") ||
+                   !$("alternatives").querySelector(".overload.on")) return false;
+              }
+              seek(0);
+              return true;
+            }""")
         p.click("#views button:nth-child(5)")
         assert p.evaluate("camera===6 && parseFloat($('support').textContent)>0")
         p.click("#views button:first-child")
@@ -516,6 +534,33 @@ def violin_checks(p):
     assert p.evaluate(
         "recital && running && source && Math.abs(endTime()-startTime()-96)<1e-6"
     )
+    if p.evaluate("!!firstFinal.bowForce"):
+        assert p.evaluate("""() => {
+            let peak = 0, step = 0, cursor = 0;
+            for (const r of takes.filter(r=>r.run)) {
+                const data=new Float32Array(dataBytes(r.bowForce).buffer);
+                if(data.length!==r.n.duration*DATA.physics_hz) return false;
+                for(const value of data) {
+                    if(value>peak){peak=value; step=cursor}
+                    ++cursor;
+                }
+            }
+            if(step!==DATA.arm_safety.peak_step ||
+               Math.abs(peak-DATA.arm_safety.peak_bow_N)>1e-6 ||
+               cursor!==DATA.safety.substeps) return false;
+            seek(startTime()+step/DATA.physics_hz+.01);
+            $("peakSeek").click();
+            return !running && Math.abs(position-startTime()-step/DATA.physics_hz)<1e-7 &&
+              Math.abs(parseFloat($('forceNow').textContent)-peak)<.00051 &&
+              $('forcePeak').textContent===$('forceNow').textContent;
+        }""")
+        p.focus("#pressure")
+        p.keyboard.press("Home")
+        assert p.evaluate("$('peakSeek').disabled && $('forcePeak').textContent==='—'")
+        p.keyboard.press("ArrowRight")
+        assert p.evaluate("Math.abs(position-current.start-.02)<1e-6")
+        p.click("#pressure")
+        assert p.evaluate("Math.abs(position-current.start-current.n.duration/2)<.01")
     p.evaluate("seek(startTime()+30.8)")
     assert p.evaluate("current.index===29 && current.run===1 && layout().first===4")
     assert p.inner_text("#liveWire") == "实触 G 弦"
@@ -577,7 +622,7 @@ def violin_checks(p):
     for w in (1440, 1024, 768, 390, 360):
         p.set_viewport_size({"width": w, "height": 820})
         assert p.evaluate("""document.body.scrollWidth<=innerWidth &&
-            ['violinPanel','tools','transport','sheet'].every(id=>$(id).scrollWidth<=$(id).clientWidth+1)"""), (
+            ['violinPanel','tools','transport','sheet','pressurePanel','armPanel'].every(id=>$(id).scrollWidth<=$(id).clientWidth+1)"""), (
             w
         )
     print(

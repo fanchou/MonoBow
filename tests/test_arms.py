@@ -94,9 +94,12 @@ class Mechanics(unittest.TestCase):
 
 
 class DualRecording(unittest.TestCase):
+    slug = "dual"
+    soft_landing = False
+
     def test_mesh_audit_covers_lesson_and_recital(self):
-        data = json.loads((ROOT / "evidence/dual.json").read_text())
-        report = json.loads((ROOT / "evidence/dual-geometry.json").read_text())
+        data = json.loads((ROOT / f"evidence/{self.slug}.json").read_text())
+        report = json.loads((ROOT / f"evidence/{self.slug}-geometry.json").read_text())
         first = next(r["start"] for r in data["rows"] if r["run"])
         self.assertEqual(report["frames"], data["frames"])
         self.assertEqual(report["final"], data["frames"] - first)
@@ -110,7 +113,7 @@ class DualRecording(unittest.TestCase):
         self.assertLessEqual(ranges["palmAngleDeg"]["max"], 20)
 
     def test_original_gates_and_learned_actions(self):
-        data = json.loads((ROOT / "evidence/dual.json").read_text())
+        data = json.loads((ROOT / f"evidence/{self.slug}.json").read_text())
         self.assertTrue(data["passed"])
         self.assertEqual(data["score"], score()[0])
         notes = read_score(data["score"])
@@ -118,7 +121,7 @@ class DualRecording(unittest.TestCase):
         takes = [r for r in rows if r["run"]]
         self.assertEqual(len(takes), 94)
         self.assertEqual(set(r["hand"]["wire"] for r in takes), set("GDAE"))
-        reports = audit(ROOT / "docs/media/dual.wav", notes)
+        reports = audit(ROOT / f"docs/media/{self.slug}.wav", notes)
         self.assertTrue(all(a["passed"] for a in reports))
         for r, a in zip(takes, reports, strict=True):
             for key, val in a.items():
@@ -140,6 +143,7 @@ class DualRecording(unittest.TestCase):
             data["expression"],
             travel=DualViolin.travel_limit,
             coupled_drives=DualViolin.coupled_drives,
+            soft_landing=self.soft_landing,
         )
         self.assertIsNone(next(probes, None))
         practice = iter(r for r in rows if not r["run"])
@@ -153,7 +157,64 @@ class DualRecording(unittest.TestCase):
                 group.append(r)
                 return r["audio"]
 
-            idx = player.choose(n.hz, n.duration, listen, data["limit"])
+            def admissible(index, group=group):
+                return (
+                    group[index]["review_peak_N"] <= data["arm_safety"]["peak_limit_N"]
+                )
+
+            idx = player.choose(
+                n.hz,
+                n.duration,
+                listen,
+                data["limit"],
+                admissible=admissible if self.soft_landing else None,
+            )
+            if self.soft_landing:
+                self.assertTrue(admissible(idx))
             self.assertTrue(group[idx]["selected"])
             self.assertEqual(group[idx]["bow"], take["bow"])
         self.assertIsNone(next(practice, None))
+
+
+class SoftRecording(DualRecording):
+    slug = "dual-v2"
+    soft_landing = True
+
+    def test_force_audit(self):
+        comparison = json.loads((ROOT / "evidence/landing-comparison.json").read_text())
+        original = comparison["original"]
+        transfer = comparison["soft"]
+        self.assertEqual(comparison["hz"], 4000)
+        for take in (original, transfer):
+            self.assertEqual(len(take["notes"]), 94)
+            self.assertEqual(take["substeps"], 384000)
+            for metric, aggregate in (
+                ("peak_N", max),
+                ("above_1N", sum),
+                ("passed", sum),
+            ):
+                self.assertEqual(
+                    take[metric], aggregate(r[metric] for r in take["notes"])
+                )
+        self.assertEqual(original["passed"], 94)
+        self.assertGreater(original["peak_N"], 4)
+        self.assertLess(transfer["peak_N"], 1)
+        data = json.loads((ROOT / f"evidence/{self.slug}.json").read_text())
+        safety = data["arm_safety"]
+        self.assertEqual(safety["peak_limit_N"], 1.0)
+        self.assertEqual(
+            max(r["review_peak_N"] for r in data["rows"] if r.get("selected")),
+            safety["peak_bow_N"],
+        )
+        vetoed = [r for r in data["rows"] if r.get("review_peak_N", 0) > 1]
+        self.assertTrue(vetoed)
+        self.assertTrue(all(not r["selected"] for r in vetoed))
+        self.assertLessEqual(safety["peak_bow_N"], 1)
+        self.assertGreaterEqual(safety["peak_bow_N"], safety["peak_bow_1khz_N"])
+        self.assertEqual(safety["above_1N"], 0)
+        self.assertGreater(safety["loaded_median_N"], 0.05)
+        self.assertLess(safety["peak_step"], data["safety"]["substeps"])
+        self.assertEqual(data["limit"], 32)
+        self.assertTrue(
+            any("余响" in r["rule"] and r.get("selected") for r in data["rows"])
+        )

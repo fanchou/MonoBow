@@ -23,10 +23,18 @@ def capture(lab, out, exe=None):
             p.evaluate("document.fonts.ready.then(()=>true)")
             if p.evaluate("!!DATA.hand_geometry"):
                 dual = p.evaluate("!!DATA.hand_geometry.arms")
-                slug = "dual-v1" if dual else "dex"
-                p.set_viewport_size({"width": 1536, "height": 1196 if dual else 1096})
-                p.evaluate("recital=true;seek(firstFinal.start+78.25);view(2)")
-                assert p.evaluate("current.index===78 && current.hand.wire==='D'")
+                landing = p.evaluate("!!firstFinal.bowForce")
+                slug = "dual-v2" if landing else "dual-v1" if dual else "dex"
+                height = 1298 if landing else 1196 if dual else 1096
+                p.set_viewport_size({"width": 1536, "height": height})
+                if landing:
+                    p.evaluate("recital=true;seek(firstFinal.start+79.25);view(2)")
+                    assert p.evaluate(
+                        "current.index===78 && current.hand.wire && !$('peakSeek').disabled"
+                    )
+                else:
+                    p.evaluate("recital=true;seek(firstFinal.start+78.25);view(2)")
+                    assert p.evaluate("current.index===78 && current.hand.wire==='D'")
                 print(
                     p.evaluate(
                         "[current.bow.finger,$('force').textContent,$('support').textContent]"

@@ -14,11 +14,42 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 
 [早期版《欢乐颂》演示 · 02:19.90](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.mp4) · [听分弓与连弓的差别 · 01:45.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.mp4) · [自主选奏 · 01:37.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4) · [四弦《欢乐颂》 · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [双手学琴《小星星》 · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [按谱学琴 · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 轮长弓训练 · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [试听音轨](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [运行演示](#快速开始) · [实验结果](#结果与边界) · [参考来源](#参考来源)
 
-[![双臂版《欢乐颂》，琴谱、双臂关节、四弦接触和逐音反馈同步回放](docs/media/dual-v1.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dual-v1.mp4)
+[![双臂版《欢乐颂》，琴谱、双臂关节、四弦接触和逐音反馈同步回放](docs/media/dual-v2.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dual-v2.mp4)
 
 </div>
 
-### 第三阶段 · 双臂协奏
+### 第三阶段 · 让弓轻一点落在弦上
+
+[看第 31 音的纠错与演奏片段 · 00:12.00](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dual-v2.mp4) · [听完整的 96 秒演奏](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dual-v2.wav) · [练习和复演记录](evidence/dual-v2.json) · [同一套动作的对照实验](evidence/landing-comparison.json) · [逐帧网格检查](evidence/dual-v2-geometry.json)
+
+先听短片开头。第 31 音的基频不够清晰，收弓判定失误后响起鞭声。机器人重新调整弓速和触弦位置，让新音从前一个音的余响中分离出来。第 316 次试奏通过。后半段切到连续演奏的第 74–82 秒。拖动网页上的弓压曲线，或点「定位峰值」，可以回看当前音已播放部分的最大受力时刻。练习曲线采样率为 100 Hz，入选前的峰值复核和整曲演奏使用 4 kHz。
+
+| 双臂侧视 | 按弦特写 |
+| :---: | :---: |
+| [![双臂协同运弓和移把](docs/media/dual-v2-side.jpg)](docs/media/dual-v2-side.jpg) | [![左手按弦与抬指](docs/media/dual-v2-fingers.jpg)](docs/media/dual-v2-fingers.jpg) |
+
+[拇指托琴](docs/media/dual-v2-thumb.jpg) · [练习失误反馈](docs/media/dual-v2-wide.jpg)
+
+**怎样减轻冲击**　弓毛靠近弦时，控制器根据与弦面的间隙和相对速度减速，再逐渐加压。用同一套动作切换控制器，峰值降到 0.535 N，却只剩 52 个音通过。机器人重新练习了 693 次，其中 334 次听音失败。第 70 音有一个动作通过听音，但峰值达到 1.311 N，超过本次仿真的 1 N 选用上限。学习器只收到是否超限的判断，随后将加速提前 5 ms，保持运弓行程，25/25 个稳定窗全部通过。这个上限只用于筛选仿真动作。
+
+| 同一份练习谱，4 kHz 复核 | 弓压峰值 | 超过 1 N 的物理步数 | 通过音符 |
+| --- | ---: | ---: | ---: |
+| 原控制器与原动作 | 4.124 N | 135 | 94/94 |
+| 新控制器与原动作 | 0.535 N | 0 | 52/94 |
+| 新控制器与重新学习的动作 | 0.914 N | 0 | 94/94 |
+
+**整曲复核**　冻结动作后从初始状态连续拉完 96 秒，四根弦均有使用，共换弦 31 次。按原有标准，2,546/2,546 个稳定窗和 6 个长音的揉弦全部通过。384,000 个物理步中，腕部连接的最大位移误差小于 0.0063 mm，允许接触处的最大重叠为 0.0238 mm，上限仍为 0.060 mm。另按每秒 60 帧检查练习和演奏，共 87,405 帧，左前臂与手掌轴线夹角为 13.4°–18.1°。未发现肘部和四根按弦手指反弯，检查范围内未发现双臂外壳穿入周围部件或地面。检查范围与模型简化条件见下文。
+
+安装依赖后运行以下命令。打开 `run_dual/MonoBow-Dual.html` 可查看整轮练习和最终演奏。第二条命令单独复测旧动作，最后两条检查回放网格。
+
+```bash
+python -m monobow.dual --out run_dual --seed 17
+python -m tools.landing_audit --out landing-comparison.json
+npm ci --prefix tools
+node tools/arm_audit.cjs run_dual/MonoBow-Dual.html
+```
+
+### 第三阶段 · 双臂协奏（上一版）
 
 [看练习和演奏片段 · 00:15.85](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dual-v1.mp4) · [听完整的 96 秒演奏](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dual.wav) · [试奏与复核记录](evidence/dual.json) · [双臂模型](monobow/arms.py) · [网页网格检查](tools/arm_audit.cjs) · [逐帧检查记录](evidence/dual-geometry.json)
 
@@ -32,18 +63,18 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 
 **重新学习**　机器人拿到同一份未标指法的 24 小节练习谱。695 次候选试奏中有 381 次未通过。全曲换弦 38 次。第 61 音在 G 弦上连续失败，换到 D 弦后又校准了起收弓，第 18 次才通过。最后冻结 94 个动作，从新建的仿真状态连续演奏。按原录音标准复核，94/94 音通过，稳定窗 2,545/2,546，6 个两拍长音的揉弦全部合格。第 27 音有 1 个稳定窗未过，24/25 仍满足每音至少 95% 的原标准。
 
-**关节与接触**　每条手臂有 3 个肩轴、1 个肘轴和 3 个腕轴。14 个限矩驱动器与左手 20 个主动关节、琴弓和四根弦一起求解。384,000 个物理子步中，右肘屈曲 40.1°–117.8°，左肘屈曲 87.7°–99.1°，腕部连接最大位移误差 0.0060 mm。允许接触处的最大重叠为 0.0276 mm，原上限为 0.060 mm。带载时弓压中位数为 0.145 N。第 76 音起弓时有 4.03 N 的瞬时峰值，换弦冲击仍有优化空间。
+**关节与接触**　每条手臂有 3 个肩轴、1 个肘轴和 3 个腕轴。14 个限矩驱动器与左手 20 个主动关节、琴弓和四根弦一起求解。384,000 个物理子步中，右肘屈曲 40.1°–117.8°，左肘屈曲 87.7°–99.1°，腕部连接最大位移误差 0.0060 mm。允许接触处的最大重叠为 0.0276 mm，原上限为 0.060 mm。带载时弓压中位数为 0.145 N。当时按 1 kHz 记录的峰值为第 76 音的 4.03 N。上方对照实验以 4 kHz 复测，在第 74 音测到更高的峰值。
 
 **回放检查**　按每秒 60 帧检查练习和最终演奏，共 92,712 帧。左前臂与手掌轴线的夹角为 13.4°–18.1°。没有发现肘部或按弦四指反弯，也没有发现双臂外壳穿入周围部件或地面。检查排除了装配时本来就要嵌合的关节和接口。
 
 **模型范围**　琴颈固定，模型按重力已补偿处理。导轨分担持弓和移把负载，右手固定握弓。学习器根据声音选择演奏动作，关节控制器把动作转换成力矩受限的跟踪目标。网页每秒采样 100 次，显示实测关节姿态。仿真使用简化碰撞体，另用网页三角网格检查手臂外壳与周围部件。挥鞭是评分后的回放反馈。
 
-按快速开始安装依赖后，运行以下命令。打开 `run_dual/MonoBow-Dual.html` 可以比较试奏或播放整曲。后两条命令用于检查回放网格。
+按快速开始安装依赖后，运行以下命令。打开 `run_dual_v1/MonoBow-Dual.html` 可以比较试奏或播放整曲。后两条命令用于检查回放网格。
 
 ```bash
-python -m monobow.dual --out run_dual --seed 17
+python -m monobow.dual --legacy --out run_dual_v1 --seed 17
 npm ci --prefix tools
-node tools/arm_audit.cjs run_dual/MonoBow-Dual.html
+node tools/arm_audit.cjs run_dual_v1/MonoBow-Dual.html
 ```
 
 ### 第三阶段 · 五指灵巧手（上一版）

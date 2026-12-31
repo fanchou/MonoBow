@@ -12,6 +12,20 @@ function dataBytes(raw) {
   for (let j = 0; j < bytes.length; j++) bytes[j] = binary.charCodeAt(j);
   return bytes;
 }
+// Decode a take only on first use. Keep older self-contained lessons readable.
+function poseFrames(packed, count, fields) {
+  const words = new Int32Array(dataBytes(packed.i32).buffer);
+  if (words.length !== count * fields) throw Error("Incomplete joint recording");
+  const frames = Array.from({ length: count }, (_, i) =>
+    Float64Array.from(words.subarray(i * fields, (i + 1) * fields), x => x / 1e8),
+  );
+  for (const [col, values] of Object.entries(packed.extra)) {
+    if (values.length !== count || +col >= fields)
+      throw Error("Invalid joint channel");
+    for (let i = 0; i < count; ++i) frames[i][col] = values[i] / 1e8;
+  }
+  return frames;
+}
 const { notes, score, rows, fps, sr } = DATA;
 const wires = "GDAE";
 function fingerDistance(b) {
@@ -33,6 +47,11 @@ const takes = rows.map((row, k) => {
     start = row.start / fps;
   return {
     ...row,
+    get left() {
+      if (row.left?.i32)
+        row.left = poseFrames(row.left, row.motion.length, DATA.hand_fields.length);
+      return row.left;
+    },
     k,
     n,
     start,
@@ -237,8 +256,15 @@ function seen(r) {
 function beat(n) {
   return (n.bar - 1) * 4 + n.beat;
 }
+function overloaded(r) {
+  return r.review_peak_N > DATA.arm_safety?.peak_limit_N;
+}
+function decision(r) {
+  return overloaded(r) ? "弓压超限" : r.reason;
+}
 function state(r) {
-  return !seen(r) ? "" : r.audio.passed ? "pass" : "fail";
+  if (!seen(r)) return "";
+  return overloaded(r) ? "overload" : r.audio.passed ? "pass" : "fail";
 }
 const matrix = $("takes"),
   buttons = [],
@@ -305,14 +331,14 @@ function recordState(r) {
     b.textContent = chosen(x)
       ? "★"
       : seen(x)
-        ? x.audio.passed
-          ? "✓"
-          : "×"
+        ? overloaded(x)
+          ? "!"
+          : x.audio.passed ? "✓" : "×"
         : r === x
           ? "▶"
           : "·";
     b.ariaLabel =
-      b.title + " " + (chosen(x) ? "入选" : seen(x) ? x.reason : "待听");
+      b.title + " " + (chosen(x) ? "入选" : seen(x) ? decision(x) : "待听");
   }
   const rail = matrix.parentElement,
     slot = buttons[r.k].parentElement;
@@ -334,7 +360,7 @@ function recordState(r) {
       "button",
     );
     cell(
-      tag(x) + "　" + (chosen(x) ? "★ 入选" : seen(x) ? x.reason : "待听"),
+      tag(x) + "　" + (chosen(x) ? "★ 入选" : seen(x) ? decision(x) : "待听"),
       "",
       b,
       "b",
@@ -367,6 +393,16 @@ function recordState(r) {
         );
     } else if (DATA.autonomous) {
       cell(fingerLabel(x), "", b, "small");
+      if (x.review_peak_N != null && seen(x)) {
+        const over = overloaded(x);
+        cell(
+          "4 kHz 复核峰值 " + fmt(x.review_peak_N, 3) + " N" +
+            (over ? "　超限，未选用" : "　合格"),
+          over ? "overload" : "",
+          b,
+          "small",
+        );
+      }
       cell(
         (x.bow.direction === 1 ? "下弓" : "上弓") +
           "　起弓 " +
@@ -468,7 +504,7 @@ function recordState(r) {
   const a = r.audio,
     done = seen(r),
     s = r.bow.stroke;
-  txt("action", done ? r.reason : r.rule);
+  txt("action", done ? decision(r) : r.rule);
   txt(
     "note",
     done
@@ -481,6 +517,11 @@ function recordState(r) {
   );
   txt("verdict", done ? (a.passed ? "通过" : "未通过") : "听音中");
   $("verdict").className = "badge" + (done && a.passed ? " good" : "");
+  if (done && overloaded(r)) {
+    txt("note", "声音通过，弓压峰值 " + fmt(r.review_peak_N, 3) + " N 超限，重试");
+    txt("verdict", "弓压超限");
+    $("verdict").className = "badge";
+  }
   txt("score", tag(r) + " · " + r.n.name + "　" + r.rule);
   txt(
     "message",
@@ -493,7 +534,7 @@ function recordState(r) {
       " mm　" +
       (done
         ? a.passed
-          ? "通过"
+          ? overloaded(r) ? "弓压超限，未选用" : "通过"
           : r.reason + (DATA.phrasing ? "，句末反馈" : "，挥鞭一次")
         : "等待本音结束"),
   );
@@ -707,6 +748,81 @@ function staff(r) {
     r.n.name + "，第 " + r.n.bar + " 小节，第 " + (r.n.beat + 1) + " 拍",
   );
 }
+// The solver runs forty times per animation sample. Preserve the largest
+// measured load within each display pixel, including a single substep.
+function drawBowForce(row, time) {
+  const chart = $("pressure");
+  const rate = row.bowForce ? DATA.physics_hz : 100;
+  if (!row.pressure) {
+    row.pressure = row.bowForce
+      ? new Float32Array(dataBytes(row.bowForce).buffer)
+      : row.motion.map((p) => p[1]);
+    if (row.pressure.length !== Math.round(rate * row.n.duration))
+      throw Error("Incomplete bow pressure trace");
+  }
+  const samples = row.pressure;
+  const last = Math.min(samples.length - 1, Math.floor(time * rate + 1e-7));
+  const width = Math.max(1, chart.clientWidth);
+  const height = Math.max(1, chart.clientHeight);
+  const dpr = Math.min(2, devicePixelRatio);
+  const w = Math.round(width * dpr), h = Math.round(height * dpr);
+  if (chart.width !== w || chart.height !== h) {
+    chart.width = w;
+    chart.height = h;
+  }
+  const ctx = chart.getContext("2d");
+  ctx.clearRect(0, 0, w, h);
+  const left = 3 * dpr, bottom = h - left;
+  const step = (w - 2 * left) / samples.length;
+  let peak = 0;
+  for (let j = 1; j <= last; j++)
+    if (samples[j] > samples[peak]) peak = j;
+  const max = samples[peak];
+  const ceiling = Math.max(0.5, Math.ceil(max * 2) / 2);
+  const scale = (h - 2 * left) / ceiling;
+  const y = (force) => bottom - force * scale;
+  ctx.fillStyle = "#243542";
+  for (let j = 0; j <= 4; j++) {
+    ctx.fillRect(left + j * (w - 2 * left) / 4, left, 1, bottom - left);
+    ctx.fillRect(left, y(j * ceiling / 4), w - 2 * left, 1);
+  }
+  ctx.strokeStyle = "#6de4cb";
+  ctx.lineWidth = 1.3 * dpr;
+  ctx.beginPath();
+  ctx.moveTo(left, bottom);
+  for (let j = 0; j <= last;) {
+    const x = Math.floor(j * step);
+    let value = samples[j++];
+    while (j <= last && Math.floor(j * step) === x)
+      value = Math.max(value, samples[j++]);
+    ctx.lineTo(left + x, y(value));
+  }
+  ctx.stroke();
+  const cursor = left + time * rate * step;
+  ctx.lineTo(cursor, bottom);
+  ctx.fillStyle = "#6de4cb26";
+  ctx.fill();
+  ctx.fillStyle = "#e3f9ff";
+  ctx.fillRect(cursor, 0, dpr, h);
+  if (max > 0) {
+    ctx.beginPath();
+    ctx.arc(left + peak * step, y(max), 2.8 * dpr, 0, 2 * Math.PI);
+    ctx.fillStyle = "#ffb876";
+    ctx.fill();
+  }
+  const peakTime = peak / rate;
+  txt("forceRate", row.bowForce ? "4 kHz · 物理子步" : "100 Hz · 练习采样");
+  txt("forceNow", fmt(samples[last], 3) + " N");
+  txt("forcePeak", max ? fmt(max, 3) + " N" : "—");
+  txt("peakAt", max ? fmt(1000 * peakTime, 2) + " ms" : "—");
+  chart.setAttribute("aria-valuemax", row.n.duration);
+  chart.setAttribute("aria-valuenow", time.toFixed(5));
+  chart.setAttribute("aria-valuetext", fmt(time * 1000, 2) + " 毫秒，" +
+    fmt(samples[last], 3) + " 牛顿");
+  $("peakSeek").disabled = !max;
+  $("peakSeek").onclick = () => seek(row.start + peakTime);
+  return samples[last];
+}
 function draw() {
   if (contextLost) return;
   try {
@@ -844,7 +960,8 @@ function drawFrame() {
     txt("bend", fmt(Math.max(0, h[3]) * 1000, 3) + " mm");
     txt("board", fmt(h[4], 2) + " N");
   }
-  txt("load", fmt(m[1], 3));
+  const force = $("pressurePanel").hidden ? m[1] : drawBowForce(r, time);
+  txt("load", fmt(force, 3));
   txt("speed", fmt(m[2] * 1000));
   txt("dist", fmt(m[3] * 1000));
   if (stage) {
@@ -1217,6 +1334,22 @@ if (DATA.dexterous) {
   );
   if (DATA.hand_geometry?.arms) {
     $("armPanel").hidden = false;
+    if (firstFinal?.bowForce) {
+      $("pressurePanel").hidden = false;
+      bindScrub(
+        $("pressure"),
+        () => ({
+          key: current, start: current.start, stop: current.stop,
+          position, playing: running,
+        }),
+        (t, play) => seek(Math.min(current.stop - 1 / sr, t), play, preview),
+      );
+      $("model").append(
+        " 弓毛先减速接近弦面，再逐渐加压。练习曲线取自 100 Hz 回放采样，演奏曲线保留 4 kHz 物理子步。橙点标出本音已播放部分的峰值，时间从该音开始计算。候选动作在 4 kHz 复核时超过 " +
+          fmt(DATA.arm_safety.peak_limit_N, 1) +
+          " N 会被淘汰，只有听音失败才会挥鞭。",
+      );
+    }
     txt("stageLabel", "03　双臂协奏");
     $("model").append(
       " 双臂各有肩 3 轴、肘 1 轴和腕 3 轴，与运弓和移把导轨共同受力。角度为实测值，回放按 100 Hz 采样插值。",
