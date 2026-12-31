@@ -1,10 +1,29 @@
 // Original two-measure open-A drill. Each bar totals four quarter beats.
 // Tick marks summarize complete measured takes. The cursor is an edit cue.
 function scoreState(t) {
-  const { i, m, d, cents } = cue(t);
-  const end = d >= 0;
-  const fault = end && i < 3,
-    done = end && i === 3;
+  const { r, i, m, cents } = cue(t);
+  const frame = t * edit.fps + 1e-7,
+    e = r.event;
+  const fault = e.impact != null && frame >= e.verdict;
+  const done = e.confirm != null && frame >= e.confirm;
+  const checks = [0, 0, 0];
+  if (!edit.uncut) {
+    for (let j = 0; j < i; j++) {
+      const old = edit.takes[j];
+      checks[old.marks / 4 - 1] = old.audio.passed ? 1 : -1;
+    }
+    for (let gate = 0; gate < r.marks / 4 - 1; gate++) {
+      if (frame >= Math.round(r.start * edit.fps) + [80, 170][gate])
+        checks[gate] = 1;
+    }
+    if (
+      r.audio.passed &&
+      r.marks === 12 &&
+      frame >= Math.round(r.start * edit.fps) + 260
+    )
+      checks[2] = 1;
+  }
+  if (fault || done) checks[r.marks / 4 - 1] = fault ? -1 : 1;
   const meter = done
     ? "✓"
     : fault
@@ -12,10 +31,10 @@ function scoreState(t) {
       : cents == null
         ? "–"
         : (cents > 0 ? "+" : "") + cents + "¢";
-  return { i, m, fault, done, meter };
+  return { i, m, fault, done, meter, checks };
 }
 function paintScore(canvas, state) {
-  const { i, m, fault, done, meter } = state;
+  const { i, m, fault, done, meter, checks } = state;
   const paper = "#fcfcfc",
     ink = "#171b21",
     light = "#a6acb1",
@@ -64,7 +83,7 @@ function paintScore(canvas, state) {
     }
     c.restore();
   }
-  text("0" + (i + 1), 76, 80, 39, ink);
+  text(String(i + 1).padStart(2, "0"), 76, 80, i >= 99 ? 26 : 39, ink);
   for (let j = 0; j < 5; j++)
     line(153, 45 + j * 10.4, 918, 45 + j * 10.4, 0.89, "#a4a6a8");
   for (let x of [153, 580, 911, 918])
@@ -106,10 +125,7 @@ function paintScore(canvas, state) {
     }
     if (j % 4 === 3) {
       const gate = Math.floor(j / 4);
-      if (done) mark(x, 108, true);
-      else if ((fault && gate === i) || (gate < i && (i < 3 || j >= m)))
-        mark(x, 108, false);
-      else if (i === 3 && j < m) mark(x, 108, true);
+      if (checks[gate]) mark(x, 108, checks[gate] === 1);
     }
   }
   if (done) mark(1002, 66, true, 2.84);

@@ -67,8 +67,68 @@ function restartAudio() {
   source.connect(audio.destination);
   source.start(0, t);
 }
+if (edit.uncut)
+  $("caption").textContent =
+    "逐轮回放标准工况的完整录音。每次收弓后，根据听音结果决定动作。";
+const phases = {
+  playing: "演奏中",
+  freeze: "停弓",
+  look: "转头",
+  wind: "扬鞭",
+  impact: "触肩",
+  recoil: "受击",
+  reset: "复位",
+  ready: "待命",
+  waiting: "等待",
+  passed: "通过",
+};
+function markers(e) {
+  const list =
+    e.impact != null
+      ? [
+          ["判错", e.verdict],
+          ["转头", e.look],
+          ["扬鞭", e.wind],
+          ["触肩", e.impact],
+          ["回弹", e.impact + 3],
+          ["复位", e.ready],
+        ]
+      : [
+          ["收弓", e.verdict],
+          ["回望", e.look],
+          ["确认通过", e.confirm],
+          ["点头", e.confirm + 50],
+        ];
+  $("events")
+    .querySelectorAll("button")
+    .forEach((el) => el.remove());
+  for (const [label, frame] of list) {
+    if (frame >= edit.duration * edit.fps) continue;
+    const b = document.createElement("button");
+    b.textContent = label + " · " + (frame / edit.fps).toFixed(2) + "s";
+    b.dataset.frame = frame;
+    b.onclick = () => {
+      pause();
+      seek(frame / edit.fps);
+    };
+    $("events").appendChild(b);
+  }
+}
 function showTake() {
   const { r, i } = cue(t);
+  const frame = t * edit.fps;
+  const state = acting(r.event, frame);
+  $("phase").textContent = phases[state.phase];
+  if (selection !== i) markers(r.event);
+  const buttons = $("events").querySelectorAll("button");
+  buttons.forEach((b, k) =>
+    b.classList.toggle(
+      "current",
+      frame + 1e-7 >= Number(b.dataset.frame) &&
+        (!buttons[k + 1] ||
+          frame + 1e-7 < Number(buttons[k + 1].dataset.frame)),
+    ),
+  );
   if (selection === i) return;
   selection = i;
   Array.from($("takes").children).forEach((o, j) =>
@@ -95,20 +155,21 @@ function showTake() {
 edit.takes.forEach((r, i) => {
   let b = document.createElement("button");
   b.innerHTML =
-    "<small>0" +
-    (i + 1) +
+    "<small>" +
+    String(i + 1).padStart(2, "0") +
     "　/　" +
     r.start.toFixed(2) +
     " s</small><b>第 " +
     r.trial +
     " 轮 · " +
-    r.rule +
+    "<span class=rule></span>" +
     "</b><span>稳定窗 " +
     r.audio.hits +
     " / " +
     r.audio.frames +
     (r.audio.passed ? "　<i>通过</i>" : "") +
     "</span>";
+  b.querySelector(".rule").textContent = r.rule;
   b.onclick = () => seek(r.start);
   $("takes").appendChild(b);
 });
@@ -233,7 +294,7 @@ function toggle() {
 }
 function step(n) {
   pause();
-  seek((Math.round(t * 60) + n) / 60);
+  seek((Math.round(t * edit.fps) + n) / edit.fps);
 }
 $("play").onclick = toggle;
 $("prev").onclick = () => step(-1);

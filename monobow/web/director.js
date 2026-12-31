@@ -210,7 +210,7 @@ function setupStudio(canvas) {
   let line = new T.Mesh(warp, mat);
   line.frustumCulled = false;
   scene.add(line);
-  function lash(points) {
+  function lash(points, target, contact) {
     // Resample the guide and project toward a uniform, fixed-length lash.
     let guide = new T.CatmullRomCurve3(points),
       knots = guide.getSpacedPoints(16);
@@ -224,6 +224,14 @@ function setupStudio(canvas) {
         b.addScaledVector(v, -delta * (k ? 0.52 : 1));
         if (k) a.addScaledVector(v, 0.48 * delta);
       }
+    // Guide the terminal section onto the moving shoulder cap only at impact.
+    // Arc-length projection alone lets the tip miss, especially in side views.
+    if (contact > 0) {
+      const delta = target.clone().sub(knots.at(-1));
+      knots.forEach((v, k) =>
+        v.addScaledVector(delta, contact * (k / 16) ** 3),
+      );
+    }
     let path = new T.CatmullRomCurve3(knots),
       frames = path.computeFrenetFrames(count, false);
     for (let i = 0; i <= count; i++) {
@@ -253,6 +261,8 @@ function setupStudio(canvas) {
     R,
     scene,
     camera,
+    tip: m.tuft,
+    shoulder: m.impactPoint,
     pose: (t, cam, pan) => direct(m, lash, camera, t, cam, pan),
     draw() {
       floorMesh.visible = false;
@@ -271,7 +281,8 @@ const clamp = (x) => Math.max(0, Math.min(1, x)),
   lerp = (a, b, u) => a + (b - a) * u;
 function cue(t) {
   let i = 0;
-  for (let j = 1; j < 4; j++) if (t >= edit.takes[j].start) i = j;
+  for (let j = 1; j < edit.takes.length; j++)
+    if (t >= edit.takes[j].start) i = j;
   const r = edit.takes[i],
     d = t - r.stop,
     f = (t - r.start) / (r.stop - r.start),
@@ -289,59 +300,125 @@ function cue(t) {
         ? Math.round(1200 * Math.log2(hz / edit.target))
         : null;
   let m = Math.min(r.marks - 1, Math.floor(clamp(f) * r.marks));
+  if (!edit.uncut) {
+    // Progress markers belong to the exercise. Their colour follows the verdict.
+    const elapsed = t * edit.fps - Math.round(r.start * edit.fps);
+    const gates = [0, r.marks === 4 ? 101 : 80, 170, 260];
+    let bar = 0;
+    while (bar < 2 && elapsed >= gates[bar + 1]) bar++;
+    m = Math.min(
+      r.marks - 1,
+      bar * 4 +
+        Math.min(
+          3,
+          Math.floor(
+            4 * clamp((elapsed - gates[bar]) / (gates[bar + 1] - gates[bar])),
+          ),
+        ),
+    );
+  }
   return { r, i, d, m, f, stroke, phase, dt, time, cents };
 }
+// Pure evaluation keeps playback, exports and random seeks identical. All
+// timings use the same clock as the pre-mixed audio, not render callbacks.
+function acting(e, frame) {
+  const f = frame + 1e-9,
+    ramp = (a, b) => smooth((f - a) / (b - a));
+  const state = {
+    side: 0,
+    blink: 0,
+    nod: 0,
+    recoil: 0,
+    hit: 0,
+    contact: 0,
+    reset: 0,
+    hold: 0,
+    phase: "playing",
+  };
+  if (f < e.verdict) return state;
+  state.hold = 1 - ramp(e.ready - 21, e.ready);
+  if (e.confirm != null) {
+    state.side =
+      ramp(e.look, e.look + 12) * (1 - ramp(e.confirm + 5, e.confirm + 33));
+    state.nod = Math.sin(Math.PI * clamp((f - e.confirm - 28) / 45));
+    state.reset = ramp(e.confirm + 7, e.ready);
+    state.phase = f < e.confirm ? "waiting" : "passed";
+    return state;
+  }
+  const k = e.impact;
+  state.blink = 1 - ramp(e.ready - 9, e.ready);
+  state.side =
+    ramp(e.look, e.look + Math.min(11, e.wind - e.look)) * (1 - ramp(k, k + 6));
+  // Anticipation belongs to the head. The body responds only *after* contact.
+  state.recoil =
+    ramp(k, k + 3) *
+    (1 - 0.62 * ramp(k + 3, k + 10) + 0.31 * ramp(k + 10, k + 18)) *
+    (1 - ramp(k + 24, k + 49));
+  state.contact = ramp(k - 4, k) * (1 - ramp(k, k + 5));
+  state.reset = ramp(k + 15, k + 50);
+  const swing = clamp((f - e.wind) / (k - e.wind));
+  state.hit = f < k ? 0.965 * swing : lerp(0.965, 2.03, clamp((f - k) / 60));
+  state.phase =
+    f < e.look
+      ? "freeze"
+      : f < e.wind
+        ? "look"
+        : f < k
+          ? "wind"
+          : f < k + 1
+            ? "impact"
+            : f < k + 24
+              ? "recoil"
+              : f < e.ready
+                ? "reset"
+                : "ready";
+  return state;
+}
 function direct(m, lash, camera, t, cam, pan) {
-  const { r, i, d, stroke, phase, dt } = cue(t),
+  const { r, stroke, phase, dt } = cue(t),
     V = (...a) => new THREE.Vector3(...a);
-  let fault = i < 3,
-    hit = fault ? d : -10;
-  let ease = (a, b, u = hit) => smooth((u - a) / (b - a)),
-    pulse = (a, b, c, e) => ease(a, b) * (1 - ease(c, e));
-  const recoil = pulse(0.79, 1.075, 1.22, 1.83),
-    side =
-      pulse(0.07, 0.43, 0.82, 1.17) +
-      ease(20.31, 20.7, t) * (1 - ease(21, 21.59, t)),
-    blink = pulse(-0.05, 0.06, 1.57, 1.92),
-    nod = Math.sin(clamp((t - 21.21) / 0.81) * Math.PI);
+  const { side, blink, nod, recoil, hit, contact, reset, hold } = acting(
+    r.event,
+    t * edit.fps,
+  );
+  const ease = (a, b, u) => smooth((u - a) / (b - a));
+  // Keep the bow and torso still while the head turns to face the other arm.
+  const sway = (speed, offset = 0) =>
+    lerp(Math.sin(speed * t + offset), Math.sin(speed * r.stop + offset), hold);
   m.led.visible = blink < 0.37;
   m.red.visible = !m.led.visible;
-  m.pivot.rotation.z = -0.217 * recoil + 0.018 * Math.sin(t * 3.7);
-  m.pivot.rotation.y = -0.139 * recoil + 0.03 * Math.sin(t * 2.4);
+  m.pivot.rotation.z = -0.217 * recoil + 0.018 * sway(3.7);
+  m.pivot.rotation.y = -0.139 * recoil + 0.03 * sway(2.4);
   m.head.rotation.order = "YXZ";
   m.head.rotation.set(
-    0.036 + 0.1 * Math.sin(3.8 * t) + 0.175 * recoil + 0.174 * nod,
+    0.036 + 0.1 * sway(3.8) + 0.175 * recoil + 0.174 * nod,
     0.19 +
-      0.093 * Math.sin(2.7 * t) -
+      0.093 * sway(2.7) -
       1.22 * side -
       0.23 * recoil -
-      0.18 * ease(20, 21.3, t),
-    -0.045 * Math.sin(4.3 * t) - 0.115 * recoil + 0.115 * side,
+      0.18 * (r.audio.passed ? reset : 0),
+    -0.045 * sway(4.3) - 0.115 * recoil + 0.115 * side,
   );
-  let a = Math.min(247, phase * dt * 100),
+  let a = Math.min(r.pos.length - 1.000001, phase * dt * 100),
     walk =
       (lerp(r.pos[Math.floor(a)], r.pos[Math.floor(a) + 1], a % 1) - r.pos[0]) /
-      (r.pos[Math.round(100 * dt)] - r.pos[0]);
-  const q = lerp(
-    stroke % 2 === 0 ? walk : 1 - walk,
-    0,
-    fault ? ease(1.12, 1.87) : ease(0.2, 0.95, d),
-  );
+      (r.pos[Math.min(r.pos.length - 1, Math.round(100 * dt))] - r.pos[0]);
+  const q = lerp(stroke % 2 === 0 ? walk : 1 - walk, 0, reset);
   m.violin.rotation.order = "ZYX";
   m.violin.rotation.set(
-    -0.407 + 0.043 * Math.sin(3 * t),
-    -0.056 + 0.028 * Math.sin(2.9 * t),
-    -0.017 + 0.031 * Math.sin(3 * t) - 0.04 * recoil,
+    -0.407 + 0.043 * sway(3),
+    -0.056 + 0.028 * sway(2.9),
+    -0.017 + 0.031 * sway(3) - 0.04 * recoil,
   );
   m.bow.position.y = -90 - 79 * q + 63 * recoil;
   m.contact.rotation.order = "ZXY";
   m.contact.rotation.set(
-    -0.008 + 0.04 * Math.sin(4 * t),
+    -0.008 + 0.04 * sway(4),
     -0.68,
-    -0.068 - 0.23 * q - 0.05 * Math.sin(t * 4) - 0.12 * recoil,
+    -0.068 - 0.23 * q - 0.05 * sway(4) - 0.12 * recoil,
   );
   m.digits.forEach((finger, j) => {
-    const lift = (0.5 + 0.5 * Math.sin(t * 12.1 + j * 2.09)) * (1 - blink);
+    const lift = 0.5 + 0.5 * sway(12.1, j * 2.09);
     finger.rotation.x = 0.037 + 0.427 * lift;
     finger.rotation.z = (j - 1.5) * 0.061 * (1 + lift);
     finger.position.z = 12 + 3.4 * lift;
@@ -354,7 +431,7 @@ function direct(m, lash, camera, t, cam, pan) {
     99, -146, 71,
   ];
   let keys = [
-    [-0.045, still],
+    [0, still],
     [
       0.21,
       [
@@ -425,7 +502,7 @@ function direct(m, lash, camera, t, cam, pan) {
   if (b === -1) b = keys.length - 1;
   let [start, prev] = keys[b - 1],
     [end, next] = keys[b];
-  let vals = prev.map((v, k) => lerp(v, next[k], ease(start, end)));
+  let vals = prev.map((v, k) => lerp(v, next[k], ease(start, end, hit)));
   m.lever.rotation.z = vals[0];
   m.elbow.rotation.z = vals[1] - vals[0];
   m.handle.rotation.z = vals[2] - vals[1];
@@ -433,30 +510,28 @@ function direct(m, lash, camera, t, cam, pan) {
     pts = [origin];
   for (let j = 3; j < vals.length; j += 2)
     pts.push(
-      V(
-        vals[j] + Math.sin(t * 4 + j * 0.2) * 0.127 * j,
-        vals[j + 1],
-        112 + 1.51 * (j - 3) - recoil * (j - 2) * 5.8,
-      ),
+      V(vals[j], vals[j + 1], 112 + 1.51 * (j - 3) - contact * (j - 2) * 8.9),
     );
-  lash(pts);
+  lash(pts, m.impactPoint.getWorldPosition(V()), contact);
   let shot =
     cam ||
-    (t < 232 / 60
+    (edit.uncut
       ? 1
-      : t < 6.55
-        ? 2
-        : t < 8.55
-          ? 1
-          : t < 586 / 60
-            ? 3
-            : t < 11.85
-              ? 4
-              : t < 15.05
-                ? 1
-                : t < 17.45
-                  ? 5
-                  : 1);
+      : t < 232 / 60
+        ? 1
+        : t < 6.55
+          ? 2
+          : t < 8.55
+            ? 1
+            : t < 586 / 60
+              ? 3
+              : t < 11.85
+                ? 4
+                : t < 15.05
+                  ? 1
+                  : t < 17.45
+                    ? 5
+                    : 1);
   // aim X,Y,Z, optical distance, azimuth, elevation
   let views = [
     null,

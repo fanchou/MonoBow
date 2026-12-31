@@ -749,6 +749,7 @@ function sculpt() {
     scene,
     root,
     pivot,
+    impactPoint: link(body, -119.5, 165, 6),
     head,
     led,
     red,

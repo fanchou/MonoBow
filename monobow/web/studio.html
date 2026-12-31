@@ -397,6 +397,11 @@ p {
     width: min(100%, calc((100vh - 100px) * 1.7777));
   }
 }
+
+#events {display:flex;align-items:center;gap:6px;padding:11px 1px 1px;flex-wrap:wrap}
+#events strong{font-size:13px;padding:5px 11px 5px 0;min-width:72px}
+#events button{font-size:12px;background:#fff;border:1px solid #dde1e4;padding:6px 10px;font-variant-numeric:tabular-nums}
+#events button:hover,#events button.current{border-color:#c5821e;color:#704504;background:#fff5e3}
 </style>
 </head>
 <body>
@@ -430,9 +435,10 @@ p {
 </nav>
 </div>
 </section>
+<div id="events" aria-label="动作定位"><strong id="phase"></strong></div>
 <div id="takes"></div>
 <article><h2 id="heading"></h2><div id="stats"></div>
-<p>四段画面选自标准工况下的四次试弓，片中有剪辑和重复运弓。上方的 A4 练习谱标记进度，音分来自原录音的听音窗口。试弓结束时，红色百分比显示整段稳定率，红叉和对勾表示验收结果。指标按原始两秒持续段计算。</p>
+<p><span id="caption">四段画面选自标准工况下的四次试弓，片中有剪辑和重复运弓。</span>上方的 A4 练习谱标记进度，音分来自原录音的听音窗口。试弓结束时，红色百分比显示整段稳定率，红叉和对勾表示验收结果。指标按原始试弓中的两秒持续段计算。点击动作名称可暂停并定位到对应画面。</p>
 <p>弓程取自 MuJoCo 轨迹。转头、指法、挥鞭和躲闪是表演动画。四根可见琴弦中只有 A 弦驱动这次声音实验。切换机位后可拖动旋转、滚轮缩放，双击恢复。</p>
 </article>
 </main>

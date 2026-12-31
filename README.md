@@ -4,6 +4,15 @@
 
 ## 摄影棚版
 
+从源码运行时，先用 Python 3.12 安装依赖。下面的命令从已保存的运弓参数重新求解四次 MuJoCo 试弓和弦振动，分析原始音频，生成可离线打开的 `MonoBow-Studio.html`。不需要下载录音或安装视频编码器。
+
+```bash
+python -m pip install -r requirements.txt
+python -m monobow.studio
+```
+
+打开页面后，点播放器下的「判错」「转头」「扬鞭」「触肩」可以逐帧对照。要验证是声音判定决定是否挥鞭，可运行 `python -m monobow.studio --trials 32 16 17 --out replay.html`。三段完整录音中，仅第 16 轮触发一次挥鞭。
+
 发行包打开 `run/MonoBow-Studio.html`，可以切换五个机位、逐帧查看 07 号机器人的演奏，或回到原始实验室。新版网页的四段表演使用实测仿真录音和弓程，附加关节动作由动画驱动。详见 [场景说明和重建步骤](STUDIO.md)。
 
 ## 先听一遍
