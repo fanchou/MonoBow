@@ -128,6 +128,8 @@ for (const a of ["boom", "lash", "tuft"])
                    "bowShoulder", "neckShoulder"])
     pairs.push([a, b]);
 for (const b of ["violin", "bow", "hair", "fist"]) pairs.push(["head", b]);
+for (const b of ["bow", "hair", "fist"]) pairs.push(["pedestal", b]);
+const clearanceMm = { practice: {}, recoil: {}, recital: {} };
 const result = {},
   M = new T.Matrix4(),
   ranges = {};
@@ -234,9 +236,18 @@ for (let i = 0; i < DATA.frames; i++) {
   // The recorded arms hold their local angles while the mount recoils.
   meshes.lash.geo.computeBoundingBox();
   meshes.lash.bvh.refit();
+  const clearance = r.run
+    ? clearanceMm.recital
+    : impact != null && i > impact && i < ready
+      ? clearanceMm.recoil
+      : clearanceMm.practice;
   for (const [name, m] of Object.entries(meshes)) {
     m.box.copy(m.geo.boundingBox).applyMatrix4(m.mat);
-    if (m.box.min.y < 0) {
+    // A rotated bounding box gives a lower bound. Only visit vertices
+    // when a new minimum or a floor crossing is still possible.
+    const watch = name === "bow" || name === "fist" || name === "bowWrist";
+    const best = watch ? (clearance[name]?.min ?? Infinity) : 0;
+    if (m.box.min.y < Math.max(best, 0)) {
       const v = new T.Vector3(),
         pos = m.geo.attributes.position;
       let low = Infinity;
@@ -245,6 +256,8 @@ for (let i = 0; i < DATA.frames; i++) {
           low,
           v.fromBufferAttribute(pos, k).applyMatrix4(m.mat).y,
         );
+      if (watch && low < best)
+        clearance[name] = { min: low, frame: i, note: r.index + 1 };
       if (low < -0.001) record("floor-" + name, low, i);
     }
   }
@@ -265,7 +278,10 @@ for (let i = 0; i < DATA.frames; i++) {
 }
 console.log(
   JSON.stringify(
-    { frames, final, checks, feedback, ranges, intersections: result },
+    {
+      frames, final, checks, feedback, lift: rig.lift, clearanceMm,
+      ranges, intersections: result,
+    },
     null,
     2,
   ),

@@ -1,12 +1,66 @@
 {
   "frames": 87405,
   "final": 5868,
-  "checks": 45712815,
+  "checks": 45975030,
   "feedback": {
     "contacts": 334,
     "recoils": 334,
     "rebounds": 334,
     "resets": 334
+  },
+  "lift": 65,
+  "clearanceMm": {
+    "practice": {
+      "bow": {
+        "min": 16.481782535475112,
+        "frame": 72484,
+        "note": 80
+      },
+      "fist": {
+        "min": 36.045535224239146,
+        "frame": 72484,
+        "note": 80
+      },
+      "bowWrist": {
+        "min": 36.87678704705361,
+        "frame": 72484,
+        "note": 80
+      }
+    },
+    "recoil": {
+      "bow": {
+        "min": 14.069666898858756,
+        "frame": 70993,
+        "note": 79
+      },
+      "fist": {
+        "min": 32.24189983949637,
+        "frame": 70993,
+        "note": 79
+      },
+      "bowWrist": {
+        "min": 37.74035389001495,
+        "frame": 70993,
+        "note": 79
+      }
+    },
+    "recital": {
+      "bow": {
+        "min": 28.527707963065538,
+        "frame": 86344,
+        "note": 80
+      },
+      "fist": {
+        "min": 46.140303571140294,
+        "frame": 86344,
+        "note": 80
+      },
+      "bowWrist": {
+        "min": 46.52709019700181,
+        "frame": 86344,
+        "note": 80
+      }
+    }
   },
   "ranges": {
     "waistDeg": {
@@ -40,8 +94,8 @@
       "high": 76355
     },
     "palmAngleDeg": {
-      "min": 13.431419729669654,
-      "max": 18.097172119412136,
+      "min": 13.4314197296696,
+      "max": 18.097172119412217,
       "low": 74912,
       "high": 59281
     }

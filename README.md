@@ -14,7 +14,7 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 
 [早期版《欢乐颂》演示 · 02:19.90](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.mp4) · [听分弓与连弓的差别 · 01:45.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.mp4) · [自主选奏 · 01:37.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4) · [四弦《欢乐颂》 · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [双手学琴《小星星》 · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [按谱学琴 · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 轮长弓训练 · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [试听音轨](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [运行演示](#快速开始) · [实验结果](#结果与边界) · [参考来源](#参考来源)
 
-[![双臂版《欢乐颂》，琴谱、双臂关节、四弦接触和逐音反馈同步回放](docs/media/dual-v2.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dual-v2.mp4)
+[![双臂版《欢乐颂》，琴谱、双臂关节、四弦接触和逐音反馈同步回放](docs/media/dual-v2-stage.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dual-v2.mp4)
 
 </div>
 
@@ -28,7 +28,7 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 | :---: | :---: |
 | [![双臂协同运弓和移把](docs/media/dual-v2-side.jpg)](docs/media/dual-v2-side.jpg) | [![左手按弦与抬指](docs/media/dual-v2-fingers.jpg)](docs/media/dual-v2-fingers.jpg) |
 
-[拇指托琴](docs/media/dual-v2-thumb.jpg) · [触肩瞬间](docs/media/dual-v2-wide.jpg) · [受击后侧倾](docs/media/dual-v2-reaction.jpg)
+[琴桥特写](docs/media/dual-v2.jpg) · [拇指托琴](docs/media/dual-v2-thumb.jpg) · [触肩瞬间](docs/media/dual-v2-wide.jpg) · [受击后侧倾](docs/media/dual-v2-reaction.jpg)
 
 **回看挥鞭**　听音判错后，点「回看挥鞭」可从收弓看到回望、触肩、侧倾、回弹和复位。按住 Shift 点击可停在触肩瞬间。琴桥或手指特写会暂时切到全景，复位后恢复原视角。腰部回弹是由触肩事件触发的回放动画，双臂和手指保持仿真记录的相对姿态。它不参与听音评分。
 
@@ -41,6 +41,8 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 | 新控制器与重新学习的动作 | 0.914 N | 0 | 94/94 |
 
 **整曲复核**　冻结动作后从初始状态连续拉完 96 秒，四根弦均有使用，共换弦 31 次。按原有标准，2,546/2,546 个稳定窗和 6 个长音的揉弦全部通过。384,000 个物理步中，腕部连接的最大位移误差小于 0.0063 mm，允许接触处的最大重叠为 0.0238 mm，上限仍为 0.060 mm。另按每秒 60 帧检查练习和演奏，共 87,405 帧，左前臂与手掌轴线夹角为 13.4°–18.1°。未发现肘部和四根按弦手指反弯，检查范围内未发现双臂外壳穿入周围部件或地面。检查范围与模型简化条件见下文。
+
+**底座与离地间隙**　底座加高量从 104 mm 减至 65 mm，双臂、琴和弓的尺寸保持不变。按回放场景的比例，整曲演奏时琴弓最低处距地面 28.5 mm，练习中受击侧倾和回弹时最小间隙为 14.1 mm。这些数值来自逐帧网格检查，仅适用于这份回放。
 
 安装依赖后运行以下命令。打开 `run_dual/MonoBow-Dual.html` 可查看整轮练习和最终演奏。第二条命令单独复测旧动作，最后两条检查回放网格。
 

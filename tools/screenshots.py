@@ -50,6 +50,9 @@ def capture(lab, out, exe=None):
                     )
                     p.evaluate("view(2)")
                 p.screenshot(path=out / f"{slug}.jpg", quality=95)
+                if landing:
+                    p.evaluate("view(0)")
+                    p.screenshot(path=out / f"{slug}-stage.jpg", quality=95)
                 for index, suffix in [(3, "fingers"), (4, "thumb")]:
                     p.evaluate("index => view(index)", index)
                     p.locator("#space").screenshot(

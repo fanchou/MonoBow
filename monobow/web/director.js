@@ -695,7 +695,7 @@ function direct(m, lash, camera, t, cam, pan) {
     [x, y, z, dist, az, elev] = [87, 148, 107, 1120, -0.32, 0.04];
   }
   if (rig && shot === 2) {
-    [x, y, z, dist, az, elev] = [59, 146, 82, 1490, 0.72, 0.165];
+    [x, y, z, dist, az, elev] = [59, 138, 82, 1540, 0.72, 0.135];
   }
   if (rig && shot === 5) {
     [x, y, z, dist, az, elev] = [57, 147, 75, 1340, 0.033, 0.01];
@@ -703,6 +703,11 @@ function direct(m, lash, camera, t, cam, pan) {
   if (shot === 1) {
     x = 35;
     if (pan.lab) y -= 65;
+    if (rig) {
+      // Clear the lower telemetry strip with both mounting plates in view.
+      y -= 13;
+      elev = 0.135;
+    }
   }
   y += shot === 1 ? 0.55 * rise : rise;
   az += pan.az + (shot === 1 ? 0.009 : 0.037) * Math.sin(t * 1.33);

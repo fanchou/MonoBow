@@ -19,7 +19,7 @@ from .violin import tangent
 
 SCALE = 154 / LENGTH
 WELD_SCALE = 0.055  # converts rotational residuals to solver length units
-PEDESTAL_RISE = 104  # stage millimetres, shared with the web scene
+PEDESTAL_RISE = 65  # stage millimetres, shared with the web scene
 MOUNT_TOLERANCE = 0.00006
 ROTATION_TOLERANCE = sin(np.deg2rad(1.0) / 2)
 # The stage has a mirrored display frame (the peg box is screen right).

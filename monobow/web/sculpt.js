@@ -197,7 +197,7 @@ function sculpt(
           cyl(b, 0, 2.1, 0, 1.64, 0.3, K, "y", 1.64, 6);
           if (i * j) cyl(b, 0, -7, 0, 6, 3, K);
         }
-    let mid = (side ? 39 : 31) + rise / 2;
+    const mid = (side ? 39 : 31) + rise / 2;
     for (let [y, r1, r2, len, col] of [
       [11, r, r, 6, Iv],
       [17, r, 0.9 * r, 7, W],
@@ -211,25 +211,27 @@ function sculpt(
       [2 * mid - 1, 0.74 * r, 0.74 * r, 5, S],
     ])
       cyl(a, 0, y, 0, r1, len, col, "y", r2, 64);
-    const n = side ? 30 : 60;
+    // Keep the vents on the lower skirt, following the actual taper.
+    const height = 2 * (mid - 22),
+      slope = (0.866 - 0.81) * r / height,
+      vent = rig ? 17 : height - 4,
+      centre = rig ? 37 : mid,
+      radius = rig ? 0.866 * r - (centre - 22) * slope : 0.844 * r,
+      n = side ? 30 : rig ? 44 : 60;
+    if (rig) {
+      cyl(a, 0, 24, 0, 0.874 * r, 3, D, "y", 0.874 * r, 64);
+      const rim = 0.866 * r - 28 * slope + 0.5;
+      cyl(a, 0, 50, 0, rim, 1.5, S, "y", rim, 64);
+    }
     for (let i = 0; i < n; i++) {
-      let b = link(a, 0, mid, 0);
+      const b = link(a, 0, centre, 0);
       b.rotation.y = (tau * i) / n;
-      box(
-        b,
-        0,
-        0,
-        0.844 * r,
-        side ? 2.6 : 1.65,
-        2 * (mid - 24),
-        1,
-        0.47,
-        K,
-      ).rotation.x = -0.08;
+      box(b, 0, 0, radius, side ? 2.6 : 1.65, vent, 1, 0.47, K).rotation.x =
+        rig ? -Math.atan(slope) : -0.08;
     }
     return a;
   }
-  plinth(35, 0, 53, false).name = "pedestal";
+  plinth(35, 0, rig ? 59 : 53, false).name = "pedestal";
   const pivot = joint(root, 35, 57 + rise, 0),
     body = link(pivot, 0, -57, 0);
   cyl(body, 0, 88, 0, 29, 56, D);
@@ -1528,7 +1530,7 @@ function sculpt(
     left(v, [175, 80, 66], approach);
   }
   // Independent industrial arm with reinforced power cable and rotary wrist.
-  let base = link(plinth(-384, 102, 38, true), 0, rise, 0);
+  let base = link(plinth(-384, 102, rig ? 41 : 38, true), 0, rise, 0);
   box(base, 0, 83, -5, 63, 49, 49, 11, W);
   box(base, -31, 37, -2, 12, 21, 18, 3, K);
   if (rig) {

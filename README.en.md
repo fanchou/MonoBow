@@ -14,7 +14,7 @@ MonoBow is a violin robot that learns by ear in MuJoCo. It starts with one open 
 
 [Earlier Ode to Joy demo · 02:19.90](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.mp4) · [Compare two bowings · 01:45.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.mp4) · [Score-only performance · 01:37.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4) · [Ode to Joy on four strings · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [Twinkle, Twinkle, Little Star · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [Learning a melody · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 open-string rounds · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [Audio only](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [Quick start](#quick-start) · [Results](#results-and-limits) · [Inspiration](#inspiration)
 
-[![Dual-arm Ode to Joy replay with the score, joint angles, string contact and per-note feedback](docs/media/dual-v2.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dual-v2.mp4)
+[![Dual-arm Ode to Joy replay with the score, joint angles, string contact and per-note feedback](docs/media/dual-v2-stage.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dual-v2.mp4)
 
 </div>
 
@@ -28,7 +28,7 @@ Listen to the start of the clip. The fundamental of note 31 is weak. The whip so
 | :---: | :---: |
 | [![Bowing and shifting with both arms](docs/media/dual-v2-side.jpg)](docs/media/dual-v2-side.jpg) | [![Pressing and lifting the left fingers](docs/media/dual-v2-fingers.jpg)](docs/media/dual-v2-fingers.jpg) |
 
-[Supporting thumb](docs/media/dual-v2-thumb.jpg) · [Shoulder contact](docs/media/dual-v2-wide.jpg) · [Recoil after contact](docs/media/dual-v2-reaction.jpg)
+[Bridge close-up](docs/media/dual-v2.jpg) · [Supporting thumb](docs/media/dual-v2-thumb.jpg) · [Shoulder contact](docs/media/dual-v2-wide.jpg) · [Recoil after contact](docs/media/dual-v2-reaction.jpg)
 
 **Replay the response**　After a failed audio check, click “回看挥鞭” to watch the robot stop, glance over, react to contact, rebound and settle. Shift-click to pause at contact. Bridge and finger close-ups temporarily cut to a wide shot and return when the robot settles. The waist response is a replay animation triggered by contact. Both arms and the fingers retain their relative poses from the simulation. The animation has no effect on audio grading.
 
@@ -41,6 +41,8 @@ Listen to the start of the clip. The fundamental of note 31 is weak. The whip so
 | New controller and retrained actions | 0.914 N | 0 | 94/94 |
 
 **Continuous verification**　The frozen gestures ran for 96 seconds from a fresh state, using all four strings with 31 string changes. Under the original criteria, 2,546/2,546 sustained windows and all 6 long-note vibratos passed. Across 384,000 physics steps, wrist attachment error stayed below 0.0063 mm. Peak overlap at allowed contacts was 0.0238 mm against the unchanged 0.060 mm limit. Across 87,405 frames of practice and performance at 60 fps, the left forearm-to-palm angle ranged from 13.4° to 18.1°. The audit found no reversed elbows, hyperextension of the four stopping fingers or intersections between arm shells and the tested surroundings or floor. See the dual-arm model below for scope and simplifications.
+
+**Pedestal and ground clearance**　The added pedestal height went from 104 mm to 65 mm. Both arms, the violin and the bow kept their original dimensions. At the scale of the playback scene, the bow cleared the floor by at least 28.5 mm during the recital and 14.1 mm during recoil and rebound in practice. These frame-by-frame mesh measurements apply only to this replay.
 
 After installing the dependencies, run the commands below. Open `run_dual/MonoBow-Dual.html` to explore practice and the full performance. The second command retests the old actions independently. The last two check the viewer meshes.
 

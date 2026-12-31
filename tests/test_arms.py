@@ -16,6 +16,10 @@ from monobow.arms import (
     JOINT_START,
     JOINTS,
     NATIVE,
+    ORIGIN,
+    PEDESTAL_RISE,
+    SCALE,
+    STAGE,
     DualViolin,
 )
 from monobow.explore import PROBE, Player, calibrate
@@ -180,6 +184,23 @@ class DualRecording(unittest.TestCase):
 class SoftRecording(DualRecording):
     slug = "dual-v2"
     soft_landing = True
+
+    def test_floor_and_visible_clearance(self):
+        data = json.loads((ROOT / f"evidence/{self.slug}.json").read_text())
+        report = json.loads((ROOT / f"evidence/{self.slug}-geometry.json").read_text())
+        lift = data["hand_geometry"]["arms"]["lift"]
+        self.assertEqual(lift, PEDESTAL_RISE)
+        self.assertEqual(report["lift"], lift)
+        # Convert the physical floor's top face back into the display frame.
+        floor = DualViolin().m.geom("floor")
+        top = (floor.pos @ STAGE[:, 1] + floor.size[1]) * SCALE + ORIGIN[1]
+        self.assertAlmostEqual(top + lift, 0, places=5)
+        first = next(r["start"] for r in data["rows"] if r["run"])
+        for phase in ("practice", "recoil", "recital"):
+            for part in ("bow", "fist", "bowWrist"):
+                sample = report["clearanceMm"][phase][part]
+                self.assertGreater(sample["min"], 0)
+                self.assertEqual(sample["frame"] >= first, phase == "recital")
 
     def test_reaction_timing(self):
         data = json.loads((ROOT / f"evidence/{self.slug}.json").read_text())
