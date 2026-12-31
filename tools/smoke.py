@@ -376,6 +376,22 @@ def violin_checks(p):
         if(r.run)wireNames.add(i);
         const q=stage.scene.getObjectByName("palm");
         if(Math.abs(q.position.x-114+h[25]*154/.33)>1e-5)throw Error("palm "+r.k);
+        if(DATA.dexterous){
+          const scale=154/.33;
+          if(h[33]<=0 || h[117]<=0 || h[116]!==r.bow.finger)
+            throw Error("missing support or wrong digit "+r.k);
+          for(let j=0;j<5;j++){
+            const id=j===4 ? 4 : 3-j;
+            const names=["proximal"+id,"middle"+id,"distal"+id,
+              j===4 ? "thumbPad" : "stop"+id];
+            names.forEach((name,k)=>{
+              const u=35+j*12+k*3, point=new THREE.Vector3(
+                148-h[u+1]*scale,-h[u]*scale,22.45+h[u+1]*3.13/.33+h[u+2]*scale);
+              const actual=s.worldToLocal(s.getObjectByName(name).getWorldPosition(v()));
+              if(actual.distanceTo(point)>.00001)throw Error("hand FK "+name+" "+r.k);
+            });
+          }
+        }
         if(r.finger>=0){
           const lane=3-h[32];
           const string=s.getObjectByName("string"+lane);
@@ -395,6 +411,10 @@ def violin_checks(p):
       }
       return wireNames.size===4;
     }""")
+    if p.evaluate("!!DATA.dexterous"):
+        p.click("#views button:nth-child(5)")
+        assert p.evaluate("camera===6 && parseFloat($('support').textContent)>0")
+        p.click("#views button:first-child")
     p.click("#recital")
     assert p.evaluate(
         "recital && running && source && Math.abs(endTime()-startTime()-96)<1e-6"
@@ -505,6 +525,52 @@ def concert_checks(p):
     assert p.evaluate(
         "running && source && track()===2 && buffer.length===DATA.frames*sr/fps"
     )
+    p.click("#views button:nth-child(4)")
+    assert p.evaluate("""() => {
+        const get = name=>stage.scene.getObjectByName(name);
+        const digits = [0,1,2,3].map(i=>["proximal","middle","distal","finger",
+             "stop","pressure","skin"].map(name=>get(name+i)));
+        const lengths = [];
+        let pairs = 0;
+        for(const r of takes.filter(x=>x.run===2)){
+            for(const t of r.bow.join ? [0,.01,.02,.31] : [.31]){
+                const h=leftSample(r,t);
+                stage.pose(r.start+t,4,pan);
+                const lit = [];
+                for(const [i,[a,b,c,f,t,s,p]] of digits.entries()){
+                    const tip=f.position.clone().add(t.position);
+                    const points=[a.position,b.position,c.position,tip];
+                    const links=[a,b,c];
+                    links.forEach((part,k)=>{
+                        const l=lengths[3*i+k]??=points[k].distanceTo(points[k+1]);
+                        const end=new THREE.Vector3(0,l,0).applyQuaternion(part.quaternion)
+                            .add(part.position);
+                        if(!(end.distanceTo(points[k+1])<1e-5)) throw Error("joint "+r.k);
+                    });
+                    if(s.visible!==padSeated(h,3-i)) throw Error("finger indicator "+r.k);
+                    if(s.visible)lit.push(tip.clone().add(p.position)
+                        .add(new THREE.Vector3(0,0,-1.4*p.scale.z-.267)));
+                }
+                if(t===.31 && lit.length!==(r.bow.finger ? 1 : 0)) throw Error("pad "+r.k);
+                if(lit.length===2)pairs++;
+                if(!lit.length)continue;
+                const wire=get("string"+(3-h[32]));
+                if(wire.getObjectByName("betweenStops").visible!==(lit.length===2))
+                    throw Error("string exchange "+r.k);
+                for(const [j,point] of lit.entries()){
+                    const span=wire.getObjectByName(j?"toNut":"toBridge");
+                    const end=new THREE.Vector3(0,span.scale.y*.5,0)
+                        .applyQuaternion(span.quaternion).add(span.position);
+                    if(!(end.distanceTo(point)<.03))throw Error("contact "+r.k);
+                }
+            }
+        }
+        return pairs>0;
+    }""")
+    p.evaluate("seek(startTime()+2.4)")
+    assert "无名指" in p.inner_text("#action")
+    p.click("#views button:first-child")
+    assert "按弦" not in p.inner_text("#action")
     p.evaluate("seek(startTime()+2.4)")
     assert p.evaluate("""() => {
         $('aTrack').click();

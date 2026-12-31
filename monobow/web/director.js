@@ -164,6 +164,7 @@ function setupStudio(canvas, lab = false) {
       typeof edit !== "undefined" && edit.melody,
       typeof edit !== "undefined" && edit.physical,
       typeof edit !== "undefined" && edit.violin,
+      typeof edit !== "undefined" && edit.dexterous,
     ),
     scene = m.scene;
   compileStudio(scene);
@@ -610,11 +611,42 @@ function direct(m, lash, camera, t, cam, pan) {
       : [200, 213, 119, 459, 0.039, 0.51],
     [146, 237, 76, 1070, 0.155, 0.18],
   ];
-  let [x, y, z, dist, az, elev] = views[shot];
+  let [x, y, z, dist, az, elev] = views[shot === 6 ? 4 : shot];
   if (shot === 1 && pan.lab) y -= 65;
   az += pan.az + (shot === 1 ? 0.009 : 0.037) * Math.sin(t * 1.33);
   elev += pan.el;
   dist *= pan.zoom;
+  camera.up.set(0, 1, 0);
+  if ((shot === 4 || shot === 6) && edit.violin) {
+    // Sight along the fingerboard from above the far edge. Approaching
+    // from the pad side separates the bearing, fingertip and string.
+    const underneath = shot === 6;
+    const focus = m.violin.localToWorld(
+      underneath
+        ? V(m.violin.getObjectByName("palm").position.x + 13, -11, 12)
+        : edit.dexterous
+          ? V(103, -13, 30)
+          : V(102, -11, 23),
+    );
+    const a = (underneath ? 0.45 : edit.dexterous ? -0.38 : -0.51) + pan.az,
+      b = (underneath ? 2.34 : edit.dexterous ? 1.02 : 1.29) + pan.el;
+    const rotation = m.violin.getWorldQuaternion(new THREE.Quaternion());
+    const ray = V(
+      Math.sin(a),
+      Math.sin(b) * Math.cos(a),
+      Math.cos(b) * Math.cos(a),
+    ).applyQuaternion(rotation);
+    camera.up
+      .copy(V(0, Math.cos(b), -Math.sin(b)))
+      .applyQuaternion(rotation)
+      .applyAxisAngle(ray, -0.18);
+    camera.position
+      .copy(focus)
+      .addScaledVector(ray, (underneath ? 132 : 194) * pan.zoom);
+    camera.lookAt(focus);
+    camera.updateMatrixWorld();
+    return;
+  }
   camera.position.set(
     x + dist * Math.sin(az) * Math.cos(elev),
     y + dist * Math.sin(elev),

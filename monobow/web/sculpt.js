@@ -1,6 +1,10 @@
 // Studio scale: one unit is about a millimetre on this tabletop model.
 // Rigid parts are merged once per articulated link by compileStudio().
-function sculpt(melody = false, physical = false, four = false) {
+function padSeated(sample, j) {
+  // Require both 50 µm of pad compression and 50 µm of wire travel.
+  return sample[16 + j] > 0.00005 && sample[20 + j] > 0.00005;
+}
+function sculpt(melody = false, physical = false, four = false, dex = false) {
   const T = THREE,
     pi = Math.PI,
     h = pi / 2,
@@ -408,15 +412,58 @@ function sculpt(melody = false, physical = false, four = false) {
   bd.rotation.set(h, 0, h, "ZXY");
   bd.position.x = -6;
   // neck, ebony fingerboard and scroll
-  box(violin, 119, 0, 6, 107, 18, 17, 7, 0x9a451e, 1);
+  if (dex) {
+    // Match the 24 mm underside clearance and longitudinal slope in SI.
+    const neck = box(
+      violin,
+      99,
+      0,
+      22.45 + (49 * 3.13) / 154 - (0.017 * 154) / 0.33,
+      99,
+      16.8,
+      (14 * 154) / 330,
+      1.6,
+      0x9a451e,
+      1,
+    );
+    neck.rotation.y = Math.atan(3.13 / 154);
+    box(violin, 160, 0, 8, 25, 18, 18, 5, 0x9a451e, 1);
+  } else box(violin, 119, 0, 6, 107, 18, 17, 7, 0x9a451e, 1);
   let fb = new T.Shape();
   fb.moveTo(34, 12.9);
   fb.lineTo(149, 7.5);
   fb.lineTo(149, -7.5);
   fb.lineTo(34, -12.9);
   fb.closePath();
-  plate(violin, fb, 14.6, 6, 0.87, 0x271d19, 2);
-  box(violin, 148, 0, 20, 3.3, 16.8, 4.2, 0.61, K);
+  if (four) {
+    // Follow the same longitudinal slope and 43 mm transverse radius as
+    // the wires. The support is one continuous ebony surface, not four rails.
+    const board = new T.BoxGeometry(1, 1, 1, 3, 48, 1);
+    const pos = board.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const f = pos.getX(i) + 0.5;
+      const x = 34 + 113.3 * f;
+      const y = pos.getY(i) * 2 * (12.8 - 4 * f);
+      const z =
+        25.58 - ((x + 6) * 3.13) / 154 - (y * y) / (0.086 * (154 / 0.33));
+      pos.setXYZ(
+        i,
+        x,
+        y,
+        pos.getZ(i) > 0
+          ? z - 0.267 - 0.00085 * (154 / 0.33)
+          : dex
+            ? 25.58 - ((x + 6) * 3.13) / 154 - 4.7
+            : 14.45,
+      );
+    }
+    board.computeVertexNormals();
+    shape(violin, board, ebony, 0, 0, 0, 2);
+    box(violin, 148, 0, 18.83, 1.6, 17, 7.1, 0.37, K);
+  } else {
+    plate(violin, fb, 14.6, 6, 0.87, 0x271d19, 2);
+    box(violin, 148, 0, 20, 3.3, 16.8, 4.2, 0.61, K);
+  }
   box(violin, 167, 0, 10, 42, 17, 13, 4.3, 0xa44118, 1);
   box(violin, 167, 0, 16, 36, 13, 5, 2, 0x3a160b);
   for (let i of [-1, 1]) {
@@ -470,7 +517,9 @@ function sculpt(melody = false, physical = false, four = false) {
     if (i === 1) active = nodes.slice(1, 3).map((n) => V(...n));
     for (let k = 0; k < 3; k++) {
       if (physical && (four || i === 1) && k === 1) {
-        for (const label of ["toBridge", "toNut"]) {
+        for (const label of four
+          ? ["toBridge", "toNut", "betweenStops"]
+          : ["toBridge", "toNut"]) {
           const span = joint(string, 0, 0, 0);
           span.name = label;
           cyl(span, 0, 0, 0, 0.267, 1, 0xf3d38e, "y", 0.267, 12);
@@ -556,13 +605,34 @@ function sculpt(melody = false, physical = false, four = false) {
   box(fist, 8, 3, -10.6, 18, 9, 8, 3.73, W).rotation.z = 0.41;
   // Cradle the wooden neck with the thumb. On an open string no finger
   // may press the speaking length. Each fingertip rotates about a fixed hinge.
-  const palm = four ? joint(violin, 114, -31, 3) : link(violin, 114, -31, 3);
-  box(palm, 0, 0, 0, 48, 37, 29, 10.5, B);
-  box(palm, 0, -1, -11, 42, 33, 19, 8, W);
-  box(palm, 0, 18.48, 3, 37, 7, 8, 3.4, K);
-  ball(palm, -10, 7, -10, 10, B);
-  rod(palm, [-11, 0, -14], [-16, 31, -10.93], 5.4, W);
-  ball(palm, -16, 31, -10.93, 5.3, K);
+  const palm = four ? joint(violin, 114, -36, 6) : link(violin, 114, -31, 3);
+  if (dex) {
+    box(palm, 0, 0, 0, 51, 11.2, 18.6, 4, B);
+    box(palm, 0, -0.25, -2, 49, 11.1, 13, 3.6, W);
+    box(palm, 0, 0, 9.3, 27, 5, 1, 0.5, K);
+    box(palm, 0, 0, 9.8, 16, 1.5, 0.5, 0.24, G);
+    rod(palm, [0, -4, 1], [0, -17.7, 5.6], 5.3, D);
+    rod(palm, [13.53, 1, -5.6], [13.53, 4.2, -12.1], 3.73, W);
+  } else if (four) {
+    box(palm, 0, 0, 0, 48, 29, 26, 9, B);
+    box(palm, 0, -1, -8, 45, 26, 16, 7, W);
+    box(palm, 0, 6, 9.5, 44, 11, 9, 4, D);
+    box(palm, 0, 0, 13, 24, 4, 1, 0.5, K);
+    box(palm, 0, 0, 13.5, 14, 1.35, 0.45, 0.2, G);
+    // The thumb braces the underside of the neck on the index side.
+    ball(palm, 11, 6, -11, 7, D);
+    rod(palm, [11, 6, -12], [13, 24, -16], 4.8, W);
+    ball(palm, 13, 24, -16, 4.75, B);
+    rod(palm, [13, 24, -16], [13, 36, -13.3], 4.2, W);
+    ball(palm, 13, 36, -13.3, 4.8, K);
+  } else {
+    box(palm, 0, 0, 0, 48, 37, 29, 10.5, B);
+    box(palm, 0, -1, -11, 42, 33, 19, 8, W);
+    box(palm, 0, 18.48, 3, 37, 7, 8, 3.4, K);
+    ball(palm, -10, 7, -10, 10, B);
+    rod(palm, [-11, 0, -14], [-16, 31, -10.93], 5.4, W);
+    ball(palm, -16, 31, -10.93, 5.3, K);
+  }
   const digits = [],
     plungers = [];
   // Stage II uses four narrow linear plungers. Each tip has a small
@@ -570,20 +640,7 @@ function sculpt(melody = false, physical = false, four = false) {
   const homes = [96, 109, 122, 134];
   // Map measured SI rail and skin coordinates onto the sloping instrument.
   const scale = 154 / 0.33;
-  if (four) {
-    for (const line of lines) {
-      const deck = joint(violin, 0, 0, 0);
-      deck.position.copy(line[1]).lerp(line[0], 0.32);
-      deck.quaternion.setFromRotationMatrix(bowBasis);
-      box(deck, 0, 0, -1.37, 98, 4.42, 1.412, 0.25, ebony);
-    }
-    // Open frame keeps both the slides and the pads in view.
-    for (const y of [21.5, 40.5]) {
-      box(palm, -2, y, 36.5, 62, 1.8, 1.7, 0.5, B);
-      box(palm, -2, y, 37.4, 61, 0.7, 0.5, 0.17, brass);
-    }
-    for (const x of [-32, 28]) box(palm, x, 31, 36.5, 1.8, 20, 1.7, 0.42, B);
-  } else if (physical) {
+  if (physical && !four) {
     const support = joint(violin, 0, 0, 0);
     support.position.copy(active[1]).lerp(active[0], 0.25);
     support.quaternion.setFromRotationMatrix(bowBasis);
@@ -591,49 +648,257 @@ function sculpt(melody = false, physical = false, four = false) {
     box(violin, 110, -2.5, 35.7, 60, 2.9, 1.6, 0.65, K);
     box(violin, 110, -2.5, 36.5, 59, 1.6, 0.42, 0.18, brass);
   }
+  // Older lessons only recorded slide positions. Keep their IK path separate.
+  // The five-digit rig supplies four measured points per digit, including the
+  // compliant pad centre. No target pitches or posture solver drive these links.
+  function point(sample, j, k) {
+    const p = 35 + 12 * j + 3 * k;
+    return V(
+      148 - scale * sample[p + 1],
+      -scale * sample[p],
+      22.45 + (sample[p + 1] * 3.13) / 0.33 + scale * sample[p + 2],
+    );
+  }
+  function articulatedFinger(i) {
+    const root = V(
+      [-17.5, -5.6, 6.8, 18.1][i],
+      [13, 15, 16, 15][i],
+      [12, 13, 13, 12][i],
+    );
+    const lengths = dex
+      ? (i === 4 ? [0.024, 0.02, 0.012] : [0.039, 0.033, 0.02]).map(
+          (n) => n * scale,
+        )
+      : [
+          [17.5, 14.1, 10.5],
+          [18.5, 14.9, 11.2],
+          [19, 15.4, 11.6],
+          [18.2, 14.5, 11.3],
+        ][i];
+    const [upper, middle, nail] = lengths;
+    if (!dex) ball(palm, ...root.toArray(), 4.4, B);
+    const links = lengths.map((length, k) => {
+      const a = joint(violin, 0, 0, 0);
+      a.name = ["proximal", "middle", "distal"][k] + i;
+      const w = dex ? [5.1, 4.15, 2.75][k] : [6.7, 5.9, 4.55][k];
+      const radius = w * 0.52;
+      // Axles run crosswise, with the last link narrowing to the silicone tip.
+      cyl(a, 0, 0, 0, radius, w * 0.9, D, "x");
+      for (const side of [-1, 1]) {
+        cyl(a, side * w * 0.47, 0, 0, radius * 0.71, 0.38, K, "x");
+        cyl(a, side * w * 0.51, 0, 0, radius * 0.45, 0.35, brass, "x");
+        cyl(
+          a,
+          side * w * 0.55,
+          0,
+          0,
+          radius * 0.21,
+          0.25,
+          S,
+          "x",
+          radius * 0.21,
+          6,
+        );
+      }
+      const start = radius * 0.75,
+        end = length - (k === 2 ? 2.45 : radius * 0.8);
+      cyl(
+        a,
+        0,
+        length * 0.47,
+        0,
+        w * 0.36,
+        length * 0.94,
+        B,
+        "y",
+        k === 2 ? 1.28 : w * 0.36,
+      );
+      box(a, 0, (start + end) / 2, 0, w, end - start, w * 0.95, w * 0.35, W);
+      cyl(a, 0, end, 0, w * 0.4, 0.8, D);
+      if (k === 2) {
+        cyl(a, 0, length - 1.55, 0, 1.68, 1.1, K, "y", 1.46);
+        cyl(a, 0, length - 1.06, 0, 1.52, 0.36, brass);
+      } else {
+        box(
+          a,
+          0,
+          (start + end) * 0.5,
+          w * 0.456,
+          1.48,
+          (end - start) * 0.56,
+          0.41,
+          0.19,
+          D,
+        );
+        box(
+          a,
+          0,
+          start + (end - start) * 0.35,
+          w * 0.486,
+          0.85,
+          1.45,
+          0.27,
+          0.13,
+          G,
+        );
+      }
+      return a;
+    });
+    const indicator = joint(links[2], 0, nail - 2.3, 0);
+    indicator.name = "pressure" + i;
+    cyl(indicator, 0, 0, 0, 1.91, 1.1, 0x49ebc4, "y", 1.83, 24, 4);
+    const light = joint(links[1], 0, middle * 0.5, 0);
+    box(
+      light,
+      0,
+      0,
+      0,
+      dex ? 4.34 : 6.12,
+      1.1,
+      dex ? 4.3 : 6.05,
+      0.48,
+      0x49ebc4,
+      4,
+    );
+    function align(part, from, to) {
+      // Lock the roll of the shells to their transverse joint axes.
+      const tangent = to.clone().sub(from).normalize();
+      const normal = V(1, 0, 0).cross(tangent).normalize();
+      const axis = tangent.clone().cross(normal);
+      part.position.copy(from);
+      part.quaternion.setFromRotationMatrix(
+        new T.Matrix4().makeBasis(axis, tangent, normal),
+      );
+    }
+    if (dex)
+      return (sample, j, pressed) => {
+        indicator.visible = light.visible = pressed;
+        const points = Array.from({ length: 4 }, (_, k) => point(sample, j, k));
+        for (let k = 0; k < 3; k++) align(links[k], points[k], points[k + 1]);
+        return points[3];
+      };
+    return (target, plunge, pressed) => {
+      indicator.visible = light.visible = pressed;
+      const base = palm.position.clone().add(root);
+      const curl = 0.52 - 0.42 * Math.max(0, Math.min(1, plunge / 0.0036));
+      // Reach across to the far string by opening the distal joint. Solve
+      // the cosine law for the least extension that leaves elbow clearance.
+      const delta = target.clone().sub(base);
+      const span = upper + middle - 2.1;
+      const ratio =
+        (delta.lengthSq() + nail * nail - span * span) /
+        (2 * nail * Math.hypot(delta.y, delta.z));
+      const extension =
+        Math.atan2(delta.z, delta.y) + Math.asin(Math.max(-1, ratio));
+      const bend = Math.max(curl, extension);
+      const dip = target
+        .clone()
+        .add(V(0, -nail * Math.sin(bend), nail * Math.cos(bend)));
+      // Split the small finger spread between both links. Intersect circles
+      // in YZ, always taking the outward elbow to keep the knuckle above wood.
+      const dx = dip.x - base.x,
+        dy = dip.y - base.y,
+        dz = dip.z - base.z;
+      const u = (dx * upper) / (upper + middle);
+      const d = Math.hypot(dy, dz),
+        l2 = upper * upper - u * u;
+      const along = (l2 - middle * middle + (dx - u) ** 2 + d * d) / (2 * d);
+      const h = Math.sqrt(l2 - along * along);
+      if (!Number.isFinite(h)) throw Error("Unreachable finger " + i);
+      const pip = V(
+        base.x + u,
+        base.y + (dy * along - dz * h) / d,
+        base.z + (dz * along + dy * h) / d,
+      );
+      align(links[0], base, pip);
+      align(links[1], pip, dip);
+      align(links[2], dip, target);
+    };
+  }
+  const thumb = dex && articulatedFinger(4);
+  const support = dex && joint(violin, 0, 0, 0);
+  if (dex) {
+    support.name = "thumbPad";
+    ball(support, 0, 0, 0, scale * 0.005, 0xd6773a);
+  }
   function poseHand(sample, distance) {
+    if (dex) {
+      palm.position.z =
+        22.45 +
+        ((0.073 + sample[25]) * 3.13) / 0.33 +
+        scale * (sample[34] - 0.003);
+      palm.position.y = -0.061 * scale;
+      support.position.copy(thumb(sample, 4, sample[33] > 0.01));
+    }
     if (four) palm.position.x = 114 - scale * sample[25];
     let node = active[1].clone().lerp(active[0], 0.25),
       offset = 0;
-    plungers.forEach(({ sled, tip, skin }, i) => {
+    const seated = [];
+    plungers.forEach(({ sled, tip, skin, pose }, i) => {
       const j = 3 - i;
       const rail = sample[8 + j],
         plunge = sample[12 + j],
         squash = sample[16 + j];
       const p = active[1].clone().lerp(active[0], rail / 0.33);
       sled.position.set(p.x, four ? -sample[30] * scale : p.y, 0);
-      if (four) sled.userData.guide.position.x = p.x;
+
       const depth = Math.max(0, sample[20 + j]);
-      // During an exchange the nearer-to-bridge stop determines pitch.
-      // Match the measured terminal instead of picking the harder press.
-      const terminal = four && sample[1] > 0 && sample[0] > 0;
-      if (terminal ? Math.abs(rail - sample[0]) < 0.002 : depth > offset) {
+      // Plungers are stored from the little finger towards the index.
+      const pressing = four && padSeated(sample, j);
+      if (pressing) seated.push({ x: p.x, depth });
+      if (!four && depth > offset) {
         offset = depth;
         node = p.clone();
         node.z -= depth * scale;
       }
       const h = 1.4 - 0.5 * scale * squash;
       tip.position.z = p.z + stringRadius + scale * (0.0026 - plunge) + 1.4;
-      skin.position.z = scale * squash * 0.5;
+      if (dex) {
+        const measured = pose(sample, j, pressing);
+        sled.position.set(measured.x, measured.y, 0);
+        tip.position.z = measured.z;
+      } else if (four)
+        pose(sled.position.clone().add(tip.position), plunge, pressing);
+      skin.position.z = dex ? h - 1.4 : scale * squash * 0.5;
       skin.scale.set(Math.sqrt(1.4 / h), Math.sqrt(1.4 / h), h / 1.4);
     });
     if (four) {
       const roll = sample[24];
-      const pressed = 3 - Math.round(sample[32]);
+      // Two pads can be seated briefly during the same slur. Keep the
+      // bridge-side stop and route the other end through the second pad.
+      // Interpolating across first contact can produce a fractional wire ID.
+      const pressed =
+        Number.isInteger(sample[32]) && sample[32] >= 0
+          ? 3 - sample[32]
+          : Math.round(1.5 - sample[30] * 100);
       const center = active[0].clone().lerp(active[1], distance / 0.33);
       const lift = contact.position.z - center.z - stringRadius - hairRadius;
       let height = -Infinity;
+      function span(segment, start, end) {
+        const v = end.clone().sub(start);
+        segment.position.copy(start).lerp(end, 0.5);
+        segment.scale.y = v.length();
+        segment.quaternion.setFromUnitVectors(Y, v.normalize());
+      }
       lines.forEach((line, i) => {
-        const mid = line[1].clone().lerp(line[0], (148 - node.x) / 154);
-        if (i === pressed) mid.z -= offset * scale;
-        line.forEach((end, j) => {
-          const segment = spans[2 * i + j],
-            v = mid.clone().sub(end);
-          segment.position.copy(end).lerp(mid, 0.5);
-          segment.scale.y = v.length();
-          segment.quaternion.setFromUnitVectors(Y, v.normalize());
-        });
-        const p = line[0].clone().lerp(mid, (distance * scale) / (mid.x + 6));
+        const stops = i === pressed ? seated : [];
+        const point = ({ x, depth }) => {
+          const v = line[1].clone().lerp(line[0], (148 - x) / 154);
+          v.z -= depth * scale;
+          return v;
+        };
+        const first = stops.length
+          ? point(stops[0])
+          : line[1].clone().lerp(line[0], 0.25);
+        const last = stops.length > 1 ? point(stops.at(-1)) : first;
+        span(spans[3 * i], line[0], first);
+        span(spans[3 * i + 1], line[1], last);
+        const link = spans[3 * i + 2];
+        link.visible = stops.length > 1;
+        if (link.visible) span(link, first, last);
+        const p = line[0]
+          .clone()
+          .lerp(first, (distance * scale) / (first.x + 6));
         height = Math.max(height, p.z - p.y * Math.tan(roll));
       });
       contact.quaternion.setFromRotationMatrix(bowBasis);
@@ -664,34 +929,31 @@ function sculpt(melody = false, physical = false, four = false) {
   }
   for (let i = 0; i < 4; i++) {
     if (melody) {
-      const x = four
-        ? 34 - scale * [0.115, 0.083, 0.059, 0.033][i]
-        : homes[i] - 114;
-      ball(palm, x, 10, 13, 4.8, B);
-      rod(palm, [x, 10, 13], [x, 14, 30], 3.6, W);
-      box(palm, x, 20, 30, 6.5, 18, 5.8, 2.4, W);
-      box(palm, x, 28.6, 30, 10, 4, 3, 1.3, K);
+      if (!four) {
+        const x = homes[i] - 114;
+        ball(palm, x, 10, 13, 4.8, B);
+        rod(palm, [x, 10, 13], [x, 14, 30], 3.6, W);
+        box(palm, x, 20, 30, 6.5, 18, 5.8, 2.4, W);
+        box(palm, x, 28.6, 30, 10, 4, 3, 1.3, K);
+      }
       const sled = joint(violin, 0, 0, 0),
         tip = joint(sled, 0, 0, 0);
       sled.name = "finger" + i;
       tip.name = "stop" + i;
-      if (four) {
-        const guide = joint(violin, 0, 0, 0);
-        rod(guide, [0, -9.5, 38.5], [0, 9.5, 38.5], 0.8, S);
-        for (const y of [-9.5, 9.5])
-          box(guide, 0, y, 39.6, 4.4, 3.2, 2.8, 0.7, B);
-        cyl(sled, 0, 0, 37.5, 1, 3.0, S, "z");
-        box(sled, 0, 0, 38.65, 3.9, 4.3, 1.9, 0.45, D);
-        box(sled, 0, 0, 39.65, 2.2, 2.5, 0.3, 0.12, 0x71ead3);
-        sled.userData.guide = guide;
+      if (!four) {
+        box(sled, 0, 0, 34, 5.2, 5.2, 6, 1.6, B);
+        cyl(sled, 0, 0, 30.8, 2.2, 2, G, "z");
+        rod(tip, [0, 0, 0], [0, 0, 8.7], 0.91, S);
       }
-      box(sled, 0, 0, 34, 5.2, 5.2, 6, 1.6, B);
-      cyl(sled, 0, 0, 30.8, 2.2, 2, G, "z");
-      rod(tip, [0, 0, 0], [0, 0, 8.7], 0.91, S);
       const skin = joint(tip, 0, 0, 0);
       skin.name = "skin" + i;
       ball(skin, 0, 0, 0, 1.4, physical ? 0xd6773a : K);
-      plungers.push({ sled, tip, skin });
+      plungers.push({
+        sled,
+        tip,
+        skin,
+        pose: four ? articulatedFinger(i) : null,
+      });
       continue;
     }
     const x = (i - 1.5) * 11.85;
@@ -759,7 +1021,7 @@ function sculpt(melody = false, physical = false, four = false) {
     wr.name = id + "Wrist";
     ball(el, 0, 0, 0, 22, D);
     servo(el, sign * 9, 0, 12, 19.8, "z", true);
-    ball(wr, 0, 0, 0, 17, D);
+    ball(wr, 0, 0, 0, dex && sign === 1 ? 14.4 : 17, D);
     cyl(wr, 0, 0, 0, 14, 21, S, "x");
     ball(wr, 0, 0, 7, 11, B);
     return (end, pole) => {
@@ -788,7 +1050,9 @@ function sculpt(melody = false, physical = false, four = false) {
     left = arm(1);
   function follow(s) {
     let u = body.worldToLocal(fist.localToWorld(V(-19, 0, -4))).toArray(),
-      v = body.worldToLocal(palm.localToWorld(V(0, -9, -4))).toArray();
+      v = body
+        .worldToLocal(palm.localToWorld(dex ? V(0, -17.7, 5.6) : V(0, -9, -4)))
+        .toArray();
     right(u, [-104, 49, 72 + 5 * s]);
     left(v, [175, 80, 66]);
   }

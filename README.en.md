@@ -12,13 +12,40 @@ MonoBow is a violin robot that learns by ear in MuJoCo. It starts with one open 
 [![MuJoCo 4.2.0](https://img.shields.io/badge/MuJoCo-4.2.0-087F73?style=flat-square)](monobow/arm.xml)
 [![MIT License](https://img.shields.io/badge/License-MIT-253441?style=flat-square)](LICENSE)
 
-[Compare two bowings · 01:45.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.mp4) · [Score-only performance · 01:37.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4) · [Ode to Joy on four strings · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [Twinkle, Twinkle, Little Star · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [Learning a melody · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 open-string rounds · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [Audio only](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [Quick start](#quick-start) · [Results](#results-and-limits) · [Inspiration](#inspiration)
+[Ode to Joy with five articulated digits · 01:44.30](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.mp4) · [Compare two bowings · 01:45.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.mp4) · [Score-only performance · 01:37.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4) · [Ode to Joy on four strings · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [Twinkle, Twinkle, Little Star · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [Learning a melody · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 open-string rounds · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [Audio only](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [Quick start](#quick-start) · [Results](#results-and-limits) · [Inspiration](#inspiration)
 
-[![Ode to Joy with slurs, synchronized notation, recorded spectrum and measure tracker](docs/media/concert.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.mp4)
+[![Five-digit Ode to Joy replay with the robot, synchronized score, spectrogram, finger force and thumb support](docs/media/dex.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.mp4)
 
 </div>
 
+### Stage III · Five articulated digits
+
+[Watch the five-digit hand · 01:44.30](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.mp4) · [Full recording](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.wav) · [Trials and contact report](evidence/dex.json) · [Physics model](monobow/dexterous.py)
+
+| Stopping the string | Supporting the neck |
+| :---: | :---: |
+| [![Ring finger playing A4 on the D string](docs/media/dex-fingers.jpg)](docs/media/dex-fingers.jpg) | [![Thumb pad in contact with the underside of the neck](docs/media/dex-thumb.jpg)](docs/media/dex-thumb.jpg) |
+
+Two views of the same instant in bar 20. The ring finger stops the D string with 2.65 N on the left. The thumb supports the neck with 2.95 N on the right.
+
+**The full take starts at 00:08.30.** The opening shows four trials of the first note. Twice the sound ended 60 ms early. Each retry passed after a timing adjustment. The camera then alternates between the fingers and the thumb under the neck. Mint rings mark loaded pads. The strip shows finger force, thumb support and hand shift.
+
+The learner started over with the same 24-bar Ode to Joy study and separate bow strokes. It made 22 calibration probes, then evaluated 379 candidate actions. Of those, 134 failed. With the chosen actions frozen, a fresh simulation played for 96 seconds without a reset. A new audit of the WAV passed all 94 notes, 2,546 sustain windows and six two-beat vibrato checks. The index through little fingers played 20, 28, 20 and 17 notes respectively. Nine used an open string. The take used all four strings and crossed strings 14 times.
+
+Each digit has four torque-limited hinges and a compliant pad. The controller proposes joint targets. MuJoCo resolves their motion. The thumb presses up under the neck, with preload adjusted from the finger load and neck reaction. The wrist can yield vertically. Measured stop position, string deflection and board force feed four acoustic waveguides. The learner receives acoustic observations only. The viewer replays measured joint positions.
+
+**Model limits**　The neck is fixed, wrist travel is guided and gravity is compensated. Collision shapes are simplified. Each stopping region has one normal coordinate per string. Whole-instrument balance, tangential pad friction and multi-finger chords are outside this model. Across 384,000 steps the thumb reaction stayed between 2.07 and 2.95 N. Maximum soft-contact overlap was 22.25 µm against the existing 60 µm limit. A separate test exercises all 16 finger/string combinations.
+
+Run the five-digit study and open `run_dex/MonoBow-Dexterous.html`. Switch between practice and **最终演奏** (final take). Choose **指尖** for fingering or **拇指** for the thumb under the neck.
+
+```sh
+python -m monobow.dex --out run_dex --seed 17
+python -m unittest tests.test_dexterous -v
+```
+
 ### Stage III · One score, two bowings
+
+[![Ode to Joy with slurs, synchronized notation, recorded spectrum and measure tracker](docs/media/concert.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.mp4)
 
 **Listen to the opening two bars, then hear them again at 00:08.** A starts a new stroke for every note. B plays the full 96 seconds. Between notes two and three the right hand keeps moving while the left hand changes fingers. The new pitch first arrived 60 ms late. The player advanced the exchange by 20 ms, reducing the measured delay to 40 ms.
 

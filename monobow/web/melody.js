@@ -65,6 +65,7 @@ const edit = {
     melody: true,
     physical: DATA.physical,
     violin: DATA.violin,
+    dexterous: DATA.dexterous,
     takes,
   },
   sheet = $("sheet"),
@@ -714,6 +715,7 @@ function draw() {
   }
   const key = [
     r.k,
+    camera,
     seen(r),
     recital,
     at + 1e-6 >= r.event.impact,
@@ -743,7 +745,14 @@ function draw() {
   const m = r.motion[Math.min(r.motion.length - 1, Math.floor(time * 100))];
   if (r.left) {
     const h = leftSample(r, time);
+    if (DATA.dexterous) txt("support", fmt(h[33], 2) + " N");
     if (DATA.violin) {
+      if (camera === 4) {
+        const held = ["食指", "中指", "无名指", "小指"].filter((_, j) =>
+          padSeated(h, j),
+        );
+        txt("action", held.length ? held.join(" ＋ ") + "按弦" : "四指离弦");
+      }
       const active = [];
       document.querySelectorAll(".wireBank span").forEach((el, i) => {
         const on = h[26 + i] > 0.001;
@@ -965,8 +974,15 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft" && !$("prev").disabled) $("prev").click();
   if (e.key === "ArrowRight") $("next").click();
 });
+const cameraIds = [1, 2, 3, 4, 0];
+if (DATA.dexterous && stage) {
+  cameraIds.splice(4, 0, 6);
+  const button = document.createElement("button");
+  button.textContent = "拇指";
+  $("views").insertBefore(button, $("views").lastElementChild);
+}
 function view(j) {
-  camera = [1, 2, 3, 4, 0][j];
+  camera = cameraIds[j];
   Object.assign(pan, { az: 0, el: 0, zoom: 1 });
   Array.from($("views").children).forEach((b, i) =>
     b.classList.toggle("on", i === j),
@@ -989,7 +1005,7 @@ surface.onpointermove = (e) => {
   if (!running) draw();
 };
 surface.onpointerup = surface.onpointercancel = () => (drag = null);
-surface.ondblclick = () => view([1, 2, 3, 4, 0].indexOf(camera));
+surface.ondblclick = () => view(cameraIds.indexOf(camera));
 surface.onwheel = (e) => {
   e.preventDefault();
   pan.zoom = Math.max(
@@ -1142,6 +1158,19 @@ if (DATA.phrasing) {
   txt(
     "model",
     "连弓处改测前后两个音高的过拍时刻，允许偏差各 50 ms。过拍前后各 100 ms 的 10 ms 音窗不低于 −40 dBFS。实测弓速须同向，弓毛必须持续压在同一根弦上。",
+  );
+}
+if (DATA.dexterous) {
+  $("support").parentElement.hidden = false;
+  $("handPanel").classList.add("dex");
+  txt("stageLabel", "03　五指协奏");
+  txt(
+    "model",
+    "五指共 20 个主动关节和 5 个弹性指腹。MuJoCo 以 4 kHz 求解指弦、指板和拇指与琴颈的接触。青色亮环表示指腹与弦下沉均超过 0.05 mm，拇指亮环表示有支撑力。指尖和拇指视角使用实测轨迹。每次听音失败后挥鞭一次。",
+  );
+} else if (DATA.violin) {
+  $("model").append(
+    " 「指尖」视角下，青色亮环表示指腹压缩和弦下沉均超过 0.05 mm。指节由指腹轨迹反推，关节本身未做动力学仿真。",
   );
 }
 records();

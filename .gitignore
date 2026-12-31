@@ -27,3 +27,6 @@ node_modules/
 
 # Phrase-level A/B preview.
 !docs/media/concert.mp4
+
+# Articulated-hand recital.
+!docs/media/dex.mp4

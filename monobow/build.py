@@ -111,7 +111,9 @@ def page(data, *, melody=False):
         # Keep the entire long recital payload one-byte in the browser.
         # A few Chinese labels otherwise double the size of all PCM and traces.
         json.dumps(
-            data, separators=(",", ":"), ensure_ascii=bool(data.get("phrasing"))
+            data,
+            separators=(",", ":"),
+            ensure_ascii=bool(data.get("phrasing") or data.get("dexterous")),
         ).replace("<", r"\u003c"),
     )
     return s.replace("@@LICENSE@@", project_license())

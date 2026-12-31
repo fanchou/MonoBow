@@ -77,8 +77,7 @@ def handoff(before, after, j, u):
     return 1 - smooth(since / 0.042), 1 - smooth((since + 0.007) / 0.021)
 
 
-def model():
-    """Gravity-balanced wrist and carriage. Each rail samples all four wires."""
+def bow_parts():
     bodies = [
         f"""<body name="wrist" pos="0 {LENGTH} 0">
       <joint name="bridge" type="slide" axis="0 -1 0" range=".018 .095"/>
@@ -108,6 +107,12 @@ def model():
         bodies.append(f'''<geom name="strand{i}" type="capsule" fromto="{x} .212 {z} {x} .33 {z}" size="{RADIUS}"/>
          <geom name="board{i}" type="box" pos="{x} .105 {z - RADIUS - GAP - 0.004}" size=".0048 .105 .004"/>''')
         pair("hair", f"strand{i}")
+    return bodies, motors, pairs, pair
+
+
+def model():
+    """Gravity-balanced wrist and carriage. Each rail samples all four wires."""
+    bodies, motors, pairs, pair = bow_parts()
     bodies.append("""<body name="palm">
       <joint name="hand" type="slide" axis="0 1 0" range="-.002 .062"/>
       <inertial pos="0 0 .024" mass=".072" diaginertia=".0001 .0001 .0001"/>""")
@@ -188,6 +193,9 @@ class Violin:
         self.body = Body()
         self.x = self.friction = self.velocity = 0.0
         self.normals = [0.0] * 4
+        self.setup()
+
+    def setup(self):
         self.pairs = {}
         for i in range(4):
 
@@ -277,11 +285,11 @@ class Violin:
         d, m = self.d, self.m
         n = round(b.duration * HZ)
         loads = np.zeros((4, n * NS))
-        trace = np.zeros((n, 34 + len(EXTRA)))
+        trace = np.zeros((n, self.columns))
         limits = np.empty((n * SUBSTEPS, m.nq))
         q = d.qpos
         old_dist, _, old_angle, _, old_shift = q[:5].tolist()
-        side = q[6::8].tolist()
+        side = self.initial_hand()
         wrench = np.zeros(6)
         correction = self.correction if incoming else 0.0
         if incoming and (
@@ -335,105 +343,9 @@ class Violin:
                 * smooth((t - vib_in) / 0.15)
                 * smooth((tail - vib_out) / 0.13)
             )
-            # Joint order per rail: longitudinal, lateral, push, skin, G/D/A/E bend.
-            for j, home in enumerate(HOMES):
-                p = 5 + 8 * j
-                ctrl = 5 + 3 * j
-                active = j + 1 == b.finger
-                rail = b.stop - home + osc if active else 0.0
-                d.ctrl[ctrl + 1] = side[j] + (b.lateral - side[j]) * smooth(t / 0.05)
-                travel = pressure = 0.0
-                force = b.force
-                if active:
-                    travel = smooth((t - 0.043) / 0.045) * smooth(
-                        (tail - 0.006) / 0.033
-                    )
-                    pressure = smooth((t - 0.078) / 0.044) * smooth(
-                        (tail - 0.03) / 0.029
-                    )
-                if incoming and t < 0.154 and j + 1 in (b.finger, incoming.finger):
-                    travel, pressure = handoff(incoming, b, j + 1, t)
-                    if j + 1 == incoming.finger:
-                        if active:
-                            rail += (incoming.stop - b.stop) * (
-                                1 - smooth((t + 0.027 + b.transfer) / 0.044)
-                            )
-                        else:
-                            rail = (incoming.stop - home) * (
-                                1 - smooth((t - 0.100) / 0.054)
-                            )
-                            force = incoming.force
-                if outgoing and tail < 0.174 and j + 1 in (b.finger, outgoing.finger):
-                    travel, pressure = handoff(b, outgoing, j + 1, -tail)
-                    if j + 1 == outgoing.finger:
-                        if active:
-                            rail += (outgoing.stop - b.stop) * smooth(
-                                (0.027 - tail + outgoing.transfer) / 0.044
-                            )
-                        else:
-                            rail = (outgoing.stop - home) * smooth(
-                                (0.174 - tail) / 0.056
-                            )
-                            force = outgoing.force
-                d.ctrl[ctrl] = rail
-                reach = (LIFT + b.lateral**2 / 0.086) * travel
-                d.ctrl[ctrl + 2] = pressure * force + (1 - pressure) * 1800 * (
-                    reach - q[p + 2]
-                )
-                stop = q[4] + home + q[p]
-                for i, bend in enumerate(q[p + 4 : p + 8].tolist()):
-                    d.qfrc_applied[p + 4 + i] -= (
-                        TENSIONS[i]
-                        * bend
-                        * (1 / hypot(stop, bend) + 1 / hypot(LENGTH - stop, bend))
-                    )
-            for tick in range(SUBSTEPS):
-                mj.mj_step(m, d)
-                limits[SUBSTEPS * k + tick] = q
-                contacts = d.contact
-                for pair, dist in zip(
-                    contacts.geom.tolist(), contacts.dist.tolist(), strict=True
-                ):
-                    kind, _, _ = self.pairs[tuple(sorted(pair))]
-                    col = 41 if kind == "bow" else 17
-                    row[col] = max(row[col], -dist)
-                    if -dist > 0.00006:
-                        raise RuntimeError(f"overlap {kind} {-dist} at {d.time}")
-            norm = [0.0] * 4
-            pad = seat = stop = grip = 0.0
-            lane = -1
-            bridge_digit = -1
-            seats = [0.0] * 4
-            for c, pair in enumerate(contacts.geom.tolist()):
-                kind, j, i = self.pairs[tuple(sorted(pair))]
-                mj.mj_contactForce(m, d, c, wrench)
-                f = max(0.0, wrench[0])
-                if kind == "bow":
-                    norm[i] += f
-                elif kind == "board":
-                    seats[j] += f
-                elif f:
-                    if lane != -1:
-                        if i != lane or not (
-                            incoming and t < 0.1 or outgoing and tail < 0.1
-                        ):
-                            raise RuntimeError("multiple finger stops")
-                        if j <= bridge_digit:
-                            continue
-                    bridge_digit = j
-                    lane = i
-                    stop = contacts.pos[c, 1]
-                    bend = q[9 + 8 * j + i]
-                    pad = f
-                    row[12:14] = q[8 + 8 * j], bend
-            if bridge_digit >= 0:
-                seat = seats[bridge_digit]
-            row[18:22] = q[5::8] + HOMES + q[4]
-            row[22:26] = q[7::8]
-            row[26:30] = q[8::8]
-            row[30:34] = q[9 + max(lane, 0) :: 8]
-            row[34:41] = q[2], q[4], *norm, q[6]
-            row[42] = lane
+            lane, stop, bend, pad, seat, norm = self.step_hand(
+                row, limits, wrench, k, t, tail, b, osc, side, incoming, outgoing
+            )
             dist = q[0]
             v = d.qvel[3] - sin(q[2]) * d.qvel[1]
             normal = sum(norm)
@@ -489,7 +401,7 @@ class Violin:
             )
         if (
             not np.isfinite(trace).all()
-            or (d.ncon and not outgoing)
+            or (self.loaded() and not outgoing)
             or np.any(np.diff(trace[:, 18:22], axis=1) < 2 * PAD)
         ):
             raise RuntimeError("invalid trajectory or loaded transition")
@@ -503,3 +415,112 @@ class Violin:
         self.left = np.roll(self.left, -n * NS, axis=1)
         self.right = np.roll(self.right, -n * NS, axis=1)
         return self.body.emit(loads.sum(axis=0)), trace
+
+    columns = 34 + len(EXTRA)
+
+    def initial_hand(self):
+        return self.d.qpos[6::8].tolist()
+
+    def loaded(self):
+        return self.d.ncon
+
+    def step_hand(
+        self, row, limits, wrench, k, t, tail, b, osc, side, incoming, outgoing
+    ):
+        m, d = self.m, self.d
+        q = d.qpos
+        bend = 0.0
+        # Joint order per rail: longitudinal, lateral, push, skin, G/D/A/E bend.
+        for j, home in enumerate(HOMES):
+            p = 5 + 8 * j
+            ctrl = 5 + 3 * j
+            active = j + 1 == b.finger
+            rail = b.stop - home + osc if active else 0.0
+            d.ctrl[ctrl + 1] = side[j] + (b.lateral - side[j]) * smooth(t / 0.05)
+            travel = pressure = 0.0
+            force = b.force
+            if active:
+                travel = smooth((t - 0.043) / 0.045) * smooth((tail - 0.006) / 0.033)
+                pressure = smooth((t - 0.078) / 0.044) * smooth((tail - 0.03) / 0.029)
+            if incoming and t < 0.154 and j + 1 in (b.finger, incoming.finger):
+                travel, pressure = handoff(incoming, b, j + 1, t)
+                if j + 1 == incoming.finger:
+                    if active:
+                        rail += (incoming.stop - b.stop) * (
+                            1 - smooth((t + 0.027 + b.transfer) / 0.044)
+                        )
+                    else:
+                        rail = (incoming.stop - home) * (
+                            1 - smooth((t - 0.100) / 0.054)
+                        )
+                        force = incoming.force
+            if outgoing and tail < 0.174 and j + 1 in (b.finger, outgoing.finger):
+                travel, pressure = handoff(b, outgoing, j + 1, -tail)
+                if j + 1 == outgoing.finger:
+                    if active:
+                        rail += (outgoing.stop - b.stop) * smooth(
+                            (0.027 - tail + outgoing.transfer) / 0.044
+                        )
+                    else:
+                        rail = (outgoing.stop - home) * smooth((0.174 - tail) / 0.056)
+                        force = outgoing.force
+            d.ctrl[ctrl] = rail
+            reach = (LIFT + b.lateral**2 / 0.086) * travel
+            d.ctrl[ctrl + 2] = pressure * force + (1 - pressure) * 1800 * (
+                reach - q[p + 2]
+            )
+            stop = q[4] + home + q[p]
+            for i, bend in enumerate(q[p + 4 : p + 8].tolist()):
+                d.qfrc_applied[p + 4 + i] -= (
+                    TENSIONS[i]
+                    * bend
+                    * (1 / hypot(stop, bend) + 1 / hypot(LENGTH - stop, bend))
+                )
+        for tick in range(SUBSTEPS):
+            mj.mj_step(m, d)
+            limits[SUBSTEPS * k + tick] = q
+            contacts = d.contact
+            for pair, dist in zip(
+                contacts.geom.tolist(), contacts.dist.tolist(), strict=True
+            ):
+                kind, _, _ = self.pairs[tuple(sorted(pair))]
+                col = 41 if kind == "bow" else 17
+                row[col] = max(row[col], -dist)
+                if -dist > 0.00006:
+                    raise RuntimeError(f"overlap {kind} {-dist} at {d.time}")
+        norm = [0.0] * 4
+        pad = seat = stop = 0.0
+        lane = -1
+        bridge_digit = -1
+        seats = [0.0] * 4
+        for c, pair in enumerate(contacts.geom.tolist()):
+            kind, j, i = self.pairs[tuple(sorted(pair))]
+            mj.mj_contactForce(m, d, c, wrench)
+            f = max(0.0, wrench[0])
+            if kind == "bow":
+                norm[i] += f
+            elif kind == "board":
+                seats[j] += f
+            elif f:
+                if lane != -1:
+                    if i != lane or not (
+                        incoming and t < 0.1 or outgoing and tail < 0.1
+                    ):
+                        raise RuntimeError("multiple finger stops")
+                    if j <= bridge_digit:
+                        continue
+                bridge_digit = j
+                lane = i
+                stop = contacts.pos[c, 1]
+                bend = q[9 + 8 * j + i]
+                pad = f
+                row[12:14] = q[8 + 8 * j], bend
+        if bridge_digit >= 0:
+            seat = seats[bridge_digit]
+        row[18:22] = q[5::8] + HOMES + q[4]
+        row[22:26] = q[7::8]
+        row[26:30] = q[8::8]
+        row[30:34] = q[9 + max(lane, 0) :: 8]
+        row[34:41] = q[2], q[4], *norm, q[6]
+        row[42] = lane
+        return lane, stop, bend, pad, seat, norm

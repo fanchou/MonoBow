@@ -72,9 +72,9 @@ def listen_trial(samples, note):
     return a, ear
 
 
-def learn(notes, seed, limit, expression=1.0):
+def learn(notes, seed, limit, expression=1.0, *, factory=Violin):
     probes = []
-    initial = Violin()
+    initial = factory()
 
     def hear(b):
         w, _ = initial.fork().play(b)
@@ -140,7 +140,7 @@ def annotate(rows, notes, recording):
         pos = end
 
 
-def train(out, seed=17, limit=32, sheet=None, expression=1.0):
+def train(out, seed=17, limit=32, sheet=None, expression=1.0, *, factory=Violin):
     if limit < 1 or not 0 <= expression <= 2:
         raise ValueError("Invalid search budget or expression weight")
     reference = score()[0]
@@ -149,12 +149,14 @@ def train(out, seed=17, limit=32, sheet=None, expression=1.0):
     sheet = {"title": "四弦练习", "key": "D", "source": "", **sheet}
     notes = read_score(sheet)
     out.mkdir(parents=True, exist_ok=False)
-    plan, rows, media, record, mapping = learn(notes, seed, limit, expression)
+    plan, rows, media, record, mapping = learn(
+        notes, seed, limit, expression, factory=factory
+    )
     passed = False
     if len(plan) == len(notes):
         # From this point on no feedback can reach the player.
         frozen = tuple(plan)
-        fresh = Violin()
+        fresh = factory()
         waves = []
         traces = []
         for i, g in enumerate(frozen):
@@ -208,6 +210,8 @@ def train(out, seed=17, limit=32, sheet=None, expression=1.0):
         rows=rows,
         **mapping,
     )
+    if hasattr(factory, "audit_hand") and len(plan) == len(notes):
+        result.update(fresh.audit_hand(trace, plan))
     write(out / "lesson.json", result)
     wavfile.write(out / "lesson.wav", SR, np.concatenate([m[0] for m in media]))
     return result, media

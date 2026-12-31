@@ -381,3 +381,8 @@
     font-size: 12px;
   }
 }
+@media (min-width: 801px) {
+  .handPanel.dex:not([hidden]) {
+    grid-template-columns: 1.08fr repeat(6, 1fr);
+  }
+}
