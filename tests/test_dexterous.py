@@ -18,6 +18,7 @@ from monobow.dexterous import (
     KNUCKLES,
     LIMIT,
     LINKS,
+    ROOTS,
     THUMB,
     HandViolin,
     hand_geometry,
@@ -90,6 +91,40 @@ class HandTest(unittest.TestCase):
                         atol=1e-12,
                     )
         self.assertLess(max(rig.peak.values()), LIMIT)
+
+    def test_flexion_stops_at_the_back_of_the_hand(self):
+        rig = HandViolin()
+        for j, name in enumerate(DIGITS[:4]):
+            axis = np.subtract(KNUCKLES[j], ROOTS[j])
+            straight = np.arctan2(axis[2], np.linalg.norm(axis[:2]))
+            for joint, upper in zip(
+                ("base", "middle", "end"), (straight, 0, 0), strict=True
+            ):
+                hinge = rig.m.joint(f"{name}_{joint}")
+                self.assertTrue(hinge.limited[0])
+                self.assertAlmostEqual(hinge.range[1], upper)
+        # Check actual angles during attack, release and the shift between
+        # the two outer strings. Include the three unselected fingers.
+        bones = np.subtract(KNUCKLES, ROOTS)
+        for finger in range(4):
+            for wire, shift in ((0, 0.055), (3, 0.0)):
+                _, tr = rig.play(replace(stopped(wire, finger), shift=shift))
+                centers = tr[:, 45:93].reshape(-1, 4, 4, 3)
+                links = np.diff(centers, axis=2)
+                yaw = tr[:, 105:121:4]
+                # Compare the bone and all three phalanges in each
+                # finger's own flexion plane, allowing independent yaw.
+                inward = np.stack((-np.cos(yaw), -np.sin(yaw)), axis=-1)
+                reach = (links[:, :, :, :2] * inward[:, :, None, :]).sum(axis=-1)
+                palm = (bones[None, :, :2] * inward).sum(axis=-1)
+                inclinations = np.concatenate(
+                    (
+                        np.arctan2(bones[None, :, 2], palm)[:, :, None],
+                        np.arctan2(links[:, :, :, 2], reach),
+                    ),
+                    axis=2,
+                )
+                self.assertLessEqual(np.diff(inclinations, axis=2).max(), 1e-7)
 
     def test_idle_fingers_hover_above_the_strings(self):
         rig = HandViolin()

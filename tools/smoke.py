@@ -430,6 +430,12 @@ def violin_checks(p):
           if(q.position.distanceTo(project(hand.palm))>1e-5 ||
              s.worldToLocal(wrist.getWorldPosition(v())).distanceTo(project(hand.wrist))>1e-5)
             throw Error("detached palm or wrist "+r.k);
+          if(hand.roots) {
+            const elbow=stage.scene.getObjectByName("neckElbow");
+            const arm=project(hand.wrist).sub(s.worldToLocal(elbow.getWorldPosition(v())));
+            const axis=project(hand.knuckles[1]).lerp(project(hand.knuckles[2]),.5).sub(project(hand.wrist));
+            if(arm.angleTo(axis)>Math.PI/9) throw Error("bent wrist "+r.k);
+          }
           for(let j=0;j<4;j++){
             const root=s.getObjectByName("proximal"+(3-j));
             if(root.position.distanceTo(project(hand.knuckles[j]))>.00002)

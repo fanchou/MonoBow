@@ -23,7 +23,7 @@ def capture(lab, out, exe=None):
             p.evaluate("document.fonts.ready.then(()=>true)")
             if p.evaluate("!!DATA.hand_geometry"):
                 p.set_viewport_size({"width": 1536, "height": 1096})
-                p.evaluate("recital=true;seek(firstFinal.start+79.25);view(2)")
+                p.evaluate("recital=true;seek(firstFinal.start+78.25);view(2)")
                 assert p.evaluate("current.index===78 && current.hand.wire==='D'")
                 print(
                     p.evaluate(

@@ -638,7 +638,11 @@ function direct(m, lash, camera, t, cam, pan) {
     // View across the E edge, so the arch reads against the strings.
     az = -0.4;
     elev = -0.04;
-    dist = 625;
+    if (edit.hand_geometry.roots) {
+      // Frame both hands, including the bow grip at the end of a stroke.
+      y = 168;
+      dist = 835;
+    } else dist = 625;
   }
   if (shot === 1) {
     x = 35;
@@ -651,31 +655,35 @@ function direct(m, lash, camera, t, cam, pan) {
   if ((shot === 4 || shot === 6) && edit.violin) {
     // Look obliquely along the knuckles so the palm and the pad stay visible.
     const underneath = shot === 6;
-    const focus = m.violin.localToWorld(
-      underneath
-        ? V(m.violin.getObjectByName("palm").position.x + 13, -11, 12)
-        : edit.hand_geometry
-          ? V(m.violin.getObjectByName("palm").position.x, -14, 29)
-          : edit.dexterous
-            ? V(98, -11, 29)
-            : V(102, -11, 23),
-    );
-    const a =
-        (underneath
-          ? 0.45
-          : edit.hand_geometry
-            ? -0.44
-            : edit.dexterous
-              ? -0.17
-              : -0.51) + pan.az,
-      b =
-        (underneath
-          ? 2.34
-          : edit.hand_geometry
-            ? -1.04
-            : edit.dexterous
-              ? 0.36
-              : 1.29) + pan.el;
+    // Fit the whole MCP row as it moves. Keep the older replay formats
+    // framed around their own palm centres and resting poses.
+    const palmX = m.violin.getObjectByName("palm").position.x;
+    let target, azimuth, elevation, distance;
+    if (underneath) {
+      target = V(palmX + 13, -11, 12);
+      [azimuth, elevation, distance] = [0.45, 2.34, 132];
+    } else if (edit.hand_geometry?.roots) {
+      const knuckles = edit.hand_geometry.knuckles;
+      const midpoint = (knuckles[0][1] + knuckles[3][1]) * 0.5;
+      target = V(
+        palmX - ((midpoint - edit.hand_geometry.palm[1]) * 154) / 0.33,
+        -14,
+        29,
+      );
+      [azimuth, elevation, distance] = [-0.88, -0.82, 275];
+    } else if (edit.hand_geometry) {
+      target = V(palmX, -14, 29);
+      [azimuth, elevation, distance] = [-0.44, -1.04, 242];
+    } else if (edit.dexterous) {
+      target = V(98, -11, 29);
+      [azimuth, elevation, distance] = [-0.17, 0.36, 279];
+    } else {
+      target = V(102, -11, 23);
+      [azimuth, elevation, distance] = [-0.51, 1.29, 194];
+    }
+    const focus = m.violin.localToWorld(target),
+      a = azimuth + pan.az,
+      b = elevation + pan.el;
     const rotation = m.violin.getWorldQuaternion(new THREE.Quaternion());
     const ray = V(
       Math.sin(a),
@@ -686,18 +694,7 @@ function direct(m, lash, camera, t, cam, pan) {
       .copy(V(0, Math.cos(b), -Math.sin(b)))
       .applyQuaternion(rotation)
       .applyAxisAngle(ray, edit.dexterous && !underneath ? 0.09 : -0.18);
-    camera.position
-      .copy(focus)
-      .addScaledVector(
-        ray,
-        (underneath
-          ? 132
-          : edit.hand_geometry
-            ? 242
-            : edit.dexterous
-              ? 279
-              : 194) * pan.zoom,
-      );
+    camera.position.copy(focus).addScaledVector(ray, distance * pan.zoom);
     camera.lookAt(focus);
     camera.updateMatrixWorld();
     return;

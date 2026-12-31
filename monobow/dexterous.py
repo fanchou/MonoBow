@@ -25,14 +25,22 @@ LINKS = (
     (0.040, 0.031, 0.019),
     (0.036, 0.032, 0.017),
 )
+# The palm points out from behind the neck. The radial side stays near
+# the nut, leaving room for the little finger to reach toward the bridge.
 KNUCKLES = (
-    (0.044, 0.039, 0.003),
-    (0.047, 0.061, 0.005),
-    (0.044, 0.084, 0.003),
-    (0.038, 0.113, 0.001),
+    (0.042, 0.028, 0.013),
+    (0.045, 0.049, 0.015),
+    (0.044, 0.070, 0.014),
+    (0.040, 0.091, 0.014),
 )
-WRIST = (0.116, 0.073, -0.008)
-PALM = (0.071, 0.073, -0.009)
+ROOTS = (
+    (0.052, 0.024, -0.043),
+    (0.054, 0.036, -0.043),
+    (0.048, 0.056, -0.055),
+    (0.040, 0.069, -0.065),
+)
+WRIST = (0.054, 0.049, -0.066)
+PALM = (0.051, 0.043, -0.032)
 THUMB = (0.024, 0.020, 0.012)
 FINGER_RADII = (0.009, 0.0085, 0.005)
 THUMB_RADII = (0.0058, 0.0048, 0.003)
@@ -115,7 +123,9 @@ def grasp(load):
 
 def hand_geometry():
     """Rigid dimensions in the same frame as the recorded joint centres."""
-    return dict(palm=PALM, wrist=WRIST, knuckles=KNUCKLES, links=(*LINKS, THUMB))
+    return dict(
+        palm=PALM, wrist=WRIST, knuckles=KNUCKLES, roots=ROOTS, links=(*LINKS, THUMB)
+    )
 
 
 def model():
@@ -128,17 +138,17 @@ def model():
     <body name="palm">
     <joint name="hand" type="slide" axis="0 1 0" range="-.002 .062"/>
     <joint name="give" type="slide" axis="0 0 1" stiffness="14000" damping="77" range="-.002 .002"/>
-    <geom name="palm_shell" type="box" pos="{" ".join(map(str, PALM))}" size=".024 .046 .012" mass=".040"/>
-    <geom name="wrist_hub" type="sphere" pos="{" ".join(map(str, WRIST))}" size=".026" mass=".035"/>
-    <geom name="thenar" type="capsule" fromto=".059 .044 -.015 .052 .044 -.029" size=".008" mass=".015"/>"""
+    <geom name="palm_shell" type="box" pos="{" ".join(map(str, PALM))}" size=".012 .029 .018" mass=".040"/>
+    <geom name="wrist_hub" type="sphere" pos="{" ".join(map(str, WRIST))}" size=".024" mass=".035"/>
+    <geom name="thenar" type="capsule" fromto=".048 .030 -.037 .052 .044 -.029" size=".008" mass=".015"/>"""
         ]
     )
-    for name, (x, y, z) in zip(DIGITS[:4], KNUCKLES, strict=True):
+    for name, root, knuckle in zip(DIGITS[:4], ROOTS, KNUCKLES, strict=True):
         # The palm fans out from the wrist to four distinct MCP hinges.
-        root_y = PALM[1] + (y - PALM[1]) * 0.55
+        endpoints = " ".join(map(str, (*root, *knuckle)))
         bodies.append(
             f'<geom name="{name}_metacarpal" type="capsule" '
-            f'fromto=".092 {root_y} -.009 {x} {y} {z}" size=".009" mass=".008"/>'
+            f'fromto="{endpoints}" size=".009" mass=".008"/>'
         )
     for j, name in enumerate(DIGITS):
         thumb = j == 4
@@ -149,7 +159,17 @@ def model():
             if thumb
             else KNUCKLES[j][2]
         )
-        limits = ((-1.15, 1.15), (-0.95, 1.85), (-2.65, 1.5), (-1.95, 1.75))
+        if thumb:
+            limits = ((-1.15, 1.15), (-0.95, 1.85), (-2.65, 1.5), (-1.95, 1.75))
+        else:
+            # Flexion is negative about local Y. Straight is the upper
+            # stop for the two interphalangeal joints. At the knuckle
+            # use the full horizontal span of each metacarpal. This
+            # bounds its projection for every yaw, even on the E string.
+            x, y, height = KNUCKLES[j]
+            rx, ry, rz = ROOTS[j]
+            straight = atan2(height - rz, hypot(rx - x, ry - y))
+            limits = ((-1.15, 1.15), (0, straight), (-2.65, 0), (-1.95, 0))
         base = (0.052, 0.044, z) if thumb else KNUCKLES[j]
         for i, axis in enumerate(JOINTS):
             if i != 1:

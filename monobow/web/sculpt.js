@@ -756,15 +756,53 @@ function sculpt(
     [32, 2.35, 10, brass],
   ])
     cyl(bow, 0, y, 8.6, r, l, c);
+  // Both hands share the same black core, white dorsal plate, amber
+  // inlay and rounded digit covers. The bow grip has a fixed curl.
+  function handCase(parent, length, width, depth) {
+    box(parent, 0, 0, 0, length, width, depth, depth * 0.35, K);
+    box(
+      parent,
+      -length * 0.077,
+      0,
+      depth * 0.35,
+      length * 0.925,
+      width * 0.89,
+      depth * 0.565,
+      depth * 0.217,
+      W,
+    );
+    box(
+      parent,
+      -length * 0.038,
+      0,
+      depth * 0.635,
+      length * 0.092,
+      width * 0.46,
+      0.6,
+      0.21,
+      G,
+    );
+  }
+  function fingerCase(parent, x, y, z, length, width, depth, alongX = false) {
+    return box(
+      parent,
+      x,
+      y,
+      z,
+      alongX ? length : width,
+      alongX ? width : length,
+      depth,
+      Math.min(width, depth) * 0.46,
+      W,
+    );
+  }
   // Grip wraps around the frog. Leave the ribbon channel open.
   const fist = link(bow, -16, 0, 6);
-  box(fist, -3, 0, 0, 26, 35, 23, 8, K);
-  box(fist, -5, 0, 8, 24, 31, 13, 5, W);
-  box(fist, -4, 0, 14.6, 2.4, 16, 0.6, 0.21, G);
+  handCase(link(fist, -3), 26, 35, 23);
   for (let i = 0; i < 4; i++) {
     const y = (i - 1.5) * 8.4;
     ball(fist, 6, y, 10.4, 4.05, B);
-    box(fist, 13.7, y, 11.1, 16.2, 7.1, 7.7, 3.4, W);
+    fingerCase(fist, 13.7, y, 11.1, 16.2, 7.1, 7.7, true);
     ball(fist, 21.5, y, 10.8, 3.92, K);
     box(fist, 22.7, y, 3.7, 7, 6.93, 13, 3, W);
   }
@@ -789,68 +827,40 @@ function sculpt(
   // Cradle the wooden neck with the thumb. On an open string no finger
   // may press the speaking length. Each fingertip rotates about a fixed hinge.
   const palm = four ? joint(violin, 114, -36, 6) : link(violin, 114, -31, 3);
-  if (hand) {
-    // Taper the back of the hand into the wrist. Each metacarpal runs
-    // from the carpus to its own measured knuckle, clear of the strings.
-    const brace = V(0, -7, 0);
-    rod(palm, wristMount.toArray(), brace.toArray(), 7.3, D, 5.6, 24);
-    // Continuous plate over the four metacarpals, narrow at the wrist.
-    // Profiles specify height, half-width, depth centre and half-thickness.
-    const profiles = [
-      [-11.1, 9, 0, 3.4],
-      [-8, 14, 0, 4.3],
-      [-2, 18, 0.3, 5.1],
-      [4, 20.2, 0.55, 5],
-      [8, 20, 1, 4.5],
-      [10.5, 18, 1.95, 3.5],
-    ];
-    const vertices = [],
-      faces = [],
-      steps = 36;
-    for (const [y, width, center, depth] of profiles) {
-      const first = vertices.length / 3;
-      for (let j = 0; j < steps; j++) {
-        const a = (tau * j) / steps;
-        const curve = (v) => Math.sign(v) * Math.pow(Math.abs(v), 0.67);
-        vertices.push(
-          width * curve(Math.cos(a)),
-          y,
-          center + depth * curve(Math.sin(a)),
-        );
-        if (first) {
-          const b = first + j,
-            c = first + ((j + 1) % steps);
-          faces.push(b - steps, b, c, b - steps, c, c - steps);
-        }
-      }
+  const roots = hand?.roots;
+  let palmAxis;
+  if (roots) {
+    const knuckles = hand.knuckles.map(inPalm);
+    const center = knuckles[1].clone().lerp(knuckles[2], 0.5);
+    palmAxis = center.clone().sub(wristMount);
+    // Local X goes from the wrist towards the MCP row. Local Z is
+    // the back of the hand, opposite the direction of finger flexion.
+    const forward = palmAxis.clone().normalize();
+    const lateral = knuckles[3].clone().sub(knuckles[0]).normalize();
+    const dorsal = forward.clone().cross(lateral).normalize();
+    const casing = link(
+      palm,
+      ...center.clone().lerp(wristMount, 0.465).toArray(),
+    );
+    casing.quaternion.setFromRotationMatrix(
+      new T.Matrix4().makeBasis(forward, dorsal.clone().cross(forward), dorsal),
+    );
+    handCase(casing, 29.8, 32, 13.4);
+    rod(palm, wristMount.toArray(), casing.position.toArray(), 7.6, D, 6.4, 24);
+    for (const [j, k] of knuckles.entries()) {
+      const base = inPalm(roots[j]);
+
+      rod(palm, base.toArray(), k.toArray(), 3.13, K, 3);
+      ball(palm, ...k.clone().lerp(base, 0.12).toArray(), 3.84, D);
     }
-    const back = vertices.length / 3 - steps;
-    for (let i = 1; i < steps - 1; i++)
-      faces.push(0, i, i + 1, back, back + i + 1, back + i);
-    const shell = new T.BufferGeometry();
-    shell.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
-    shell.setIndex(faces);
-    shell.computeVertexNormals();
-    shape(palm, shell, W, 0, 0, 0);
-    box(palm, 0, -0.8, 5.3, 12, 3.1, 0.56, 0.24, D);
-    box(palm, 0, -0.8, 5.58, 7.3, 0.94, 0.25, 0.12, G);
-    for (const [x, y, z] of hand.knuckles) {
-      const knuckle = inPalm([x, y, z]);
-      const root = inPalm([
-        0.092,
-        hand.palm[1] + (y - hand.palm[1]) * 0.55,
-        -0.009,
-      ]);
-      const start = root.clone().lerp(knuckle, 0.52);
-      const end = knuckle
-        .clone()
-        .addScaledVector(root.clone().sub(knuckle).normalize(), 2.4);
-      rod(palm, start.toArray(), knuckle.toArray(), 3.3, D, 3.1);
-      ball(palm, ...start.toArray(), 4.14, W);
-      rod(palm, start.toArray(), end.toArray(), 4.14, W, 3.64, 28);
-      ball(palm, ...end.toArray(), 3.62, W);
+  } else if (hand) {
+    // Older captures have unrotated palms and no metacarpal origins.
+    box(palm, 0, 0, 0, 38, 22, 10, 4.5, W);
+    rod(palm, wristMount.toArray(), [0, 0, 0], 7.3, D, 5.6);
+    for (const k of hand.knuckles) {
+      const knuckle = inPalm(k);
+      rod(palm, [knuckle.x * 0.8, 3, 0], knuckle.toArray(), 3.6, W);
     }
-    ball(palm, ...inPalm([0.052, 0.044, -0.029]).toArray(), 3.68, B);
     rod(
       palm,
       inPalm([0.059, 0.044, -0.015]).toArray(),
@@ -968,20 +978,16 @@ function sculpt(
           "y",
           k === 2 ? 1.12 : r * 0.72,
         );
-        const tip = r * (k === 2 ? 0.73 : 0.89);
-        const edge = k === 2 ? 0.72 : 1.4;
-        const profile = [
-          [r * 0.54, start - edge],
-          [r * 0.78, start - edge * 0.86],
-          [r * 0.92, start - edge * 0.51],
-          [r, start],
-          [r * 0.99, start + (end - start) * 0.28],
-          [tip, end],
-          [tip * 0.92, end + edge * 0.46],
-          [tip * 0.79, end + edge * 0.82],
-          [tip * 0.55, end + edge],
-        ].map(([x, y]) => new T.Vector2(x, y));
-        shape(a, new T.LatheGeometry(profile, 32), W, 0, 0, 0);
+        const edge = k === 2 ? 0.52 : 1.05;
+        fingerCase(
+          a,
+          0,
+          (start + end) / 2,
+          0,
+          end - start + 2 * edge,
+          1.78 * r,
+          1.86 * r,
+        );
         return a;
       }
       if (playingFinger) {
@@ -1385,17 +1391,10 @@ function sculpt(
       hand && sign === 1 ? 12 : dex && sign === 1 ? 14.4 : 17,
       D,
     );
-    if (hand && sign === 1) {
-      cyl(wr, 0, 0, 0, 8.8, 18, D, "x");
-      for (const side of [-1, 1]) {
-        cyl(wr, side * 9, 0, 0, 6.8, 1, S, "x");
-        cyl(wr, side * 9.58, 0, 0, 4.1, 0.45, K, "x");
-      }
-    } else {
-      cyl(wr, 0, 0, 0, 14, 21, S, "x");
-      ball(wr, 0, 0, 7, 11, B);
-    }
-    return (end, pole) => {
+    const bearing = hand && sign === 1 ? 12 / 17 : 1;
+    cyl(wr, 0, 0, 0, 14 * bearing, 21 * bearing, S, "x");
+    ball(wr, 0, 0, 7 * bearing, 11 * bearing, B);
+    return (end, pole, approach) => {
       const start = [sign * 83, 160, 8];
       const dir = axis(start, end),
         d = dir.length();
@@ -1403,8 +1402,16 @@ function sculpt(
         throw Error("wrist unreachable: " + d);
       dir.normalize();
       const along = (L * L - R * R + d * d) / (2 * d);
-      const ortho = axis(start, pole);
-      ortho.addScaledVector(dir, -ortho.dot(dir)).normalize();
+      // The elbow moves on a circle around the shoulder-wrist line.
+      // Project the reverse palm direction onto its plane to minimize
+      // the bend at the wrist without stretching either arm link.
+      const ortho = approach ? approach.negate() : axis(start, pole);
+      ortho.addScaledVector(dir, -ortho.dot(dir));
+      if (ortho.lengthSq() < 1e-10) {
+        ortho.copy(axis(start, pole));
+        ortho.addScaledVector(dir, -ortho.dot(dir));
+      }
+      ortho.normalize();
       const mid = V(...start)
         .addScaledVector(dir, along)
         .addScaledVector(ortho, Math.sqrt(L * L - along * along))
@@ -1423,7 +1430,12 @@ function sculpt(
     let u = body.worldToLocal(fist.localToWorld(V(-19, 0, -4))).toArray(),
       v = body.worldToLocal(palm.localToWorld(wristMount.clone())).toArray();
     right(u, [-104, 49, 72 + 5 * s]);
-    left(v, [175, 80, 66]);
+    const approach =
+      palmAxis &&
+      body
+        .worldToLocal(palm.localToWorld(wristMount.clone().add(palmAxis)))
+        .sub(V(...v));
+    left(v, [175, 80, 66], approach);
   }
   // Independent industrial arm with reinforced power cable and rotary wrist.
   let base = plinth(-384, 102, 38, true);
