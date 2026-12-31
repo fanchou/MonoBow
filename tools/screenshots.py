@@ -22,7 +22,9 @@ def capture(lab, out, exe=None):
             p.wait_for_function("!!stage && !!firstFinal")
             p.evaluate("document.fonts.ready.then(()=>true)")
             if p.evaluate("!!DATA.hand_geometry"):
-                p.set_viewport_size({"width": 1536, "height": 1096})
+                dual = p.evaluate("!!DATA.hand_geometry.arms")
+                slug = "dual-v1" if dual else "dex"
+                p.set_viewport_size({"width": 1536, "height": 1196 if dual else 1096})
                 p.evaluate("recital=true;seek(firstFinal.start+78.25);view(2)")
                 assert p.evaluate("current.index===78 && current.hand.wire==='D'")
                 print(
@@ -30,11 +32,20 @@ def capture(lab, out, exe=None):
                         "[current.bow.finger,$('force').textContent,$('support').textContent]"
                     )
                 )
-                p.screenshot(path=out / "dex.jpg", quality=95)
+                if dual:
+                    assert p.evaluate(
+                        "!$('armPanel').hidden && $('armPanel').getBoundingClientRect().bottom <= innerHeight"
+                    )
+                    p.evaluate("view(1)")
+                    p.locator("#space").screenshot(
+                        path=out / f"{slug}-side.jpg", quality=95
+                    )
+                    p.evaluate("view(2)")
+                p.screenshot(path=out / f"{slug}.jpg", quality=95)
                 for index, suffix in [(3, "fingers"), (4, "thumb")]:
                     p.evaluate("index => view(index)", index)
                     p.locator("#space").screenshot(
-                        path=out / f"dex-{suffix}.jpg", quality=95
+                        path=out / f"{slug}-{suffix}.jpg", quality=95
                     )
                 p.evaluate(
                     "recital=false;view(0);seek(takes.find(r=>r.event.impact!=null).event.impact/fps)"
@@ -45,7 +56,9 @@ def capture(lab, out, exe=None):
                 p.wait_for_function(
                     "!!document.fullscreenElement || !!document.querySelector('.expanded')"
                 )
-                p.locator("#space").screenshot(path=out / "dex-wide.jpg", quality=95)
+                p.locator("#space").screenshot(
+                    path=out / f"{slug}-wide.jpg", quality=95
+                )
                 browser.close()
                 if errors:
                     raise RuntimeError(errors)

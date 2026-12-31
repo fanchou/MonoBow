@@ -128,7 +128,7 @@ def hand_geometry():
     )
 
 
-def model():
+def model(extend=None):
     bodies, motors, pairs, pair = bow_parts()
     bodies.extend(
         [
@@ -223,6 +223,8 @@ def model():
     for g in xml.findall('./worldbody/body[@name="palm"]//geom'):
         g.set("contype", "1")
         g.set("conaffinity", "15")
+    if extend is not None:
+        extend(xml)
     return mj.MjModel.from_xml_string(ET.tostring(xml, encoding="unicode"))
 
 
@@ -249,7 +251,7 @@ class HandViolin(Violin):
         self.rest = hover(0.0)
         d.ctrl[:4] = d.qpos[:4]
         d.qpos[self.angles] = [*self.rest.ravel(), *grasp(0)]
-        d.ctrl[5:] = d.qpos[self.angles]
+        d.ctrl[5:25] = d.qpos[self.angles]
         self.last = 0.055
         self.count = 0
         self.allowed = -1
@@ -258,7 +260,7 @@ class HandViolin(Violin):
         self.preload = 7.0
         self.feedback = 0.0
         for k in range(360):
-            d.ctrl[-4:] = grasp(7.0 * smooth(k / 210))
+            d.ctrl[21:25] = grasp(7.0 * smooth(k / 210))
             mj.mj_step(m, d)
             self.inspect(np.zeros(self.columns), np.zeros(6))
             self.check_limits(d.qpos)
@@ -342,8 +344,8 @@ class HandViolin(Violin):
         # A slow support loop uses the actual reaction and load. The fast
         # response is passive through the unactuated vertical wrist spring.
         self.preload = min(10.0, max(4.0, self.preload + 0.075 * self.feedback))
-        d.ctrl[-4:] = grasp(self.preload)
-        for i, bend in enumerate(q[WIRE:].tolist()):
+        d.ctrl[21:25] = grasp(self.preload)
+        for i, bend in enumerate(q[WIRE : WIRE + 4].tolist()):
             d.qfrc_applied[WIRE + i] -= (
                 TENSIONS[i]
                 * bend
@@ -363,8 +365,8 @@ class HandViolin(Violin):
             limits[k * SUBSTEPS + tick] = q
             support.append(self.inspect(row, wrench))
         row[43] = support[-1]
-        row[-2:] = min(support), max(support)
-        if row[-2] <= 0:
+        row[127:129] = min(support), max(support)
+        if row[127] <= 0:
             raise RuntimeError(f"Thumb detached at {d.time}")
         norm = [0.0] * 4
         seats = [0.0] * 4
@@ -387,7 +389,7 @@ class HandViolin(Violin):
                 bend = q[WIRE + i]
                 row[12:14] = row[26 + j], bend
                 row[30 + j] = bend
-                row[-3] = digit + 1
+                row[126] = digit + 1
         points = d.xpos[self.points]
         tips = points[3:16:4]
         row[18:22] = tips[:, 1]
@@ -399,7 +401,7 @@ class HandViolin(Violin):
         return lane, stop, bend, pad, seats[lane] if lane >= 0 else 0.0, norm
 
     def audit_hand(self, trace, plan):
-        if self.count != len(trace) * SUBSTEPS or trace[:, -2].min() <= 0:
+        if self.count != len(trace) * SUBSTEPS or trace[:, 127].min() <= 0:
             raise ValueError("Incomplete support trace")
         offset = 0
         for b in plan:
@@ -407,11 +409,11 @@ class HandViolin(Violin):
             tr = trace[offset:end]
             offset = end
             singing = tr[tr[:, 4] > 0.001]
-            if (singing[:, -3] != b.finger).any() or (
+            if (singing[:, 126] != b.finger).any() or (
                 b.finger and singing[:, 14].min() <= 0
             ):
                 raise ValueError(f"Wrong finger or unseated string at step {offset}")
-            if tr[-1, -3] or tr[-1, 11]:
+            if tr[-1, 126] or tr[-1, 11]:
                 raise ValueError("Finger did not lift")
         return dict(
             dexterous=True,
@@ -421,8 +423,8 @@ class HandViolin(Violin):
                 substeps=self.count,
                 peak_overlap_m=self.peak,
                 limit_m=LIMIT,
-                thumb_min_N=float(trace[:, -2].min()),
-                thumb_max_N=float(trace[:, -1].max()),
+                thumb_min_N=float(trace[:, 127].min()),
+                thumb_max_N=float(trace[:, 128].max()),
                 active_hinges=len(self.angles),
                 digit_notes=[sum(b.finger == j for b in plan) for j in range(5)],
             ),

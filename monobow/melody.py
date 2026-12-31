@@ -419,6 +419,11 @@ def replay(result, media):
                 ear=ear.round(6).tolist(),
                 motion=tr[:, [3, 4, 5, 6, 8]].round(7).tolist(),
                 **(
+                    {"height": tr[:, 1].round(8).tolist()}
+                    if result.get("hand_geometry", {}).get("arms")
+                    else {}
+                ),
+                **(
                     {"left": tr[:, 10:].round(8).tolist()} if result["physical"] else {}
                 ),
                 spec=spectrum(clip[:n]),

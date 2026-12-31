@@ -11,6 +11,8 @@ function sculpt(
   dex = false,
   hand = null,
 ) {
+  const rig = hand?.arms,
+    rise = rig?.lift || 0;
   const T = THREE,
     pi = Math.PI,
     h = pi / 2,
@@ -195,7 +197,7 @@ function sculpt(
           cyl(b, 0, 2.1, 0, 1.64, 0.3, K, "y", 1.64, 6);
           if (i * j) cyl(b, 0, -7, 0, 6, 3, K);
         }
-    let mid = side ? 39 : 31;
+    let mid = (side ? 39 : 31) + rise / 2;
     for (let [y, r1, r2, len, col] of [
       [11, r, r, 6, Iv],
       [17, r, 0.9 * r, 7, W],
@@ -228,7 +230,7 @@ function sculpt(
     return a;
   }
   plinth(35, 0, 53, false).name = "pedestal";
-  const pivot = joint(root, 35, 57, 0),
+  const pivot = joint(root, 35, 57 + rise, 0),
     body = link(pivot, 0, -57, 0);
   cyl(body, 0, 88, 0, 29, 56, D);
   for (let i = 0; i < 5; i++) {
@@ -1365,12 +1367,18 @@ function sculpt(
     );
   }
   function arm(sign) {
-    let a = link(body, sign * 83, 161, 0);
+    let a = link(body, sign * 83, rig ? 160 : 161, rig ? 8 : 0);
     cyl(a, 0, 0, 0, 29, 38, W, "x");
     cyl(a, sign * 8, 0, 0, 29.4, 3.3, G, "x");
     servo(a, 20 * sign, 0, 0, 28, sign > 0 ? "x" : "-x", true);
-    const L = sign < 0 ? (four ? 142 : 129) : 118,
-      R = sign < 0 ? (four ? 157 : 145) : 116;
+    const side = sign < 0 ? 0 : 1;
+    const [L, R] = rig
+      ? rig.lengths[side].map((x) => x * rig.scale)
+      : sign > 0
+        ? [118, 116]
+        : four
+          ? [142, 157]
+          : [129, 145];
     const upper = limb(body, L, 18.8),
       lower = limb(body, R, 17.1, true),
       el = joint(body, 0, 0, 0),
@@ -1388,12 +1396,89 @@ function sculpt(
       0,
       0,
       0,
-      hand && sign === 1 ? 12 : dex && sign === 1 ? 14.4 : 17,
+      rig && sign === 1
+        ? rig.scale * 0.022
+        : hand && sign === 1
+          ? 12
+          : dex && sign === 1
+            ? 14.4
+            : 17,
       D,
     );
-    const bearing = hand && sign === 1 ? 12 / 17 : 1;
+    const bearing =
+      rig && sign === 1
+        ? (rig.scale * 0.022) / 17
+        : hand && sign === 1
+          ? 12 / 17
+          : 1;
     cyl(wr, 0, 0, 0, 14 * bearing, 21 * bearing, S, "x");
     ball(wr, 0, 0, 7 * bearing, 11 * bearing, B);
+    if (rig) {
+      // Project the recorded joint centres. Normalize only the chord error
+      // between consecutive 100 Hz samples. No pole-vector IK on this path.
+      const mat = (rows) =>
+        new T.Matrix4().set(
+          ...rows[0],
+          0,
+          ...rows[1],
+          0,
+          ...rows[2],
+          0,
+          0,
+          0,
+          0,
+          1,
+        );
+      const view = mat(rig.stage).transpose();
+      const point = (xyz) =>
+        V(...xyz)
+          .multiplyScalar(rig.scale)
+          .applyMatrix4(view)
+          .add(V(...rig.origin));
+      const start = point(rig.shoulders[side]);
+      const basis = mat(rig.bases[side]);
+      const axis = V(...rig.bases[side][1]);
+      const local = new T.Matrix4();
+      // The stage is mirrored. Swapping local X and Y makes a right-handed
+      // frame again and aligns a Y-axis cylinder with the physical X link.
+      const swap = mat([
+        [0, 1, 0],
+        [1, 0, 0],
+        [0, 0, 1],
+      ]);
+      const orient = (obj, m) =>
+        obj.quaternion.setFromRotationMatrix(local.multiplyMatrices(m, swap));
+      return (h) => {
+        const i = rig.start + 14 + side * 6;
+        const mid = point(h.slice(i, i + 3))
+          .sub(start)
+          .setLength(L)
+          .add(start);
+        const end = point(h.slice(i + 3, i + 6))
+          .sub(mid)
+          .setLength(R)
+          .add(mid);
+        el.position.copy(mid);
+        wr.position.copy(end);
+        upper(start.toArray(), mid.toArray());
+        lower(mid.toArray(), end.toArray());
+        const k = rig.start + 7 * side;
+        const [yaw, lift, twist, flex, bend, dev, roll] = h.slice(k, k + 7);
+        const m = view.clone().multiply(basis);
+        const rot = new T.Matrix4();
+        m.multiply(rot.makeRotationZ(yaw))
+          .multiply(rot.makeRotationY(-lift))
+          .multiply(rot.makeRotationX(twist));
+        orient(upper.link, m);
+        m.multiply(rot.makeRotationY(flex));
+        orient(el, m);
+        orient(lower.link, m);
+        m.multiply(rot.makeRotationY(rig.offsets[side] + bend))
+          .multiply(rot.makeRotationZ(dev))
+          .multiply(rot.makeRotationAxis(axis, roll));
+        orient(wr, m);
+      };
+    }
     return (end, pole, approach) => {
       const start = [sign * 83, 160, 8];
       const dir = axis(start, end),
@@ -1426,7 +1511,12 @@ function sculpt(
   }
   const right = arm(-1),
     left = arm(1);
-  function follow(s) {
+  function follow(s, measured) {
+    if (rig) {
+      right(measured);
+      left(measured);
+      return;
+    }
     let u = body.worldToLocal(fist.localToWorld(V(-19, 0, -4))).toArray(),
       v = body.worldToLocal(palm.localToWorld(wristMount.clone())).toArray();
     right(u, [-104, 49, 72 + 5 * s]);
@@ -1438,9 +1528,13 @@ function sculpt(
     left(v, [175, 80, 66], approach);
   }
   // Independent industrial arm with reinforced power cable and rotary wrist.
-  let base = plinth(-384, 102, 38, true);
+  let base = link(plinth(-384, 102, 38, true), 0, rise, 0);
   box(base, 0, 83, -5, 63, 49, 49, 11, W);
   box(base, -31, 37, -2, 12, 21, 18, 3, K);
+  if (rig) {
+    rod(base, [-33, 34, -6], [-80, 14, -6], 3, D);
+    rod(base, [-80, 14, -6], [-80, 34, -6], 3, D);
+  }
   wire(
     base,
     [
@@ -1455,7 +1549,7 @@ function sculpt(
   box(base, -83, 44, 0, 19, 2.15, 12, 1, G);
   cyl(base, -41, 79, -10, 9, 31, S);
   for (let j = 0; j < 8; j++) cyl(base, -41, 65 + j * 3.8, -10, 10.7, 1.95, K);
-  let shoulder = link(root, -384, 100, 102);
+  let shoulder = link(root, -384, 100 + rise, 102);
   box(shoulder, 0, 1, 4, 63, 64, 55, 15.5, W);
   box(shoulder, 0, -6, 32, 43, 53, 4, 2, B);
   const lever = joint(shoulder, 0, 0, 0);
@@ -1525,7 +1619,7 @@ function sculpt(
   for (let j = -1; j <= 1; j++)
     rod(tuft, [0, 0, 0], [j * 0.8, 5, j * 0.6], 0.38, 0x341910, 0.17);
   // Boom microphone with paired links, tension spring, shock mount & XLR loop.
-  const boom = link(root, 285, 290, 41);
+  const boom = link(root, 285, 290 + rise, 41);
   boom.rotation.z = 0.452;
   cyl(boom, -26, 0, 0, 15.1, 54, 0x232329, "x", 15.1, 40, 5);
   ball(boom, -53, 0, 0, 4.4, 0x232329, 15.12, 15.12, 5);
@@ -1553,8 +1647,8 @@ function sculpt(
   cyl(boom, 56, 0, 0, 6, 11, D, "x");
   cyl(boom, 64, 0, 0, 4.4, 7, K, "x", 2.8);
   const mount = boom.localToWorld(V(24, -45, 0)).toArray(),
-    hinge = [435, 348, 38],
-    end = [523, 113, 31];
+    hinge = [435, 348 + rise, 38],
+    end = [523, 113 + rise, 31];
   for (let [u, v] of [
     [mount, hinge],
     [hinge, end],
@@ -1603,12 +1697,12 @@ function sculpt(
     root,
     [
       boom.localToWorld(V(67, 0, 0)).toArray(),
-      [360, 315, 45],
-      [373, 290, 52],
-      [415, 329, 49],
-      [441, 337, 47],
-      [481, 220, 46],
-      [522, 114, 43],
+      [360, 315 + rise, 45],
+      [373, 290 + rise, 52],
+      [415, 329 + rise, 49],
+      [441, 337 + rise, 47],
+      [481, 220 + rise, 46],
+      [522, 114 + rise, 43],
       [509, 83, 35],
       [510, 42, 31],
       [509, 14, 31],

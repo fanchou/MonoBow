@@ -107,19 +107,19 @@ def reward(a, expression=1.0):
     return a["score"] - rhythm - 0.44 * pitch + colour - 120 * (1 - a["stable"])
 
 
-def playable(g, x):
-    return abs(x + g.direction * g.stroke.speed * length(g)) < 0.269
+def playable(g, x, travel=0.269):
+    return abs(x + g.direction * g.stroke.speed * length(g)) < travel
 
 
-def place(g, x):
+def place(g, x, travel=0.269):
     # The same direction is allowed on successive notes. Reject only
     # commands which cannot fit on the remaining bow hair.
-    if playable(g, x):
+    if playable(g, x, travel):
         return g
     flip = replace(g, direction=-g.direction)
-    if playable(flip, x):
+    if playable(flip, x, travel):
         return flip
-    speed = (abs(x) + 0.267) / length(g)
+    speed = (abs(x) + (travel - 0.002)) / length(g)
     return replace(
         g, direction=1 if x <= 0 else -1, stroke=replace(g.stroke, speed=speed)
     )
@@ -136,7 +136,11 @@ def timing(g, a):
 
 
 class Player:
-    def __init__(self, stations, seed=17, expression=1.0):
+    def __init__(
+        self, stations, seed=17, expression=1.0, *, travel=0.269, coupled_drives=False
+    ):
+        self.coupled_drives = coupled_drives
+        self.travel = travel
         self.stations = stations
         self.rng = np.random.default_rng(seed)
         self.expression = expression
@@ -220,6 +224,7 @@ class Player:
                 cutoff=stop,
             ),
             self.x,
+            self.travel,
         )
 
     def tune(self, g, a):
@@ -238,7 +243,7 @@ class Player:
         if (a["timing"] is False and a["stable"] >= 0.95) or abs(
             g.stop + g.shift - new.stop - new.shift
         ) > 0.0005:
-            return place(new, self.x)
+            return place(new, self.x, self.travel)
         s = g.stroke
         if step % 3 == 0:
             dist = self.rng.uniform(0.027, 0.083)
@@ -258,7 +263,7 @@ class Player:
             load=clip(load, 0.078, 0.26),
             speed=clip(speed, 0.135, 0.231),
         )
-        return place(replace(new, stroke=s), self.x)
+        return place(replace(new, stroke=s), self.x, self.travel)
 
     def vibrate(self, g):
         base = self.rng.choice(self.modulation) if self.modulation else None
@@ -294,7 +299,7 @@ class Player:
         trials = []
 
         def attempt(b, label):
-            b = place(b, self.x)
+            b = place(b, self.x, self.travel)
             if len(trials) >= limit or any(x[0] == b for x in trials):
                 return None
             a = play(b, label)
@@ -333,7 +338,34 @@ class Player:
                     "试听另一种指法" if trials else "从测得的音域试奏",
                     3,
                 )
+        broadened = False
         while len(trials) < limit and not best(trials)[1]["passed"]:
+            if self.coupled_drives and not broadened and len(trials) >= limit // 2:
+                # When a cached route stops transferring, reserve time for
+                # alternatives on a string not yet tried at this boundary.
+                broadened = True
+                tried = {b.angle for b, *_ in trials}
+                for r in choices:
+                    if r.station.angle not in tried:
+                        improve(self.propose(hz, duration, r), "改试其他弦位", 3)
+                        tried.add(r.station.angle)
+                        if best(trials)[1]["passed"]:
+                            break
+                if best(trials)[1]["passed"]:
+                    break
+                # Search a neighbourhood of the most stable attack before
+                # drawing another independent pressure/speed combination.
+                b, a, *_ = max(trials, key=lambda item: item[1]["stable"])
+                if a["stable"] > 0.5:
+                    for gain in (0.94, 1.04, 0.87, 1.12):
+                        stroke = replace(
+                            b.stroke, load=clip(b.stroke.load * gain, 0.078, 0.26)
+                        )
+                        attempt(replace(b, stroke=stroke), "微调起弓压力")
+                        if best(trials)[1]["passed"]:
+                            break
+                if best(trials)[1]["passed"]:
+                    break
             before = len(trials)
             b, a, _, _ = best(trials)
             improve(self.adjust(b, a, hz, 3), "探索新的弓压与距桥", 1)
@@ -350,7 +382,7 @@ class Player:
                 "按起收音偏差调整节奏",
             )
             flip = replace(edge, direction=-edge.direction)
-            if playable(flip, self.x):
+            if playable(flip, self.x, self.travel):
                 attempt(flip, "比较反向弓")
             # Give straight and modulated sound a chance at every duration.
             stopped = [x for x in trials if x[0].finger]
@@ -363,6 +395,41 @@ class Player:
                     if first:
                         b, a = first[:2]
                         improve(self.refine(b, a), "按实测周期与幅度调整揉弦", 3)
+        if self.coupled_drives and self.expression > 0:
+            # The drives share the same load. Simultaneously changing attack,
+            # stop and modulation can spoil a good stroke. Reuse a successful
+            # stroke and perturb only the oscillator, including on transfers.
+            stopped = [x for x in trials if x[0].finger and x[1]["passed"]]
+            if stopped:
+                g, a, _, _ = best(stopped)
+                cycles = a["hits"] * 0.02 * 5.35
+                if cycles > 2 and (
+                    not g.depth
+                    or abs(a["depth"] - 9.5) > 1.0
+                    or abs(a["rate"] - 5.35) > 0.4
+                ):
+                    source = (
+                        g if g.depth else next((b for b, *_ in trials if b.depth), None)
+                    )
+                    if source is None and self.modulation:
+                        source = self.modulation[-1]
+                    if source:
+                        for factor in (1.0, 0.85, 1.15):
+                            width = source.depth
+                            if g.depth and a["depth"] > 0.3 and a["fit"] > 0.4:
+                                width *= 9.5 / a["depth"]
+                            probe = replace(
+                                g,
+                                depth=clip(width * factor, 0.0003, 0.00199),
+                                rate=5.35,
+                                vibrato_in=source.vibrato_in,
+                                vibrato_out=source.vibrato_out,
+                            )
+                            result = attempt(probe, "保留运弓，单独校准揉弦")
+                            if result:
+                                _, heard, *_ = result
+                                if heard["passed"] and abs(heard["depth"] - 9.5) < 1:
+                                    break
         # Spend spare trials on brief dropouts, even if a take is legal.
         for _ in range(4):
             g, a, _, _ = best(trials)

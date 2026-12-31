@@ -84,7 +84,13 @@ def learn(notes, seed, limit, expression=1.0, *, factory=Violin):
 
     stations = calibrate(hear)
     print("耳测标定", stations, flush=True)
-    player = Player(stations, seed, expression)
+    player = Player(
+        stations,
+        seed,
+        expression,
+        travel=getattr(initial, "travel_limit", 0.269),
+        coupled_drives=getattr(initial, "coupled_drives", False),
+    )
     rows, media, record = recorder(notes, seed, listen_trial)
     rig = initial
     plan = []

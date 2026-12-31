@@ -1,0 +1,408 @@
+"""Serial, torque-limited arms coupled to the guided frog and finger carriage.
+
+All lengths are in the violin's SI frame. The arm motors share loads with
+the existing fine-positioning stages. The two welds are solved alongside
+the wire contacts at every substep, including the microphone probes.
+"""
+
+from math import acos, atan2, cos, hypot, sin
+from xml.etree import ElementTree as ET
+
+import mujoco as mj
+import numpy as np
+
+from .dexterous import HAND_FIELDS, WRIST, HandViolin, model
+from .hand import SUBSTEPS
+from .physics import HZ
+from .string import LENGTH
+
+SCALE = 154 / LENGTH
+WELD_SCALE = 0.055  # converts rotational residuals to solver length units
+PEDESTAL_RISE = 104  # stage millimetres, shared with the web scene
+MOUNT_TOLERANCE = 0.00006
+ROTATION_TOLERANCE = sin(np.deg2rad(1.0) / 2)
+# The stage has a mirrored display frame (the peg box is screen right).
+STAGE = np.array(
+    [
+        [-0.03776372, -0.91780319, 0.39523564],
+        [-0.99828814, 0.01697253, -0.05597074],
+        [-0.04466197, 0.39667271, 0.91687298],
+    ]
+)
+ORIGIN = np.array([79, 215, 114]) + STAGE.T @ np.array([0.0, -148.0, 22.45])
+
+
+def physical(p):
+    return STAGE @ (p - ORIGIN) / SCALE
+
+
+def numbers(values):
+    return " ".join(str(float(x)) for x in values)
+
+
+def unit(x):
+    return x / np.linalg.norm(x)
+
+
+def quat(rotation):
+    q = np.empty(4)
+    mj.mju_mat2Quat(q, np.ascontiguousarray(rotation).ravel())
+    return numbers(q)
+
+
+def pitch(theta):
+    c, s = cos(theta), sin(theta)
+    return np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
+
+
+JOINTS = (
+    "shoulder_yaw",
+    "shoulder_lift",
+    "shoulder_twist",
+    "elbow",
+    "wrist_flex",
+    "wrist_deviation",
+    "wrist_roll",
+)
+BOUNDS = (
+    (-1.3, 1.3),
+    (-1.35, 1.5),
+    (-0.9, 0.9),
+    (0.14, 2.56),
+    (-1.30, 1.30),
+    (-1.2, 1.2),
+    (-1.1, 1.1),
+)
+FROG = (0.33, 35 / SCALE, 2 / SCALE)
+NATIVE = 10 + len(HAND_FIELDS)
+JOINT_START = 35
+ACT_START = 25
+
+
+class Chain:
+    def __init__(self, side, base, pole, neutral, lengths):
+        self.side = side
+        self.base = physical(base)
+        self.u, self.v = lengths
+        z = unit(np.array(pole))
+        y = unit(np.cross(z, np.subtract(neutral, self.base)))
+        self.frame = np.stack([np.cross(y, z), y, z], axis=1)
+        self.axes = self.frame.T.tolist()
+        self.origin = self.base.tolist()
+        self.offset = 0
+        self.offset = self.solve(*neutral, 0)[4]
+
+    def solve(self, x, y, z, roll):
+        # Pick the positive elbow branch. The reference is sent only to
+        # actuators. Only initial assembly sets the actual joint positions.
+        ox, oy, oz = self.origin
+        x, y, z = x - ox, y - oy, z - oz
+        (a, b, c), (d, e, f), (g, h, i) = self.axes
+        X, Y, Z = a * x + b * y + c * z, d * x + e * y + f * z, g * x + h * y + i * z
+        r = hypot(X, Y, Z)
+        u, v = self.u, self.v
+        if not abs(u - v) < r < u + v:
+            raise ValueError(f"{self.side} unreachable at {r:.5f} m")
+        yaw = atan2(Y, X)
+        lift = atan2(Z, hypot(X, Y)) + acos((u * u + r * r - v * v) / (2 * u * r))
+        flex = acos((r * r - u * u - v * v) / (2 * u * v))
+        return yaw, lift, 0.0, flex, lift - flex - self.offset, -yaw, roll
+
+    def append(self, xml):
+        tag = self.side
+        world = xml.find("worldbody")
+
+        def body(parent, suffix, pos, rot):
+            return ET.SubElement(
+                parent, "body", name=tag + suffix, pos=numbers(pos), quat=quat(rot)
+            )
+
+        upper = body(world, "_upper", self.base, self.frame)
+        fore = body(upper, "_fore", (self.u, 0, 0), np.eye(3))
+        wrist = body(fore, "_wrist", (self.v, 0, 0), pitch(self.offset))
+        for k, (owner, axis) in enumerate(
+            zip(
+                [upper] * 3 + [fore] + [wrist] * 3,
+                [
+                    (0, 0, 1),
+                    (0, -1, 0),
+                    (1, 0, 0),
+                    (0, 1, 0),
+                    (0, 1, 0),
+                    (0, 0, 1),
+                    self.frame[1],
+                ],
+                strict=True,
+            )
+        ):
+            name = tag + "_" + JOINTS[k]
+            ET.SubElement(
+                owner,
+                "joint",
+                type="hinge",
+                name=name,
+                axis=numbers(axis),
+                range=numbers(BOUNDS[k]),
+                armature=".00012",
+            )
+            kp, kv, cap = [
+                (90, 1.1, 16),
+                (90, 1.1, 16),
+                (40, 0.42, 9),
+                (60, 0.64, 12),
+                (10, 0.04, 4),
+                (10, 0.04, 4),
+                (8, 0.035, 3),
+            ][k]
+            ET.SubElement(
+                xml.find("actuator"),
+                "position",
+                joint=name,
+                kp=str(kp),
+                kv=str(kv),
+                forcerange=numbers((-cap, cap)),
+            )
+
+        def geom(parent, name, r, mass, **kw):
+            ET.SubElement(
+                parent,
+                "geom",
+                name=tag + name,
+                size=str(r),
+                mass=str(mass),
+                contype="16",
+                conaffinity="127" if tag == "neck" or parent is upper else "63",
+                **kw,
+            )
+
+        geom(
+            upper,
+            "_humerus",
+            0.040,
+            0.125,
+            type="capsule",
+            fromto=numbers((0.05, 0, 0, self.u - 0.022, 0, 0)),
+        )
+        geom(fore, "_elbow_hub", 0.047, 0.036, type="sphere")
+        geom(
+            fore,
+            "_radius",
+            0.037,
+            0.090,
+            type="capsule",
+            fromto=numbers((0.022, 0, 0, self.v - 0.064, 0, 0)),
+        )
+        geom(wrist, "_bearing", 0.035 if tag == "bow" else 0.022, 0.018, type="sphere")
+        ET.SubElement(
+            wrist, "site", name=tag + "_end", size=".001", quat=quat(self.frame.T)
+        )
+        tool = "bow" if tag == "bow" else "palm"
+        ET.SubElement(
+            world.find(f'.//body[@name="{tool}"]'),
+            "site",
+            name=tag + "_mount",
+            size=".001",
+            pos=numbers(FROG if tag == "bow" else WRIST),
+        )
+        ET.SubElement(
+            xml.find("equality"),
+            "weld",
+            site1=tag + "_end",
+            site2=tag + "_mount",
+            torquescale=str(WELD_SCALE),
+            solref=".0007 1",
+            solimp=".98 .995 .0001",
+        )
+        if tag == "neck":
+            # The two mating halves of the same wrist bearing.
+            ET.SubElement(
+                xml.find("contact"), "exclude", body1="palm", body2="neck_wrist"
+            )
+
+
+BOW = Chain("bow", [-83, 160, 8], [0.04, 1, 0.39], (0.33, 0.35, 0.010), (0.383, 0.4))
+NECK = Chain(
+    "neck", [83, 160, 8], [-0.12, -0.13, -1], WRIST, (118 / SCALE, 116 / SCALE)
+)
+ARMS = (BOW, NECK)
+
+
+def assembly(xml):
+    ET.SubElement(xml, "equality")
+    for chain in ARMS:
+        chain.append(xml)
+    world = xml.find("worldbody")
+    for label, pos, size in [
+        ("chest", (0, 150, 0), (55, 44, 39)),
+        ("face", (0, 278, 0), (66, 40, 50)),
+        ("column", (0, 85, 0), (32, 35, 32)),
+        ("floor", (0, -PEDESTAL_RISE - 21, 0), (600, 21, 600)),
+    ]:
+        ET.SubElement(
+            world,
+            "geom",
+            name=label,
+            type="box",
+            pos=numbers(physical(pos)),
+            size=numbers(np.array(size) / SCALE),
+            quat=quat(STAGE @ np.diag([-1, 1, 1])),
+            contype="32",
+            conaffinity="16",
+        )
+    # Right glove and pommel. The frog is fastened to its own wrist.
+    grip = world.find('.//body[@name="bow"]')
+    ET.SubElement(
+        grip,
+        "geom",
+        name="grip",
+        type="box",
+        size=".036 .027 .022",
+        pos=".330 .036 .015",
+        mass="0",
+        contype="64",
+        conaffinity="39",
+    )
+    ET.SubElement(
+        grip,
+        "geom",
+        name="pommel",
+        type="capsule",
+        fromto=".310 0 .018 .407 0 .018",
+        size=".006",
+        mass="0",
+        contype="64",
+        conaffinity="39",
+    )
+    return xml
+
+
+def command(distance, height, roll, travel, shift, give):
+    x, y, z = FROG
+    x += travel
+    c, s = cos(roll), sin(roll)
+    return (
+        *BOW.solve(x * c + z * s, LENGTH - distance + y, height + z * c - x * s, roll),
+        *NECK.solve(WRIST[0], WRIST[1] + shift, WRIST[2] + give, 0),
+    )
+
+
+class DualViolin(HandViolin):
+    """Each 1 kHz command is held for four 250 µs physics steps.
+
+    Bound hair travel for the finite arm span and slow down wide string
+    crossings. The bow-pressure loop still closes on measured normal force.
+    """
+
+    columns = NATIVE + 26
+    travel_limit = 0.179
+    roll_rate = 6.8
+    coupled_drives = True
+
+    def __init__(self):
+        super().__init__(model(assembly))
+
+    def setup(self):
+        m, d = self.m, self.d
+        if (m.nq, m.nu) != (JOINT_START + 14, ACT_START + 14) or m.joint(
+            "bow_shoulder_yaw"
+        ).id != JOINT_START:
+            raise ValueError("Unexpected arm model layout")
+        self.arm_sites = [
+            m.site(a.side + post).id for a in ARMS for post in ("_end", "_mount")
+        ]
+        self.elbows = [m.body(a.side + "_fore").id for a in ARMS]
+        d.qpos[JOINT_START:] = d.ctrl[ACT_START:] = command(*d.qpos[:6])
+        self.ref = d.ctrl[ACT_START:].copy()
+        self.vel = np.zeros(14)
+        self.acc = np.zeros(m.nv)
+        self.effort = np.zeros(m.nv)
+        self.max_gap = 0.0
+        self.max_rot = 0.0
+        self.peak_bow = 0.0
+        self.angle_min = np.full(14, np.inf)
+        self.angle_max = np.full(14, -np.inf)
+        self.peak_effort = np.zeros(14)
+        self.kp = m.actuator_gainprm[ACT_START:, 0].copy()
+        self.kv = -m.actuator_biasprm[ACT_START:, 2].copy()
+        super().setup()
+
+    def inspect(self, row, wrench):
+        # Each weld contributes three displacement and three scaled
+        # quaternion residuals before limits and unilateral contacts.
+        if self.d.ne != 12:
+            raise RuntimeError("Missing wrist coupling")
+        residual = self.d.efc_pos
+        a, b, c, x, y, z, e, f, g, u, v, w = residual[:12].tolist()
+        self.peak_effort = np.maximum(
+            self.peak_effort, np.abs(self.d.actuator_force[ACT_START:])
+        )
+        self.max_gap = max(self.max_gap, hypot(a, b, c), hypot(e, f, g))
+        self.max_rot = max(self.max_rot, hypot(x, y, z), hypot(u, v, w))
+        if (
+            self.max_gap > MOUNT_TOLERANCE
+            or self.max_rot > WELD_SCALE * ROTATION_TOLERANCE
+        ):
+            raise RuntimeError(
+                f"Wrist attachment slipped at {self.d.time}: {self.max_gap}, {self.max_rot}"
+            )
+        return super().inspect(row, wrench)
+
+    def step_hand(self, row, limits, wrench, k, *args):
+        d = self.d
+        ref = np.array(command(*d.ctrl[:5], 0.0))
+        vel = (ref - self.ref) * HZ
+        self.acc[JOINT_START:] = (vel - self.vel) * HZ
+        # Acceleration feedforward and damping compensation. The position
+        # actuators still saturate at their configured torque limits.
+        mj.mj_mulM(self.m, d, self.effort, self.acc)
+        d.ctrl[ACT_START:] = ref + (vel * self.kv + self.effort[JOINT_START:]) / self.kp
+        self.vel = vel
+        self.ref = ref
+        result = super().step_hand(row, limits, wrench, k, *args)
+        # The transforms in mjData are those entering the last integration
+        # substep. Use that same instant for angles, just as for the fingers.
+        row[NATIVE : NATIVE + 14] = limits[(k + 1) * SUBSTEPS - 2, JOINT_START:]
+        for j in range(2):
+            idx = NATIVE + 14 + 6 * j
+            row[idx : idx + 3] = d.xpos[self.elbows[j]]
+            row[idx + 3 : idx + 6] = d.site_xpos[self.arm_sites[2 * j]]
+        joints = limits[k * SUBSTEPS : (k + 1) * SUBSTEPS, JOINT_START:]
+        self.angle_min = np.minimum(self.angle_min, joints.min(axis=0))
+        self.angle_max = np.maximum(self.angle_max, joints.max(axis=0))
+        self.peak_bow = max(self.peak_bow, sum(result[-1]))
+        return result
+
+    def audit_hand(self, trace, plan):
+        report = super().audit_hand(trace, plan)
+        data = dict(
+            bases=[a.frame.tolist() for a in ARMS],
+            offsets=[a.offset for a in ARMS],
+            lengths=[[a.u, a.v] for a in ARMS],
+            shoulders=[a.origin for a in ARMS],
+            frog=FROG,
+            scale=SCALE,
+            stage=STAGE.tolist(),
+            origin=ORIGIN.tolist(),
+            lift=PEDESTAL_RISE,
+            start=NATIVE - 10,
+            travel=self.travel_limit,
+        )
+        report["hand_geometry"]["arms"] = data
+        report["hand_fields"] = (
+            HAND_FIELDS
+            + tuple(a.side + "_" + joint + "_rad" for a in ARMS for joint in JOINTS)
+            + tuple(
+                a.side + "_" + part + "_" + c
+                for a in ARMS
+                for part in ("elbow", "wrist")
+                for c in "xyz"
+            )
+        )
+        report["arm_safety"] = dict(
+            max_gap_m=self.max_gap,
+            weld_sine_half=self.max_rot / WELD_SCALE,
+            peak_bow_N=self.peak_bow,
+            peak_torque_Nm=self.peak_effort.tolist(),
+            ranges_deg=np.rad2deg(np.stack([self.angle_min, self.angle_max])).tolist(),
+        )
+        return report

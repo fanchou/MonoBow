@@ -780,6 +780,18 @@ function drawFrame() {
   const m = r.motion[Math.min(r.motion.length - 1, Math.floor(time * 100))];
   if (r.left) {
     const h = leftSample(r, time);
+    if (DATA.hand_geometry?.arms) {
+      const start = DATA.hand_geometry.arms.start;
+      for (const [name, index] of [
+        ["bowLift", 1],
+        ["bowFlex", 3],
+        ["bowRoll", 6],
+        ["neckLift", 8],
+        ["neckFlex", 10],
+        ["neckBend", 11],
+      ])
+        txt(name, fmt((h[start + index] * 180) / Math.PI) + "°");
+    }
     if (DATA.dexterous) txt("support", fmt(h[33], 2) + " N");
     if (DATA.violin) {
       if (camera === 4) {
@@ -1203,6 +1215,13 @@ if (DATA.dexterous) {
     "model",
     "五指共 20 个主动关节和 5 个弹性指腹。MuJoCo 以 4 kHz 求解指弦、指板和拇指与琴颈的接触。青色亮环表示指腹与弦下沉均超过 0.05 mm，拇指亮环表示有支撑力。指尖和拇指视角使用实测轨迹。每次听音失败后挥鞭一次。",
   );
+  if (DATA.hand_geometry?.arms) {
+    $("armPanel").hidden = false;
+    txt("stageLabel", "03　双臂协奏");
+    $("model").append(
+      " 双臂各有肩 3 轴、肘 1 轴和腕 3 轴，与运弓和移把导轨共同受力。角度为实测值，回放按 100 Hz 采样插值。",
+    );
+  }
 } else if (DATA.violin) {
   $("model").append(
     " 「指尖」视角下，青色亮环表示指腹压缩和弦下沉均超过 0.05 mm。指节由指腹轨迹反推，关节本身未做动力学仿真。",

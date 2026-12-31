@@ -1,0 +1,254 @@
+// Internal surface audit. Uses original part triangles and visible world poses.
+const fs = require("fs"),
+  path = require("path");
+const web = path.resolve(__dirname, "../monobow/web");
+const T = require(web + "/vendor/three.min.js");
+const { MeshBVH } = require("three-mesh-bvh");
+// Read the same recorded samples as the page. Omit the long PCM string.
+function payload(file) {
+  const html = fs.readFileSync(file);
+  const marker = 'id="payload" type="application/json">';
+  const start = html.indexOf(marker) + marker.length;
+  const pcm = html.indexOf('"pcm":"', start) + 7;
+  const end = html.indexOf("</script>", start);
+  if (start < marker.length || pcm < start || end < pcm)
+    throw Error("Missing replay");
+  return JSON.parse(
+    html.toString("utf8", start, pcm) +
+      html.toString("utf8", html.indexOf('"', pcm), end),
+  );
+}
+const DATA = payload(process.argv[2]);
+const rig = DATA.hand_geometry?.arms;
+if (!rig || !DATA.passed) throw Error("Expected a certified dual-arm replay");
+const page = fs.readFileSync(web + "/melody.js", "utf8");
+T.WebGLRenderer = class {
+  setClearColor() {}
+};
+const src = ["sculpt", "director"]
+  .map((n) => fs.readFileSync(web + "/" + n + ".js", "utf8"))
+  .join("\n");
+const { scene, pose, cue, leftSample, edit } = new Function(
+  "THREE",
+  "DATA",
+  src +
+    page.slice(page.indexOf("const { notes,"), page.indexOf("const edit =")) +
+    "const edit={takes, fps, melody:true, physical:true, violin:true, dexterous:true, hand_geometry:DATA.hand_geometry}; return {...setupStudio(null),edit,cue,leftSample}",
+)(T, DATA);
+const parts = {},
+  groups = {};
+pose(0, 1, { az: 0, el: 0, zoom: 1 });
+scene.updateMatrixWorld(true);
+function collect(obj, parent) {
+  if (obj.name) {
+    // Multiple strings have segments of the same name, each with its
+    // own transform. Keep each in its own coordinate system.
+    if (groups[obj.name]) obj.name += "_" + obj.id;
+    parent = obj;
+    groups[obj.name] = obj;
+  }
+  if (obj.userData.part) {
+    const g = obj.userData.part.geo;
+    if (!parent) throw Error("Missing part name");
+    (parts[parent.name] ??= []).push({
+      g,
+      mat: parent.matrixWorld.clone().invert().multiply(obj.matrixWorld),
+    });
+  }
+  obj.children.forEach((o) => collect(o, parent));
+}
+collect(scene, null);
+function merge(parts) {
+  const pts = [],
+    idx = [],
+    v = new T.Vector3();
+  for (const { g, mat } of parts) {
+    const offset = pts.length / 3;
+    const p = g.attributes.position;
+    for (let k = 0; k < p.count; k++) {
+      v.fromBufferAttribute(p, k).applyMatrix4(mat);
+      pts.push(v.x, v.y, v.z);
+    }
+    if (g.index) for (let i of g.index.array) idx.push(offset + i);
+    else for (let k = 0; k < p.count; k++) idx.push(offset + k);
+  }
+  let geo = new T.BufferGeometry();
+  geo.setAttribute("position", new T.Float32BufferAttribute(pts, 3));
+  geo.setIndex(idx);
+  return geo;
+}
+const meshes = {};
+for (const name of Object.keys(groups)) {
+  const geo =
+    name === "lash" ? groups[name].geometry : parts[name] && merge(parts[name]);
+  if (!geo) continue;
+  geo.computeBoundingBox();
+  meshes[name] = {
+    geo,
+    bvh: new MeshBVH(geo),
+    box: new T.Box3(),
+    mat: groups[name].matrixWorld,
+  };
+}
+// Each rigid group has been merged into its own BVH. Avoid updating
+// thousands of decorative mesh leaves per frame during the audit.
+const moving = new Set();
+for (const obj of Object.values(groups)) {
+  for (let o = obj; o; o = o.parent) moving.add(o);
+}
+function prune(o) {
+  o.children = o.children.filter((child) => moving.has(child));
+  o.children.forEach(prune);
+}
+prune(scene);
+const pairs = [],
+  names = Object.keys(meshes).sort();
+const arm = /^(bow|neck)(Upper|Fore|Wrist|Elbow)$/;
+// Adjacent links share bearings and fitted end caps.
+const mounts = new Set(
+  `
+body-bowUpper bowShoulder-bowUpper bowElbow-bowFore bowElbow-bowUpper
+bowFore-bowUpper bowFore-bowWrist bowWrist-fist bowFore-fist
+body-neckUpper neckShoulder-neckUpper neckElbow-neckFore neckElbow-neckUpper
+neckFore-neckUpper neckFore-neckWrist neckWrist-palm neckFore-palm
+`
+    .trim()
+    .split(/\s+/),
+);
+if (names.filter((n) => arm.test(n)).length !== 8)
+  throw Error("Missing arm mesh");
+for (const a of names)
+  for (const b of names)
+    if (a < b && (arm.test(a) || arm.test(b)) && !mounts.has(a + "-" + b))
+      pairs.push([a, b]);
+const result = {},
+  M = new T.Matrix4(),
+  ranges = {};
+function record(name, value, frame) {
+  if (!isFinite(value)) throw Error(name + " not finite");
+  const a = (ranges[name] ??= {
+    min: value,
+    max: value,
+    low: frame,
+    high: frame,
+  });
+  if (value < a.min) {
+    a.min = value;
+    a.low = frame;
+  }
+  if (value > a.max) {
+    a.max = value;
+    a.high = frame;
+  }
+}
+const callbacks = { intersectsTriangles: (a, b) => a.intersectsTriangle(b) };
+let checks = 0,
+  frames = 0,
+  final = 0;
+const v = () => new T.Vector3();
+const trans = new T.Matrix3().set(...rig.stage.flat()).transpose();
+const point = (p) =>
+  v()
+    .set(...p)
+    .applyMatrix3(trans)
+    .multiplyScalar(rig.scale)
+    .add(v().set(...rig.origin));
+for (const r of edit.takes) {
+  for (const h of r.left)
+    for (let j = 0; j < 4; j++) {
+      const [x, y, z] = edit.hand_geometry.knuckles[j],
+        [u, w, t] = edit.hand_geometry.roots[j];
+      const [yaw, base, middle, tip] = h.slice(95 + 4 * j, 99 + 4 * j);
+      const met = Math.atan2(
+        z - t,
+        (u - x) * Math.cos(yaw) + (w - y) * Math.sin(yaw),
+      );
+      if (Math.max(base - met, middle, tip) > 0)
+        throw Error("Finger hyperextension at trial " + r.k);
+    }
+}
+for (let i = 0; i < DATA.frames; i++) {
+  const time = i / edit.fps;
+  if (i % 10000 === 0) console.error(i, "of", DATA.frames);
+  const { r, phase, dt } = cue(time);
+  const hand = leftSample(r, phase * dt);
+  frames++;
+  if (r.run) final++;
+  pose(time, 1, { az: 0, el: 0, zoom: 1 });
+  scene.updateMatrixWorld(true);
+  for (const [side, id] of ["bow", "neck"].entries()) {
+    const elbow = groups[id + "Elbow"],
+      wrist = groups[id + "Wrist"];
+    const p = rig.start + 14 + 6 * side;
+    const a = point(rig.shoulders[side]),
+      b = elbow.position,
+      c = wrist.position;
+    const degrees =
+      (a.clone().sub(b).negate().angleTo(c.clone().sub(b)) * 180) / Math.PI;
+    const measured = (hand[rig.start + side * 7 + 3] * 180) / Math.PI;
+    if (!(measured > 0 && Math.abs(measured - degrees) < 0.25))
+      throw Error("Elbow mismatch at " + i);
+    record(id + "ElbowDeg", degrees, i);
+    for (const [j, pos] of [b, c].entries()) {
+      const gap = pos.distanceTo(point(hand.slice(p + j * 3, p + j * 3 + 3)));
+      record(id + "InterpolationMm", gap, i);
+      if (gap > 0.25) throw Error("Detached link at " + i + " " + gap);
+    }
+    if (side === 1) {
+      const W = wrist.getWorldPosition(v());
+      const axis = groups.proximal1
+        .getWorldPosition(v())
+        .lerp(groups.proximal2.getWorldPosition(v()), 0.5)
+        .sub(W);
+      const angle =
+        (W.sub(elbow.getWorldPosition(v())).angleTo(axis) * 180) / Math.PI;
+      record("palmAngleDeg", angle, i);
+      if (angle > 20) throw Error("Bent wrist at " + i);
+    }
+  }
+  // A verdict holds the arms in exactly their last position. Keep checking
+  // moving parts of the scene, including the whip, during that hold.
+  meshes.lash.geo.computeBoundingBox();
+  meshes.lash.bvh.refit();
+  for (const [name, m] of Object.entries(meshes)) {
+    m.box.copy(m.geo.boundingBox).applyMatrix4(m.mat);
+    if (m.box.min.y < 0) {
+      const v = new T.Vector3(),
+        pos = m.geo.attributes.position;
+      let low = Infinity;
+      for (let k = 0; k < pos.count; k++)
+        low = Math.min(
+          low,
+          v.fromBufferAttribute(pos, k).applyMatrix4(m.mat).y,
+        );
+      if (low < -0.001) record("floor-" + name, low, i);
+    }
+  }
+  for (const [a, b] of pairs) {
+    const key = a + "-" + b;
+
+    const A = meshes[a],
+      B = meshes[b];
+    checks++;
+    if (!A.box.intersectsBox(B.box)) continue;
+    M.copy(A.mat).invert().multiply(B.mat);
+    if (A.bvh.bvhcast(B.bvh, M, callbacks)) {
+      const hit = (result[key] ??= { frames: 0, first: i, last: i });
+      hit.frames++;
+      hit.last = i;
+    }
+  }
+}
+console.log(
+  JSON.stringify(
+    { frames, final, checks, ranges, intersections: result },
+    null,
+    2,
+  ),
+);
+if (
+  !final ||
+  Object.keys(result).length ||
+  Object.keys(ranges).some((k) => k.startsWith("floor-"))
+)
+  process.exitCode = 1;

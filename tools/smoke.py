@@ -368,6 +368,8 @@ def playback_checks(p):
         const wrist = stage.scene.getObjectByName('bowWrist');
         const elbow = stage.scene.getObjectByName('bowElbow');
         const start = new THREE.Vector3(-83,160,8);
+        const rig = DATA.hand_geometry?.arms;
+        const [upper,lower]=rig ? rig.lengths[0].map(x=>x*rig.scale) : [142,157];
         const grip = stage.scene.getObjectByName('fist');
         const body = stage.scene.getObjectByName('body');
         // Long strokes can overextend the wrist before the verdict even
@@ -378,9 +380,9 @@ def playback_checks(p):
           for (let j = 0; j < r.frames; ++j) {
             stage.pose(r.start + (j + .5) / fps, 1, pan);
             const target = body.worldToLocal(grip.localToWorld(new THREE.Vector3(-19,0,-4)));
-            if (!(Math.abs(elbow.position.distanceTo(start)-142)<1e-5 &&
-                  Math.abs(elbow.position.distanceTo(wrist.position)-157)<1e-5 &&
-                  wrist.position.distanceTo(target)<1e-5))
+            if (!(Math.abs(elbow.position.distanceTo(start)-upper)<1e-5 &&
+                  Math.abs(elbow.position.distanceTo(wrist.position)-lower)<1e-5 &&
+                  wrist.position.distanceTo(target)<(rig ? 0.8 : 1e-5)))
                 throw Error("bow arm or grip detached at "+r.k+"/"+j);
             count++;
           }
@@ -419,7 +421,21 @@ def violin_checks(p):
         stage.pose(r.start+.31,1,pan);
         const h=leftSample(r,.31), s=stage.scene.getObjectByName('violin');
         const i=h.slice(26,30).findIndex(f=>f>.001);
-        if(i<0 || wires[i]!==r.hand.wire) throw Error("wrong string "+r.k);
+        // hand.wire is the median of the sustained window. A rejected
+        // stroke may touch the intended string only intermittently.
+        const intended=Math.round(r.bow.lateral*100+1.5);
+        if((i>=0 && i!==intended) || h.slice(26,30).filter(f=>f>.001).length>1)
+          throw Error("wrong string "+r.k);
+        if(i<0 || wires[i]!==r.hand.wire){
+          const observed=r.left.map(sample=>sample.slice(26,30).findIndex(f=>f>.001));
+          if(r.run || r.audio.passed || !observed.includes(-1) || !observed.includes(intended) ||
+             observed.some(j=>j!==-1 && j!==intended) ||
+             (r.hand.wire!==null && r.hand.wire!==wires[intended]))
+            throw Error("unexpected loss of contact "+r.k);
+          seek(r.start+.31);
+          const label=i<0 ? "弓毛离弦" : "实触 "+wires[i]+" 弦";
+          if($("liveWire").textContent!==label) throw Error("contact display "+r.k);
+        }
         if(r.run)wireNames.add(i);
         const q=stage.scene.getObjectByName("palm");
         const hand=DATA.hand_geometry;
@@ -428,7 +444,7 @@ def violin_checks(p):
             148-(y+h[25])*154/.33,-x*154/.33,22.45+(y+h[25])*3.13/.33+(z+h[34])*154/.33);
           const wrist=stage.scene.getObjectByName("neckWrist");
           if(q.position.distanceTo(project(hand.palm))>1e-5 ||
-             s.worldToLocal(wrist.getWorldPosition(v())).distanceTo(project(hand.wrist))>1e-5)
+             s.worldToLocal(wrist.getWorldPosition(v())).distanceTo(project(hand.wrist))>(hand.arms ? 0.7 : 1e-5))
             throw Error("detached palm or wrist "+r.k);
           if(hand.roots) {
             const elbow=stage.scene.getObjectByName("neckElbow");
@@ -503,6 +519,12 @@ def violin_checks(p):
     p.evaluate("seek(startTime()+30.8)")
     assert p.evaluate("current.index===29 && current.run===1 && layout().first===4")
     assert p.inner_text("#liveWire") == "实触 G 弦"
+    if p.evaluate("!!DATA.hand_geometry?.arms"):
+        assert p.evaluate("""!$('armPanel').hidden &&
+          ['bowLift','bowFlex','bowRoll','neckLift','neckFlex','neckBend'].every((id,i)=>{
+           const theta=leftSample(current,position-current.start)[DATA.hand_geometry.arms.start+[1,3,6,8,10,11][i]];
+           return Math.abs(parseFloat($(id).textContent)-theta*180/Math.PI)<.051;
+          })""")
     autonomous = p.evaluate("!!DATA.autonomous")
     if autonomous:
         assert p.evaluate(

@@ -184,6 +184,8 @@ class Body:
 
 
 class Violin:
+    roll_rate = float("inf")
+
     def __init__(self, rig=None):
         self.m = rig or model()
         self.d = mj.MjData(self.m)
@@ -289,6 +291,9 @@ class Violin:
         limits = np.empty((n * SUBSTEPS, m.nq))
         q = d.qpos
         old_dist, _, old_angle, _, old_shift = q[:5].tolist()
+        # The drive's mean roll-rate bound applies only to the initial
+        # crossing. The strike and release schedule stays on the score clock.
+        transition_time = max(0.079, abs(b.angle - old_angle) / self.roll_rate)
         side = self.initial_hand()
         wrench = np.zeros(6)
         correction = self.correction if incoming else 0.0
@@ -299,7 +304,7 @@ class Violin:
         for k, row in enumerate(trace):
             t = k / HZ
             tail = b.duration - t
-            transition = smooth(t / 0.079)
+            transition = smooth(t / transition_time)
             angle = old_angle + (b.angle - old_angle) * transition
             down = (1 if incoming else smooth((t - 0.061) / 0.075)) * (
                 1 if outgoing else smooth((tail - 0.022) / 0.082)

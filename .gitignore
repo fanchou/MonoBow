@@ -31,3 +31,6 @@ node_modules/
 # Articulated-hand recital.
 !docs/media/dex.mp4
 !docs/media/dex-compare.mp4
+
+# Coupled arm and finger demonstration.
+!docs/media/dual-v1.mp4

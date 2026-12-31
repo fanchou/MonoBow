@@ -463,8 +463,10 @@ function direct(m, lash, camera, t, cam, pan) {
     lerp(Math.sin(speed * t + offset), Math.sin(speed * r.stop + offset), hold);
   m.led.visible = blink < 0.37;
   m.red.visible = !m.led.visible;
-  m.pivot.rotation.z = -0.217 * recoil + 0.018 * sway(3.7);
-  m.pivot.rotation.y = -0.139 * recoil + 0.03 * sway(2.4);
+  const rig = edit.hand_geometry?.arms,
+    rise = rig?.lift || 0;
+  m.pivot.rotation.z = rig ? 0 : -0.217 * recoil + 0.018 * sway(3.7);
+  m.pivot.rotation.y = rig ? 0 : -0.139 * recoil + 0.03 * sway(2.4);
   m.head.rotation.order = "YXZ";
   m.head.rotation.set(
     0.036 + 0.1 * sway(3.8) + 0.175 * recoil + 0.174 * nod,
@@ -496,6 +498,16 @@ function direct(m, lash, camera, t, cam, pan) {
     -0.056 + 0.028 * sway(2.9),
     -0.017 + 0.031 * sway(3) - 0.04 * recoil,
   );
+  if (rig) {
+    // Flatten the tilted fingerboard about the nut in the simulation frame.
+    m.violin.rotation.set(-0.407, -0.056, -0.017);
+    const nut = V(148, 0, 22.45);
+    m.violin.position
+      .set(79, 215, 114)
+      .add(nut.clone().applyQuaternion(m.violin.quaternion));
+    m.violin.rotateY(-Math.atan2(3.13, 154));
+    m.violin.position.sub(nut.applyQuaternion(m.violin.quaternion));
+  }
   const hand = r.left && leftSample(r, phase * dt);
   // On the G side the tilted frog travels away from the right shoulder.
   // Move the whole 78 mm working span towards the frog as the bow rolls
@@ -516,6 +528,12 @@ function direct(m, lash, camera, t, cam, pan) {
   );
   if (hand) {
     m.poseHand(hand, sample(r.bridge));
+    if (rig) {
+      m.bow.position.y = -rig.scale * (sample(r.pos) + 2 * rig.frog[0]);
+      const d = 0.33 - sample(r.bridge);
+      m.contact.position.z =
+        22.45 + (d * 3.13) / 0.33 + rig.scale * sample(r.height);
+    }
   } else if (edit.melody) {
     const press =
       ease(0, 0.106, t - r.start) * (1 - ease(r.stop - 0.106, r.stop, t));
@@ -526,7 +544,7 @@ function direct(m, lash, camera, t, cam, pan) {
     finger.rotation.x = 0.11 + 0.31 * lift;
     finger.rotation.z = (j - 1.5) * 0.025 * (1 + lift);
   });
-  m.follow(q);
+  m.follow(q, hand);
   // Joint cue, absolute forearm angle, grip angle, then the lagging lash guide points.
   let still = [
     -0.417, -0.307, -0.542, -167, 228, -142, 225, -135, 201, -149, 136, -148,
@@ -599,12 +617,24 @@ function direct(m, lash, camera, t, cam, pan) {
     ],
     [2.03, still],
   ];
-  let b = keys.findIndex((k) => k[0] > hit);
+  // The longer playing arm occupies the old follow-through corridor.
+  // Rebound along the clear approach arc, first through the contact ramp
+  // and then back to rest. The sound and the verdict clock are unchanged.
+  let guideTime = hit;
+  if (rig && hit > 0.965) {
+    const release = ((hit - 0.965) * 60) / (2.03 - 0.965);
+    const shoulder = 0.965 * (1 - 4 / (r.event.impact - r.event.wind));
+    guideTime =
+      release <= 5
+        ? lerp(0.965, shoulder, release / 5)
+        : shoulder * (1 - ease(5, 60, release));
+  }
+  let b = keys.findIndex((k) => k[0] > guideTime);
   if (b === 0) b = 1;
   if (b === -1) b = keys.length - 1;
   let [start, prev] = keys[b - 1],
     [end, next] = keys[b];
-  let vals = prev.map((v, k) => lerp(v, next[k], ease(start, end, hit)));
+  let vals = prev.map((v, k) => lerp(v, next[k], ease(start, end, guideTime)));
   m.lever.rotation.z = vals[0];
   m.elbow.rotation.z = vals[1] - vals[0];
   m.handle.rotation.z = vals[2] - vals[1];
@@ -612,7 +642,11 @@ function direct(m, lash, camera, t, cam, pan) {
     pts = [origin];
   for (let j = 3; j < vals.length; j += 2)
     pts.push(
-      V(vals[j], vals[j + 1], 112 + 1.51 * (j - 3) - contact * (j - 2) * 8.9),
+      V(
+        vals[j],
+        vals[j + 1] + rise,
+        112 + 1.51 * (j - 3) - contact * (j - 2) * 8.9,
+      ),
     );
   lash(pts, m.impactPoint.getWorldPosition(V()), contact);
   // Observe each bow up close, then show both arms before the verdict.
@@ -644,10 +678,20 @@ function direct(m, lash, camera, t, cam, pan) {
       dist = 835;
     } else dist = 625;
   }
+  if (rig && shot === 3) {
+    [x, y, z, dist, az, elev] = [87, 148, 107, 1120, -0.32, 0.04];
+  }
+  if (rig && shot === 2) {
+    [x, y, z, dist, az, elev] = [59, 146, 82, 1490, 0.72, 0.165];
+  }
+  if (rig && shot === 5) {
+    [x, y, z, dist, az, elev] = [57, 147, 75, 1340, 0.033, 0.01];
+  }
   if (shot === 1) {
     x = 35;
     if (pan.lab) y -= 65;
   }
+  y += shot === 1 ? 0.55 * rise : rise;
   az += pan.az + (shot === 1 ? 0.009 : 0.037) * Math.sin(t * 1.33);
   elev += pan.el;
   dist *= pan.zoom;
