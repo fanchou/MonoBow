@@ -163,6 +163,7 @@ function setupStudio(canvas, lab = false) {
     m = sculpt(
       typeof edit !== "undefined" && edit.melody,
       typeof edit !== "undefined" && edit.physical,
+      typeof edit !== "undefined" && edit.violin,
     ),
     scene = m.scene;
   compileStudio(scene);

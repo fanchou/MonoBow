@@ -72,7 +72,7 @@ def read_score(score):
 def measure(wave, note):
     if len(wave) != round(note.duration * SR):
         raise ValueError("incomplete beat")
-    report, ear = listen(wave, SR, note.hz)
+    report, ear = listen(wave, SR, note.hz, eighth=note.duration == 0.5)
     # Measure the attack and release from the central audible region. The
     # preceding string can still be ringing at the beginning of a beat.
     db = 10 * np.log10(1e-12 + (wave.reshape(-1, SR // 100) ** 2).mean(axis=1))

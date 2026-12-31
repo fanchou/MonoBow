@@ -5,6 +5,20 @@ const $ = (id) => document.getElementById(id),
   fmt = (v, n = 1) => (v == null ? "—" : v.toFixed(n)),
   signed = (v, n = 0) => (v == null ? "—" : (v > 0 ? "+" : "") + fmt(v, n));
 const { notes, score, rows, fps, sr } = DATA;
+const wires = "GDAE";
+function fingerDistance(b) {
+  return (b.stop + (b.shift || 0)) * 1000;
+}
+function fingerLabel(r) {
+  const str = DATA.violin ? wires[Math.round(r.bow.lateral * 100 + 1.5)] : "A";
+  return (
+    str +
+    " 弦 · " +
+    (r.finger < 0
+      ? "空弦"
+      : 4 - r.finger + " 指　" + fmt(fingerDistance(r.bow)) + " mm")
+  );
+}
 const fingers = { A4: -1, B4: 3, C5: 2, "C#5": 2, D5: 1, E5: 0, "F#5": 0 };
 const takes = rows.map((row, k) => {
   const n = notes[row.index],
@@ -19,7 +33,11 @@ const takes = rows.map((row, k) => {
     event: Object.fromEntries(
       Object.entries(row.event).map(([key, v]) => [key, v + row.start]),
     ),
-    finger: fingers[n.name],
+    finger: DATA.physical
+      ? row.bow.finger
+        ? 4 - row.bow.finger
+        : -1
+      : fingers[n.name],
     trial: row.index + 1,
     rig: row.run,
     strokes: 1,
@@ -34,7 +52,13 @@ const takes = rows.map((row, k) => {
 });
 for (const r of takes)
   r.returnTo = clamp(((takes[r.k + 1] || r).pos[0] + 0.59) / 0.52);
-const edit = { fps, melody: true, physical: DATA.physical, takes },
+const edit = {
+    fps,
+    melody: true,
+    physical: DATA.physical,
+    violin: DATA.violin,
+    takes,
+  },
   sheet = $("sheet"),
   surface = $("scene"),
   finalRun = DATA.passed ? takes.at(-1).run : -1,
@@ -241,7 +265,7 @@ function recordState(r) {
     );
     cell(
       "按弦 " +
-        fmt(x.bow.stop * 1000) +
+        fmt(fingerDistance(x.bow)) +
         " mm　弓压 " +
         fmt(x.bow.stroke.load, 3) +
         " N",
@@ -268,6 +292,31 @@ function recordState(r) {
         b,
         "small",
       );
+    if (DATA.violin) {
+      cell(
+        (seen(x) ? "实触 " + (x.hand.wire || "—") + " 弦" : "尝试") +
+          "　弓角 " +
+          signed((x.bow.angle * 180) / Math.PI, 1) +
+          "°　移把 " +
+          fmt(x.bow.shift * 1000) +
+          " mm",
+        "",
+        b,
+        "small",
+      );
+      if (x.n.beats === 2)
+        cell(
+          seen(x)
+            ? "实测揉弦 " +
+                (x.audio.fit >= 0.8
+                  ? fmt(x.audio.rate, 2) + " Hz　" + fmt(x.audio.depth) + " ¢"
+                  : "未检出稳定周期")
+            : "长音 · 听辨揉弦",
+          "",
+          b,
+          "small",
+        );
+    }
     b.onclick = () => go(x, true, true);
   }
   const a = r.audio,
@@ -288,7 +337,7 @@ function recordState(r) {
   txt(
     "message",
     "按弦 " +
-      fmt(r.bow.stop * 1000) +
+      fmt(fingerDistance(r.bow)) +
       " mm　弓压 " +
       fmt(s.load, 3) +
       " N　距桥 " +
@@ -341,12 +390,15 @@ function mistake(d) {
 // their actual beat widths. Only completed hearings change colour.
 function layout() {
   const w = (sheet.width * 128) / sheet.height;
-  const span = Math.min(score.bars.length, w < 920 ? 2 : 4);
+  const span = Math.min(
+    score.bars.length,
+    DATA.violin && w < 595 ? 1 : w < 920 ? 2 : 4,
+  );
   const first = Math.min(
     Math.floor((current.n.bar - 1) / span) * span,
     score.bars.length - span,
   );
-  const margin = score.key === "A" ? 128 : 92;
+  const margin = score.key === "A" || DATA.violin ? 128 : 92;
   const unit = (w - margin - 21) / (4 * span);
   return {
     w,
@@ -390,7 +442,7 @@ function staff(r) {
   }
   for (let j = 0; j < 5; j++)
     line(10, 45 + j * 10.4, w - 16, 45 + j * 10.4, "#53687d");
-  clef(c, 6, "#e0f0fa", score.key === "A");
+  clef(c, 6, "#e0f0fa", DATA.violin ? 2 : score.key === "A");
   c.textAlign = "center";
   for (let i = 0; i <= span; i++) {
     const x = margin + 4 * unit * i;
@@ -402,8 +454,10 @@ function staff(r) {
     }
   }
   for (const { j, x, n } of heads) {
-    const y = 71 - 5.2 * "ABCDEF".indexOf(n.name[0]);
-    if (score.key !== "A" && n.name.includes("#")) {
+    const steps =
+      "CDEFGAB".indexOf(n.name[0]) + 7 * (Number(n.name.at(-1)) - 4);
+    const y = 97 - 5.2 * steps;
+    if (!DATA.violin && score.key !== "A" && n.name.includes("#")) {
       c.font = "22px serif";
       c.fillStyle = "#cdd7df";
       c.fillText("♯", x - 13, y + 7);
@@ -413,17 +467,21 @@ function staff(r) {
     if (j === r.index) {
       if (!seen(r)) color = "#ffbf82";
       c.fillStyle = color + "23";
-      c.fillRect(x - 13, 18, 26, 79);
+      c.fillRect(x - 13, 18, 26, DATA.violin ? 94 : 79);
       line(
         x - 11,
-        97,
+        DATA.violin ? 112 : 97,
         x - 11 + 22 * clamp((position - r.start) / n.duration),
-        97,
+        DATA.violin ? 112 : 97,
         color,
         2.6,
       );
     }
-    const up = n.name === "A4";
+    for (let k = 0; k >= steps; k -= 2)
+      line(x - 10, 97 - 5.2 * k, x + 10, 97 - 5.2 * k, color);
+    for (let k = 12; k <= steps; k += 2)
+      line(x - 10, 97 - 5.2 * k, x + 10, 97 - 5.2 * k, color);
+    const up = steps < 6;
     const stem = x + (up ? 6 : -6);
     line(stem, y, stem, y + (up ? -33 : 33), color, 2);
     c.beginPath();
@@ -432,8 +490,35 @@ function staff(r) {
     c.lineWidth = 2;
     if (n.beats === 2) c.stroke();
     else c.fill();
-    c.font = "bold 15px Arial";
-    c.fillText(n.name.replace("#", "♯"), x, 117);
+    if (n.beats === 1.5) {
+      c.beginPath();
+      c.arc(x + 12, y - (steps % 2 ? 0 : 5), 2, 0, Math.PI * 2);
+      c.fill();
+    } else if (n.beats === 0.5) {
+      const end = y + (up ? -33 : 33),
+        dir = up ? 1 : -1;
+      c.beginPath();
+      c.moveTo(stem, end);
+      c.bezierCurveTo(
+        stem + 2,
+        end + 9 * dir,
+        stem + 14,
+        end + 10 * dir,
+        stem + 7,
+        end + 21 * dir,
+      );
+      c.bezierCurveTo(
+        stem + 10,
+        end + 11 * dir,
+        stem,
+        end + 13 * dir,
+        stem,
+        end + 6 * dir,
+      );
+      c.fill();
+    }
+    c.font = DATA.violin ? "bold 13px Arial" : "bold 15px Arial";
+    c.fillText(n.name.replace("#", "♯"), x, DATA.violin ? 128 : 117);
   }
   sheet.setAttribute("aria-valuenow", r.index + 1);
   sheet.setAttribute(
@@ -461,12 +546,7 @@ function draw() {
         r.n.beats +
         " 拍",
     );
-    txt(
-      "finger",
-      r.finger < 0
-        ? "A 弦 · 空弦"
-        : "A 弦 · " + (4 - r.finger) + " 指　" + fmt(r.bow.stop * 1000) + " mm",
-    );
+    txt("finger", (DATA.violin ? "左手 " : "") + fingerLabel(r));
     txt(
       "sceneTag",
       "第 " +
@@ -508,6 +588,37 @@ function draw() {
   const m = r.motion[Math.min(r.motion.length - 1, Math.floor(time * 100))];
   if (r.left) {
     const h = leftSample(r, time);
+    if (DATA.violin) {
+      const active = [];
+      document.querySelectorAll(".wireBank span").forEach((el, i) => {
+        const on = h[26 + i] > 0.001;
+        el.classList.toggle("loaded", on);
+        el.title = fmt(h[26 + i], 3) + " N";
+        if (on) active.push(wires[i]);
+      });
+      txt(
+        "liveWire",
+        active.length ? "实触 " + active.join("+") + " 弦" : "弓毛离弦",
+      );
+      txt("angle", signed((h[24] * 180) / Math.PI, 1) + "°");
+      txt("shift", fmt(Math.max(0, h[25]) * 1000) + " mm");
+      // Successful long notes run straight into the next bow. Keep the
+      // last measured cycle visible until the following long note.
+      const held =
+        r.n.beats === 2
+          ? r
+          : takes.findLast(
+              (x) => x.run === r.run && x.n.beats === 2 && seen(x),
+            );
+      const complete = held && seen(held) && held.audio.fit >= 0.8;
+      const pending = !held ? "—" : seen(held) ? "未检出" : "听辨中";
+      txt(
+        "vibHint",
+        held && held !== r ? "第 " + (held.index + 1) + " 音揉弦" : "揉弦频率",
+      );
+      txt("cycle", complete ? fmt(held.audio.rate, 2) + " Hz" : pending);
+      txt("depth", complete ? fmt(held.audio.depth) + " ¢" : pending);
+    }
     txt(
       "touch",
       h[4] > 0.01
@@ -555,7 +666,11 @@ function draw() {
     win = r.ear[j];
   const frames = r.ear
     .slice(0, j + 1)
-    .filter((f) => f[0] >= 0.3 && f[0] <= r.n.duration - 0.2);
+    .filter((f) =>
+      r.n.duration === 0.5
+        ? f[0] >= 0.22 && f[0] <= 0.38
+        : f[0] >= 0.3 && f[0] <= r.n.duration - 0.2,
+    );
   txt("hit", frames.filter((v) => v[5]).length + " / " + frames.length);
   txt(
     "readout",
@@ -734,13 +849,28 @@ $("source").hidden =
 txt("title", "《" + score.title + "》");
 txt(
   "tempo",
-  (score.key === "A" ? "A 大调　" : "") +
-    "A 弦　4/4　♩ = " +
+  (DATA.violin
+    ? "D 大调　四弦　"
+    : (score.key === "A" ? "A 大调　" : "") + "A 弦　") +
+    "4/4　♩ = " +
     score.bpm +
     "　·　" +
     notes.length +
     " 音",
 );
+if (DATA.violin) {
+  $("odeSource").hidden = $("violinPanel").hidden = $("brief").hidden = false;
+  document.title = "MonoBow · 四弦演奏《欢乐颂》";
+  txt("stageLabel", "03　四弦演奏");
+  txt(
+    "policy",
+    "先逐音练习，每次失败后挥鞭一次，从这一音开始前的物理状态重试。听到邻弦就调整弓角，偏高或偏低就移动指尖或整只手。所有音通过后冻结动作，从头连续演奏，最后重新读取录音逐音验收。",
+  );
+  txt(
+    "model",
+    "MuJoCo 以 4 kHz 解算弓毛与四弦的接触、左手移把和指腹受力。四路弦波汇入同一琴体发声。弦名高亮显示实际受弓的弦，左手弦名表示目标弦。长音结束后显示由录音测得的揉弦。",
+  );
+}
 records();
 seek(0);
 const resize = new ResizeObserver(() => {

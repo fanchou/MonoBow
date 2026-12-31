@@ -2,9 +2,9 @@
 
 # MonoBow
 
-**How does a robot learn to play Twinkle, Twinkle, Little Star by ear?**
+**Why try again when the note is already in tune?**
 
-MonoBow is a heuristic learning experiment in MuJoCo. A robot starts with a single open violin string, then learns to coordinate finger placement, pressure and bowing from acoustic feedback. To pass, it must play all 42 notes of Twinkle, Twinkle, Little Star in a single take.
+MonoBow is a violin robot that learns by ear in MuJoCo. It starts with one open string, plays Twinkle, Twinkle, Little Star and then tackles Ode to Joy across all four strings. After each attempt, a heuristic learner uses the recording to refine the next movement. The final performance must pass in one continuous take.
 
 [简体中文](README.md) · English
 
@@ -12,11 +12,25 @@ MonoBow is a heuristic learning experiment in MuJoCo. A robot starts with a sing
 [![MuJoCo 4.2.0](https://img.shields.io/badge/MuJoCo-4.2.0-087F73?style=flat-square)](monobow/arm.xml)
 [![MIT License](https://img.shields.io/badge/License-MIT-253441?style=flat-square)](LICENSE)
 
-[Twinkle, Twinkle, Little Star · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [Learning a melody · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 open-string rounds · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [Audio only](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [Quick start](#quick-start) · [Results](#results-and-limits) · [Inspiration](#inspiration)
+[Ode to Joy on four strings · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [Twinkle, Twinkle, Little Star · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [Learning a melody · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 open-string rounds · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [Audio only](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [Quick start](#quick-start) · [Results](#results-and-limits) · [Inspiration](#inspiration)
 
-[![Robot 07 with its synchronized staff, spectrogram, 40-round learning curve and policy statistics](docs/media/learning.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4)
+[![Note 30 on the G string. The measured vibrato is visible in the spectrogram.](docs/media/ode.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4)
 
 </div>
+
+### Stage III · Ode to Joy across four strings
+
+**Watch note 30 at 00:06.70.** The open D is just −0.34 cents from the target, but the exercise calls for vibrato and the microphone detects no regular oscillation. The robot tilts the bow onto the stopped G string. Pitch feedback guides the hand from 44.0 mm to 51.6 mm, then back to 50.6 mm. The fourth attempt passes both pitch and vibrato checks.
+
+**The full performance begins at 00:20.75.** This solo study in D major uses the Joy theme from the finale of Beethoven’s Ninth Symphony. The written-out repeat brings the study to 24 bars, with the last 8 an octave higher. With seed 17 the robot practiced 132 strokes, including 38 failures. The frozen 96-second take contains 23 string crossings and 3 shifts up and back. All 94 notes pass. The listener measures vibrato at 5.25 Hz on all 6 sustained notes. The worst per-note P95 pitch error is 11.77 cents.
+
+[Complete audio](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.wav) · [Fingertip view](docs/media/shift.jpg) · [Four-string model](monobow/violin.py) · [Score and learner](monobow/ode.py) · [Note log](evidence/ode.json) · [Reproduction and tests, Chinese](ODE.md) · [1864 score](https://imslp.org/wiki/Symphony_No.9_(Beethoven,_Ludwig_van))
+
+The exercise specifies fingering ranges, vibrato on sustained notes and separate bow strokes. Acoustic feedback guides bow angle, shift distance, finger position, bowing and vibrato rate and depth. MuJoCo solves contact and four digital waveguides feed a common body response. The on-screen arms follow the measured motion through inverse kinematics. Results apply to this reduced simulation only. Hardware testing remains open.
+
+### Stage I · Listening to one open string
+
+[![Robot 07 with its synchronized staff, spectrogram, 40-round learning curve and policy statistics](docs/media/learning.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4)
 
 The video plays one stroke per round at its original speed, with the original sound. Start at **01:05** to see the robot clear the threshold for the first time. The highest-scoring round, number 32, begins at **02:16**.
 
@@ -66,6 +80,12 @@ python -m monobow.studio
 ```
 
 In Windows PowerShell, activate the environment with `.\.venv\Scripts\Activate.ps1`.
+
+Run Stage III directly. Open `run_ode/MonoBow-Ode.html` and choose **最终演奏** for the complete take or **学习过程** to compare attempts. The four-string panel shows the loaded string, bow angle, hand shift and vibrato measured on the most recent sustained note.
+
+```bash
+python -m monobow.ode --out run_ode --seed 17
+```
 
 Stage II defaults to Twinkle, Twinkle, Little Star and the four simulated fingers. It includes the Stage I starting action. Use a new output directory.
 

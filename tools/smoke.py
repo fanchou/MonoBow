@@ -361,8 +361,87 @@ def dashboard_checks(p, full):
     )
 
 
+def violin_checks(p):
+    """Check the solved string, both wrists, the stopped wire and the audio clock."""
+    assert p.evaluate(
+        "!!firstFinal && notes.length===94 && takes.filter(r=>r.run).length===94"
+    )
+    assert p.evaluate("""() => {
+      const v=()=>new THREE.Vector3(), wireNames=new Set();
+      for(const r of takes) {
+        stage.pose(r.start+.31,1,pan);
+        const h=leftSample(r,.31), s=stage.scene.getObjectByName('violin');
+        const i=h.slice(26,30).findIndex(f=>f>.001);
+        if(i<0 || wires[i]!==r.hand.wire) throw Error("wrong string "+r.k);
+        if(r.run)wireNames.add(i);
+        const q=stage.scene.getObjectByName("palm");
+        if(Math.abs(q.position.x-114+h[25]*154/.33)>1e-5)throw Error("palm "+r.k);
+        if(r.finger>=0){
+          const lane=3-h[32];
+          const string=s.getObjectByName("string"+lane);
+          const line=string.getObjectByName('toBridge');
+          const tip=s.getObjectByName("skin"+r.finger);
+          const end=s.worldToLocal(line.localToWorld(new THREE.Vector3(0,.5,0)));
+          const bottom=s.worldToLocal(tip.localToWorld(new THREE.Vector3(0,0,-1.4)));
+          if(Math.abs(end.x-bottom.x)>.001 || Math.abs(end.y-bottom.y)>.001 ||
+             Math.abs(bottom.z-end.z-.267)>.03)throw Error("finger contact "+r.k);
+        }
+        if(r.audio.passed !== (r.event.impact==null)) throw Error("verdict "+r.k);
+        if(r.event.impact!=null) {
+          stage.pose(r.event.impact/fps,1,pan);
+          if(stage.tip.getWorldPosition(v()).distanceTo(stage.shoulder.getWorldPosition(v()))>1e-4)
+            throw Error("impact "+r.k);
+        }
+      }
+      return wireNames.size===4;
+    }""")
+    p.click("#recital")
+    assert p.evaluate(
+        "recital && running && source && Math.abs(endTime()-startTime()-96)<1e-6"
+    )
+    p.evaluate("seek(startTime()+30.8)")
+    assert p.evaluate("current.index===29 && current.run===1 && layout().first===4")
+    assert p.inner_text("#liveWire") == "实触 G 弦"
+    assert p.inner_text("#shift") == "50.6 mm"
+    assert p.inner_text("#touch") == "压实"
+    p.click("#views button:nth-child(4)")
+    p.click("#notation")
+    assert p.locator("#sheet").is_hidden()
+    p.click("#notation")
+    p.focus("#sheet")
+    p.keyboard.press("ArrowRight")
+    assert p.evaluate("current.index===30 && current.run===1")
+    p.evaluate("seek(startTime()+13.97)")
+    assert p.evaluate("current.n.beats===.5 && current.index===13")
+    assert p.inner_text("#hit") == "8 / 8"
+    p.evaluate("seek(endTime())")
+    assert "94 / 94" in p.inner_text("#tally") and "击打 0" in p.inner_text("#tally")
+    assert p.inner_text("#cycle") == "5.25 Hz"
+    p.click("#lesson")
+    p.evaluate("seek(takes[40].event.impact/fps)")
+    assert p.inner_text("#phase") == "触肩"
+    assert p.evaluate("!recital && current.index===29")
+    assert p.inner_text("#cycle") == "未检出"
+    p.click("#alternatives button:first-child")
+    assert p.evaluate("running && !!preview")
+    p.evaluate("seek(duration)")
+    assert "击打 38" in p.inner_text("#tally")
+    for w in (1440, 1024, 768, 390, 360):
+        p.set_viewport_size({"width": w, "height": 820})
+        assert p.evaluate("""document.body.scrollWidth<=innerWidth &&
+            ['violinPanel','tools','transport','sheet'].every(id=>$(id).scrollWidth<=$(id).clientWidth+1)"""), (
+            w
+        )
+    print(
+        "four strings, slide, finger seating, vibrato, beat and strike replay OK",
+        flush=True,
+    )
+
+
 def melody_checks(p):
     p.wait_for_function("!!stage && !!current")
+    if p.evaluate("!!DATA.violin"):
+        return violin_checks(p)
     coupled = p.evaluate("!!DATA.physical")
     assert p.evaluate(
         "noteCount=>notes.length===noteCount && !!firstFinal", 42 if coupled else 14

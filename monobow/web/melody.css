@@ -272,3 +272,25 @@
     font-size: 14px;
   }
 }
+#liveWire {
+  display: block;
+  margin-top: 5px;
+  color: var(--mint);
+}
+.wireBank {
+  display: flex;
+  gap: 4px;
+}
+.wireBank span {
+  flex: 1;
+  max-width: 36px;
+  padding: 8px 0;
+  border-radius: 5px;
+  background: #22303e;
+  text-align: center;
+  font-weight: 600;
+}
+.wireBank .loaded {
+  color: #092326;
+  background: var(--mint);
+}

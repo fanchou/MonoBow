@@ -1,6 +1,6 @@
 // Studio scale: one unit is about a millimetre on this tabletop model.
 // Rigid parts are merged once per articulated link by compileStudio().
-function sculpt(melody = false, physical = false) {
+function sculpt(melody = false, physical = false, four = false) {
   const T = THREE,
     pi = Math.PI,
     h = pi / 2,
@@ -440,7 +440,8 @@ function sculpt(melody = false, physical = false) {
   }
   cyl(violin, 190, 0, 11, 9.9, 15, 0xab4216, "y", 10.3, 40, 1);
   let active;
-  const spans = [];
+  const spans = [],
+    lines = [];
   for (let i = 0; i < 4; i++) {
     const string = link(violin);
     string.name = "string" + i;
@@ -460,9 +461,15 @@ function sculpt(melody = false, physical = false) {
       [148, off * 3.81, 22.45],
       [x, off * 3, 21],
     ];
+    if (four) {
+      const rise = (off * off * (154 / 0.33) * 0.01 ** 2) / 0.086;
+      nodes[1] = [-6, (off * 154) / 33, 25.58 - rise];
+      nodes[2] = [148, (off * 154) / 33, 22.45 - rise];
+      lines.push(nodes.slice(1, 3).map((n) => V(...n)));
+    }
     if (i === 1) active = nodes.slice(1, 3).map((n) => V(...n));
     for (let k = 0; k < 3; k++) {
-      if (physical && i === 1 && k === 1) {
+      if (physical && (four || i === 1) && k === 1) {
         for (const label of ["toBridge", "toNut"]) {
           const span = joint(string, 0, 0, 0);
           span.name = label;
@@ -485,10 +492,11 @@ function sculpt(melody = false, physical = false) {
   // A tangent frame on the A string. The arch gives clearance to both neighbours.
   const contact = joint(violin, 0, 0, 0),
     bow = joint(contact, 0, -102, 0);
+  if (four) active = [V(-6, 0, 25.58), V(148, 0, 22.45)];
   const along = active[1].clone().sub(active[0]).normalize();
   const normal = along
     .clone()
-    .cross(V(0, 1, 0.061))
+    .cross(V(0, 1, four ? 0 : 0.061))
     .normalize();
   const across = normal.clone().cross(along).normalize();
   const bowBasis = new T.Matrix4().makeBasis(along, across, normal);
@@ -548,7 +556,7 @@ function sculpt(melody = false, physical = false) {
   box(fist, 8, 3, -10.6, 18, 9, 8, 3.73, W).rotation.z = 0.41;
   // Cradle the wooden neck with the thumb. On an open string no finger
   // may press the speaking length. Each fingertip rotates about a fixed hinge.
-  const palm = link(violin, 114, -31, 3);
+  const palm = four ? joint(violin, 114, -31, 3) : link(violin, 114, -31, 3);
   box(palm, 0, 0, 0, 48, 37, 29, 10.5, B);
   box(palm, 0, -1, -11, 42, 33, 19, 8, W);
   box(palm, 0, 18.48, 3, 37, 7, 8, 3.4, K);
@@ -562,7 +570,20 @@ function sculpt(melody = false, physical = false) {
   const homes = [96, 109, 122, 134];
   // Map measured SI rail and skin coordinates onto the sloping instrument.
   const scale = 154 / 0.33;
-  if (physical) {
+  if (four) {
+    for (const line of lines) {
+      const deck = joint(violin, 0, 0, 0);
+      deck.position.copy(line[1]).lerp(line[0], 0.32);
+      deck.quaternion.setFromRotationMatrix(bowBasis);
+      box(deck, 0, 0, -1.37, 98, 4.42, 1.412, 0.25, ebony);
+    }
+    // Open frame keeps both the slides and the pads in view.
+    for (const y of [21.5, 40.5]) {
+      box(palm, -2, y, 36.5, 62, 1.8, 1.7, 0.5, B);
+      box(palm, -2, y, 37.4, 61, 0.7, 0.5, 0.17, brass);
+    }
+    for (const x of [-32, 28]) box(palm, x, 31, 36.5, 1.8, 20, 1.7, 0.42, B);
+  } else if (physical) {
     const support = joint(violin, 0, 0, 0);
     support.position.copy(active[1]).lerp(active[0], 0.25);
     support.quaternion.setFromRotationMatrix(bowBasis);
@@ -571,6 +592,7 @@ function sculpt(melody = false, physical = false) {
     box(violin, 110, -2.5, 36.5, 59, 1.6, 0.42, 0.18, brass);
   }
   function poseHand(sample, distance) {
+    if (four) palm.position.x = 114 - scale * sample[25];
     let node = active[1].clone().lerp(active[0], 0.25),
       offset = 0;
     plungers.forEach(({ sled, tip, skin }, i) => {
@@ -579,7 +601,8 @@ function sculpt(melody = false, physical = false) {
         plunge = sample[12 + j],
         squash = sample[16 + j];
       const p = active[1].clone().lerp(active[0], rail / 0.33);
-      sled.position.set(p.x, p.y, 0);
+      sled.position.set(p.x, four ? -sample[30] * scale : p.y, 0);
+      if (four) sled.userData.guide.position.x = p.x;
       const depth = Math.max(0, sample[20 + j]);
       if (depth > offset) {
         offset = depth;
@@ -591,6 +614,33 @@ function sculpt(melody = false, physical = false) {
       skin.position.z = scale * squash * 0.5;
       skin.scale.set(Math.sqrt(1.4 / h), Math.sqrt(1.4 / h), h / 1.4);
     });
+    if (four) {
+      const roll = sample[24];
+      const pressed = 3 - Math.round(sample[32]);
+      const center = active[0].clone().lerp(active[1], distance / 0.33);
+      const lift = contact.position.z - center.z - stringRadius - hairRadius;
+      let height = -Infinity;
+      lines.forEach((line, i) => {
+        const mid = line[1].clone().lerp(line[0], (148 - node.x) / 154);
+        if (i === pressed) mid.z -= offset * scale;
+        line.forEach((end, j) => {
+          const segment = spans[2 * i + j],
+            v = mid.clone().sub(end);
+          segment.position.copy(end).lerp(mid, 0.5);
+          segment.scale.y = v.length();
+          segment.quaternion.setFromUnitVectors(Y, v.normalize());
+        });
+        const p = line[0].clone().lerp(mid, (distance * scale) / (mid.x + 6));
+        height = Math.max(height, p.z - p.y * Math.tan(roll));
+      });
+      contact.quaternion.setFromRotationMatrix(bowBasis);
+      contact.rotateX(roll);
+      contact.position.z =
+        height +
+        (stringRadius + hairRadius) / Math.cos(roll) +
+        Math.max(0, lift);
+      return;
+    }
     spans.forEach((span, j) => {
       span.position.copy(active[j]).lerp(node, 0.5);
       const v = node.clone().sub(active[j]);
@@ -611,7 +661,9 @@ function sculpt(melody = false, physical = false) {
   }
   for (let i = 0; i < 4; i++) {
     if (melody) {
-      const x = homes[i] - 114;
+      const x = four
+        ? 34 - scale * [0.115, 0.083, 0.059, 0.033][i]
+        : homes[i] - 114;
       ball(palm, x, 10, 13, 4.8, B);
       rod(palm, [x, 10, 13], [x, 14, 30], 3.6, W);
       box(palm, x, 20, 30, 6.5, 18, 5.8, 2.4, W);
@@ -620,6 +672,16 @@ function sculpt(melody = false, physical = false) {
         tip = joint(sled, 0, 0, 0);
       sled.name = "finger" + i;
       tip.name = "stop" + i;
+      if (four) {
+        const guide = joint(violin, 0, 0, 0);
+        rod(guide, [0, -9.5, 38.5], [0, 9.5, 38.5], 0.8, S);
+        for (const y of [-9.5, 9.5])
+          box(guide, 0, y, 39.6, 4.4, 3.2, 2.8, 0.7, B);
+        cyl(sled, 0, 0, 37.5, 1, 3.0, S, "z");
+        box(sled, 0, 0, 38.65, 3.9, 4.3, 1.9, 0.45, D);
+        box(sled, 0, 0, 39.65, 2.2, 2.5, 0.3, 0.12, 0x71ead3);
+        sled.userData.guide = guide;
+      }
       box(sled, 0, 0, 34, 5.2, 5.2, 6, 1.6, B);
       cyl(sled, 0, 0, 30.8, 2.2, 2, G, "z");
       rod(tip, [0, 0, 0], [0, 0, 8.7], 0.91, S);
@@ -680,8 +742,8 @@ function sculpt(melody = false, physical = false) {
     cyl(a, 0, 0, 0, 29, 38, W, "x");
     cyl(a, sign * 8, 0, 0, 29.4, 3.3, G, "x");
     servo(a, 20 * sign, 0, 0, 28, sign > 0 ? "x" : "-x", true);
-    const L = sign < 0 ? 129 : 118,
-      R = sign < 0 ? 145 : 116;
+    const L = sign < 0 ? (four ? 142 : 129) : 118,
+      R = sign < 0 ? (four ? 157 : 145) : 116;
     const upper = limb(body, L, 18.8),
       lower = limb(body, R, 17.1, true),
       el = joint(body, 0, 0, 0),

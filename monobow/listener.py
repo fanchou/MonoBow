@@ -18,17 +18,18 @@ GATES = dict(
 )
 
 
-def listen(audio, sr=24000, target=TARGET):
+def listen(audio, sr=24000, target=TARGET, *, eighth=False):
     """Estimate pitch from the first strong autocorrelation peak (not nearest target).
     Score complete sustain, including dropouts, with absolute, shared gain.
     """
-    if len(audio) < sr or not np.isfinite(audio).all():
+    if len(audio) < (sr // 2 if eighth else sr) or not np.isfinite(audio).all():
         raise ValueError("invalid microphone buffer")
     n = WINDOW_MS * sr // 1000
     h = HOP_MS * sr // 1000
     blocks = np.lib.stride_tricks.sliding_window_view(audio, n)[::h]
     times = (np.arange(len(blocks)) * h + n / 2) / sr
-    sustain = (times >= 0.30) & (times <= len(audio) / sr - 0.20)
+    start, tail = (0.22, 0.12) if eighth else (0.30, 0.20)
+    sustain = (times >= start) & (times <= len(audio) / sr - tail)
     blocks = blocks - blocks.mean(axis=1, keepdims=True)
     db = 10 * np.log10(np.mean(blocks**2, axis=1) + 1.0e-12)
     high = sr // 95

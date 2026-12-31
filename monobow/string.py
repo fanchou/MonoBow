@@ -15,11 +15,11 @@ TENSION = 55.659  # newtons; set by the instrument, independent of the listener
 def reflected(ring, i, delay, loss):
     # Fractional round trip, symmetric 3-tap loss at each rigid termination.
     n = int(delay)
-    k = (i - n) & 255
+    k = (i - n) & (len(ring) - 1)
     a = delay - n
-    x, y = ring[k], ring[(k - 1) & 255]
-    v0 = 0.64 * x + 0.18 * (ring[(k + 1) & 255] + y)
-    v1 = 0.64 * y + 0.18 * (x + ring[(k - 2) & 255])
+    x, y = ring[k], ring[(k - 1) & (len(ring) - 1)]
+    v0 = 0.64 * x + 0.18 * (ring[(k + 1) & (len(ring) - 1)] + y)
+    v1 = 0.64 * y + 0.18 * (x + ring[(k - 2) & (len(ring) - 1)])
     return -loss * ((1 - a) * v0 + a * v1)
 
 
@@ -62,26 +62,29 @@ def junction(
             excess = abs(dv) - limit / z2
             force = np.copysign(limit * (0.24 + 0.22 / (1 + excess / 0.06)), dv)
         u = a + b + force / z2
-        left[i & 255] = u - a
-        right[i & 255] = u - b
+        left[i & (len(left) - 1)] = u - a
+        right[i & (len(right) - 1)] = u - b
         signal[i] = -a * z2  # signed bridge load, delayed by half a short round trip
         reaction += force
     return reaction / dt
+
+
+MODES = [
+    (286, 5, 0.31),
+    (468, 4, 0.44),
+    (575, 6, 0.26),
+    (1130, 5, 0.36),
+    (1670, 4, 0.23),
+    (2540, 3, 0.29),
+    (3270, 4, 0.22),
+]
 
 
 def radiate(load):
     """Simple fixed linear body/pickup response to bridge force, at a common gain."""
     # Uncalibrated modes. The response never receives the desired note.
     y = 0.23 * load
-    for f, q, weight in [
-        (286, 5, 0.31),
-        (468, 4, 0.44),
-        (575, 6, 0.26),
-        (1130, 5, 0.36),
-        (1670, 4, 0.23),
-        (2540, 3, 0.29),
-        (3270, 4, 0.22),
-    ]:
+    for f, q, weight in MODES:
         w = 2 * np.pi * f / RATE
         a = np.sin(w) / (2 * q)
         y += weight * lfilter([a, 0, -a], [1 + a, -2 * np.cos(w), 1 - a], load)

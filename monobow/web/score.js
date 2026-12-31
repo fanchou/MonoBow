@@ -266,7 +266,7 @@ function clef(c, left, ink, sharps = false) {
       [209, 45],
       [221, 60.6],
       [233, 39.8],
-    ]) {
+    ].slice(0, sharps === 2 ? 2 : 3)) {
       for (const d of [-2, 2]) c.fillRect(x + d, y - 10, 1.25, 20);
       c.save();
       c.translate(x, y);

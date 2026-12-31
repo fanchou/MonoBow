@@ -2,9 +2,9 @@
 
 # MonoBow
 
-**机器人怎样听着自己的琴声，学会拉《小星星》？**
+**音已经拉准了，为什么还要重来？**
 
-MonoBow 是一项基于 MuJoCo 的启发式学习实验。机器人先学会拉稳一根空弦，再根据自己拉出的声音调整左手指位、按弦力度和右手运弓。最后，它要从头到尾连续拉完《小星星》的 42 个音。
+MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦到《小星星》，再到四弦演奏《欢乐颂》，每次试弓后，它根据录音调整动作。最后，机器人必须连续拉完整首练习曲。
 
 简体中文 · [English](README.en.md)
 
@@ -12,11 +12,25 @@ MonoBow 是一项基于 MuJoCo 的启发式学习实验。机器人先学会拉�
 [![MuJoCo 4.2.0](https://img.shields.io/badge/MuJoCo-4.2.0-087F73?style=flat-square)](monobow/arm.xml)
 [![MIT License](https://img.shields.io/badge/License-MIT-253441?style=flat-square)](LICENSE)
 
-[双手学琴《小星星》 · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [按谱学琴 · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 轮长弓训练 · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [试听音轨](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [运行演示](#快速开始) · [实验结果](#结果与边界) · [参考来源](#参考来源)
+[四弦《欢乐颂》 · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [双手学琴《小星星》 · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [按谱学琴 · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 轮长弓训练 · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [试听音轨](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [运行演示](#快速开始) · [实验结果](#结果与边界) · [参考来源](#参考来源)
 
-[![单弦实验室，07 号机器人练琴，顶部显示同步乐谱，右侧显示频谱，下方显示 40 轮学习曲线及启发式策略](docs/media/learning.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4)
+[![第 30 音，机器人换到 G 弦，移动左手并揉弦，右侧频谱显示实测波动](docs/media/ode.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4)
 
 </div>
+
+### 第三阶段 · 四弦演奏《欢乐颂》
+
+**从 00:06.70 开始看第 30 个音。** 机器人拉响 D 空弦，音高只偏了 −0.34 音分。但乐谱要求揉弦，听音器没有测到稳定波动。它调整弓角，换到按着的 G 弦，再根据听到的音偏把左手从 44.0 mm 移到 51.6 mm，最后回到 50.6 mm。第四弓，音准和揉弦一起通过。
+
+**00:20.75 开始完整演奏。** 这份 D 大调独奏练习取自贝多芬第九交响曲第四乐章的欢乐主题。展开重复段后共 24 小节，最后 8 小节升高一个八度。种子 17 共练习 132 弓，失败 38 次。冻结动作后连续演奏 96 秒，换弦 23 次，3 次移入高把位再返回。94/94 音通过，6 个长音都测到 5.25 Hz 揉弦，最差单音的音偏 P95 为 11.77 音分。
+
+[听完整演奏](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.wav) · [指尖特写](docs/media/shift.jpg) · [四弦模型](monobow/violin.py) · [谱面与学习器](monobow/ode.py) · [逐音记录](evidence/ode.json) · [复现与验收](ODE.md) · [1864 年版总谱](https://imslp.org/wiki/Symphony_No.9_(Beethoven,_Ludwig_van))
+
+指法范围、长音揉弦要求和分弓节奏由练习规则给定。学习器从声音中修正弓角、移把距离、指位、运弓和揉弦速度与幅度。MuJoCo 求解接触，四路数字波导共同发声。画面中的双臂用逆运动学跟随实测轨迹。结果限于这套简化仿真，尚未在实机上验证。
+
+### 第一阶段 · 听辨一根空弦
+
+[![单弦实验室，07 号机器人练琴，顶部显示同步乐谱，右侧显示频谱，下方显示 40 轮学习曲线及启发式策略](docs/media/learning.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4)
 
 视频每轮选一弓，保留原速和原声。想看机器人如何跨过及格线，可以从 **01:05** 开始。**02:16** 进入得分最高的第 32 轮。
 
@@ -66,6 +80,12 @@ python -m monobow.studio
 ```
 
 Windows PowerShell 请把激活环境的命令换成 `.\.venv\Scripts\Activate.ps1`。
+
+第三阶段可以直接运行。打开 `run_ode/MonoBow-Ode.html`，点「最终演奏」听整曲，点「学习过程」比较同一个音的多次试弓。四弦面板显示实际受弓的弦、弓角、左手移把和最近一次长音的揉弦测量值。
+
+```bash
+python -m monobow.ode --out run_ode --seed 17
+```
 
 第二阶段默认以四指接触模型学习《小星星》，无需先训练第一阶段。输出目录需为新目录。
 

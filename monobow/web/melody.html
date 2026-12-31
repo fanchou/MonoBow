@@ -69,6 +69,14 @@
           <div id="note"></div>
         </article>
       </section>
+      <article class="handPanel" hidden id="violinPanel">
+        <div><h2>四弦接触</h2><span id="liveWire"></span></div>
+        <div class="wireBank" aria-label="实测各弦弓压"><span>G</span><span>D</span><span>A</span><span>E</span></div>
+        <div>弓杆倾角<b id="angle"></b></div>
+        <div>移把距离<b id="shift"></b></div>
+        <div><span id="vibHint">揉弦频率</span><b id="cycle"></b></div>
+        <div>揉弦幅度<b id="depth"></b></div>
+      </article>
       <article class="handPanel" hidden id="handPanel">
         <div><h2>左手按弦</h2><span id="touch"></span></div>
         <div>实际落点<b id="where"></b></div>
@@ -86,13 +94,13 @@
         <div id="alternatives"></div>
       </article>
       <footer>
-        MonoBow &nbsp; / &nbsp; 02 &nbsp; 按谱学琴 &nbsp; · &nbsp; 物理仿真数据回放 &nbsp; · &nbsp; 音频 24
-        kHz &nbsp; · &nbsp; 拖动场景可旋转，滚轮缩放，空格播放，方向键切换<br />参考来源　<a href="https://x.com/Trinkle23897/status/2138156935421755597" target="_blank" rel="noopener noreferrer">启发式学习 · @Trinkle23897</a>　<a href="https://x.com/0xfflock/status/2138420825946759246" target="_blank" rel="noopener noreferrer">场景与节奏 · @0xfflock</a><span id="source" hidden>　<a href="https://commons.wikimedia.org/wiki/File:Song-stories-for-the-kindergarten_1896_twinkle-twinkle-little-star_sheet-music.gif" target="_blank" rel="noopener noreferrer">小星星 · 1896 年版</a></span>
+        MonoBow &nbsp; / &nbsp; <span id="stageLabel">02 &nbsp; 按谱学琴</span> &nbsp; · &nbsp; 物理仿真数据回放 &nbsp; · &nbsp; 音频 24
+        kHz &nbsp; · &nbsp; 拖动场景可旋转，滚轮缩放，空格播放，方向键切换<br />参考来源　<a href="https://x.com/Trinkle23897/status/2138156935421755597" target="_blank" rel="noopener noreferrer">启发式学习 · @Trinkle23897</a>　<a href="https://x.com/0xfflock/status/2138420825946759246" target="_blank" rel="noopener noreferrer">场景与节奏 · @0xfflock</a><span id="source" hidden>　<a href="https://commons.wikimedia.org/wiki/File:Song-stories-for-the-kindergarten_1896_twinkle-twinkle-little-star_sheet-music.gif" target="_blank" rel="noopener noreferrer">小星星 · 1896 年版</a></span><span hidden id="odeSource">　<a href="https://imslp.org/wiki/Symphony_No.9_(Beethoven,_Ludwig_van)" target="_blank" rel="noopener noreferrer">贝多芬 · 第九交响曲第四乐章，1864 年版</a></span>
       </footer>
     </main>
     <dialog id="help"><button id="close">关闭</button><h2>一音一判，整曲复验</h2>
-      <p>先按谱逐音练习。每个音结束后再判定，失败就挥鞭一次并重试。通过后记住指位和运弓。连奏失败时只改出错的位置，从第一拍重新开始。最后一遍必须按谱连续通过，不能拼接单练录音。</p>
-      <p>每 20 ms 检测一个 60 ms 窗。持续段取起弓后 0.30 秒至收弓前 0.20 秒。稳定窗至少占 95%，音偏 P95 不超过 15 音分，电平 −30 至 −19 dBFS，波动不超过 1.2 dB，峰值不超过 0.99。每个稳定窗的周期相关度至少 0.90，目标附近 ±36 Hz 的能量占比至少 38%。</p>
+      <p id="policy">先按谱逐音练习。每个音结束后再判定，失败就挥鞭一次并重试。通过后记住指位和运弓。连奏失败时只改出错的位置，从第一拍重新开始。最后一遍必须按谱连续通过，不能拼接单练录音。</p>
+      <p>每 20 ms 检测一个 60 ms 窗。持续段取起弓后 0.30 秒至收弓前 0.20 秒。<span hidden id="brief">半秒的八分音符取 0.22 至 0.38 秒。两拍长音另须测出 4.5 至 6 Hz、单侧幅度 7 至 13 音分的揉弦，正弦拟合度至少为 0.80。</span>稳定窗至少占 95%，音偏 P95 不超过 15 音分，电平 −30 至 −19 dBFS，波动不超过 1.2 dB，峰值不超过 0.99。每个稳定窗的周期相关度至少 0.90，目标附近 ±36 Hz 的能量占比至少 38%。</p>
       <p>按分弓奏法，起音在每个音的首拍后 170 ms，收音在音符结束前 50 ms，均允许偏差 50 ms。音符的高低、时值和顺序来自谱面。<span id="model">MuJoCo 求解运弓，按弦采用理想截弦点。</span>挥鞭是失败提示，拟音不参与评分。</p>
       <p>点击上方音符、下方记录或拖动频谱定位。点对比卡片可单独试听这一弓和随后的反应。按空格播放，左右键换试弓。右侧显示最近一个完整听音窗，收弓后显示整音统计。此页为仿真数据回放。</p>
     </dialog>

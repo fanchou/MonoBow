@@ -36,7 +36,11 @@ function paintSpectrum(row, duration, target) {
   g.fillStyle = "#223241";
   g.fillRect(0, h - 10, w, 10);
   row.ear.forEach(([t, f, d, c, b, m]) => {
-    if (t >= 0.3 && t <= duration - 0.2) {
+    if (
+      duration === 0.5
+        ? t >= 0.22 && t <= 0.38
+        : t >= 0.3 && t <= duration - 0.2
+    ) {
       g.fillStyle = m ? "#58d1b0" : "#e69865";
       g.fillRect(
         Math.round(((t - 0.01) * w) / duration),
