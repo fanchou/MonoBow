@@ -1,0 +1,134 @@
+"""Four commanded joints. Only the solved normal load and actual contact kinematics excite sound."""
+
+from dataclasses import dataclass
+from math import acos, atan2, pi, sin, sqrt
+from pathlib import Path
+
+import mujoco as mj
+import numpy as np
+
+from .string import DENSITY, LENGTH, RATE, TENSION, junction, radiate
+
+HZ = 1000
+NS = RATE // HZ
+ARM = Path(__file__).with_name("arm.xml")
+
+
+@dataclass(frozen=True)
+class Stroke:
+    load: float  # N nominal servo preload; positive pushes down
+    speed: float  # m/s
+    distance: float  # bow-to-bridge position in m
+    attack: float  # ramp seconds
+    accent: float  # starting preload relative to steady value
+
+
+@dataclass(frozen=True)
+class Rig:
+    height: float = 0.0  # m string height perturbation
+    mu: float = 0.77
+    tension: float = TENSION
+    tracking: float = 0.0  # fractional speed ripple
+
+
+def solve(x, y):
+    dx, dy = x + 0.53, y - 0.255
+    q2 = acos((dx * dx + dy * dy - 0.18) / 0.18)
+    q1 = atan2(dy, dx) - q2 * 0.5
+    return q1, q2, -q1 - q2
+
+
+def smooth(x):
+    u = max(0.0, min(1.0, x))
+    return u * u * (3 - 2 * u)
+
+
+def play(stroke, rig=Rig(), duration=2.5, *, feedback=True, regulate=True):
+    s = stroke
+    if not (
+        0.018 <= s.distance <= 0.095
+        and 0.015 <= s.speed <= 0.225
+        and 0.025 <= s.attack <= 0.36
+        and -1 <= s.load <= 3.6
+        and 0.15 <= s.accent <= 1.9
+        and duration >= 1.0
+        and s.speed * (duration - 0.2) <= 0.54
+        and abs(rig.height) < 0.003
+        and 40 < rig.tension < 70
+        and 0 <= rig.mu <= 1.5
+        and abs(rig.tracking) <= 0.1
+    ):
+        raise ValueError("outside simulation envelope")
+    model = mj.MjModel.from_xml_path(str(ARM))
+    assert model.opt.timestep == 1 / HZ
+    model.geom_pos[model.geom("string").id, 2] += rig.height
+    data = mj.MjData(model)
+    body = model.body("carriage").id
+    count = round(duration * HZ)
+    load = np.zeros(count * NS)
+    left, right = np.zeros(256), np.zeros(256)
+    trace = np.zeros((count, 10))
+    x = -0.329 - s.speed * (duration - 0.27 - s.attack * 0.5) / 2
+    y = -0.125 + s.distance
+    data.qpos[:] = [*solve(x, y), 0.003]
+    mj.mj_forward(model, data)
+    wrench = np.zeros(6)
+    wave = sqrt(rig.tension / DENSITY)
+    ft = prev_n = prev_v = correction = 0.0
+    # Friction is fed back as the opposite force on the carriage one tick later.
+    for k in range(count):
+        t = k / HZ
+        move = smooth((t - 0.095) / s.attack) * smooth((duration - 0.09 - t) / 0.105)
+        x += s.speed * move * (1 + rig.tracking * sin(2 * pi * 3.7 * t)) / HZ
+        down = smooth((t - 0.03) / 0.105) * smooth((duration - 0.035 - t) / 0.105)
+        pre = s.load * (1 + (s.accent - 1) * (1 - smooth((t - 0.16) / 0.28)))
+        data.ctrl[:] = [
+            *solve(x, y),
+            0.003 * (1 - down) - down * (pre + correction) / 1600,
+        ]
+        data.qfrc_applied[:] = data.qfrc_bias
+        data.xfrc_applied[body, :] = 0
+        if feedback and ft and data.ncon:
+            data.xfrc_applied[body, 0] = -ft
+            data.xfrc_applied[body, 5] = ft * (
+                data.contact[0].pos[1] - data.xipos[body, 1]
+            )
+        mj.mj_step(model, data)
+        n = v = 0.0
+        dist = s.distance
+        if data.ncon:
+            c = data.contact[0]
+            mj.mj_contactForce(model, data, 0, wrench)
+            n = max(0.0, wrench[0])
+            dist = c.pos[1] + 0.125
+            # All body rotations are about Z. Evaluate v at the solved contact point.
+            vel = data.cvel[body]
+            v = vel[3] - vel[2] * (
+                c.pos[1] - data.subtree_com[model.body_rootid[body], 1]
+            )
+        if not (0.008 < dist < LENGTH - 0.008):
+            raise RuntimeError("junction outside the speaking length")
+        ft = junction(
+            left,
+            right,
+            k * NS,
+            load,
+            NS,
+            2 * dist * RATE / wave,
+            2 * (LENGTH - dist) * RATE / wave,
+            2 * DENSITY * wave,
+            rig.mu,
+            prev_n,
+            n,
+            prev_v,
+            v,
+        )
+        # Low-level normal-force integral trim. No pitch information here.
+        if regulate and 0.14 < t < duration - 0.15:
+            correction = min(0.16, max(-0.16, correction + 0.036 * (pre - n)))
+        prev_n, prev_v = n, v
+        trace[k, :4] = data.qpos
+        trace[k, 4:] = n, v, dist, ft, data.xpos[body, 0], data.xpos[body, 1]
+    if not np.isfinite(trace).all() or abs(data.time - duration) > 0.001:
+        raise RuntimeError("invalid physics run")
+    return radiate(load), trace

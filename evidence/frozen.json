@@ -1,0 +1,35 @@
+{
+ "id": 32,
+ "force_regulation": true,
+ "stroke": {
+  "load": 0.10704218931858972,
+  "speed": 0.208,
+  "distance": 0.05579259245799223,
+  "attack": 0.10407767793316311,
+  "accent": 0.8810635972912011
+ },
+ "weights": [
+  0.3501,
+  0.2709,
+  0.4699,
+  0.0536,
+  0.1221
+ ],
+ "final_weights": [
+  0.3131,
+  0.3614,
+  0.4407,
+  0.0536,
+  0.1947
+ ],
+ "gate": {
+  "stable_min": 0.95,
+  "pitch_p95_max": 15.0,
+  "level_std_max": 1.2,
+  "level_min": -30.0,
+  "level_max": -19.0,
+  "fundamental_min": 0.38,
+  "coherence_min": 0.9,
+  "peak_max": 0.99
+ }
+}

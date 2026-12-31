@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MonoBow · 单弦学习实验室</title>
+  <style>
+    @@style.css@@
+  </style>
+  <body>
+    <header>
+      <div class="wrap top">
+        <div class="brand">
+          <svg
+            viewBox="0 0 40 40"
+            width="36"
+            height="36"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3.4"
+            stroke-linecap="round"
+          >
+            <path d="M3 17v6m7-12v18m7-25v32m7-23v14m7-18v22m7-14v6" /></svg
+          >MonoBow <span>单弦实验室</span>
+        </div>
+        <nav><button id="train" class="on">学习回放</button><button id="test">扰动验证</button></nav>
+        <div class="end"><span class="engine">MuJoCo · 1 kHz</span><button id="info">评分说明</button></div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="front">
+        <article class="lab">
+          <div id="space">
+            <canvas id="scene" aria-label="由 MuJoCo 关节轨迹重建的四轴机械臂和单弦"></canvas>
+            <div class="overlay">
+              <div>
+                <div class="overline" id="sceneTag"></div>
+                <h1 id="action"></h1>
+              </div>
+              <div id="views" class="tabs">
+                <button class="on">全景</button><button>俯视</button><button>弓弦</button>
+              </div>
+            </div>
+            <div class="tele">
+              <span>接触力 <b id="load"></b> N</span><span>弓速 <b id="speed"></b> mm/s</span
+              ><span>距琴桥 <b id="dist"></b> mm</span>
+            </div>
+          </div>
+          <div id="transport">
+            <button id="prev" title="前一次" aria-label="前一次">
+              <svg viewBox="0 0 24 24"><path d="M5 5h2v14H5zM19 5v14L8 12z" /></svg>
+            </button>
+            <button id="play" aria-label="播放" title="播放 / 暂停"></button>
+            <button id="next" title="后一次" aria-label="后一次">
+              <svg viewBox="0 0 24 24"><path d="M17 5h2v14h-2zM5 5v14l11-7z" /></svg>
+            </button>
+            <input id="seek" type="range" min="0" max="2.5" step="0.001" value="0" aria-label="播放位置" />
+            <time id="clock"></time><button id="sound" title="打开或关闭声音" aria-label="静音"></button>
+            <button id="auto" class="on" title="切换单次 / 连续播放">连播</button>
+          </div>
+        </article>
+        <article class="ear">
+          <div class="between">
+            <h2><i></i>声音反馈</h2>
+            <select id="rig" aria-label="训练工况">
+              <option>标准工况</option>
+              <option>低弦位 · 低摩擦</option>
+              <option>高弦位 · 高摩擦</option></select
+            ><span id="rigged"></span>
+          </div>
+          <div class="summary">
+            <div>
+              <strong id="pitch"></strong> <em>Hz</em>
+              <div class="sub">基频中位数 &nbsp; · &nbsp; 目标 A4 / 440 Hz</div>
+            </div>
+            <span id="verdict" class="badge"></span>
+          </div>
+          <div class="plot">
+            <canvas id="spec"></canvas><span class="topHz">4 kHz</span><span class="lowHz">440</span
+            ><span id="cursor"></span>
+          </div>
+          <div class="scale">
+            <span>0 s</span><span>0.5</span><span>1.0</span><span>1.5</span><span>2.0</span
+            ><span>2.5 s</span>
+          </div>
+          <div class="metrics">
+            <div>稳定帧<b id="hit"></b></div>
+            <div>音量波动<b id="jitter"></b></div>
+            <div>基频能量占比<b id="fund"></b></div>
+            <div>音偏 P95<b id="err"></b></div>
+          </div>
+          <div id="note"></div>
+        </article>
+      </section>
+      <article class="history">
+        <div class="between">
+          <h2 id="chartTitle"></h2>
+          <div class="legend" id="legend"></div>
+          <div id="marks"></div>
+        </div>
+        <div class="chart">
+          <div class="ticks"><span>100</span><span>50</span><span>0</span></div>
+          <div class="graph">
+            <div id="bars"></div>
+            <svg id="record" preserveAspectRatio="none"></svg>
+            <div id="axis"></div>
+          </div>
+        </div>
+        <div class="outcome"><b id="score"></b><span id="message"></span></div>
+      </article>
+      <article class="below">
+        <div>
+          <h2>运弓参数</h2>
+          <div id="params"></div>
+        </div>
+        <div>
+          <h2 id="policyTitle"></h2>
+          <div id="policy"></div>
+        </div>
+      </article>
+      <footer>
+        MonoBow &nbsp; / &nbsp; 01 &nbsp; 单弦长弓 &nbsp; · &nbsp; 物理仿真数据回放 &nbsp; · &nbsp; 音频 24
+        kHz &nbsp; · &nbsp; 拖动场景可旋转，滚轮缩放，空格播放，方向键切换
+      </footer>
+    </main>
+    <dialog id="help">
+      <button id="close">关闭</button>
+      <h2>怎样才算拉稳一个音？</h2>
+      <p>
+        每次拉弓 2.5 秒。MuJoCo 求出弓毛接触力与速度，96 kHz
+        数字波导模拟弦的黏滑和反射，把摩擦反力传回机械臂。固定琴体滤波后得到 24 kHz
+        音频。模型用一根预先调音的空弦，学习目标是运弓。
+      </p>
+      <p>
+        听音器只读声音。每 20 毫秒取一个 60 毫秒的窗，评估中心落在 0.30 至 2.30 秒的 100
+        帧。每帧需同时满足音偏不超过 15 音分、周期相关度至少 0.90、440 ± 36 Hz 频带能量占比至少
+        38%、电平介于 −30 与 −19 dBFS。
+      </p>
+      <p>
+        一弓至少 95 帧合格，音偏绝对值的第 95 百分位不超过 15 音分，电平标准差不超过 1.2
+        dB，平均电平仍在区间内，整段峰值不超过
+        0.99。频谱亮度表示能量，横线标出目标，底部色带逐帧标示通过与失稳。
+      </p>
+      <p>
+        三种训练工况都通过才算该轮达标。综合分由最低分的 60% 和均分的 40%
+        组成。优先保留达标方案，再比较分数。冻结最佳动作后，另测固定网格和随机扰动。切换工况可听同一动作的差异。
+      </p>
+      <p>
+        这是离线实验回放。图形根据关节记录重建，琴体与机壳用于展示。听音结果按整弓显示，底部力、速度、距离随时间变化。
+      </p>
+    </dialog>
+    <script>
+      @@vendor/three.min.js@@
+    </script>
+    <script>
+      @@stage.js@@
+    </script>
+    <script id="payload" type="application/json">
+      @@DATA@@
+    </script>
+    <script>
+      const DATA=JSON.parse(document.getElementById('payload').textContent);document.getElementById('payload').remove();
+    </script>
+    <script>
+      @@app.js@@
+    </script>
+    <!-- @@vendor/THREE-LICENSE.txt@@ -->
+  </body>
+</html>

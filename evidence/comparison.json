@@ -1,0 +1,290 @@
+[
+ {
+  "mode": "heuristic",
+  "seed": 17,
+  "n": 40,
+  "first": 17,
+  "champion": 32,
+  "stroke": {
+   "load": 0.10704218931858972,
+   "speed": 0.208,
+   "distance": 0.05579259245799223,
+   "attack": 0.10407767793316311,
+   "accent": 0.8810635972912011
+  },
+  "score": 95.7281,
+  "passed": true,
+  "stress_pass": 23,
+  "stress_count": 24
+ },
+ {
+  "mode": "random",
+  "seed": 17,
+  "n": 40,
+  "first": 8,
+  "champion": 8,
+  "stroke": {
+   "load": 0.08234173620811573,
+   "speed": 0.20645435261316178,
+   "distance": 0.058380361530946154,
+   "attack": 0.09776415110550742,
+   "accent": 1.206306496566535
+  },
+  "score": 93.8423,
+  "passed": true,
+  "stress_pass": 22,
+  "stress_count": 24
+ },
+ {
+  "mode": "heuristic",
+  "seed": 18,
+  "n": 40,
+  "first": 8,
+  "champion": 30,
+  "stroke": {
+   "load": 0.05201452003743994,
+   "speed": 0.208,
+   "distance": 0.06509804147020515,
+   "attack": 0.18789636269462165,
+   "accent": 1.4870221689820653
+  },
+  "score": 96.0962,
+  "passed": true,
+  "stress_pass": 23,
+  "stress_count": 24
+ },
+ {
+  "mode": "random",
+  "seed": 18,
+  "n": 40,
+  "first": 2,
+  "champion": 37,
+  "stroke": {
+   "load": 0.28769897138961287,
+   "speed": 0.09452687934824851,
+   "distance": 0.028638719755629666,
+   "attack": 0.17052393178951433,
+   "accent": 0.562052510818601
+  },
+  "score": 96.1301,
+  "passed": true,
+  "stress_pass": 22,
+  "stress_count": 24
+ },
+ {
+  "mode": "heuristic",
+  "seed": 19,
+  "n": 40,
+  "first": 7,
+  "champion": 40,
+  "stroke": {
+   "load": 0.07198621724843682,
+   "speed": 0.14842351742496113,
+   "distance": 0.03858465724327184,
+   "attack": 0.21512120423189932,
+   "accent": 1.4090802115818901
+  },
+  "score": 95.7747,
+  "passed": true,
+  "stress_pass": 22,
+  "stress_count": 24
+ },
+ {
+  "mode": "random",
+  "seed": 19,
+  "n": 40,
+  "first": 8,
+  "champion": 19,
+  "stroke": {
+   "load": 0.2087765314482134,
+   "speed": 0.118493745185889,
+   "distance": 0.025618750540568783,
+   "attack": 0.2947138305368767,
+   "accent": 1.6374130928819413
+  },
+  "score": 93.2831,
+  "passed": true,
+  "stress_pass": 24,
+  "stress_count": 24
+ },
+ {
+  "mode": "heuristic",
+  "seed": 20,
+  "n": 40,
+  "first": 16,
+  "champion": 40,
+  "stroke": {
+   "load": 0.04731991644389373,
+   "speed": 0.208,
+   "distance": 0.05871009479065642,
+   "attack": 0.18212959211375848,
+   "accent": 1.65
+  },
+  "score": 96.454,
+  "passed": true,
+  "stress_pass": 23,
+  "stress_count": 24
+ },
+ {
+  "mode": "random",
+  "seed": 20,
+  "n": 40,
+  "first": 11,
+  "champion": 30,
+  "stroke": {
+   "load": 0.12885929467584273,
+   "speed": 0.2019385852481313,
+   "distance": 0.05224292695305112,
+   "attack": 0.28700351266165325,
+   "accent": 0.5929412171637231
+  },
+  "score": 93.1501,
+  "passed": true,
+  "stress_pass": 21,
+  "stress_count": 24
+ },
+ {
+  "mode": "heuristic",
+  "seed": 21,
+  "n": 40,
+  "first": 12,
+  "champion": 30,
+  "stroke": {
+   "load": 0.08446699125017099,
+   "speed": 0.0923542657469357,
+   "distance": 0.02696547567804382,
+   "attack": 0.2269323686835515,
+   "accent": 1.2231304759659083
+  },
+  "score": 96.0917,
+  "passed": true,
+  "stress_pass": 23,
+  "stress_count": 24
+ },
+ {
+  "mode": "random",
+  "seed": 21,
+  "n": 40,
+  "first": 4,
+  "champion": 37,
+  "stroke": {
+   "load": 0.09352533221972162,
+   "speed": 0.16997058937269993,
+   "distance": 0.045247991441162295,
+   "attack": 0.24905810168295567,
+   "accent": 0.8590305045728516
+  },
+  "score": 93.4439,
+  "passed": true,
+  "stress_pass": 20,
+  "stress_count": 24
+ },
+ {
+  "mode": "heuristic",
+  "seed": 22,
+  "n": 40,
+  "first": 7,
+  "champion": 29,
+  "stroke": {
+   "load": 0.07906684910088015,
+   "speed": 0.2062025841071396,
+   "distance": 0.057598884636923905,
+   "attack": 0.19246890869550778,
+   "accent": 0.9724436071784537
+  },
+  "score": 96.242,
+  "passed": true,
+  "stress_pass": 20,
+  "stress_count": 24
+ },
+ {
+  "mode": "random",
+  "seed": 22,
+  "n": 40,
+  "first": 2,
+  "champion": 29,
+  "stroke": {
+   "load": 0.18750103553820205,
+   "speed": 0.10769355445680953,
+   "distance": 0.03328315662078081,
+   "attack": 0.2440015531380692,
+   "accent": 0.45725028989799776
+  },
+  "score": 94.1468,
+  "passed": true,
+  "stress_pass": 20,
+  "stress_count": 24
+ },
+ {
+  "mode": "heuristic",
+  "seed": 23,
+  "n": 40,
+  "first": 8,
+  "champion": 33,
+  "stroke": {
+   "load": 0.044387279443204974,
+   "speed": 0.17878547161756125,
+   "distance": 0.05602378408972167,
+   "attack": 0.181772124117503,
+   "accent": 1.65
+  },
+  "score": 96.5,
+  "passed": true,
+  "stress_pass": 21,
+  "stress_count": 24
+ },
+ {
+  "mode": "random",
+  "seed": 23,
+  "n": 40,
+  "first": 22,
+  "champion": 38,
+  "stroke": {
+   "load": 0.0911312136877066,
+   "speed": 0.13460825825353978,
+   "distance": 0.02657717467552789,
+   "attack": 0.29500857853955986,
+   "accent": 0.9903024709464376
+  },
+  "score": 92.8234,
+  "passed": true,
+  "stress_pass": 21,
+  "stress_count": 24
+ },
+ {
+  "mode": "heuristic",
+  "seed": 24,
+  "n": 40,
+  "first": 7,
+  "champion": 40,
+  "stroke": {
+   "load": 0.19159883221234114,
+   "speed": 0.08941027916386979,
+   "distance": 0.025368383057029608,
+   "attack": 0.10352441967171813,
+   "accent": 1.277335441647451
+  },
+  "score": 95.9605,
+  "passed": true,
+  "stress_pass": 24,
+  "stress_count": 24
+ },
+ {
+  "mode": "random",
+  "seed": 24,
+  "n": 40,
+  "first": 7,
+  "champion": 14,
+  "stroke": {
+   "load": 0.04676674915632865,
+   "speed": 0.17158460862758945,
+   "distance": 0.04417977017868984,
+   "attack": 0.2602641647805164,
+   "accent": 1.4592361150857927
+  },
+  "score": 95.9415,
+  "passed": true,
+  "stress_pass": 17,
+  "stress_count": 24
+ }
+]

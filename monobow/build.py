@@ -1,0 +1,83 @@
+"""Pack a complete audio/pose replay for a local browser. No network access."""
+
+import argparse
+import base64
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+from scipy.io import wavfile
+
+WEB = Path(__file__).resolve().parent / "web"
+
+
+def b64(x):
+    return base64.b64encode(x.tobytes()).decode("ascii")
+
+
+def enrich(folder, row, sr, duration):
+    key = row["key"]
+    rate, x = wavfile.read(folder / (key + ".wav"))
+    pcm = x.astype("<i2", copy=False)
+    if (
+        rate != sr
+        or len(x) != int(sr * duration)
+        or hashlib.sha256(pcm.tobytes()).hexdigest() != row["pcm_hash"]
+    ):
+        raise ValueError(f"bad recording: {key}")
+    row["pcm"] = b64(pcm)
+    with np.load(folder / (key + ".npz")) as z:
+        row["motion"] = z["trace"][::10, :7].round(7).tolist()
+        row["ear"] = z["listener"].round(5).tolist()
+    # Hann window, 10 ms hop. 160 bins of 25 Hz, shared -86..-18 dBFS scale.
+    w = np.hanning(960)
+    windows = np.lib.stride_tricks.sliding_window_view(
+        np.pad(pcm / 32768.0, (480, 479)), 960
+    )[::240]
+    a = np.abs(np.fft.rfft(windows * w))[:, :160] * 2 / w.sum()
+    row["spec"] = b64(
+        np.clip((20 * np.log10(a + 1.0e-10) + 86) * 255 / 68, 0, 255).astype("u1")
+    )
+
+
+def build(folder, out):
+    data = json.loads((folder / "training.json").read_text(encoding="utf8"))
+    for r in (
+        [r for t in data["trials"] for r in t["rows"]] + data["test"] + data["blind"]
+    ):
+        enrich(folder, r, data["audio_hz"], data["duration"])
+    out.write_text(page(data), encoding="utf8")
+    print(out, out.stat().st_size)
+
+
+def page(data):
+    s = (WEB / "index.html").read_text(encoding="utf8")
+    for filename in (
+        "style.css",
+        "vendor/three.min.js",
+        "stage.js",
+        "app.js",
+        "vendor/THREE-LICENSE.txt",
+    ):
+        s = s.replace(
+            "@@" + filename + "@@",
+            (WEB / filename)
+            .read_text(encoding="utf8")
+            .replace("</script", "<\\/script"),
+        )
+    s = s.replace(
+        "@@DATA@@",
+        json.dumps(data, separators=(",", ":"), ensure_ascii=False).replace(
+            "<", r"\u003c"
+        ),
+    )
+    return s
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("folder", type=Path)
+    p.add_argument("--out", type=Path, default=Path("MonoBow.html"))
+    args = p.parse_args()
+    build(args.folder, args.out)
