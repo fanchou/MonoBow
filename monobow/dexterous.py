@@ -17,20 +17,41 @@ from .violin import EXTRA, TENSIONS, Violin, X, Z, bow_parts
 
 DIGITS = ("index", "middle", "ring", "little", "thumb")
 JOINTS = ("yaw", "base", "middle", "end")
-LINKS = (0.039, 0.033, 0.020)
+# Each row runs from the metacarpal head to the compliant pad. The middle
+# finger is longest. The little finger has the shortest distal link.
+LINKS = (
+    (0.039, 0.031, 0.019),
+    (0.042, 0.032, 0.020),
+    (0.040, 0.031, 0.019),
+    (0.036, 0.032, 0.017),
+)
+KNUCKLES = (
+    (0.044, 0.039, 0.003),
+    (0.047, 0.061, 0.005),
+    (0.044, 0.084, 0.003),
+    (0.038, 0.113, 0.001),
+)
+WRIST = (0.116, 0.073, -0.008)
+PALM = (0.071, 0.073, -0.009)
 THUMB = (0.024, 0.020, 0.012)
 FINGER_RADII = (0.009, 0.0085, 0.005)
 THUMB_RADII = (0.0058, 0.0048, 0.003)
 KP = (120, 120, 70, 30)
-BASE_X, BASE_Z = 0.049, 0.012
 UNDER = -0.024
 CUSHION = 0.005
 GRASP = (-0.41, 0.19, 1.34)
 LIMIT = 0.00006
-# Fold inactive digits on the palm side of E, clear of the speaking
-# strings. Only the selected finger travels across the neck before descent.
-REST_X = (0.024, 0.022, 0.022, 0.025)
-REST_Z = 0.012
+# Relaxed fingertips hover above the fingerboard at different heights.
+# The free fingers follow part of a string crossing but never take load.
+# Each target gives transverse position, spread from home, height and
+# tip inclination from vertical. Contact is always made with a vertical pad.
+HOVER = (
+    (-0.003, -0.003, 0.010, 0.27),
+    (-0.006, -0.002, 0.013, 0.38),
+    (-0.001, 0.000, 0.015, 0.42),
+    (0.006, 0.003, 0.012, 0.28),
+)
+APPROACH = 0.005
 # Bow 0:4, wrist 4:6, each digit: 4 hinges + 1 passive pad, wires 31:35
 WIRE = 31
 HAND_FIELDS = (
@@ -48,12 +69,13 @@ HAND_FIELDS = (
 )
 
 
-def target(x, dy, z, force=0.0):
-    """A raised knuckle solution for a vertical distal phalanx."""
-    l1, l2, l3 = LINKS
-    dx = BASE_X - x
-    reach = hypot(dx, dy)
-    h = z + l3 - BASE_Z
+def target(j, x, y, z, force=0.0, *, tilt=0.0):
+    """Solve the two proximal links up to the last joint of a curled finger."""
+    l1, l2, l3 = LINKS[j]
+    bx, by, bz = KNUCKLES[j]
+    dx, dy = bx - x, y - by
+    reach = hypot(dx, dy) - l3 * sin(tilt)
+    h = z + l3 * cos(tilt) - bz
     c = (reach * reach + h * h - l1 * l1 - l2 * l2) / (2 * l1 * l2)
     if abs(c) > 1:
         raise ValueError("Target outside finger workspace")
@@ -64,7 +86,16 @@ def target(x, dy, z, force=0.0):
         atan2(-dy, dx),
         mcp - force * reach / KP[1],
         pip - force * l2 * cos(mcp + pip) / KP[2],
-        -pi / 2 - mcp - pip,
+        tilt - pi / 2 - mcp - pip,
+    )
+
+
+def hover(lateral):
+    return np.array(
+        [
+            target(j, x + 0.35 * lateral, HOMES[j] + dy, z, tilt=tilt)
+            for j, (x, dy, z, tilt) in enumerate(HOVER)
+        ]
     )
 
 
@@ -82,32 +113,44 @@ def grasp(load):
     )
 
 
+def hand_geometry():
+    """Rigid dimensions in the same frame as the recorded joint centres."""
+    return dict(palm=PALM, wrist=WRIST, knuckles=KNUCKLES, links=(*LINKS, THUMB))
+
+
 def model():
     bodies, motors, pairs, pair = bow_parts()
     bodies.extend(
         [
-            """<geom name="neck" type="box" pos="0 .105 -.017" size=".018 .105 .007"/>
+            f"""<geom name="neck" type="box" pos="0 .105 -.017" size=".018 .105 .007"/>
     <geom name="nut" type="box" pos="0 -.002 -.006" size=".019 .002 .006"/>
     <geom name="shoulder" type="box" pos="0 .245 -.049" size=".085 .100 .025"/>
     <body name="palm">
     <joint name="hand" type="slide" axis="0 1 0" range="-.002 .062"/>
     <joint name="give" type="slide" axis="0 0 1" stiffness="14000" damping="77" range="-.002 .002"/>
-    <geom name="palm_shell" type="box" pos=".054 .073 -.006" size=".023 .055 .015" mass=".072"/>
-    <geom name="wrist_hub" type="sphere" pos=".099 .073 .009" size=".031" mass=".035"/>
+    <geom name="palm_shell" type="box" pos="{" ".join(map(str, PALM))}" size=".024 .046 .012" mass=".040"/>
+    <geom name="wrist_hub" type="sphere" pos="{" ".join(map(str, WRIST))}" size=".026" mass=".035"/>
     <geom name="thenar" type="capsule" fromto=".059 .044 -.015 .052 .044 -.029" size=".008" mass=".015"/>"""
         ]
     )
+    for name, (x, y, z) in zip(DIGITS[:4], KNUCKLES, strict=True):
+        # The palm fans out from the wrist to four distinct MCP hinges.
+        root_y = PALM[1] + (y - PALM[1]) * 0.55
+        bodies.append(
+            f'<geom name="{name}_metacarpal" type="capsule" '
+            f'fromto=".092 {root_y} -.009 {x} {y} {z}" size=".009" mass=".008"/>'
+        )
     for j, name in enumerate(DIGITS):
         thumb = j == 4
-        lengths = THUMB if thumb else LINKS
+        lengths = THUMB if thumb else LINKS[j]
         radii = THUMB_RADII if thumb else FINGER_RADII
         z = (
             UNDER - CUSHION - sum(r * sin(t) for r, t in zip(THUMB, GRASP, strict=True))
             if thumb
-            else BASE_Z
+            else KNUCKLES[j][2]
         )
         limits = ((-1.15, 1.15), (-0.95, 1.85), (-2.65, 1.5), (-1.95, 1.75))
-        base = (0.052, 0.044, z) if thumb else (BASE_X, HOMES[j], z)
+        base = (0.052, 0.044, z) if thumb else KNUCKLES[j]
         for i, axis in enumerate(JOINTS):
             if i != 1:
                 origin = (
@@ -183,7 +226,7 @@ class HandViolin(Violin):
             [m.body(f"{n}_{i}").id for n in DIGITS for i in range(1, 5)]
         )
         self.angles = np.array([m.joint(f"{n}_{a}").id for n in DIGITS for a in JOINTS])
-        self.rest = np.array([target(x, 0, REST_Z) for x in REST_X])
+        self.rest = hover(0.0)
         d.ctrl[:4] = d.qpos[:4]
         d.qpos[self.angles] = [*self.rest.ravel(), *grasp(0)]
         d.ctrl[5:] = d.qpos[self.angles]
@@ -250,6 +293,8 @@ class HandViolin(Violin):
         move = smooth(t / 0.052)
         self.allowed = j = b.finger - 1
         arms = d.ctrl[5:21].reshape(4, 4)
+        if k == 0:
+            self.rest = hover(b.lateral)
         if move < 1:
             arms[:] = side + (self.rest - side) * move
         else:
@@ -267,9 +312,10 @@ class HandViolin(Violin):
                 - (GAP + 0.00035) * smooth((t - 0.074) / 0.022)
             )
             goal = target(
+                j,
                 b.lateral,
-                b.stop - HOMES[j] + osc,
-                REST_Z + (z - REST_Z) * reach - push / STIFFNESS,
+                b.stop + osc,
+                APPROACH + (z - APPROACH) * reach - push / STIFFNESS,
                 push,
             )
             arms[j] = goal if move == 1 else side[j] + (goal - side[j]) * move
@@ -349,6 +395,7 @@ class HandViolin(Violin):
                 raise ValueError("Finger did not lift")
         return dict(
             dexterous=True,
+            hand_geometry=hand_geometry(),
             hand_fields=HAND_FIELDS,
             safety=dict(
                 substeps=self.count,

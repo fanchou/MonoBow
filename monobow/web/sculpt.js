@@ -4,7 +4,13 @@ function padSeated(sample, j) {
   // Require both 50 µm of pad compression and 50 µm of wire travel.
   return sample[16 + j] > 0.00005 && sample[20 + j] > 0.00005;
 }
-function sculpt(melody = false, physical = false, four = false, dex = false) {
+function sculpt(
+  melody = false,
+  physical = false,
+  four = false,
+  dex = false,
+  hand = null,
+) {
   const T = THREE,
     pi = Math.PI,
     h = pi / 2,
@@ -763,10 +769,96 @@ function sculpt(melody = false, physical = false, four = false, dex = false) {
     box(fist, 22.7, y, 3.7, 7, 6.93, 13, 3, W);
   }
   box(fist, 8, 3, -10.6, 18, 9, 8, 3.73, W).rotation.z = 0.41;
+  // Project the simulator's axes onto the tilted string plane.
+  const scale = 154 / 0.33;
+  function project(x, y, z) {
+    return V(
+      148 - scale * y,
+      -scale * x,
+      22.45 + (y * 3.13) / 0.33 + scale * z,
+    );
+  }
+  function inPalm(position) {
+    return project(...position).sub(project(...hand.palm));
+  }
+  const wristMount = hand
+    ? inPalm(hand.wrist)
+    : dex
+      ? V(0, -21, 7)
+      : V(0, -9, -4);
   // Cradle the wooden neck with the thumb. On an open string no finger
   // may press the speaking length. Each fingertip rotates about a fixed hinge.
   const palm = four ? joint(violin, 114, -36, 6) : link(violin, 114, -31, 3);
-  if (dex) {
+  if (hand) {
+    // Taper the back of the hand into the wrist. Each metacarpal runs
+    // from the carpus to its own measured knuckle, clear of the strings.
+    const brace = V(0, -7, 0);
+    rod(palm, wristMount.toArray(), brace.toArray(), 7.3, D, 5.6, 24);
+    // Continuous plate over the four metacarpals, narrow at the wrist.
+    // Profiles specify height, half-width, depth centre and half-thickness.
+    const profiles = [
+      [-11.1, 9, 0, 3.4],
+      [-8, 14, 0, 4.3],
+      [-2, 18, 0.3, 5.1],
+      [4, 20.2, 0.55, 5],
+      [8, 20, 1, 4.5],
+      [10.5, 18, 1.95, 3.5],
+    ];
+    const vertices = [],
+      faces = [],
+      steps = 36;
+    for (const [y, width, center, depth] of profiles) {
+      const first = vertices.length / 3;
+      for (let j = 0; j < steps; j++) {
+        const a = (tau * j) / steps;
+        const curve = (v) => Math.sign(v) * Math.pow(Math.abs(v), 0.67);
+        vertices.push(
+          width * curve(Math.cos(a)),
+          y,
+          center + depth * curve(Math.sin(a)),
+        );
+        if (first) {
+          const b = first + j,
+            c = first + ((j + 1) % steps);
+          faces.push(b - steps, b, c, b - steps, c, c - steps);
+        }
+      }
+    }
+    const back = vertices.length / 3 - steps;
+    for (let i = 1; i < steps - 1; i++)
+      faces.push(0, i, i + 1, back, back + i + 1, back + i);
+    const shell = new T.BufferGeometry();
+    shell.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
+    shell.setIndex(faces);
+    shell.computeVertexNormals();
+    shape(palm, shell, W, 0, 0, 0);
+    box(palm, 0, -0.8, 5.3, 12, 3.1, 0.56, 0.24, D);
+    box(palm, 0, -0.8, 5.58, 7.3, 0.94, 0.25, 0.12, G);
+    for (const [x, y, z] of hand.knuckles) {
+      const knuckle = inPalm([x, y, z]);
+      const root = inPalm([
+        0.092,
+        hand.palm[1] + (y - hand.palm[1]) * 0.55,
+        -0.009,
+      ]);
+      const start = root.clone().lerp(knuckle, 0.52);
+      const end = knuckle
+        .clone()
+        .addScaledVector(root.clone().sub(knuckle).normalize(), 2.4);
+      rod(palm, start.toArray(), knuckle.toArray(), 3.3, D, 3.1);
+      ball(palm, ...start.toArray(), 4.14, W);
+      rod(palm, start.toArray(), end.toArray(), 4.14, W, 3.64, 28);
+      ball(palm, ...end.toArray(), 3.62, W);
+    }
+    ball(palm, ...inPalm([0.052, 0.044, -0.029]).toArray(), 3.68, B);
+    rod(
+      palm,
+      inPalm([0.059, 0.044, -0.015]).toArray(),
+      inPalm([0.052, 0.044, -0.029]).toArray(),
+      3.73,
+      W,
+    );
+  } else if (dex) {
     // Shell and wrist are in the palm frame of the MuJoCo hand.
     box(palm, 0, 0, 0, 51, 21.4, 14, 6.6, B);
     box(palm, 0, -0.5, -3, 49, 19, 8.1, 3.9, D);
@@ -800,7 +892,6 @@ function sculpt(melody = false, physical = false, four = false, dex = false) {
   // longitudinal slide, with a vertical actuator for pressing and releasing.
   const homes = [96, 109, 122, 134];
   // Map measured SI rail and skin coordinates onto the sloping instrument.
-  const scale = 154 / 0.33;
   if (physical && !four) {
     const support = joint(violin, 0, 0, 0);
     support.position.copy(active[1]).lerp(active[0], 0.25);
@@ -814,11 +905,7 @@ function sculpt(melody = false, physical = false, four = false, dex = false) {
   // compliant pad centre. No target pitches or posture solver drive these links.
   function point(sample, j, k) {
     const p = 35 + 12 * j + 3 * k;
-    return V(
-      148 - scale * sample[p + 1],
-      -scale * sample[p],
-      22.45 + (sample[p + 1] * 3.13) / 0.33 + scale * sample[p + 2],
-    );
+    return project(sample[p], sample[p + 1], sample[p + 2]);
   }
   function articulatedFinger(i) {
     const root = V(
@@ -826,22 +913,77 @@ function sculpt(melody = false, physical = false, four = false, dex = false) {
       [13, 15, 16, 15][i],
       [12, 13, 13, 12][i],
     );
-    const lengths = dex
-      ? (i === 4 ? [0.024, 0.02, 0.012] : [0.039, 0.033, 0.02]).map(
-          (n) => n * scale,
-        )
-      : [
-          [17.5, 14.1, 10.5],
-          [18.5, 14.9, 11.2],
-          [19, 15.4, 11.6],
-          [18.2, 14.5, 11.3],
-        ][i];
+    // The viewer labels sleds little-to-index, the detector index-to-little.
+    const digit = i === 4 ? 4 : 3 - i;
+    const lengths = hand
+      ? hand.links[digit].map((n) => n * scale)
+      : dex
+        ? (i === 4 ? [0.024, 0.02, 0.012] : [0.039, 0.033, 0.02]).map(
+            (n) => n * scale,
+          )
+        : [
+            [17.5, 14.1, 10.5],
+            [18.5, 14.9, 11.2],
+            [19, 15.4, 11.6],
+            [18.2, 14.5, 11.3],
+          ][i];
     const [upper, middle, nail] = lengths;
     if (!dex) ball(palm, ...root.toArray(), 4.4, B);
     const playingFinger = dex && i !== 4;
     const links = lengths.map((length, k) => {
       const a = joint(violin, 0, 0, 0);
       a.name = ["proximal", "middle", "distal"][k] + i;
+      if (playingFinger && hand) {
+        const r = [4.12, 3.84, 2.29][k] * [0.95, 1, 0.97, 0.86][digit];
+        const hub = k === 2 ? 2.88 : r * 0.9;
+        // A dark flexure joins rounded, tapered phalanx covers. The axis
+        // is transverse to both links even when the finger spreads.
+        ball(a, 0, 0, 0, hub, B);
+        cyl(a, 0, 0, 0, hub * 0.67, hub * 1.95, D, "x");
+        for (const sign of [-1, 1]) {
+          cyl(a, sign * hub * 0.98, 0, 0, hub * 0.44, 0.28, S, "x");
+          cyl(
+            a,
+            sign * hub * 1.02,
+            0,
+            0,
+            hub * 0.25,
+            0.17,
+            K,
+            "x",
+            hub * 0.25,
+            6,
+          );
+        }
+        const start = hub * 0.66,
+          end = length - (k === 2 ? 2.1 : 1.98);
+        cyl(
+          a,
+          0,
+          length * 0.5,
+          0,
+          r * 0.7,
+          length,
+          K,
+          "y",
+          k === 2 ? 1.12 : r * 0.72,
+        );
+        const tip = r * (k === 2 ? 0.73 : 0.89);
+        const edge = k === 2 ? 0.72 : 1.4;
+        const profile = [
+          [r * 0.54, start - edge],
+          [r * 0.78, start - edge * 0.86],
+          [r * 0.92, start - edge * 0.51],
+          [r, start],
+          [r * 0.99, start + (end - start) * 0.28],
+          [tip, end],
+          [tip * 0.92, end + edge * 0.46],
+          [tip * 0.79, end + edge * 0.82],
+          [tip * 0.55, end + edge],
+        ].map(([x, y]) => new T.Vector2(x, y));
+        shape(a, new T.LatheGeometry(profile, 32), W, 0, 0, 0);
+        return a;
+      }
       if (playingFinger) {
         // Keep the smooth white covers inside the collision capsules. The
         // black knuckle spans both links, leaving the bearing visible.
@@ -952,7 +1094,8 @@ function sculpt(melody = false, physical = false, four = false, dex = false) {
     cyl(indicator, 0, 0, 0, 1.91, 1.1, 0x49ebc4, "y", 1.83, 24, 4);
     const light = joint(links[1], 0, middle * 0.5, 0);
     if (playingFinger) {
-      cyl(light, 0, 0, 0, 4.01, 0.74, 0x49ebc4, "y", 4.01, 32, 4);
+      const r = hand ? 3.85 * [0.95, 1, 0.97, 0.86][digit] : 4.01;
+      cyl(light, 0, 0, 0, r, 0.74, 0x49ebc4, "y", r, 32, 4);
     } else
       box(
         light,
@@ -1040,7 +1183,10 @@ function sculpt(melody = false, physical = false, four = false, dex = false) {
       palm.position.y = -0.054 * scale;
       support.position.copy(thumb(sample, 4, sample[33] > 0.01));
     }
-    if (four) palm.position.x = 114 - scale * sample[25];
+    if (hand) {
+      const [x, y, z] = hand.palm;
+      palm.position.copy(project(x, y + sample[25], z + sample[34]));
+    } else if (four) palm.position.x = 114 - scale * sample[25];
     let node = active[1].clone().lerp(active[0], 0.25),
       offset = 0;
     const seated = [];
@@ -1231,9 +1377,24 @@ function sculpt(melody = false, physical = false, four = false, dex = false) {
     wr.name = id + "Wrist";
     ball(el, 0, 0, 0, 22, D);
     servo(el, sign * 9, 0, 12, 19.8, "z", true);
-    ball(wr, 0, 0, 0, dex && sign === 1 ? 14.4 : 17, D);
-    cyl(wr, 0, 0, 0, 14, 21, S, "x");
-    ball(wr, 0, 0, 7, 11, B);
+    ball(
+      wr,
+      0,
+      0,
+      0,
+      hand && sign === 1 ? 12 : dex && sign === 1 ? 14.4 : 17,
+      D,
+    );
+    if (hand && sign === 1) {
+      cyl(wr, 0, 0, 0, 8.8, 18, D, "x");
+      for (const side of [-1, 1]) {
+        cyl(wr, side * 9, 0, 0, 6.8, 1, S, "x");
+        cyl(wr, side * 9.58, 0, 0, 4.1, 0.45, K, "x");
+      }
+    } else {
+      cyl(wr, 0, 0, 0, 14, 21, S, "x");
+      ball(wr, 0, 0, 7, 11, B);
+    }
     return (end, pole) => {
       const start = [sign * 83, 160, 8];
       const dir = axis(start, end),
@@ -1260,9 +1421,7 @@ function sculpt(melody = false, physical = false, four = false, dex = false) {
     left = arm(1);
   function follow(s) {
     let u = body.worldToLocal(fist.localToWorld(V(-19, 0, -4))).toArray(),
-      v = body
-        .worldToLocal(palm.localToWorld(dex ? V(0, -21, 7) : V(0, -9, -4)))
-        .toArray();
+      v = body.worldToLocal(palm.localToWorld(wristMount.clone())).toArray();
     right(u, [-104, 49, 72 + 5 * s]);
     left(v, [175, 80, 66]);
   }

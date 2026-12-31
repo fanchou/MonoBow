@@ -12,7 +12,16 @@ import numpy as np
 from scipy.io import wavfile
 
 from monobow.build import FPS, WEB
-from monobow.dexterous import DIGITS, HAND_FIELDS, LIMIT, LINKS, THUMB, HandViolin
+from monobow.dexterous import (
+    DIGITS,
+    HAND_FIELDS,
+    KNUCKLES,
+    LIMIT,
+    LINKS,
+    THUMB,
+    HandViolin,
+    hand_geometry,
+)
 from monobow.explore import PROBE, Player, calibrate
 from monobow.hand import HOMES, PAD, RADIUS
 from monobow.melody import pcm
@@ -62,7 +71,9 @@ class HandTest(unittest.TestCase):
                     a = tr[:, 105 + 4 * digit : 109 + 4 * digit]
                     yaw = a[:, 0, None]
                     flex = np.cumsum(a[:, 1:], axis=1)
-                    lengths = np.tile(THUMB if digit == 4 else LINKS, (len(tr), 1))
+                    lengths = np.tile(
+                        THUMB if digit == 4 else LINKS[digit], (len(tr), 1)
+                    )
                     lengths[:, 2] -= tr[:, 125 if digit == 4 else 26 + digit]
                     delta = np.stack(
                         [
@@ -80,7 +91,7 @@ class HandTest(unittest.TestCase):
                     )
         self.assertLess(max(rig.peak.values()), LIMIT)
 
-    def test_idle_fingers_fold_outside_the_strings(self):
+    def test_idle_fingers_hover_above_the_strings(self):
         rig = HandViolin()
         # Alternate between the two outer strings, then play an open string.
         # Measure pad centres from forward kinematics, not the targets.
@@ -95,13 +106,47 @@ class HandTest(unittest.TestCase):
             self.assertGreater(len(sounding), 0)
             tips = sounding[:, 45:93].reshape(-1, 4, 4, 3)[:, :, 3, :]
             idle = np.arange(1, 5) != b.finger
-            self.assertGreater(tips[:, idle, 0].min() - PAD, max(X) + RADIUS)
+            # The pad must stay above the highest possible string, even
+            # directly over the centre line. Test the whole sounding interval.
+            self.assertLess(np.abs(tips[:, idle, 0]).max() + PAD, max(X) + RADIUS)
+            self.assertGreater(tips[:, idle, 2].min() - PAD - RADIUS, 0.004)
+            self.assertTrue((sounding[:, 126] == b.finger).all())
             if b.finger:
                 np.testing.assert_allclose(
                     tips[:, b.finger - 1, 0], b.lateral, atol=0.0001, rtol=0
                 )
             else:
                 self.assertTrue(np.all(tr[:, 126] == 0))
+
+    def test_fan_and_curl_follow_the_measured_palm(self):
+        rig = HandViolin()
+        self.assertGreater(sum(LINKS[1]), sum(LINKS[0]))
+        self.assertLess(sum(LINKS[3]), min(map(sum, LINKS[:3])))
+        # Exercise both ends of travel. Knuckles stay attached to the
+        # metacarpals. Free tips curl toward the board, away from the wrist.
+        for shift in (0, 0.055):
+            _, tr = rig.play(replace(stopped(1), shift=shift))
+            hand = tr[:, 45:93].reshape(-1, 4, 4, 3)
+            base = np.array(KNUCKLES) + tr[:, None, [35, 44]] @ np.array(
+                [[0, 1, 0], [0, 0, 1]]
+            )
+            np.testing.assert_allclose(hand[:, :, 0], base, atol=1e-10)
+            for j, name in enumerate(DIGITS[:4]):
+                geom = rig.d.geom(name + "_metacarpal")
+                half = rig.m.geom(name + "_metacarpal").size[1]
+                ends = (
+                    geom.xpos
+                    + np.array([[-1], [1]]) * half * geom.xmat.reshape(3, 3)[:, 2]
+                )
+                self.assertLess(
+                    np.min(np.linalg.norm(ends - hand[-1, j, 0], axis=1)), 1e-8
+                )
+            pose = hand[250]
+            self.assertTrue((np.diff(pose[:, 0, 1]) > 0).all())
+            self.assertTrue((np.diff(pose[:, 3, 1]) > 0).all())
+            self.assertTrue((pose[:, 1, 2] > pose[:, 0, 2]).all())
+            self.assertTrue((pose[:, 2, 2] > pose[:, 3, 2]).all())
+            self.assertTrue((pose[:, 3, 0] < pose[:, 0, 0]).all())
 
     def test_support_loss_stops_performance(self):
         rig = HandViolin()
@@ -176,10 +221,27 @@ class Recital(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "needs node")
     def test_long_g_stroke_through_release(self):
         # Trial 83 used to exhaust the right arm 350 ms before the verdict.
-        row = self.data["rows"][82]
-        b = row["bow"]
-        self.assertEqual(row["hand"]["wire"], "G")
-        gesture = PhraseGesture(**{**b, "stroke": Stroke(**b["stroke"])})
+        # Keep the exact regression case independent of subsequent trials.
+        row = dict(
+            start=8499,
+            frames=234,
+            event=dict(verdict=120, look=126, wind=138, impact=171, ready=231),
+            audio=dict(passed=False),
+        )
+        gesture = replace(
+            stopped(0, 3),
+            duration=2.0,
+            stroke=Stroke(
+                load=0.078,
+                speed=0.15882689252910323,
+                distance=0.084,
+                attack=0.095,
+                accent=1.0,
+            ),
+            shift=0.018695268030195153,
+            onset=0.1104,
+            cutoff=0.0808,
+        )
         cases = []
         for g in (
             gesture,
@@ -213,8 +275,8 @@ class Recital(unittest.TestCase):
         const THREE = require("./vendor/three.min.js");
         THREE.WebGLRenderer = class {setClearColor() {}};
         const assert = require("node:assert/strict");
-        const {fps,frames,cases} = JSON.parse(require("fs").readFileSync(0,"utf8"));
-        const edit = {fps,melody:true,physical:true,violin:true,dexterous:true};
+        const {fps,frames,cases,hand_geometry} = JSON.parse(require("fs").readFileSync(0,"utf8"));
+        const edit = {fps,hand_geometry,melody:true,physical:true,violin:true,dexterous:true};
         const stage = setupStudio(null,true);
         const wrist = stage.scene.getObjectByName("bowWrist");
         const shoulder = new THREE.Vector3(-83,160,8);
@@ -231,7 +293,14 @@ class Recital(unittest.TestCase):
         )
         subprocess.run(
             ["node", "-e", script + code],
-            input=json.dumps(dict(fps=FPS, frames=row["frames"], cases=cases)),
+            input=json.dumps(
+                dict(
+                    fps=FPS,
+                    frames=row["frames"],
+                    cases=cases,
+                    hand_geometry=hand_geometry(),
+                )
+            ),
             text=True,
             check=True,
             cwd=WEB,
@@ -268,6 +337,9 @@ class Recital(unittest.TestCase):
         rig = SubstepAudit()
         plan, waves, traces = [], [], []
         self.assertEqual(tuple(self.data["hand_fields"]), HAND_FIELDS)
+        self.assertEqual(
+            self.data["hand_geometry"], json.loads(json.dumps(hand_geometry()))
+        )
         for r in self.final:
             fields = r["bow"]
             g = PhraseGesture(**{**fields, "stroke": Stroke(**fields["stroke"])})

@@ -66,6 +66,7 @@ const edit = {
     physical: DATA.physical,
     violin: DATA.violin,
     dexterous: DATA.dexterous,
+    hand_geometry: DATA.hand_geometry,
     takes,
   },
   sheet = $("sheet"),

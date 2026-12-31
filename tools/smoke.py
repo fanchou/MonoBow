@@ -422,15 +422,31 @@ def violin_checks(p):
         if(i<0 || wires[i]!==r.hand.wire) throw Error("wrong string "+r.k);
         if(r.run)wireNames.add(i);
         const q=stage.scene.getObjectByName("palm");
-        if(Math.abs(q.position.x-114+h[25]*154/.33)>1e-5)throw Error("palm "+r.k);
+        const hand=DATA.hand_geometry;
+        if(hand){
+          const project=([x,y,z])=>new THREE.Vector3(
+            148-(y+h[25])*154/.33,-x*154/.33,22.45+(y+h[25])*3.13/.33+(z+h[34])*154/.33);
+          const wrist=stage.scene.getObjectByName("neckWrist");
+          if(q.position.distanceTo(project(hand.palm))>1e-5 ||
+             s.worldToLocal(wrist.getWorldPosition(v())).distanceTo(project(hand.wrist))>1e-5)
+            throw Error("detached palm or wrist "+r.k);
+          for(let j=0;j<4;j++){
+            const root=s.getObjectByName("proximal"+(3-j));
+            if(root.position.distanceTo(project(hand.knuckles[j]))>.00002)
+              throw Error("detached knuckle "+r.k+" "+j);
+          }
+        }else if(Math.abs(q.position.x-114+h[25]*154/.33)>1e-5)throw Error("palm "+r.k);
         if(DATA.dexterous){
           const scale=154/.33;
           if(h[33]<=0 || h[117]<=0 || h[116]!==r.bow.finger)
             throw Error("missing support or wrong digit "+r.k);
           for(let j=0;j<5;j++){
             const id=j===4 ? 4 : 3-j;
-            if(j<4 && j+1!==r.bow.finger && h[44+12*j]-.003<=.01556)
-              throw Error("idle finger over strings "+j+" "+r.k);
+            if(j<4 && j+1!==r.bow.finger){
+              const x=h[44+12*j], z=h[46+12*j];
+              if(hand ? Math.abs(x)>.01256 || z-.00356<.004 : x-.003<=.01556)
+                throw Error("idle finger clearance "+j+" "+r.k);
+            }
             const names=["proximal"+id,"middle"+id,"distal"+id,
               j===4 ? "thumbPad" : "stop"+id];
             names.forEach((name,k)=>{

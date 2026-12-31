@@ -183,6 +183,7 @@ function setupStudio(canvas, lab = false) {
       typeof edit !== "undefined" && edit.physical,
       typeof edit !== "undefined" && edit.violin,
       typeof edit !== "undefined" && edit.dexterous,
+      typeof edit !== "undefined" && edit.hand_geometry,
     ),
     scene = m.scene;
   compileStudio(scene);
@@ -633,6 +634,12 @@ function direct(m, lash, camera, t, cam, pan) {
     [146, 237, 76, 1070, 0.155, 0.18],
   ];
   let [x, y, z, dist, az, elev] = views[shot === 6 ? 4 : shot];
+  if (shot === 3 && edit.hand_geometry) {
+    // View across the E edge, so the arch reads against the strings.
+    az = -0.4;
+    elev = -0.04;
+    dist = 625;
+  }
   if (shot === 1) {
     x = 35;
     if (pan.lab) y -= 65;
@@ -642,18 +649,33 @@ function direct(m, lash, camera, t, cam, pan) {
   dist *= pan.zoom;
   camera.up.set(0, 1, 0);
   if ((shot === 4 || shot === 6) && edit.violin) {
-    // Keep the neck still during fast shifts. A near-frontal view shows
-    // which finger leaves the palm. Orbit to see the pad meet the wire.
+    // Look obliquely along the knuckles so the palm and the pad stay visible.
     const underneath = shot === 6;
     const focus = m.violin.localToWorld(
       underneath
         ? V(m.violin.getObjectByName("palm").position.x + 13, -11, 12)
-        : edit.dexterous
-          ? V(98, -11, 29)
-          : V(102, -11, 23),
+        : edit.hand_geometry
+          ? V(m.violin.getObjectByName("palm").position.x, -14, 29)
+          : edit.dexterous
+            ? V(98, -11, 29)
+            : V(102, -11, 23),
     );
-    const a = (underneath ? 0.45 : edit.dexterous ? -0.17 : -0.51) + pan.az,
-      b = (underneath ? 2.34 : edit.dexterous ? 0.36 : 1.29) + pan.el;
+    const a =
+        (underneath
+          ? 0.45
+          : edit.hand_geometry
+            ? -0.44
+            : edit.dexterous
+              ? -0.17
+              : -0.51) + pan.az,
+      b =
+        (underneath
+          ? 2.34
+          : edit.hand_geometry
+            ? -1.04
+            : edit.dexterous
+              ? 0.36
+              : 1.29) + pan.el;
     const rotation = m.violin.getWorldQuaternion(new THREE.Quaternion());
     const ray = V(
       Math.sin(a),
@@ -668,7 +690,13 @@ function direct(m, lash, camera, t, cam, pan) {
       .copy(focus)
       .addScaledVector(
         ray,
-        (underneath ? 132 : edit.dexterous ? 279 : 194) * pan.zoom,
+        (underneath
+          ? 132
+          : edit.hand_geometry
+            ? 242
+            : edit.dexterous
+              ? 279
+              : 194) * pan.zoom,
       );
     camera.lookAt(focus);
     camera.updateMatrixWorld();

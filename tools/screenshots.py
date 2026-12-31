@@ -21,6 +21,35 @@ def capture(lab, out, exe=None):
         if p.locator("#recital").count():
             p.wait_for_function("!!stage && !!firstFinal")
             p.evaluate("document.fonts.ready.then(()=>true)")
+            if p.evaluate("!!DATA.hand_geometry"):
+                p.set_viewport_size({"width": 1536, "height": 1096})
+                p.evaluate("recital=true;seek(firstFinal.start+79.25);view(2)")
+                assert p.evaluate("current.index===78 && current.hand.wire==='D'")
+                print(
+                    p.evaluate(
+                        "[current.bow.finger,$('force').textContent,$('support').textContent]"
+                    )
+                )
+                p.screenshot(path=out / "dex.jpg", quality=95)
+                for index, suffix in [(3, "fingers"), (4, "thumb")]:
+                    p.evaluate("index => view(index)", index)
+                    p.locator("#space").screenshot(
+                        path=out / f"dex-{suffix}.jpg", quality=95
+                    )
+                p.evaluate(
+                    "recital=false;view(0);seek(takes.find(r=>r.event.impact!=null).event.impact/fps)"
+                )
+                assert p.inner_text("#phase") == "触肩"
+                p.click("#full")
+                p.mouse.move(0, 0)
+                p.wait_for_function(
+                    "!!document.fullscreenElement || !!document.querySelector('.expanded')"
+                )
+                p.locator("#space").screenshot(path=out / "dex-wide.jpg", quality=95)
+                browser.close()
+                if errors:
+                    raise RuntimeError(errors)
+                return
             if p.evaluate("!!DATA.violin"):
                 p.evaluate("recital=true;seek(firstFinal.start+30.83)")
                 assert p.evaluate("current.index===29 && current.hand.wire==='G'")
