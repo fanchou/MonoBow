@@ -1,8 +1,20 @@
 {
   "frames": 87405,
   "final": 5868,
-  "checks": 43003260,
+  "checks": 45712815,
+  "feedback": {
+    "contacts": 334,
+    "recoils": 334,
+    "rebounds": 334,
+    "resets": 334
+  },
   "ranges": {
+    "waistDeg": {
+      "min": -10.623717980330069,
+      "max": 2.8464657275849863,
+      "low": 62422,
+      "high": 61807
+    },
     "bowElbowDeg": {
       "min": 38.31399251287712,
       "max": 118.22462404442685,

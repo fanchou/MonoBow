@@ -28,7 +28,9 @@ Listen to the start of the clip. The fundamental of note 31 is weak. The whip so
 | :---: | :---: |
 | [![Bowing and shifting with both arms](docs/media/dual-v2-side.jpg)](docs/media/dual-v2-side.jpg) | [![Pressing and lifting the left fingers](docs/media/dual-v2-fingers.jpg)](docs/media/dual-v2-fingers.jpg) |
 
-[Supporting thumb](docs/media/dual-v2-thumb.jpg) · [Response to a failed trial](docs/media/dual-v2-wide.jpg)
+[Supporting thumb](docs/media/dual-v2-thumb.jpg) · [Shoulder contact](docs/media/dual-v2-wide.jpg) · [Recoil after contact](docs/media/dual-v2-reaction.jpg)
+
+**Replay the response**　After a failed audio check, click “回看挥鞭” to watch the robot stop, glance over, react to contact, rebound and settle. Shift-click to pause at contact. Bridge and finger close-ups temporarily cut to a wide shot and return when the robot settles. The waist response is a replay animation triggered by contact. Both arms and the fingers retain their relative poses from the simulation. The animation has no effect on audio grading.
 
 **Reducing the impact**　The controller uses the gap and closing speed relative to the strings to slow the bow hair before gradually applying force. Replaying the old actions reduced the peak to 0.535 N, but only 52 notes passed. The robot tried 693 gestures during retraining, with 334 failed audio checks. On note 70 one candidate passed the audio check but reached 1.311 N, above the 1 N selection limit for this simulation. The learner received only a yes or no from the force check. It advanced acceleration by 5 ms while keeping bow travel constant. All 25/25 windows passed. This limit applies only to simulated gesture selection.
 

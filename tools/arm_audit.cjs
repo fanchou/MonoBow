@@ -28,7 +28,7 @@ T.WebGLRenderer = class {
 const src = ["sculpt", "director"]
   .map((n) => fs.readFileSync(web + "/" + n + ".js", "utf8"))
   .join("\n");
-const { scene, pose, cue, leftSample, edit } = new Function(
+const { scene, pose, cue, leftSample, edit, tip, shoulder } = new Function(
   "THREE",
   "DATA",
   src +
@@ -121,6 +121,13 @@ for (const a of names)
   for (const b of names)
     if (a < b && (arm.test(a) || arm.test(b)) && !mounts.has(a + "-" + b))
       pairs.push([a, b]);
+// The shared waist moves the instrument with both hands. Also check the
+// swept volume against the stationary boom, the whip and the moving head.
+for (const a of ["boom", "lash", "tuft"])
+  for (const b of ["head", "body", "violin", "bow", "hair", "fist", "palm",
+                   "bowShoulder", "neckShoulder"])
+    pairs.push([a, b]);
+for (const b of ["violin", "bow", "hair", "fist"]) pairs.push(["head", b]);
 const result = {},
   M = new T.Matrix4(),
   ranges = {};
@@ -142,6 +149,7 @@ function record(name, value, frame) {
   }
 }
 const callbacks = { intersectsTriangles: (a, b) => a.intersectsTriangle(b) };
+const feedback = { contacts: 0, recoils: 0, rebounds: 0, resets: 0 };
 let checks = 0,
   frames = 0,
   final = 0;
@@ -176,6 +184,23 @@ for (let i = 0; i < DATA.frames; i++) {
   if (r.run) final++;
   pose(time, 1, { az: 0, el: 0, zoom: 1 });
   scene.updateMatrixWorld(true);
+  const { impact, ready } = r.event;
+  const roll = groups.body.parent.rotation.z * 180 / Math.PI;
+  const touch = tip.getWorldPosition(v()).distanceTo(shoulder.getWorldPosition(v())) < 1e-4;
+  if (touch !== (i === impact)) throw Error("Whip contact timing at " + i);
+  if (touch) feedback.contacts++;
+  if ((impact == null || i <= impact || i >= ready) && Math.abs(roll) > 1e-7)
+    throw Error("Unexpected waist motion at " + i);
+  if (i === impact + 7) {
+    if (!(roll < -6)) throw Error("Missing recoil at " + i);
+    feedback.recoils++;
+  }
+  if (i === impact + 25) {
+    if (!(roll > 0)) throw Error("Missing rebound at " + i);
+    feedback.rebounds++;
+  }
+  if (impact != null && i === ready) feedback.resets++;
+  record("waistDeg", roll, i);
   for (const [side, id] of ["bow", "neck"].entries()) {
     const elbow = groups[id + "Elbow"],
       wrist = groups[id + "Wrist"];
@@ -206,8 +231,7 @@ for (let i = 0; i < DATA.frames; i++) {
       if (angle > 20) throw Error("Bent wrist at " + i);
     }
   }
-  // A verdict holds the arms in exactly their last position. Keep checking
-  // moving parts of the scene, including the whip, during that hold.
+  // The recorded arms hold their local angles while the mount recoils.
   meshes.lash.geo.computeBoundingBox();
   meshes.lash.bvh.refit();
   for (const [name, m] of Object.entries(meshes)) {
@@ -241,13 +265,14 @@ for (let i = 0; i < DATA.frames; i++) {
 }
 console.log(
   JSON.stringify(
-    { frames, final, checks, ranges, intersections: result },
+    { frames, final, checks, feedback, ranges, intersections: result },
     null,
     2,
   ),
 );
 if (
   !final ||
+  Object.values(feedback).some(n => n !== edit.takes.filter(r => r.event.impact != null).length) ||
   Object.keys(result).length ||
   Object.keys(ranges).some((k) => k.startsWith("floor-"))
 )

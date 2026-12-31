@@ -410,6 +410,46 @@ def playback_checks(p):
     }""")
 
 
+def reaction_checks(p):
+    """A close-up must not track away the response to a missed note."""
+    assert p.evaluate("""() => {
+      const miss = takes.find(r=>r.event.impact!=null);
+      const pivot = stage.scene.getObjectByName("body").parent;
+      const selected = index => $("views").children[index].classList.contains("on");
+      const {impact,ready} = miss.event;
+      const at = f => seek(f/fps);
+      for (const index of [2,3,4]) {
+        seek(miss.start);
+        view(index);
+        if (!selected(index) || !$("strike").disabled) return false;
+        at(impact);
+        if (!selected(0) || pivot.rotation.z !== 0 || $("strike").disabled) return false;
+        at(impact+7);
+        if (pivot.rotation.z >= -.1 || !selected(0)) return false;
+        at(impact+25);
+        if (pivot.rotation.z <= 0) return false;
+        at(ready);
+        if (pivot.rotation.z !== 0 || !selected(index)) return false;
+      }
+      at(impact+6);
+      view(1);
+      if (!selected(1)) return false;
+      $("strike").click();
+      if (!running || !source || !preview?.reaction || preview.end !== miss.end ||
+          !selected(0) || Math.abs(position-miss.stop)>.05) return false;
+      const replay = preview;
+      seek((impact+7)/fps,false,replay);
+      if (!(pivot.rotation.z < -.1 && selected(0))) return false;
+      $("strike").dispatchEvent(new MouseEvent("click",{shiftKey:true}));
+      if (running || source || preview || $("phase").textContent!=="触肩") return false;
+      at(ready);
+      if (!selected(1)) return false;
+      view(0);
+      seek(0);
+      return true;
+    }""")
+
+
 def violin_checks(p):
     """Check the solved string, both wrists, the stopped wire and the audio clock."""
     assert p.evaluate(
@@ -511,6 +551,8 @@ def violin_checks(p):
     }""")
     if p.evaluate("!!DATA.dexterous"):
         playback_checks(p)
+        if p.evaluate("!!DATA.hand_geometry?.arms"):
+            reaction_checks(p)
         if p.evaluate("!!firstFinal.bowForce"):
             assert p.evaluate("""() => {
               for(const r of takes.filter(x=>x.review_peak_N > DATA.arm_safety.peak_limit_N)){

@@ -125,7 +125,8 @@ const endTime = () =>
     : referenceMode
       ? firstFinal.start - 0.5 / sr
       : takes.at(-1).stop;
-let preview = null;
+let preview = null, manualShot = null;
+const widePan = { az: 0, el: 0, zoom: 1, lab: true };
 const clock = () =>
   running ? Math.min(endTime(), origin + ctx.currentTime * rate) : position;
 const startTime = () =>
@@ -225,7 +226,7 @@ function tick() {
   if (running) raf = requestAnimationFrame(tick);
 }
 function toggle() {
-  seek(position >= endTime() ? startTime() : clock(), !running);
+  seek(position >= endTime() ? startTime() : clock(), !running, preview);
 }
 function go(r, play = running, solo = false) {
   if (!r) return;
@@ -837,6 +838,13 @@ function drawFrame() {
     at = position * fps;
   const phase = acting(r.event, at).phase,
     a = r.audio;
+  // A finger camera moves with the hand and hides the whole recoil.
+  // Cut only after the verdict. A manual camera choice always takes priority.
+  const responding = r.event.impact != null && at + 1e-6 >= r.event.verdict && at < r.event.ready;
+  if (current !== r || !responding) manualShot = null;
+  const wide = responding && manualShot !== r &&
+    (preview?.reaction || camera === 3 || camera === 4 || camera === 6);
+  const shot = wide ? 1 : camera;
   if (current !== r) {
     current = r;
     paintSpectrum(r, r.n.duration, r.target);
@@ -866,7 +874,7 @@ function drawFrame() {
   }
   const key = [
     r.k,
-    camera,
+    shot,
     seen(r),
     recital,
     at + 1e-6 >= r.event.impact,
@@ -874,6 +882,9 @@ function drawFrame() {
   ].join("/");
   if (key !== viewKey) {
     viewKey = key;
+    Array.from($("views").children).forEach((b, i) =>
+      b.classList.toggle("on", cameraIds[i] === shot),
+    );
     recordState(r);
     if (DATA.phrasing) arcPanel(r);
   }
@@ -910,7 +921,7 @@ function drawFrame() {
     }
     if (DATA.dexterous) txt("support", fmt(h[33], 2) + " N");
     if (DATA.violin) {
-      if (camera === 4) {
+      if (shot === 4 && !seen(r)) {
         const held = ["食指", "中指", "无名指", "小指"].filter((_, j) =>
           padSeated(h, j),
         );
@@ -984,7 +995,7 @@ function drawFrame() {
         Math.PI;
       stage.camera.updateProjectionMatrix();
     }
-    stage.pose(position, camera, pan);
+    stage.pose(position, shot, wide ? widePan : pan);
     stage.draw();
   }
   staff(r);
@@ -1033,7 +1044,12 @@ $("recital").disabled = !firstFinal;
 $("lesson").onclick = () => mode(false);
 $("lastMiss").onclick = () => go(mistake(-1));
 $("nextMiss").onclick = () => go(mistake(1));
-$("strike").onclick = () => seek(current.event.impact / fps);
+$("strike").onclick = (event) => {
+  if (current.event.impact == null || !seen(current)) return;
+  manualShot = null;
+  if (event.shiftKey) return seek(current.event.impact / fps);
+  seek(current.event.verdict / fps, true, { reaction: true, end: current.end });
+};
 $("info").onclick = () => $("help").showModal();
 $("close").onclick = () => $("help").close();
 $("sound").onclick = () => {
@@ -1146,11 +1162,9 @@ if (DATA.dexterous && stage) {
   $("views").insertBefore(button, $("views").lastElementChild);
 }
 function view(j) {
+  manualShot = current;
   camera = cameraIds[j];
   Object.assign(pan, { az: 0, el: 0, zoom: 1 });
-  Array.from($("views").children).forEach((b, i) =>
-    b.classList.toggle("on", i === j),
-  );
   draw();
 }
 Array.from($("views").children).forEach((b, j) => (b.onclick = () => view(j)));

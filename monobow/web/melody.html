@@ -47,7 +47,7 @@
           <div id="tools">
             <select id="rate" aria-label="速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1.0×</option><option value="1.5">1.5×</option></select>
             <button id="lastMiss">上次失误</button><button id="nextMiss">下次失误</button>
-            <button id="strike">看触肩</button><button id="notation" class="on" aria-controls="sheet" aria-pressed="true">乐谱</button>
+            <button id="strike" title="从收弓回放到复位，按住 Shift 点击可停在触肩瞬间">回看挥鞭</button><button id="notation" class="on" aria-controls="sheet" aria-pressed="true">乐谱</button>
             <button id="full">全屏</button>
           </div>
         </article>
@@ -129,7 +129,7 @@
       <p id="policy">先按谱逐音练习。每个音结束后再判定，失败就挥鞭一次并重试。通过后记住指位和运弓。连奏失败时只改出错的位置，从第一拍重新开始。最后一遍必须按谱连续通过，不能拼接单练录音。</p>
       <p>每 20 ms 检测一个 60 ms 窗。持续段取起弓后 0.30 秒至收弓前 0.20 秒。<span hidden id="brief">半秒的八分音符取 0.22 至 0.38 秒。两拍长音另须测出 4.5 至 6 Hz、单侧幅度 7 至 13 音分的揉弦，正弦拟合度至少为 0.80。</span>稳定窗至少占 95%，音偏 P95 不超过 15 音分，电平 −30 至 −19 dBFS，波动不超过 1.2 dB，峰值不超过 0.99。每个稳定窗的周期相关度至少 0.90，目标附近 ±36 Hz 的能量占比至少 38%。</p>
       <p>按分弓奏法，起音在每个音的首拍后 170 ms，收音在音符结束前 50 ms，均允许偏差 50 ms。音符的高低、时值和顺序来自谱面。<span id="model">MuJoCo 求解运弓，按弦采用理想截弦点。</span>挥鞭是失败提示，拟音不参与评分。</p>
-      <p>点击上方音符、下方记录或拖动频谱定位。点对比卡片可单独试听这一弓和随后的反应。按空格播放，左右键换试弓。右侧显示最近一个完整听音窗，收弓后显示整音统计。此页为仿真数据回放。</p>
+      <p>点击上方音符、下方记录或拖动频谱定位。点对比卡片可单独试听这一弓和随后的反应。听音失误后，点「回看挥鞭」会从收弓播放到复位。按住 Shift 点击可停在触肩瞬间。按空格播放，左右键换试弓。右侧显示最近一个完整听音窗，收弓后显示整音统计。此页为仿真数据回放。</p>
     </dialog>
     <script>
       @@vendor/three.min.js@@

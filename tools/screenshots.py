@@ -59,6 +59,14 @@ def capture(lab, out, exe=None):
                     "recital=false;view(0);seek(takes.find(r=>r.event.impact!=null).event.impact/fps)"
                 )
                 assert p.inner_text("#phase") == "触肩"
+                if landing:
+                    p.evaluate("seek((current.event.impact + 7) / fps)")
+                    assert p.inner_text("#phase") == "受击"
+                    assert p.evaluate(
+                        "stage.scene.getObjectByName('body').parent.rotation.z < -.1"
+                    )
+                    p.screenshot(path=out / f"{slug}-reaction.jpg", quality=95)
+                    p.evaluate("seek(current.event.impact / fps)")
                 p.click("#full")
                 p.mouse.move(0, 0)
                 p.wait_for_function(

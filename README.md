@@ -28,7 +28,9 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 | :---: | :---: |
 | [![双臂协同运弓和移把](docs/media/dual-v2-side.jpg)](docs/media/dual-v2-side.jpg) | [![左手按弦与抬指](docs/media/dual-v2-fingers.jpg)](docs/media/dual-v2-fingers.jpg) |
 
-[拇指托琴](docs/media/dual-v2-thumb.jpg) · [练习失误反馈](docs/media/dual-v2-wide.jpg)
+[拇指托琴](docs/media/dual-v2-thumb.jpg) · [触肩瞬间](docs/media/dual-v2-wide.jpg) · [受击后侧倾](docs/media/dual-v2-reaction.jpg)
+
+**回看挥鞭**　听音判错后，点「回看挥鞭」可从收弓看到回望、触肩、侧倾、回弹和复位。按住 Shift 点击可停在触肩瞬间。琴桥或手指特写会暂时切到全景，复位后恢复原视角。腰部回弹是由触肩事件触发的回放动画，双臂和手指保持仿真记录的相对姿态。它不参与听音评分。
 
 **怎样减轻冲击**　弓毛靠近弦时，控制器根据与弦面的间隙和相对速度减速，再逐渐加压。用同一套动作切换控制器，峰值降到 0.535 N，却只剩 52 个音通过。机器人重新练习了 693 次，其中 334 次听音失败。第 70 音有一个动作通过听音，但峰值达到 1.311 N，超过本次仿真的 1 N 选用上限。学习器只收到是否超限的判断，随后将加速提前 5 ms，保持运弓行程，25/25 个稳定窗全部通过。这个上限只用于筛选仿真动作。
 

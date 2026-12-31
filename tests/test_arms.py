@@ -1,6 +1,7 @@
 """Regression tests for the assisted two-arm instrument."""
 
 import json
+import subprocess
 import unittest
 from dataclasses import asdict
 from pathlib import Path
@@ -179,6 +180,45 @@ class DualRecording(unittest.TestCase):
 class SoftRecording(DualRecording):
     slug = "dual-v2"
     soft_landing = True
+
+    def test_reaction_timing(self):
+        data = json.loads((ROOT / f"evidence/{self.slug}.json").read_text())
+        report = json.loads((ROOT / f"evidence/{self.slug}-geometry.json").read_text())
+        count = sum(not r["audio"]["passed"] for r in data["rows"])
+        self.assertGreater(count, 0)
+        for key in ("contacts", "recoils", "rebounds", "resets"):
+            self.assertEqual(report["feedback"][key], count)
+        # Re-evaluate real response clocks out of order, including seeks at
+        # subframe precision and audio passes vetoed by the force check.
+        script = (ROOT / "monobow/web/director.js").read_text()
+        script += """
+        const edit = {fps:60};
+        const assert = require("node:assert/strict");
+        for (const [e,passed] of JSON.parse(require("fs").readFileSync(0,"utf8"))) {
+          const k=e.impact ?? e.verdict;
+          assert.equal(e.impact==null,passed);
+          const sample = n=>waistResponse(e,k+n);
+          assert.equal(sample(0),0);
+          assert.equal(sample(-.1),0);
+          assert.equal(waistResponse(e,e.ready),0);
+          if(passed){
+            assert.equal(sample(7),0);
+            assert.equal(sample(25),0);
+          } else {
+            const peak=sample(7);
+            assert.ok(peak>.9 && peak<1.1);
+            assert.ok(sample(25)<-.1 && Math.abs(sample(25))<peak);
+            assert.ok(Math.abs(sample(59))<.001);
+            assert.equal(sample(7),peak);
+          }
+        }
+        """
+        subprocess.run(
+            ["node", "-e", script],
+            input=json.dumps([[r["event"], r["audio"]["passed"]] for r in data["rows"]]),
+            text=True,
+            check=True,
+        )
 
     def test_force_audit(self):
         comparison = json.loads((ROOT / "evidence/landing-comparison.json").read_text())

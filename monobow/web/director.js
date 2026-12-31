@@ -450,6 +450,16 @@ function acting(e, frame) {
                 : "ready";
   return state;
 }
+// Impulse response of the waist mount during the silent feedback interval.
+// The time comes from the audio clock so replaying or seeking produces the
+// same deflection. No changes to the recorded arm or finger joint angles.
+function waistResponse(event, frame) {
+  if (event.impact == null || frame <= event.impact || frame >= event.ready)
+    return 0;
+  const t = (frame - event.impact) / edit.fps;
+  const settle = smooth((event.ready - frame) / (0.4 * edit.fps));
+  return 1.78 * Math.exp(-4.4 * t) * Math.sin(10.5 * t) * settle;
+}
 function direct(m, lash, camera, t, cam, pan) {
   const { r, stroke, phase, dt } = cue(t),
     V = (...a) => new THREE.Vector3(...a);
@@ -465,8 +475,11 @@ function direct(m, lash, camera, t, cam, pan) {
   m.red.visible = !m.led.visible;
   const rig = edit.hand_geometry?.arms,
     rise = rig?.lift || 0;
-  m.pivot.rotation.z = rig ? 0 : -0.217 * recoil + 0.018 * sway(3.7);
-  m.pivot.rotation.y = rig ? 0 : -0.139 * recoil + 0.03 * sway(2.4);
+  // Rotate the shared parent of torso, instrument, arms and bow. The stand
+  // and striking arm stay in world space. Playing always uses a neutral base.
+  const flinch = rig ? waistResponse(r.event, t * edit.fps) : 0;
+  m.pivot.rotation.z = rig ? -0.185 * flinch : -0.217 * recoil + 0.018 * sway(3.7);
+  m.pivot.rotation.y = rig ? -0.078 * flinch : -0.139 * recoil + 0.03 * sway(2.4);
   m.head.rotation.order = "YXZ";
   m.head.rotation.set(
     0.036 + 0.1 * sway(3.8) + 0.175 * recoil + 0.174 * nod,
