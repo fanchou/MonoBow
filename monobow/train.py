@@ -58,7 +58,7 @@ def record(out, key, stroke, rig, regulate=True):
     metrics, track = listen(audio, SR)
     pcm = np.clip(np.rint(audio * 32767), -32767, 32767).astype("<i2")
     wavfile.write(out / (key + ".wav"), SR, pcm)
-    np.savez_compressed(out / (key + ".npz"), trace=tr, listener=track)
+    np.savez_compressed(out / (key + ".npz"), trace=tr, listener=track, waveform=audio)
     mid = tr[300:-200]
     return dict(
         key=key,

@@ -102,7 +102,15 @@ vec3 floorShade(float ao){
  float d1=length(max(abs(p-vec2(35.,0.))-vec2(59.,58.),vec2(0.)));
  float d2=length(max(abs(p-vec2(-384.,102.))-vec2(45.,41.),vec2(0.)));
  c-= .212*exp(-.092*min(d1,d2))+.071*exp(-.000064*min(r*r,q*q));
+ #ifdef LAB_STAGE
+ float glow=exp(-dot(p,p)*.00000145);
+ vec3 slate=mix(vec3(.09,.134,.19),vec3(.245,.296,.35),glow);
+ slate+=.92*a*detail+.029*line;
+ slate*=1.-.37*ao-.5*exp(-.061*min(d1,d2));
+ return slate;
+ #else
  return c;
+ #endif
 }
 void main(){
  float ao=occlusion();
@@ -144,10 +152,13 @@ void main(){
  float sheen=pwr(dot(n,normalize(vec3(-.12,.04,.98))),7.)*.72+pwr(dot(n,normalize(vec3(-.07,.44,.91))),32.)*.58;
  col+=vec3(.27,.222,.21)*sheen;
  }
+ #ifdef LAB_STAGE
+ col+=vec3(.07,.16,.18)*fre*(1.-base.r);
+ #endif
  col*=1.-.18*ao;
  gl_FragColor=vec4(col,1.);
 }`;
-function setupStudio(canvas) {
+function setupStudio(canvas, lab = false) {
   const T = THREE,
     m = sculpt(),
     scene = m.scene;
@@ -172,7 +183,7 @@ function setupStudio(canvas) {
   target.depthTexture = new T.DepthTexture(1536, 1536);
   const mat = new T.ShaderMaterial({
     vertexShader: vshader,
-    fragmentShader: fshader,
+    fragmentShader: lab ? "#define LAB_STAGE\n" + fshader : fshader,
     side: T.DoubleSide,
     uniforms: {
       sun: {
@@ -192,7 +203,7 @@ function setupStudio(canvas) {
     preserveDrawingBuffer: true,
     alpha: false,
   });
-  R.setClearColor(0xfbfbfb);
+  R.setClearColor(lab ? 0x172333 : 0xfbfbfb);
   const count = 88,
     sides = 8,
     warp = new T.BufferGeometry(),
@@ -281,7 +292,7 @@ function setupStudio(canvas) {
             .multiplyScalar(Math.cos(angle))
             .addScaledVector(frames.binormals[i], Math.sin(angle));
         warp.attributes.normal.setXYZ(k, ...n);
-        warp.attributes.tint.setXYZ(k, 0.255, 0.114, 0.063);
+        warp.attributes.tint.setXYZ(k, lab ? 0.48 : 0.255, lab ? 0.242 : 0.114, lab ? 0.108 : 0.063);
         warp.attributes.position.setXYZ(k, ...n.multiplyScalar(r).add(p));
       }
     }
@@ -336,23 +347,6 @@ function cue(t) {
         ? Math.round(1200 * Math.log2(hz / edit.target))
         : null;
   let m = Math.min(r.marks - 1, Math.floor(clamp(f) * r.marks));
-  if (!edit.uncut) {
-    // Progress markers belong to the exercise. Their colour follows the verdict.
-    const elapsed = t * edit.fps - Math.round(r.start * edit.fps);
-    const gates = [0, r.marks === 4 ? 101 : 80, 170, 260];
-    let bar = 0;
-    while (bar < 2 && elapsed >= gates[bar + 1]) bar++;
-    m = Math.min(
-      r.marks - 1,
-      bar * 4 +
-        Math.min(
-          3,
-          Math.floor(
-            4 * clamp((elapsed - gates[bar]) / (gates[bar + 1] - gates[bar])),
-          ),
-        ),
-    );
-  }
   return { r, i, d, m, f, stroke, phase, dt, time, cents };
 }
 // Pure evaluation keeps playback, exports and random seeks identical. All
@@ -551,25 +545,13 @@ function direct(m, lash, camera, t, cam, pan) {
       V(vals[j], vals[j + 1], 112 + 1.51 * (j - 3) - contact * (j - 2) * 8.9),
     );
   lash(pts, m.impactPoint.getWorldPosition(V()), contact);
-  let shot =
+  // Observe each bow up close, then show both arms before the verdict.
+  const viewsByRig = [1, 3, 2, 5, 4];
+  const shot =
     cam ||
-    (edit.uncut
-      ? 1
-      : t < 232 / 60
-        ? 1
-        : t < 6.55
-          ? 2
-          : t < 8.55
-            ? 1
-            : t < 586 / 60
-              ? 3
-              : t < 11.85
-                ? 4
-                : t < 15.05
-                  ? 1
-                  : t < 17.45
-                    ? 5
-                    : 1);
+    (t < r.stop - 0.18
+      ? viewsByRig[(r.trial - 1 + r.rig) % viewsByRig.length]
+      : 1);
   // aim X,Y,Z, optical distance, azimuth, elevation
   let views = [
     null,
@@ -580,6 +562,7 @@ function direct(m, lash, camera, t, cam, pan) {
     [146, 237, 76, 1070, 0.155, 0.18],
   ];
   let [x, y, z, dist, az, elev] = views[shot];
+  if (shot === 1 && pan.lab) y -= 65;
   az += pan.az + (shot === 1 ? 0.009 : 0.037) * Math.sin(t * 1.33);
   elev += pan.el;
   dist *= pan.zoom;

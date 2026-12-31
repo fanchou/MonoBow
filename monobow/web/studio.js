@@ -14,10 +14,15 @@ let engine = null,
   muted = false,
   rate = 1,
   selection = -1;
-let noticeID, drag, loop, source, audio, track, began, at;
-const endTime = edit.duration;
-let playUntil = endTime;
-timeline.max = endTime;
+let noticeID, drag, loop, audio, began, at;
+const original = edit.takes.slice();
+const sourceMode = edit.mode;
+let endTime = edit.duration,
+  playUntil = Infinity;
+const labels = ["标准工况", "低弦位", "高弦位"];
+const liveSession = !!edit.stream;
+let pending = false;
+const activeAudio = new Map();
 function note(s, persist = false) {
   clearTimeout(noticeID);
   $("notice").textContent = s;
@@ -41,18 +46,47 @@ let videoMode =
   !!$("mp4").textContent &&
   !!film.canPlayType('video/mp4; codecs="avc1.64002A"');
 function initAudio() {
-  if (audio) return;
-  audio = new AudioContext();
-  let pcm = new Int16Array(bytes(edit.pcm).buffer);
-  track = audio.createBuffer(1, pcm.length, edit.sr);
-  let x = track.getChannelData(0);
-  for (let j = 0; j < x.length; j++) x[j] = pcm[j] / 32768;
+  if (!audio) audio = new AudioContext();
 }
 function stopAudio() {
-  if (source) {
-    source.stop();
-    source.disconnect();
-    source = null;
+  for (const player of activeAudio.values()) {
+    player.stop();
+    player.disconnect();
+  }
+  activeAudio.clear();
+}
+// Schedule against the audio clock. Keep only the current and upcoming
+// strokes in Web Audio so live appends never restart the current stroke.
+function queueAudio() {
+  if (!playing || videoMode || muted || t >= endTime) return;
+  for (let i = cue(t).i; i < edit.takes.length; i++) {
+    const row = edit.takes[i];
+    if (row.start >= playUntil || row.start > t + 5) break;
+    if (activeAudio.has(i)) continue;
+    const pcm = new Int16Array(bytes(row.clip).buffer);
+    const buffer = audio.createBuffer(1, pcm.length, edit.sr);
+    const channel = buffer.getChannelData(0);
+    for (let j = 0; j < pcm.length; j++) channel[j] = pcm[j] / 32768;
+    const player = audio.createBufferSource();
+    player.buffer = buffer;
+    player.playbackRate.value = rate;
+    player.connect(audio.destination);
+    const pos = Math.max(row.start, at + (audio.currentTime - began) * rate);
+    const duration = Math.min(playUntil, row.end) - pos;
+    if (duration <= 0) {
+      player.disconnect();
+      continue;
+    }
+    activeAudio.set(i, player);
+    player.onended = () => {
+      if (activeAudio.get(i) === player) activeAudio.delete(i);
+      player.disconnect();
+    };
+    player.start(
+      began + (pos - at) / rate,
+      Math.max(0, pos - row.start),
+      duration,
+    );
   }
 }
 function restartAudio() {
@@ -61,12 +95,7 @@ function restartAudio() {
   audio.resume();
   began = audio.currentTime;
   at = t;
-  if (muted) return;
-  source = audio.createBufferSource();
-  source.buffer = track;
-  source.playbackRate.value = rate;
-  source.connect(audio.destination);
-  source.start(0, t, playUntil - t);
+  queueAudio();
 }
 let example = null;
 function stopExample() {
@@ -142,9 +171,6 @@ if (edit.retries) {
   };
   if (cases.length) picker.onchange();
 }
-if (edit.uncut)
-  $("caption").textContent =
-    "逐轮回放标准工况的完整录音。每次收弓后，根据听音结果决定动作。";
 const phases = {
   playing: "演奏中",
   freeze: "停弓",
@@ -157,9 +183,20 @@ const phases = {
   waiting: "等待",
   passed: "通过",
 };
-function markers(e) {
-  const list =
-    e.impact != null
+
+const descriptions = {
+  bows: "按训练顺序播放每一弓。每弓收弓后独立判定，失败一次挥鞭一次，通过则回望、点头。每轮三种工况都通过，学习器才判定该轮达标。",
+  rounds:
+    "每轮播放一弓。只要有工况失败，就播放失败中得分最低的一弓并挥鞭。三种工况都通过时播放其中得分最低的一弓，不挥鞭。",
+  standard:
+    "每轮只播放标准工况。是否挥鞭由这一弓的听音结果决定，不代表整轮三种工况的综合结果。",
+};
+let announced = "",
+  lastVerdict = -1;
+function markers(e, visible) {
+  const list = !visible
+    ? [["收弓", e.verdict]]
+    : e.impact != null
       ? [
           ["判错", e.verdict],
           ["转头", e.look],
@@ -178,7 +215,6 @@ function markers(e) {
     .querySelectorAll("button")
     .forEach((el) => el.remove());
   for (const [label, frame] of list) {
-    if (frame >= edit.duration * edit.fps) continue;
     const b = document.createElement("button");
     b.textContent = label + " · " + (frame / edit.fps).toFixed(2) + "s";
     b.dataset.frame = frame;
@@ -186,9 +222,9 @@ function markers(e) {
       pause();
       seek(frame / edit.fps);
     };
-    $("events").appendChild(b);
+    $("events").append(b);
   }
-  if (e.impact != null) {
+  if (visible && e.impact != null) {
     const preview = document.createElement("button");
     preview.id = "swing";
     preview.textContent = "▶ 试听挥鞭与触肩";
@@ -196,71 +232,243 @@ function markers(e) {
       pause();
       seek(e.wind / edit.fps);
       if (muted) note("当前已静音，点击扬声器可开启声音");
-      playUntil = Math.min(endTime, (e.impact + 36) / edit.fps);
+      playUntil = (e.impact + 36) / edit.fps;
       play();
     };
-    $("events").appendChild(preview);
+    $("events").append(preview);
+  }
+}
+// Keep the ten-round comparison in sync with seeks and newly arrived bouts.
+// A cell only acquires a colour after the associated decision is visible.
+function showTrend(current, judged, strikes) {
+  const trend = $("trend"),
+    rows = edit.takes;
+  const group = edit.mode === "bows" ? 30 : 10;
+  trend.hidden =
+    rows.length <= group ||
+    rows.some(
+      (r, i) => r.trial !== rows[0].trial + Math.floor(i / (group / 10)),
+    );
+  if (trend.hidden) return;
+  if (trend.childElementCount !== Math.ceil(rows.length / group)) {
+    trend.replaceChildren();
+    for (let start = 0; start < rows.length; start += group) {
+      const b = document.createElement("button");
+      b.onclick = () => seek(rows[start].start);
+      b.append(
+        document.createElement("b"),
+        document.createElement("small"),
+        document.createElement("span"),
+      );
+      trend.append(b);
+    }
+  }
+  for (let k = 0; k < trend.childElementCount; k++) {
+    const b = trend.children[k],
+      start = k * group,
+      end = Math.min(rows.length, start + group);
+    const [label, count, cells] = b.children;
+    label.textContent =
+      "第 " + rows[start].trial + "–" + rows[end - 1].trial + " 轮";
+    b.classList.toggle("current", current >= start && current < end);
+    const before = rows[start].priorHits;
+    const hits =
+      (current < end ? strikes : (rows[end]?.priorHits ?? strikes)) - before;
+    count.textContent = judged <= start ? "待播放" : "击打 " + hits + " 次";
+    while (cells.childElementCount < end - start)
+      cells.append(document.createElement("i"));
+    for (let j = start; j < end; j++) {
+      const cell = cells.children[j - start];
+      const state = j >= judged ? "" : rows[j].audio.passed ? "ok" : "miss";
+      if (cell.className !== state) cell.className = state;
+    }
   }
 }
 function showTake() {
-  const { r, i } = cue(t);
-  const frame = t * edit.fps;
+  const { r, i } = cue(t),
+    frame = t * edit.fps + 1e-7;
   const state = acting(r.event, frame);
+  const visible = frame >= r.event.verdict;
+  const done = frame >= (r.event.confirm ?? r.event.verdict);
+  const impact = frame >= (r.event.impact ?? Infinity);
   $("phase").textContent = phases[state.phase];
-  if (selection !== i) markers(r.event);
+  if (selection !== i || lastVerdict !== visible) markers(r.event, visible);
+  lastVerdict = visible;
   const buttons = $("events").querySelectorAll("button[data-frame]");
   buttons.forEach((b, k) =>
     b.classList.toggle(
       "current",
-      frame + 1e-7 >= Number(b.dataset.frame) &&
-        (!buttons[k + 1] ||
-          frame + 1e-7 < Number(buttons[k + 1].dataset.frame)),
+      frame >= +b.dataset.frame &&
+        (!buttons[k + 1] || frame < +buttons[k + 1].dataset.frame),
     ),
   );
-  if (selection === i) return;
+  const signature = [i, done, impact, edit.takes.length, edit.mode].join("/");
+  if (announced === signature) return;
+  announced = signature;
+  const strip = $("takes");
+  const judged = i + Number(done);
+  const strikes = r.priorHits + Number(impact);
+  showTrend(i, judged, strikes);
+  $("tally").textContent =
+    "已判 " +
+    judged +
+    " / " +
+    edit.takes.length +
+    "　通过 " +
+    (i - r.priorHits + Number(done && r.audio.passed)) +
+    "　击打 " +
+    strikes;
+  $("count").textContent = "第 " + r.trial + " 轮 · " + labels[r.rig];
+  $("jump").selectedIndex = i;
+  $("before").disabled = i === 0;
+  $("after").disabled = i === edit.takes.length - 1;
+  Array.from(strip.children).forEach((b, j) => {
+    const measured = j < judged;
+    const pass = edit.takes[j].audio.passed;
+    b.classList.toggle("active", i === j);
+    b.classList.toggle("ok", measured && pass);
+    b.classList.toggle("miss", measured && !pass);
+    b.lastChild.textContent = measured
+      ? pass
+        ? "通过"
+        : "未通过"
+      : i === j
+        ? "听音中"
+        : "待播放";
+  });
+  if (selection !== i) {
+    const node = strip.children[i];
+    strip.scrollLeft =
+      node.offsetLeft - (strip.clientWidth - node.offsetWidth) / 2;
+  }
   selection = i;
-  Array.from($("takes").children).forEach((o, j) =>
-    o.classList.toggle("active", i === j),
-  );
-  $("heading").textContent =
-    "第 " +
-    r.trial +
-    " 轮　" +
-    r.rule +
-    "  ·  " +
-    (r.audio.passed ? "通过" : "未通过");
   const a = r.audio;
-  $("stats").innerHTML = [
+  $("heading").textContent =
+    "第 " + r.trial + " 轮　" + labels[r.rig] + " · " + r.rule;
+  $("decision").textContent = done
+    ? a.passed
+      ? "通过"
+      : r.reasons.join(" · ")
+    : "听完这一弓再判定";
+  $("decision").className = done ? (a.passed ? "ok" : "miss") : "";
+  const stats = [
     "弓压 " + r.stroke.load.toFixed(3) + " N",
     "弓速 " + (r.stroke.speed * 1000).toFixed(1) + " mm/s",
-    "音高中位数 " + a.pitch.toFixed(2) + " Hz",
-    "音量波动 " + a.sigma.toFixed(2) + " dB",
-    "基频占比 " + (100 * a.fundamental).toFixed(1) + "%",
-  ]
-    .map((x) => "<span>" + x + "</span>")
-    .join("");
+  ];
+  if (done) {
+    stats.push(
+      "稳定窗 " + a.hits + "/" + a.frames,
+      a.pitch == null
+        ? "未检测到音高"
+        : "音高中位数 " + a.pitch.toFixed(2) + " Hz",
+      "音量波动 " + a.sigma.toFixed(2) + " dB",
+    );
+    if (edit.mode === "rounds" || (edit.mode === "bows" && r.rig === 2))
+      stats.push("整轮 " + r.results.filter(Boolean).length + "/3 通过");
+  }
+  $("stats").replaceChildren(
+    ...stats.map((text) => {
+      const s = document.createElement("span");
+      s.textContent = text;
+      return s;
+    }),
+  );
 }
-edit.takes.forEach((r, i) => {
-  let b = document.createElement("button");
-  b.innerHTML =
-    "<small>" +
-    String(i + 1).padStart(2, "0") +
-    "　/　" +
-    r.start.toFixed(2) +
-    " s</small><b>第 " +
-    r.trial +
-    " 轮 · " +
-    "<span class=rule></span>" +
-    "</b><span>稳定窗 " +
-    r.audio.hits +
-    " / " +
-    r.audio.frames +
-    (r.audio.passed ? "　<i>通过</i>" : "") +
-    "</span>";
-  b.querySelector(".rule").textContent = r.rule;
-  b.onclick = () => seek(r.start);
-  $("takes").appendChild(b);
-});
+function addRows(rows) {
+  const strip = $("takes"),
+    select = $("jump");
+  let hits = edit.takes.at(-1)?.priorHits ?? 0;
+  if (edit.takes.at(-1)?.event.impact != null) hits++;
+  for (const src of rows) {
+    if (
+      (edit.mode === "rounds" && !src.representative) ||
+      (edit.mode === "standard" && src.rig !== 0)
+    )
+      continue;
+    const base = Math.round(endTime * edit.fps);
+    const delta = base - Math.round(src.start * edit.fps);
+    const event = Object.fromEntries(
+      Object.entries(src.event).map(([k, v]) => [k, v + delta]),
+    );
+    endTime = (event.ready + 3) / edit.fps;
+    const row = {
+      ...src,
+      event,
+      start: base / edit.fps,
+      stop: event.verdict / edit.fps,
+      end: endTime,
+      priorHits: hits,
+    };
+    const i = edit.takes.push(row) - 1;
+    if (event.impact != null) hits++;
+    const b = document.createElement("button");
+    const label = document.createElement("b");
+    label.textContent = "第 " + row.trial + " 轮";
+    const rig = document.createElement("small");
+    rig.textContent = labels[row.rig];
+    b.append(label, rig, document.createElement("span"));
+    b.onclick = () => seek(row.start);
+    strip.append(b);
+    select.add(new Option(label.textContent + " · " + rig.textContent, i));
+  }
+  edit.duration = endTime;
+  timeline.max = endTime;
+  $("stream").textContent = liveSession
+    ? (edit.stream ? "训练中 · " : "已完成 · ") +
+      original.length / 3 +
+      " / " +
+      edit.budget +
+      " 轮"
+    : "训练回放";
+}
+function setMode(mode, trial) {
+  edit.takes = [];
+  edit.mode = mode;
+  endTime = 0;
+  selection = -1;
+  announced = "";
+  $("trend").replaceChildren();
+  $("takes").replaceChildren();
+  $("jump").replaceChildren();
+  $("caption").textContent = descriptions[mode];
+  addRows(original);
+  t = edit.takes.find((r) => r.trial === trial)?.start ?? 0;
+}
+$("mode").value = sourceMode;
+$("mode").disabled = sourceMode !== "bows" || !!$("mp4").textContent;
+$("mode").onchange = () => {
+  const trial = cue(t).r.trial;
+  pause();
+  setMode($("mode").value, trial);
+  draw();
+};
+$("jump").onchange = () => seek(edit.takes[$("jump").selectedIndex].start);
+$("before").onclick = () => seek(edit.takes[Math.max(0, cue(t).i - 1)].start);
+$("after").onclick = () =>
+  seek(edit.takes[Math.min(edit.takes.length - 1, cue(t).i + 1)].start);
+setMode(sourceMode);
+async function follow() {
+  try {
+    const resp = await fetch("/bows/" + original.length, { cache: "no-store" });
+    if (!resp.ok) throw Error("HTTP " + resp.status);
+    const update = await resp.json();
+    if (update.error) throw Error("训练异常");
+    original.push(...update.bows);
+    edit.stream = !update.finished;
+    addRows(update.bows);
+    if (pending && t < endTime) {
+      pending = false;
+      play();
+    }
+    if (!playing && update.bows.length) draw();
+    if (edit.stream) setTimeout(follow, update.bows.length ? 150 : 900);
+    else pending = false;
+  } catch (e) {
+    $("stream").textContent = "训练连接中断";
+    note("训练连接中断，请检查本地训练服务", true);
+  }
+}
+if (liveSession) follow();
 function icons() {
   $("play").innerHTML =
     '<svg viewBox="0 0 20 20"><path d="' +
@@ -297,19 +505,24 @@ function draw() {
 function nextFrame() {
   if (!playing) return;
   t = Math.min(
+    endTime,
     playUntil,
     videoMode ? film.currentTime : at + (audio.currentTime - began) * rate,
   );
+  queueAudio();
   draw();
-  if (t >= playUntil) {
+  if (t >= Math.min(endTime, playUntil)) {
+    const wait = edit.stream && t === endTime;
     pause();
+    pending = wait;
     if (videoMode && t < endTime) film.currentTime = t;
     return;
   }
   loop = requestAnimationFrame(nextFrame);
 }
 function pause() {
-  playUntil = endTime;
+  playUntil = Infinity;
+  pending = false;
   stopExample();
   playing = false;
   film.pause();
@@ -319,6 +532,7 @@ function pause() {
 }
 function play() {
   stopExample();
+  pending = false;
   if (playing) return;
   if (t >= endTime - 0.002) seek(0);
   playing = true;
@@ -331,7 +545,8 @@ function play() {
   loop = requestAnimationFrame(nextFrame);
 }
 function seek(s) {
-  playUntil = endTime;
+  playUntil = Infinity;
+  pending = false;
   t = Math.max(0, Math.min(endTime, s));
   if (videoMode) film.currentTime = t;
   else if (playing) restartAudio();

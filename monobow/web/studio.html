@@ -207,49 +207,62 @@ nav select {
   background: #f6c260;
   color: #121519;
 }
-#takes {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 11px;
-  margin: 16px 0;
+#trend {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));
+  gap:8px;
+  margin-top:14px;
 }
-#takes button {
-  border: 1px solid #dfe0e2;
-  background: white;
-  align-items: flex-start;
-  padding: 16px;
-  flex-direction: column;
-  gap: 8px;
-  text-align: left;
-  font-size: 13px;
-  border-radius: 11px;
-  white-space: normal;
+#trend button {
+  display:grid;
+  grid-template-columns:auto 1fr;
+  background:#fafbfc;
+  border:1px solid #dfe3e7;
+  font-size:12px;
+  color:#53606a;
+  text-align:left;
+  line-height:1.35;
+  padding:9px 12px;
 }
-#takes button.active {
-  border-color: #cd8a1b;
-  box-shadow: 0 0 0 1px #cd8a1b;
+#trend button:hover, #trend button.current {border-color:#c98416;background:#fff}
+#trend small {text-align:right;font:inherit;font-variant-numeric:tabular-nums}
+#trend span {display:flex;grid-column:1/-1;gap:2px}
+#trend i {flex:1;height:7px;background:#e3e8ec;border-radius:1px}
+#trend .ok {background:#06866d}
+#trend .miss {background:#c25231}
+@media(max-width:650px){
+ #trend {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #trend button {font-size:11px;gap:5px;padding:8px 6px}
+ #trend span {gap:1px}
 }
-#takes button:hover {
-  background: #fffcf5;
+#takes{
+ display:flex;position:relative;overflow-x:auto;gap:8px;margin:12px 0;
+ padding:3px 1px 8px;scrollbar-width:thin;
 }
-#takes b {
-  font-size: 16px;
-  font-weight: 650;
+#takes button{
+ flex:0 0 108px;display:grid;gap:4px;text-align:left;justify-content:start;
+ background:white;border:1px solid #dfe0e2;border-radius:9px;padding:10px 14px;
 }
-#takes small {
-  font:
-    12px ui-monospace,
-    monospace;
-  color: #757d86;
-  letter-spacing: 0.02em;
-}
-#takes span {
-  color: #595e67;
-}
-#takes i {
-  font-style: normal;
-  font-weight: 650;
-  color: #176a56;
+#takes button.active {border-color:#c98416;box-shadow:0 0 0 1px #c98416;background:#fff8ec}
+#takes button:hover{border-color:#c98416}
+#takes small,#takes span{font-size:12px;color:#737880}
+#takes .miss span,.miss{color:#ad3d20}
+#takes .ok span,.ok{color:#00715b}
+#status,#controls {display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;color:#343e49;font-size:13px}
+#controls{margin:0 0 12px}
+#controls button,#controls select{border:1px solid #dae0e3;background:#fff;padding:7px 10px}
+#controls button:disabled{opacity:.44}
+#stream{margin-right:auto;color:#576574}
+#status{margin:12px 0 0}
+#tally{font-variant-numeric:tabular-nums;margin-left:auto}
+#status strong{color:#1b242d;font-size:15px}
+#decision{font-weight:600}
+@media(max-width:650px){
+ #controls{gap:6px}
+ #controls button,#controls select{font-size:12px;padding:7px 6px}
+ #stream{order:-1;width:100%}
+ #tally{width:100%;margin:0}
+ #events{gap:4px}
 }
 article {
   background: white;
@@ -421,9 +434,14 @@ article footer a {color:#47525d;text-underline-offset:3px;white-space:nowrap}
 <div id="presentation">
 <header>
 <div id="word"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 23V13M9 29V7M15 24V12M21 30V6M27 24V12M33 21V15" stroke-width="3.6"/><path d="M10 32 25 3" stroke="#e69d17" stroke-width="3.5"/></svg>MonoBow <span>07 号练习室　/　单弦 A4</span></div>
-<button id="toLab">查看 40 轮学习记录 <svg viewBox="0 0 24 24"><path d="M5 12H19M13 6L19 12L13 18"/></svg></button>
+<button id="toLab">学习实验室 <svg viewBox="0 0 24 24"><path d="M5 12H19M13 6L19 12L13 18"/></svg></button>
 </header>
 <main>
+<div id="controls">
+<span id="stream"></span>
+<select id="mode" aria-label="反馈方式"><option value="bows">逐弓反馈</option><option value="rounds">每轮一弓</option><option value="standard">只听标准工况</option></select>
+<button id="before" aria-label="上一个试弓">←</button><select id="jump" aria-label="跳到试弓"></select><button id="after" aria-label="下一个试弓">→</button>
+</div>
 <section id="deck">
 <div id="stage">
 <video id="film" playsinline preload="auto" hidden></video>
@@ -431,7 +449,7 @@ article footer a {color:#47525d;text-underline-offset:3px;white-space:nowrap}
 <div id="notice" hidden></div>
 </div>
 <div id="row">
-<input id="time" type="range" min="0" max="22.05" step="0.0001" value="0" aria-label="播放进度">
+<input id="time" type="range" min="0" max="0" step="0.0001" value="0" aria-label="播放进度">
 <nav>
 <button id="play" title="播放或暂停 · 空格" aria-label="播放或暂停"></button>
 <button id="prev" title="上一帧 · 左方向键" aria-label="上一帧"><svg viewBox="0 0 24 24"><path d="M6 5V19 M18 5 9 12 18 19Z"/></svg></button>
@@ -448,10 +466,12 @@ article footer a {color:#47525d;text-underline-offset:3px;white-space:nowrap}
 </nav>
 </div>
 </section>
+<div id="status"><strong id="count"></strong><span id="decision"></span><span id="tally"></span></div>
 <div id="events" aria-label="动作定位"><strong id="phase"></strong></div>
+<section id="trend" aria-label="每十轮的听音结果"></section>
 <div id="takes"></div>
 <article><h2 id="heading"></h2><div id="stats"></div>
-<p><span id="caption">四段画面选自标准工况下的四次试弓，片中有剪辑和重复运弓。</span>上方的 A4 练习谱标记进度，音分来自原录音的听音窗口。试弓结束时，红色百分比显示整段稳定率，红叉和对勾表示验收结果。指标按原始试弓中的两秒持续段计算。点击动作名称可暂停并定位到对应画面。</p>
+<p><span id="caption"></span>谱面左侧是训练轮次与工况，游标标记单弓进度。试弓结束时，红色百分比显示整段稳定率，红叉和对勾表示验收结果。指标按原始试弓中的两秒持续段计算。点击动作名称可暂停并定位到对应画面。</p>
 <p>弓程、距桥位置和落弓间隙取自 MuJoCo 轨迹。双臂按几何约束跟随，转头、指节、挥鞭和躲闪是表演动画。四根可见琴弦中只有 A 弦驱动这次声音实验。切换机位后可拖动旋转、滚轮缩放，双击恢复。</p>
 <section id="recovery" hidden>
 <h2>扰动复测 · 听听机器人如何纠错</h2>

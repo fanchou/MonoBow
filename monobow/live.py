@@ -9,7 +9,7 @@ from copy import deepcopy
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from .build import build, enrich, page
+from .build import enrich, page
 from .train import train
 
 WAIT = """<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="1">
@@ -18,7 +18,8 @@ MonoBow　正在求解第一轮弓弦接触…</body>""".encode()
 
 
 class Stream:
-    def __init__(self, out, budget):
+    def __init__(self, out, budget, studio=False):
+        self.studio = studio
         self.out = out
         self.budget = budget
         self.html = WAIT
@@ -51,10 +52,13 @@ class Stream:
         }
         for r in end["test"] + end["blind"]:
             enrich(self.out, r, data["audio_hz"], data["duration"])
-        build(self.out, self.out / "MonoBow.html")
+        html = page(dict(data, trials=self.trials, **end)).encode()
+        (self.out / "MonoBow.html").write_bytes(html)
+        if self.studio:
+            (self.out / "MonoBow-Studio.html").write_bytes(html)
         with self.lock:
             self.end = end
-            self.html = (self.out / "MonoBow.html").read_bytes()
+            self.html = html
 
     def after(self, n):
         with self.lock:
@@ -92,11 +96,11 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
-def live(out, seed, attempts, port, no_browser):
+def live(out, seed, attempts, port, no_browser, studio=False):
     if out.exists():
         raise FileExistsError(f"Use a new output directory: {out}")
     with ThreadingHTTPServer(("127.0.0.1", port), Handler) as server:
-        stream = server.stream = Stream(out, attempts)
+        stream = server.stream = Stream(out, attempts, studio)
         url = f"http://127.0.0.1:{server.server_port}/"
         print(url, flush=True)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -124,4 +128,9 @@ if __name__ == "__main__":
     p.add_argument("--port", type=int, default=0)
     p.add_argument("--seed", type=int, default=17)
     p.add_argument("--no-browser", action="store_true")
+    p.add_argument(
+        "--studio",
+        action="store_true",
+        help="Also save the integrated viewer as MonoBow-Studio.html",
+    )
     live(**vars(p.parse_args()))

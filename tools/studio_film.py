@@ -1,6 +1,7 @@
 """Offline EGL rasterizer. Reuses the exact viewer geometry, motion and GLSL."""
 
 import argparse
+import hashlib
 import json
 import os
 import struct
@@ -15,7 +16,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from monobow.studio import END, montage  # noqa: E402
+from monobow.studio import add_selection, montage  # noqa: E402
 
 
 def packet(pipe):
@@ -111,15 +112,29 @@ def matrix(a):
     return np.array(a, "f").reshape(4, 4).T
 
 
-def render(folder, dest, width, fps, samples, times):
+def render(folder, dest, width, fps, samples, times, trials=None, mode=None):
     dest.mkdir(parents=True, exist_ok=True)
-    take, _ = montage(folder)
+    take, _ = montage(folder, trials, mode)
+    token = hashlib.sha256(json.dumps(take, sort_keys=True).encode()).hexdigest()
+    del take["pcm"]
+    note = dest / "timeline.json"
+    contents = json.dumps(
+        dict(digest=token, width=width, fps=fps, samples=samples, times=times)
+    )
+    if (
+        note.exists()
+        and note.read_text() != contents
+        or not note.exists()
+        and any(dest.glob("*.jpg"))
+    ):
+        raise ValueError("Use a new frame directory for a different timeline")
+    note.write_text(contents)
     if times:
         frames = list(enumerate(times))
     else:
         frames = [
             (i, i / fps)
-            for i in range(round(END * fps))
+            for i in range(round(take["duration"] * fps))
             if not (dest / f"{i:04d}.jpg").exists()
         ]
     if not frames:
@@ -158,4 +173,5 @@ if __name__ == "__main__":
     ap.add_argument("--fps", type=int, default=60)
     ap.add_argument("--samples", type=int, default=4)
     ap.add_argument("--times", nargs="*", type=float)
+    add_selection(ap)
     render(**vars(ap.parse_args()))

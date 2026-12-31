@@ -22,7 +22,7 @@
             <path d="M3 17v6m7-12v18m7-25v32m7-23v14m7-18v22m7-14v6" /></svg
           >MonoBow <span>单弦实验室</span>
         </div>
-        <nav><button id="train" class="on">学习回放</button><button id="test">扰动验证</button></nav>
+        <nav><button id="train" class="on">学习回放</button><button id="test">扰动验证</button><button id="retry" hidden>失败重试</button></nav>
         <div class="end"><span class="engine">MuJoCo · 1 kHz</span><button id="info">评分说明</button></div>
       </div>
     </header>
@@ -30,21 +30,24 @@
       <section class="front">
         <article class="lab">
           <div id="space">
-            <canvas id="scene" aria-label="由 MuJoCo 关节轨迹重建的四轴机械臂和单弦"></canvas>
+            <canvas id="scene" aria-label="07 号机器人运弓、收弓和听音反馈"></canvas>
             <div class="overlay">
               <div>
                 <div class="overline" id="sceneTag"></div>
                 <h1 id="action"></h1>
               </div>
               <div id="views" class="tabs">
-                <button class="on">全景</button><button>俯视</button><button>弓弦</button>
+                <button class="on">全景</button><button>侧面</button><button>琴桥</button><button>指尖</button><button>分镜</button>
               </div>
             </div>
-            <div class="tele">
+            <div id="sceneState"><i></i><b id="phase"></b></div>
+            <div id="resultLine" class="tele" hidden></div>
+            <div class="tele" id="measure">
               <span>接触力 <b id="load"></b> N</span><span>弓速 <b id="speed"></b> mm/s</span
               ><span>距琴桥 <b id="dist"></b> mm</span>
             </div>
           </div>
+          <canvas id="sheet" hidden width="1760" height="210" aria-label="空弦进度和听音结果"></canvas>
           <div id="transport">
             <button id="prev" title="前一次" aria-label="前一次">
               <svg viewBox="0 0 24 24"><path d="M5 5h2v14H5zM19 5v14L8 12z" /></svg>
@@ -56,6 +59,16 @@
             <input id="seek" type="range" min="0" max="2.5" step="0.001" value="0" aria-label="播放位置" />
             <time id="clock"></time><button id="sound" title="打开或关闭声音" aria-label="静音"></button>
             <button id="auto" class="on" title="切换单次 / 连续播放">连播</button>
+          </div>
+          <div id="tools">
+            <select id="playlist" aria-label="播放方式"><option value="bows">逐弓反馈</option><option value="rounds">每轮一弓</option><option value="standard">只听标准工况</option></select>
+            <select id="rate" aria-label="速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1.0×</option><option value="1.5">1.5×</option></select>
+            <button id="backFrame" title="上一帧" aria-label="上一帧">−1 帧</button>
+            <button id="nextFrame" title="下一帧" aria-label="下一帧">+1 帧</button>
+            <button id="finishBow">收弓</button>
+            <button id="reaction" hidden>触肩</button><button id="audition" hidden>听挥鞭</button>
+            <button id="notation" aria-pressed="false">乐谱</button>
+            <button id="full" title="切换全屏">全屏</button>
           </div>
         </article>
         <article class="ear">
@@ -91,11 +104,15 @@
           <div id="note"></div>
         </article>
       </section>
+      <article id="recovery" hidden>
+        <div class="between"><h2>同一工况下的重试</h2><select id="caseList" aria-label="首弓失败工况"></select></div>
+        <div id="compare"></div><div id="totals"></div>
+      </article>
       <article class="history">
         <div class="between">
           <h2 id="chartTitle"></h2>
           <div class="legend" id="legend"></div>
-          <div id="marks"></div>
+          <span id="tally"></span><div id="marks"></div>
         </div>
         <div class="chart">
           <div class="ticks"><span>100</span><span>50</span><span>0</span></div>
@@ -105,6 +122,7 @@
             <div id="axis"></div>
           </div>
         </div>
+        <div id="trend" aria-label="逐弓判定"></div>
         <div class="outcome"><b id="score"></b><span id="message"></span></div>
       </article>
       <article class="below">
@@ -119,7 +137,7 @@
       </article>
       <footer>
         MonoBow &nbsp; / &nbsp; 01 &nbsp; 单弦长弓 &nbsp; · &nbsp; 物理仿真数据回放 &nbsp; · &nbsp; 音频 24
-        kHz &nbsp; · &nbsp; 拖动场景可旋转，滚轮缩放，空格播放，方向键切换
+        kHz &nbsp; · &nbsp; 拖动场景可旋转，滚轮缩放，空格播放，方向键切换<br />参考来源　<a href="https://x.com/Trinkle23897/status/2138156935421755597" target="_blank" rel="noopener noreferrer">启发式学习 · @Trinkle23897</a>　<a href="https://x.com/0xfflock/status/2138420825946759246" target="_blank" rel="noopener noreferrer">场景与节奏 · @0xfflock</a>
       </footer>
     </main>
     <dialog id="help">
@@ -145,14 +163,17 @@
         组成。优先保留达标方案，再比较分数。冻结最佳动作后，另测固定网格和随机扰动。切换工况可听同一动作的差异。
       </p>
       <p>
-        这是离线实验回放。图形根据关节记录重建，琴体与机壳用于展示。听音结果按整弓显示，底部力、速度、距离随时间变化。
+        每弓结束后，未达标就挥鞭一次，通过则等待点头。选择「每轮一弓」时按三组工况综合判定，优先播放得分最低的失败录音。曲线下每一个小格代表一次试弓。点击小格可定位到对应的录音。击打数统计到当前播放位置。<br /><br />
+          频谱和听音仅覆盖 2.5 秒原始琴声。收弓后频谱游标停在末端，动作和拟音继续。接触力、速度和距桥位置来自仿真，辅助臂与触肩由动画呈现，拟音不会参与评分。
       </p>
     </dialog>
     <script>
       @@vendor/three.min.js@@
     </script>
     <script>
-      @@stage.js@@
+      @@sculpt.js@@
+      @@director.js@@
+      @@score.js@@
     </script>
     <script id="payload" type="application/json">
       @@DATA@@

@@ -2,6 +2,7 @@
 
 import argparse
 import base64
+import hashlib
 import json
 import os
 import subprocess
@@ -15,7 +16,7 @@ from scipy.io import wavfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from monobow.build import WEB  # noqa: E402
-from monobow.studio import END, montage  # noqa: E402
+from monobow.studio import add_selection, montage  # noqa: E402
 
 
 def score_frames(work, edit, width, fps, exe):
@@ -30,7 +31,7 @@ def score_frames(work, edit, width, fps, exe):
             page.add_script_tag(path=WEB / name)
         page.evaluate(f"roll.width={width};roll.height={round(width * 128 / 1100)}")
         states = page.evaluate(
-            f"Array.from({{length:{round(fps * END)}}},(_,i)=>scoreState(i/{fps}))"
+            f"Array.from({{length:{round(fps * edit['duration'])}}},(_,i)=>scoreState(i/{fps}))"
         )
         cached = {}
         for index, state in enumerate(states):
@@ -48,10 +49,14 @@ def score_frames(work, edit, width, fps, exe):
         browser.close()
 
 
-def encode(folder, frames, output, fps, exe):
-    data, audio = montage(folder)
+def encode(folder, frames, output, fps, exe, trials=None, mode=None):
+    data, audio = montage(folder, trials, mode)
+    token = hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+    config = json.loads((frames / "timeline.json").read_text())
+    if config["digest"] != token or config["fps"] != fps or config["times"]:
+        raise ValueError("Frame and audio timelines differ")
     del data["pcm"]
-    n = round(END * fps)
+    n = round(data["duration"] * fps)
     for i in range(n):
         if not (frames / f"{i:04d}.jpg").is_file():
             raise FileNotFoundError(f"missing frame {i}")
@@ -108,11 +113,20 @@ def encode(folder, frames, output, fps, exe):
                 "-movflags",
                 "+faststart",
                 "-metadata",
-                "title=MonoBow | Studio 07",
+                f"title=MonoBow | Studio 07 | {data['mode']}",
+                "-metadata",
+                "comment=MonoBow https://github.com/fanchou/MonoBow | "
+                "Heuristic learning https://x.com/Trinkle23897/status/2138156935421755597 | "
+                "Visual inspiration https://x.com/0xfflock/status/2138420825946759246",
                 output,
             ],
             check=True,
         )
+    output.with_suffix(".timeline.json").write_text(
+        json.dumps(
+            dict(digest=token, film=hashlib.sha256(output.read_bytes()).hexdigest())
+        )
+    )
 
 
 if __name__ == "__main__":
@@ -122,4 +136,5 @@ if __name__ == "__main__":
     p.add_argument("output", type=Path)
     p.add_argument("--fps", type=int, default=60)
     p.add_argument("--exe")
+    add_selection(p)
     encode(**vars(p.parse_args()))

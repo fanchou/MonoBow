@@ -474,7 +474,11 @@ em {
   flex: 1;
   border-bottom: 1px solid #364657;
   border-top: 1px dashed #2a3947;
-  background: linear-gradient(transparent calc(50% - 0.5px), #263644 50%, transparent calc(50% + 0.5px));
+  background: linear-gradient(
+    transparent calc(50% - 0.5px),
+    #263644 50%,
+    transparent calc(50% + 0.5px)
+  );
 }
 #bars,
 #record,
@@ -887,4 +891,375 @@ body.film #marks {
 }
 body.film #marks:after {
   content: '关键轮次回放   /   原速原声';
+}
+[hidden] {
+  display: none !important;
+}
+.lab:fullscreen,
+.lab.expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  width: 100%;
+  height: 100dvh;
+  border: none;
+  border-radius: 0;
+}
+#sceneState {
+  position: absolute;
+  bottom: 16px;
+  right: 18px;
+  display: flex;
+  align-items: center;
+  color: var(--mint);
+  border-radius: 8px;
+  background: #0b141de3;
+  padding: 9px 13px;
+  pointer-events: none;
+  font-size: 13px;
+}
+#sceneState.fail {
+  color: var(--hot);
+}
+#sceneState i {
+  height: 6px;
+  width: 6px;
+  margin-right: 8px;
+  background: currentColor;
+  color: inherit;
+}
+#sheet {
+  width: 100%;
+  max-height: 15%;
+  object-fit: contain;
+  background: #fcfcfc;
+}
+#tools {
+  display: flex;
+  align-items: center;
+  gap: 4px 6px;
+  padding: 0 20px 11px;
+  background: #141e28;
+}
+#tools button,
+#tools select {
+  font-size: 12px;
+  padding: 4px 7px;
+}
+#tools button {
+  border: 1px solid #2b3a49;
+}
+#tools button:hover {
+  color: var(--mint);
+}
+#tools #notation {
+  margin-left: auto;
+}
+#reaction,
+#audition {
+  color: var(--hot);
+}
+#tools select {
+  max-width: 124px;
+}
+#tally,
+#totals {
+  color: var(--soft);
+  font-size: 12px;
+  white-space: nowrap;
+}
+#trend {
+  display: flex;
+  align-items: stretch;
+  height: 14px;
+  gap: 3px;
+  margin: 0 3px 12px 34px;
+}
+#trend div {
+  display: flex;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+#trend button {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  background: #2a3848;
+  border-radius: 2px;
+}
+#trend .pass {
+  background: #4fae9a;
+}
+#trend .fail {
+  background: #ce8358;
+}
+#trend .active,
+#trend button:hover {
+  outline: 1px solid #f6e3bf;
+  outline-offset: 1px;
+}
+#trend button:hover {
+  filter: brightness(1.5);
+}
+#recovery {
+  margin-top: 16px;
+  padding: 17px 24px;
+}
+#compare {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+#compare button {
+  border: 1px solid #2d4550;
+  flex: 1;
+}
+#compare button.on {
+  border-color: #4ead99;
+}
+.badge.listening {
+  color: #a9bace;
+  background: #72859f22;
+}
+footer a {
+  color: #92c7bf;
+  text-underline-offset: 3px;
+}
+footer {
+  line-height: 2;
+}
+#transport {
+  flex-shrink: 0;
+}
+.lab,
+.ear,
+.graph {
+  min-width: 0;
+}
+#space {
+  min-height: 0;
+}
+#marks:empty {
+  display: none;
+}
+@media (min-width: 951px) {
+  .front {
+    height: clamp(510px, calc(34vw + 107px), 646px);
+  }
+}
+@media (min-width: 951px) and (max-height: 850px) {
+  .front {
+    height: clamp(464px, 60vh, 520px);
+  }
+}
+@media (max-width: 1180px) {
+  .history .between {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  #tools {
+    gap: 4px;
+    padding: 0 9px 9px;
+  }
+  #tools button,
+  #tools select {
+    font-size: 11px;
+    padding: 4px;
+  }
+  nav button {
+    padding: 7px 13px;
+  }
+}
+@media (max-width: 950px) {
+  .lab {
+    height: clamp(410px, calc(59vw + 114px), 630px);
+  }
+  #tools {
+    flex-wrap: wrap;
+  }
+  .tele {
+    bottom: 10px;
+    left: 10px;
+  }
+  #sceneState {
+    bottom: 10px;
+    right: 10px;
+  }
+  #tally {
+    margin-left: auto;
+  }
+  .history .between {
+    gap: 8px;
+  }
+}
+@media (max-width: 650px) {
+  .brand span,
+  .brand svg {
+    display: none;
+  }
+  .brand {
+    font-size: 16px;
+    letter-spacing: -0.4px;
+  }
+  #info,
+  nav button {
+    padding: 6px 5px;
+    font-size: 11px;
+  }
+  #tools {
+    padding: 0 7px 8px;
+    gap: 4px;
+  }
+  #tools select {
+    max-width: 95px;
+  }
+  #tools #notation {
+    margin-left: 0;
+  }
+  .tele {
+    bottom: 0;
+    left: 0;
+    right: 0;
+    border-radius: 0;
+    gap: 4px;
+    padding: 7px 6px;
+    justify-content: space-around;
+  }
+  #sceneState {
+    bottom: 35px;
+    right: 7px;
+    font-size: 11px;
+    padding: 5px 7px;
+  }
+  #sceneState i {
+    margin-right: 4px;
+  }
+  .overlay {
+    padding: 10px;
+    gap: 4px;
+  }
+  .overline {
+    letter-spacing: 0;
+    font-size: 10px;
+  }
+  h1 {
+    font-size: 16px;
+  }
+  .tabs {
+    gap: 0;
+    padding: 2px;
+  }
+  .tabs button {
+    padding: 4px;
+    font-size: 11px;
+  }
+  #trend {
+    gap: 1px;
+    margin-left: 24px;
+  }
+  #trend div {
+    gap: 0;
+  }
+  #trend button {
+    border-radius: 0;
+  }
+  #recovery {
+    padding: 13px;
+  }
+  #compare {
+    gap: 5px;
+  }
+  #compare button {
+    font-size: 12px;
+  }
+  .legend {
+    gap: 8px;
+  }
+  .history .between {
+    gap: 10px;
+  }
+  #tally {
+    margin: 0;
+  }
+  .front .ear {
+    height: 428px;
+  }
+  #tools {
+    align-content: flex-start;
+    min-height: 64px;
+  }
+  .lab {
+    height: clamp(393px, calc(63vw + 155px), 565px);
+  }
+}
+@media (max-width: 385px) {
+  .brand {
+    font-size: 14px;
+  }
+  #info,
+  nav button {
+    font-size: 10px;
+    padding: 5px 3px;
+  }
+  .tabs button {
+    padding: 3px;
+  }
+  .overlay {
+    padding: 7px;
+  }
+  #transport {
+    gap: 1px;
+  }
+  input[type='range'] {
+    margin: 0 3px;
+  }
+  time {
+    font-size: 10px;
+  }
+  #transport button {
+    padding: 3px;
+  }
+}
+
+#resultLine {
+  color: #e4edef;
+  font-weight: 500;
+  max-width: 80%;
+}
+#sceneState {
+  min-width: 68px;
+}
+.legend span {
+  white-space: nowrap;
+}
+@media (max-width: 650px) {
+  .history .between {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .history .legend {
+    grid-column: 1/-1;
+    grid-row: 2;
+    justify-content: start;
+  }
+  #marks {
+    grid-column: 1/-1;
+  }
+  #tally {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 11px;
+  }
+  #resultLine {
+    max-width: 100%;
+    line-height: 16px;
+  }
+  #sceneState {
+    min-width: 52px;
+  }
+  .tabs button {
+    font-size: 10px;
+  }
 }

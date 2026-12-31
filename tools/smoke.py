@@ -9,24 +9,71 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 
-def studio_checks(p):
-    """Seed 17 reference build including the lab and stress-test recordings."""
+def feedback_checks(p):
     p.wait_for_function(
-        'engine!=null && document.querySelector("#events button")!==null'
+        'engine!=null && document.querySelector("#events button")!== null'
     )
-    p.click("#swing")
-    p.wait_for_function("!playing && Math.abs(t - 201/60)<1e-6")
-    p.click('#events button[data-frame="165"]')
-    assert p.inner_text("#phase") == "触肩"
-    p.click("#next")
-    assert p.inner_text("#phase") == "受击"
-    p.click("#prev")
-    assert p.inner_text("#phase") == "触肩"
-    p.click("#takes button:nth-child(4)")
+    assert p.evaluate("edit.mode==='bows' && edit.takes.length===120")
+    assert p.evaluate("edit.takes.filter(t=>t.event.impact!=null).length===62")
     assert p.locator("#swing").count() == 0
-    for frame, state in [(1216, "等待"), (1242, "通过")]:
-        p.click(f'#events button[data-frame="{frame}"]')
-        assert p.inner_text("#phase") == state
+    assert p.inner_text("#decision") == "听完这一弓再判定"
+    assert p.locator("#trend i.ok, #trend i.miss").count() == 0
+    p.click("#events button:first-of-type")
+    p.click("#swing")
+    p.wait_for_function(
+        "!playing && Math.abs(t - (edit.takes[0].event.impact+36)/60)<1e-6"
+    )
+    p.locator("#events button", has_text="触肩 ·").click()
+    assert p.inner_text("#phase") == "触肩"
+    assert "击打 1" in p.inner_text("#tally")
+    p.click("#prev")
+    assert "击打 0" in p.inner_text("#tally")
+    p.click("#next")
+    assert "击打 1" in p.inner_text("#tally")
+    p.select_option("#jump", index=48)
+    assert "17" in p.inner_text("#count")
+    p.locator("#events button").first.click()
+    assert p.inner_text("#phase") == "等待"
+    assert p.locator("#swing").count() == 0
+    p.locator("#events button", has_text="确认通过").click()
+    assert p.inner_text("#phase") == "通过"
+    for mode, length, hits in [
+        ("rounds", 40, 31),
+        ("standard", 40, 20),
+        ("bows", 120, 62),
+    ]:
+        p.select_option("#mode", mode)
+        assert p.evaluate("edit.takes.length") == length
+        assert p.evaluate("edit.takes.filter(t=>t.event.impact!=null).length") == hits
+        p.evaluate("seek(edit.duration)")
+        assert f"击打 {hits}" in p.inner_text("#tally")
+    assert p.locator("#trend small").all_text_contents() == [
+        f"击打 {n} 次" for n in [28, 15, 10, 9]
+    ]
+    assert p.locator("#trend i.ok").count() == 58
+    assert p.locator("#trend i.miss").count() == 62
+    p.click("#trend button:nth-child(2)")
+    assert p.locator("#jump").evaluate("s=>s.selectedIndex") == 30
+    assert p.locator("#trend i.miss").count() == 28
+    p.select_option("#jump", index=27)
+    p.evaluate("seek(edit.takes[27].stop+.6)")
+    assert p.inner_text("#decision") == "通过"
+    p.click("#after")
+    p.evaluate("seek(edit.takes[28].stop+.6)")
+    assert "稳定窗" in p.inner_text("#decision")
+    p.click("#play")
+    p.wait_for_function("playing && activeAudio.size>=1 && audio.state==='running'")
+    p.click("#play")
+    assert p.evaluate("!playing && activeAudio.size===0")
+    print(
+        "measured outcomes, audio scheduling, contact counters and replay modes OK",
+        flush=True,
+    )
+
+
+def studio_checks(p):
+    feedback_checks(p)
+
     assert p.locator("#caseList option").count() == 11
     p.select_option("#caseList", index=3)
     assert p.locator("#compare button").count() == 3
@@ -45,15 +92,142 @@ def studio_checks(p):
     print("studio motion, contact, waits, retries, mobile layout and lab OK")
 
 
+def dashboard_checks(p, full):
+    p.wait_for_function("!!stage.pose && train.length===40 && tests.length===36")
+    assert p.locator("iframe").count() == 0
+    assert p.evaluate(
+        "queue.length===120 && queue.filter(q=>q.row.event.impact!=null).length===62"
+    )
+    p.click("#marks button:last-child")
+    assert p.inner_text("#pitch") == "439.98" and p.inner_text("#hit") == "100 / 100"
+    assert p.evaluate("current.key==='t032_0' && idx===31 && index===93")
+    p.select_option("#rig", index=1)
+    assert p.evaluate("current.key==='t032_1' && edit.takes[0].audio===current.audio")
+    p.click("#views button:nth-child(3)")
+    assert p.evaluate("cameraMode===3")
+    p.click("#notation")
+    assert p.locator("#sheet").is_visible()
+    p.click("#notation")
+    p.click("#views button:first-child")
+    p.click("#trend div:nth-child(10) button:nth-child(1)")
+    p.click("#finishBow")
+    assert p.inner_text("#phase") == "等待" and p.locator("#audition").is_hidden()
+    p.evaluate("seek(current.event.confirm/60)")
+    assert p.inner_text("#verdict") == "达标"
+    p.click("#next")
+    assert p.evaluate("current.key==='t010_1' && idx===9 && rig===1")
+    assert p.inner_text("#hit") == "40 / 100"
+    p.click("#finishBow")
+    assert p.inner_text("#phase") == "收弓"
+    p.click("#reaction")
+    assert p.inner_text("#phase") == "触肩" and "击打 28" in p.inner_text("#tally")
+    assert p.evaluate("""stage.tip.getWorldPosition(new THREE.Vector3()).distanceTo(
+       stage.shoulder.getWorldPosition(new THREE.Vector3()))<.0001 &&
+       document.querySelector('#cursor').style.left==='100%'""")
+    p.click("#backFrame")
+    assert "击打 27" in p.inner_text("#tally")
+    p.click("#nextFrame")
+    assert "击打 28" in p.inner_text("#tally")
+    print("trajectory, spectral feedback and exact shoulder pose OK", flush=True)
+    p.click("#audition")
+    p.wait_for_function(
+        "!running && Math.abs(position-(current.event.impact+36)/60)<1e-6"
+    )
+    p.select_option("#rate", value=".5")
+    p.click("#sound")
+    assert p.evaluate("gain.gain.value===0")
+    p.evaluate("seek(1.4,true)")
+    assert p.evaluate("""running && ctx.state==='running' && src.playbackRate.value===.5 &&
+      src.buffer.length===Math.round(duration*24000) && src.buffer.sampleRate===24000""")
+    p.evaluate("""()=>{const el=document.querySelector('#seek');el.value=.73;
+        el.dispatchEvent(new Event('input'));el.dispatchEvent(new Event('change'))}""")
+    assert p.evaluate("running && position>=.73")
+    p.click("#play")
+    p.click("#sound")
+    assert p.evaluate("!running && gain.gain.value>.6 && !src")
+    print("audio preview and seeking OK", flush=True)
+    p.select_option("#rate", value="1")
+    p.evaluate("seek(duration-.03,true)")
+    p.wait_for_function("current.key==='t010_2' && running")
+    p.evaluate("stop();seek(duration-.03,true)")
+    # Toggle inside the browser after the transition. A remote click may
+    # otherwise arrive a whole stroke later on a software renderer.
+    p.wait_for_function("""() => {
+        if(current.key!=='t011_0'||!running) return false;
+        document.querySelector('#auto').click();
+        return !auto;
+    }""")
+    p.evaluate("seek(duration-.05,true)")
+    p.wait_for_function("!running")
+    assert p.evaluate(
+        "current.key==='t011_0' && position===duration && !auto && src===null"
+    )
+    p.click("#auto")
+    print(
+        "shared position, sound, speed, camera, contact, frame steps, autoplay and single take OK",
+        flush=True,
+    )
+    for mode, n, hits in [("rounds", 40, 31), ("standard", 40, 20), ("bows", 120, 62)]:
+        p.select_option("#playlist", mode)
+        assert p.evaluate("queue.length") == n
+        p.evaluate("playEntry(queue.length-1);seek(duration)")
+        assert f"击打 {hits}" in p.inner_text("#tally")
+    p.click("#trend div:nth-child(10) button:nth-child(2)")
+    p.evaluate("seek(1.12)")
+    p.click("#test")
+    assert p.inner_text("#hit") == "61 / 100"
+    p.click("#marks button:last-child")
+    assert p.inner_text("#jitter") == "1.90 dB" and p.inner_text("#verdict") == "未达标"
+    assert p.evaluate("testing && current.key==='b17' && current.event.impact>150")
+    p.click("#info")
+    assert p.locator("#help").is_visible()
+    p.click("#close")
+    if full:
+        p.click("#retry")
+        assert p.locator("#caseList option").count() == 11
+        p.select_option("#caseList", index=3)
+        assert p.locator("#compare button").count() == 3
+        assert p.evaluate("queue.map(q=>q.row.audio.hits)") == [89, 86, 100]
+        for i in range(3):
+            p.click(f"#compare button:nth-child({i + 1})")
+            assert p.evaluate("current.trial") == [31, 36, 32][i]
+            assert p.evaluate(
+                "running && current===retryCase().clips[idx] && act(idx).id===current.trial"
+            )
+        p.evaluate("seek(duration)")
+        assert "击打 2" in p.inner_text("#tally")
+    p.click("#train")
+    assert p.evaluate("!running && current.key==='t010_1' && position===1.12")
+    p.keyboard.press("ArrowRight")
+    assert p.evaluate("current.key==='t010_2'")
+    p.click("#full")
+    p.wait_for_function(
+        "!!document.fullscreenElement || !!document.querySelector('.expanded')"
+    )
+    p.click("#full")
+    p.wait_for_function(
+        "!document.fullscreenElement && !document.querySelector('.expanded')"
+    )
+    for width in [1440, 1024, 768, 390, 360]:
+        p.set_viewport_size({"width": width, "height": 850})
+        assert p.evaluate("""document.body.scrollWidth<=innerWidth &&
+          ['tools','transport','marks'].every(id=>{const el=document.getElementById(id);
+          return el.scrollWidth<=el.clientWidth+1})"""), width
+    print(
+        "views, learning chart, test and retry, position restore, fullscreen and narrow layouts OK",
+        flush=True,
+    )
+
+
 def main(html, exe, live=False, studio=False):
     with sync_playwright() as pw, tempfile.TemporaryDirectory() as td:
         b = pw.chromium.launch(
             executable_path=exe,
             args=["--disable-webgl"]
-            if live
+            if live and not studio
             else ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
         )
-        p = b.new_page(viewport={"width": 1366, "height": 840})
+        p = b.new_page(viewport={"width": 1366, "height": 840}, device_scale_factor=0.8)
         p.set_default_timeout(120000)
         errors = []
         p.on("pageerror", lambda e: errors.append(str(e)))
@@ -66,8 +240,9 @@ def main(html, exe, live=False, studio=False):
                     "--out",
                     td + "/run",
                     "--attempts",
-                    "10",
+                    "3" if studio else "10",
                     "--no-browser",
+                    *(["--studio"] if studio else []),
                 ],
                 stdout=subprocess.PIPE,
                 text=True,
@@ -75,55 +250,41 @@ def main(html, exe, live=False, studio=False):
             try:
                 url = child.stdout.readline().strip()
                 p.goto(url)
-                p.wait_for_selector("#follow")
-                p.wait_for_function("train.length > 1")
-                p.click("#follow")
-                p.click("#marks button:first-child")
-                assert p.evaluate("idx") == 0
-                p.wait_for_function("!DATA.live")
-                assert p.evaluate("train.length===10 && tests.length===36 && idx===0")
-                assert p.evaluate('!document.getElementById("test").disabled')
-                assert (Path(td) / "run" / "MonoBow.html").exists()
-                print("live stream, incremental history and frozen validation OK")
+                p.wait_for_selector("#scene", state="attached")
+                if studio:
+                    p.wait_for_function(
+                        "!!stage.pose && !DATA.live && queue.length===9"
+                    )
+                    assert p.evaluate("""queue.every((q,i,rows)=>
+                      q.i===Math.floor(i/3) && q.j===i%3 &&
+                      q.offset===(i?rows[i-1].offset+rows[i-1].row.event.ready+3:0) &&
+                      q.row.event.impact>q.row.event.verdict && q.prior===i)""")
+                    p.evaluate("playEntry(queue.length-1);seek(duration)")
+                    assert "击打 9" in p.inner_text("#tally")
+                    assert (Path(td) / "run" / "MonoBow-Studio.html").exists()
+                    print("live 3D studio, ordered appends and offline export OK")
+                else:
+                    p.wait_for_selector("#follow")
+                    p.wait_for_function("train.length > 1")
+                    p.click("#follow")
+                    p.click("#marks button:first-child")
+                    assert p.evaluate("idx") == 0
+                    p.wait_for_function("!DATA.live")
+                    assert p.evaluate(
+                        "train.length===10 && tests.length===36 && idx===0"
+                    )
+                    assert p.evaluate('!document.getElementById("test").disabled')
+                    assert (Path(td) / "run" / "MonoBow.html").exists()
+                    print("live stream, incremental history and frozen validation OK")
             finally:
                 child.terminate()
                 child.wait(timeout=10)
-        elif studio:
-            p.goto(html.resolve().as_uri())
-            studio_checks(p)
         else:
             p.goto(html.resolve().as_uri())
-            assert p.evaluate(
-                "!!stage.camera && DATA.trials.length===40 && tests.length===36"
-            )
-            p.click("#marks button:last-child")
-            assert p.inner_text("#pitch") == "439.98"
-            assert p.inner_text("#hit") == "100 / 100"
-            p.click("#views button:nth-child(3)")
-            p.select_option("#rig", index=1)
-            assert p.evaluate("current.key") == "t032_1"
-            p.click("#auto")
-            p.click("#play")
-            p.wait_for_function('running && ctx.state==="running" && position>.1')
-            assert p.evaluate(
-                "src.buffer.length===60000 && src.buffer.sampleRate===24000"
-            )
-            p.click("#sound")
-            assert p.evaluate("gain.gain.value===0")
-            p.click("#test")
-            assert p.inner_text("#hit") == "61 / 100"
-            p.click("#marks button:last-child")
-            assert p.inner_text("#jitter") == "1.90 dB"
-            assert p.inner_text("#verdict") == "未达标"
-            p.click("#info")
-            assert p.locator("#help").is_visible()
-            p.click("#close")
-            p.click("#train")
-            p.keyboard.press("ArrowRight")
-            assert p.evaluate("idx===1")
-            p.set_viewport_size({"width": 390, "height": 845})
-            assert p.evaluate("document.body.scrollWidth<=390")
-            print("offline 3D, audio, controls, camera, validation, mobile layout OK")
+            if p.locator("#presentation").count():
+                studio_checks(p)
+            else:
+                dashboard_checks(p, studio)
         b.close()
         assert not errors, errors
 
@@ -132,7 +293,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--html", type=Path, default=Path("run/MonoBow.html"))
     ap.add_argument("--exe")
-    mode = ap.add_mutually_exclusive_group()
-    mode.add_argument("--live", action="store_true")
-    mode.add_argument("--studio", action="store_true")
+    ap.add_argument("--live", action="store_true")
+    ap.add_argument("--studio", action="store_true")
     main(**vars(ap.parse_args()))

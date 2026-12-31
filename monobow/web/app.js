@@ -8,10 +8,13 @@ let tests = DATA.test.concat(DATA.blind),
   first = train.findIndex((t) => t.passed);
 const film = new URLSearchParams(location.search).has('film');
 if (film) document.body.classList.add('film');
+const edit = { fps: 60, target: DATA.target, takes: [], mode: DATA.mode || 'bows' };
+const pan = { az: 0, el: 0, zoom: 1, lab: true };
 let stage;
 try {
-  stage = createStage($('scene'));
+  stage = setupStudio($('scene'), true);
 } catch (err) {
+  console.warn('WebGL unavailable', err);
   const cv = $('scene').cloneNode();
   $('scene').replaceWith(cv);
   $('views').textContent = '二维俯视';
@@ -48,12 +51,12 @@ try {
     },
   };
 }
-let testing = false,
+let retrying = false,
+  testing = false,
   idx = 0,
   rig = 0,
   position = 0.68,
   current,
-  pcm,
   started = false,
   running = false,
   auto = true,
@@ -66,10 +69,13 @@ let testing = false,
   view = 0;
 const svg = (d) => '<svg viewBox="0 0 24 24"><path d="' + d + '"/></svg>';
 const dataBytes = (x) => Uint8Array.from(atob(x), (v) => v.charCodeAt(0));
-const list = () => (testing ? tests : train);
-const label = (i) => (testing ? tests[i].key.toUpperCase() : pad(i + 1));
-const act = (i) => (testing ? train[hero] : train[i]);
-const result = (i) => (testing ? tests[i].audio : train[i]);
+const cases = DATA.retries?.cases || [];
+const retryCase = () => cases[$('caseList').selectedIndex];
+const list = () => (retrying ? retryCase().clips : testing ? tests : train);
+const label = (i) =>
+  retrying ? '第 ' + (i + 1) + ' 弓' : testing ? tests[i].key.toUpperCase() : pad(i + 1);
+const act = (i) => (retrying ? train[list()[i].trial - 1] : testing ? train[hero] : train[i]);
+const result = (i) => (testing ? list()[i].audio : train[i]);
 const txt = (id, s) => ($(id).textContent = s);
 const show = (id, on) => ($(id).style.display = on ? '' : 'none');
 const pct = (v) => fmt(100 * v, 0) + '%';
@@ -97,7 +103,8 @@ function spec(row) {
     const k = 4 * ((159 - (i % 160)) * 250 + Math.floor(i / 160)),
       t = a[i] / 51,
       b = Math.min(4, Math.floor(t));
-    for (let j = 0; j < 3; j++) img.data[k + j] = stops[b][j] + (stops[b + 1][j] - stops[b][j]) * (t - b);
+    for (let j = 0; j < 3; j++)
+      img.data[k + j] = stops[b][j] + (stops[b + 1][j] - stops[b][j]) * (t - b);
     img.data[k + 3] = 255;
   }
   v.putImageData(img, 0, 0);
@@ -144,7 +151,14 @@ function explain() {
     s = t.stroke,
     r = current.rig,
     a = current.audio;
-  txt('policyTitle', testing ? '验证条件 · 动作已冻结' : '启发式策略 · 累计次数与平均奖励');
+  txt(
+    'policyTitle',
+    retrying
+      ? '重试工况 · 共用同一组扰动'
+      : testing
+        ? '验证条件 · 动作已冻结'
+        : '启发式策略 · 累计次数与平均奖励',
+  );
   $('params').innerHTML = lines([
     ['目标弓压', fmt(s.load, 3) + ' N', Math.log(s.load / 0.012) / Math.log(250)],
     ['目标弓速', fmt(s.speed * 1000) + ' mm/s', s.speed / 0.208],
@@ -169,7 +183,19 @@ function explain() {
     testing ? '单次得分  ' + fmt(a.score, 2) : '综合分  ' + fmt(t.score, 2) + '　' + h + '/3 通过',
   );
   let text = '';
-  if (testing)
+  if (retrying)
+    text =
+      '第 ' +
+      (idx + 1) +
+      ' 弓采用训练第 ' +
+      current.trial +
+      ' 轮动作。' +
+      (a.passed
+        ? '听音达标，停止重试。'
+        : idx + 1 < list().length
+          ? '听音未通过，下一弓更换动作。'
+          : '重试结束，仍未通过。');
+  else if (testing)
     text =
       '固定第 ' +
       pad(hero + 1) +
@@ -204,31 +230,43 @@ function explain() {
           : '保留第 ' + pad(t.best) + ' 轮动作。');
   }
   txt('message', text);
-  txt('note', a.passed ? '本次持续段通过检测，平均电平 ' + fmt(a.level) + ' dBFS。' : reasons(a) + '。');
+  txt(
+    'note',
+    a.passed ? '本次持续段通过检测，平均电平 ' + fmt(a.level) + ' dBFS。' : reasons(a) + '。',
+  );
 }
 function chart() {
   const data = list(),
     n = data.length;
-  txt('chartTitle', testing ? '扰动验证 · ' + n + ' 组' : '学习轨迹 · ' + n + ' 轮');
+  txt(
+    'chartTitle',
+    retrying
+      ? '重试轨迹 · ' + n + ' 弓'
+      : testing
+        ? '扰动验证 · ' + n + ' 组'
+        : '学习轨迹 · ' + n + ' 轮',
+  );
   $('legend').innerHTML =
     '<span class="pass">' +
     (testing ? '通过' : '三组通过') +
     '</span><span>未通过</span>' +
     (testing ? '' : '<span class="best">历史最优</span>');
   $('marks').replaceChildren();
-  const marks = testing
-    ? [
-        [0, '网格扰动'],
-        [DATA.test.length, '随机扰动'],
-        [tests.findIndex((t, i) => !t.audio.passed && i >= DATA.test.length), '随机失稳'],
-      ]
-    : [
-        [0, '起点'],
-        [first, '首次达标'],
-        [hero, DATA.live ? '当前最优' : '最终最优'],
-      ];
+  const marks = retrying
+    ? []
+    : testing
+      ? [
+          [0, '网格扰动'],
+          [DATA.test.length, '随机扰动'],
+          [tests.findIndex((t, i) => !t.audio.passed && i >= DATA.test.length), '随机失稳'],
+        ]
+      : [
+          [0, '起点'],
+          [first, '首次达标'],
+          [hero, DATA.live ? '当前最优' : '最终最优'],
+        ];
   for (let [i, name] of marks) {
-    if (i < 0) continue;
+    if (i < 0 || i >= n) continue;
     const b = document.createElement('button');
     b.textContent = name + ' ' + label(i);
     b.dataset.index = i;
@@ -248,8 +286,10 @@ function chart() {
     el.onclick = () => select(i);
     $('bars').append(el);
     $('axis').append(document.createElement('span'));
-    if (!testing) path += (i ? ' H' + i + ' V' : 'M0 ') + (100 - train[r.best - 1].score) + ' H' + (i + 1);
+    if (!testing)
+      path += (i ? ' H' + i + ' V' : 'M0 ') + (100 - train[r.best - 1].score) + ' H' + (i + 1);
   });
+  buildTrend();
   $('record').setAttribute('viewBox', '0 0 ' + n + ' 100');
   $('record').innerHTML = testing
     ? ''
@@ -263,6 +303,7 @@ function axis() {
   [...$('axis').children].forEach((v, i) => {
     const every = short ? 10 : 5;
     const want =
+      retrying ||
       i === idx ||
       ((!short || Math.abs(idx - i) > 2) &&
         (i === 0 ||
@@ -272,32 +313,122 @@ function axis() {
     v.className = i === idx ? 'active' : '';
   });
 }
+// Every selector goes through the same queue. The training chart stays indexed by
+// round, while playback advances one measured rig at a time.
+const rigNames = ['标准工况', '低弦位', '高弦位'];
+const phases = {
+  playing: '运弓',
+  freeze: '收弓',
+  look: '回望',
+  wind: '扬鞭',
+  impact: '触肩',
+  recoil: '受击',
+  reset: '复位',
+  ready: '待命',
+  waiting: '等待',
+  passed: '通过',
+};
+let queue = [],
+  index = 0,
+  duration = 0,
+  rate = 1,
+  previewEnd = Infinity,
+  pending = false;
+let following = false,
+  resumeSeek = false,
+  lastState = '',
+  cameraMode = 1,
+  dragging;
+const selected = () => queue[index];
+function representative(rows) {
+  return rows.reduce((k, r, j) => {
+    const a = r.audio,
+      b = rows[k].audio;
+    return a.passed !== b.passed ? (a.passed ? k : j) : a.score < b.score ? j : k;
+  }, 0);
+}
+function buildTrend() {
+  const strip = $('trend');
+  strip.replaceChildren();
+  queue = [];
+  let prior = 0,
+    offset = 0;
+  list().forEach((round, i) => {
+    const rigs = testing
+      ? [0]
+      : edit.mode === 'bows'
+        ? [0, 1, 2]
+        : [edit.mode === 'rounds' ? representative(round.rows) : 0];
+    const group = document.createElement('div');
+    for (const j of rigs) {
+      const row = testing ? round : round.rows[j];
+      const entry = { row, i, j, prior, offset };
+      queue.push(entry);
+      offset += row.event.ready + 3;
+      prior += Number(!row.audio.passed);
+      const b = document.createElement('button');
+      const name = testing ? label(i) : '第 ' + (i + 1) + ' 轮 · ' + rigNames[j];
+      b.title = name;
+      b.ariaLabel = name;
+      b.onclick = () => choose(i, j);
+      entry.cell = b;
+      group.append(b);
+    }
+    strip.append(group);
+  });
+  lastState = '';
+}
 function install(i) {
+  const chosen = queue.findIndex((q) => q.i === i && (testing || edit.mode !== 'bows' || q.j === rig));
+  if (chosen < 0) throw Error('找不到对应录音');
+  index = chosen;
   idx = i;
-  const t = act(i);
-  current = testing ? tests[i] : t.rows[rig];
-  pcm = new Int16Array(dataBytes(current.pcm).buffer);
-  const a = current.audio;
+  const item = selected(),
+    t = act(i);
+  current = item.row;
+  if (!testing) rig = item.j;
+  $('rig').selectedIndex = rig;
+  const a = current.audio,
+    e = current.event;
+  const delta = item.offset;
+  duration = (e.ready + 3) / edit.fps;
+  $('seek').max = duration;
+  const take = {
+    trial: t.id,
+    rig: item.j,
+    results: t.rows.map((r) => r.audio.passed),
+    audio: a,
+    start: delta / edit.fps,
+    stop: delta / edit.fps + DATA.duration,
+    strokes: 1,
+    marks: 12,
+    event: Object.fromEntries(Object.entries(e).map(([k, v]) => [k, v + delta])),
+    pos: current.pos,
+    ear: current.ear,
+    gap: current.motion.map((q) => Math.max(0, q[3] - current.rig.height) * (154 / 0.33)),
+    bridge: current.motion.map((q) => q[6]),
+  };
+  edit.takes = [take];
+  $('prev').disabled = index === 0;
+  $('next').disabled = index === queue.length - 1;
   txt(
     'sceneTag',
-    testing
-      ? '验证  /  ' + label(i) + '   ·   冻结动作 ' + pad(hero + 1)
-      : '第 ' +
-          label(i) +
-          ' 轮  /  ' +
-          (DATA.budget || train.length) +
-          '   ·   ' +
-          (t.passed ? '三组通过' : '训练探索'),
+    retrying
+      ? '重试  /  ' + label(i) + ' · 动作 ' + pad(t.id)
+      : testing
+        ? '验证  /  ' + label(i) + ' · 冻结动作 ' + pad(hero + 1)
+        : '第 ' + label(i) + ' 轮 / ' + (DATA.budget || train.length) + ' · ' + rigNames[rig],
   );
-  txt('action', testing ? (i < DATA.test.length ? '网格扰动' : '随机扰动') : t.rule);
+  txt(
+    'action',
+    retrying ? '同工况重试' : testing ? (i < DATA.test.length ? '网格扰动' : '随机扰动') : t.rule,
+  );
   txt('pitch', fmt(a.pitch, 2));
-  txt('verdict', a.passed ? '达标' : '未达标');
-  $('verdict').className = 'badge' + (a.passed ? ' good' : '');
   txt('hit', a.hits + ' / ' + a.frames);
   txt('jitter', fmt(a.sigma, 2) + ' dB');
   txt('fund', fmt(100 * a.fundamental, 1) + '%');
   txt('err', fmt(a.p95, 1) + ' 音分');
-  for (let [id, bad] of [
+  for (const [id, bad] of [
     ['hit', a.stable < 0.95],
     ['jitter', a.sigma > 1.2],
     ['fund', a.fundamental < 0.38],
@@ -309,25 +440,99 @@ function install(i) {
   axis();
   [...$('bars').children].forEach((b, j) => b.classList.toggle('now', j === idx));
   [...$('marks').children].forEach((b) => b.classList.toggle('on', +b.dataset.index === idx));
-  $('prev').disabled = i === 0;
-  $('next').disabled = i === list().length - 1;
+  [...$('compare').children].forEach((b, j) => b.classList.toggle('on', j === idx));
+  lastState = '';
+}
+function statusAt(t) {
+  const frame = t * 60 + 1e-7,
+    e = current.event;
+  const state = acting(e, frame).phase;
+  if ($('phase').textContent !== phases[state]) txt('phase', phases[state]);
+  const judged = frame >= (e.confirm ?? e.verdict),
+    hit = frame >= (e.impact ?? Infinity);
+  const signature = [index, judged, hit, running, started, frame >= e.verdict, queue.length].join('/');
+  if (lastState === signature) return;
+  lastState = signature;
+  const a = current.audio;
+  const inspect = !running && !started;
+  const revealed = inspect || judged;
+  $('measure').hidden = frame >= e.verdict;
+  $('resultLine').hidden = frame < e.verdict;
+  txt(
+    'resultLine',
+    '稳定帧 ' +
+      a.hits +
+      ' / ' +
+      a.frames +
+      '　·　' +
+      (!judged ? '收弓，等待确认' : a.passed ? '通过，保持静止' : reasons(a)),
+  );
+  $('sceneState').className = judged ? (a.passed ? 'pass' : 'fail') : '';
+  txt('verdict', revealed ? (a.passed ? '达标' : '未达标') : frame >= e.verdict ? '确认中' : '听音中');
+  $('verdict').className = 'badge' + (!revealed ? ' listening' : a.passed ? ' good' : '');
+  txt(
+    'note',
+    revealed
+      ? a.passed
+        ? '本次持续段通过检测，平均电平 ' + fmt(a.level) + ' dBFS。'
+        : reasons(a) + '。'
+      : '听完 2.5 秒琴声后判定，拟音不参与评分。',
+  );
+  $('reaction').hidden = !judged;
+  $('audition').hidden = !judged || a.passed;
+  txt('reaction', a.passed ? '确认通过' : '触肩');
+  const count = index + Number(judged);
+  const strikes = selected().prior + Number(hit);
+  txt('tally', '已判 ' + count + ' / ' + queue.length + '　击打 ' + strikes);
+  queue.forEach((q, n) => {
+    q.cell.className =
+      (n < count ? (q.row.audio.passed ? 'pass' : 'fail') : '') + (n === index ? ' active' : '');
+  });
 }
 function draw(t, angle = 0) {
-  position = Math.min(t, DATA.duration);
+  position = Math.min(Math.max(0, t), duration);
+  const sample = Math.min(position, DATA.duration);
   const q = current.motion,
-    u = Math.min(q.length - 1, position * 100),
+    u = Math.min(q.length - 1, sample * 100),
     j = Math.floor(u);
-  const m = q[j].map((x, k) => x + (u - j) * (q[Math.min(q.length - 1, j + 1)][k] - x));
-  stage.render(m, m[4], m[6], current.rig.height, angle);
-  txt('load', fmt(m[4], 3));
-  txt('speed', fmt(m[5] * 1000));
-  txt('dist', fmt(m[6] * 1000));
-  $('cursor').style.left = pctPrecise(position / DATA.duration);
+  const m = q[j].map((v, k) => lerp(v, q[Math.min(q.length - 1, j + 1)][k], u - j));
+  const time = selected().offset / 60 + position;
+  if (stage.pose) {
+    const cv = $('scene'),
+      w = cv.clientWidth,
+      h = cv.clientHeight;
+    const ratio = Math.min(devicePixelRatio, 1.75, 1640 / Math.max(w, 1));
+    const width = Math.max(2, Math.round(w * ratio)),
+      height = Math.max(2, Math.round(h * ratio));
+    if (cv.width !== width || cv.height !== height) {
+      stage.R.setSize(width, height, false);
+      stage.camera.aspect = width / height;
+      stage.camera.fov =
+        (2 *
+          Math.atan(Math.tan((16.77 * Math.PI) / 360) * Math.max(1.04, 1.87 / stage.camera.aspect)) *
+          180) /
+        Math.PI;
+      stage.camera.updateProjectionMatrix();
+    }
+    stage.pose(time, cameraMode, { ...pan, az: pan.az + angle });
+    stage.draw();
+  } else stage.render(m, m[4], m[6]);
+  if (!$('sheet').hidden) {
+    const score = scoreState(time);
+    if (testing) {
+      score.checks = [0, 0, 0];
+      score.label = retrying ? 'R' + (idx + 1) : label(idx);
+    }
+    paintScore($('sheet'), score);
+  }
+  statusAt(position);
+  const active = position <= DATA.duration;
+  txt('load', active ? fmt(m[4], 3) : '—');
+  txt('speed', active ? fmt(m[5] * 1000) : '—');
+  txt('dist', active ? fmt(m[6] * 1000) : '—');
+  $('cursor').style.left = ((100 * sample) / DATA.duration).toFixed(3) + '%';
   $('seek').value = position;
-  txt('clock', fmt(position, 2) + ' / 2.50 s');
-}
-function pctPrecise(p) {
-  return (100 * p).toFixed(3) + '%';
+  txt('clock', fmt(position, 2) + ' / ' + fmt(duration, 2) + ' s');
 }
 function buttons() {
   $('play').innerHTML = svg(running ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M6 3l15 9-15 9z');
@@ -349,24 +554,28 @@ function stop() {
     src = null;
   }
   cancelAnimationFrame(raf);
-  running = false;
+  running = pending = false;
+  previewEnd = Infinity;
   buttons();
 }
 function tick() {
   if (!running) return;
-  const t = Math.max(0, ctx.currentTime - began);
-  if (t >= DATA.duration) {
+  const t = (ctx.currentTime - began) * rate;
+  if (t >= Math.min(duration, previewEnd)) {
+    const target = Math.min(duration, previewEnd),
+      preview = Number.isFinite(previewEnd);
     stop();
-    if (auto && idx < list().length - 1) {
-      install(idx + 1);
-      start(0);
-    } else draw(DATA.duration);
+    if (!preview && auto && index + 1 < queue.length) playEntry(index + 1, true);
+    else {
+      pending = DATA.live && auto && !preview;
+      draw(target);
+    }
   } else {
     draw(t);
     raf = requestAnimationFrame(tick);
   }
 }
-function start(t) {
+function start(t, end = Infinity) {
   if (!ctx) {
     ctx = new AudioContext();
     gain = ctx.createGain();
@@ -374,57 +583,160 @@ function start(t) {
   }
   ctx.resume();
   gain.gain.value = silent ? 0 : 0.68;
+  const buffer = ctx.createBuffer(1, Math.round(duration * DATA.audio_hz), DATA.audio_hz);
+  const dst = buffer.getChannelData(0);
+  function copy(raw, offset) {
+    const values = new Int16Array(dataBytes(raw).buffer);
+    for (let i = 0; i < values.length; i++) dst[i + offset] = values[i] / 32768;
+  }
+  copy(current.pcm, 0);
+  if (current.tail) copy(current.tail, Math.round(DATA.duration * DATA.audio_hz));
   src = ctx.createBufferSource();
-  const buf = ctx.createBuffer(1, pcm.length, DATA.audio_hz);
-  const dst = buf.getChannelData(0);
-  for (let i = 0; i < pcm.length; i++) dst[i] = pcm[i] / 32768;
-  src.buffer = buf;
+  src.buffer = buffer;
+  src.playbackRate.value = rate;
   src.connect(gain);
-  began = ctx.currentTime - t;
-  src.start(0, t);
+  began = ctx.currentTime - t / rate;
+  previewEnd = end;
+  src.start(0, t, Math.min(duration, end) - t);
   started = running = true;
   buttons();
   tick();
 }
+function manual() {
+  if (DATA.live && $('follow')) follow(false);
+  pending = false;
+}
 function toggle() {
-  if (DATA.live) follow(false);
+  manual();
   if (running) {
     stop();
+    draw(position);
     return;
   }
-  start(started && position < DATA.duration - 0.001 ? position : 0);
+  start(started && position < duration - 0.001 ? position : 0);
 }
-function select(i) {
-  if (DATA.live && $('follow') && !followingUpdate) follow(false);
+function choose(i, j, resume = running) {
+  manual();
   if (i < 0 || i >= list().length) return;
-  const resume = running;
   stop();
+  if (!testing) rig = j;
   install(i);
   started = false;
   if (resume) start(0);
   else draw(0.68);
 }
-function mode(isTest) {
-  if (DATA.live && isTest) return;
-  testing = isTest;
+function select(i) {
+  choose(i, rig);
+}
+function playEntry(n, resume = running) {
+  const q = queue[n];
+  if (q) choose(q.i, q.j, resume);
+}
+function seek(t, resume = false, end = Infinity) {
+  manual();
   stop();
-  $('train').classList.toggle('on', !testing);
-  $('test').classList.toggle('on', testing);
+  started = true;
+  t = Math.min(duration, Math.max(0, t));
+  if (resume && t < duration) start(t, end);
+  else draw(t);
+}
+const remembered = {};
+function mode(name) {
+  if (DATA.live && name !== 'train') return;
+  if (name === 'retry' && !cases.length) return;
+  if (current)
+    remembered[retrying ? 'retry' : testing ? 'test' : 'train'] = {
+      i: idx,
+      j: rig,
+      t: position,
+      started,
+    };
+  manual();
+  stop();
+  testing = name !== 'train';
+  retrying = name === 'retry';
+  for (const id of ['train', 'test', 'retry']) $(id).classList.toggle('on', name === id);
   show('rig', !testing);
   show('rigged', testing);
-  txt('rigged', '冻结后独立检验');
+  $('playlist').hidden = testing;
+  $('recovery').hidden = !retrying;
+  txt('rigged', retrying ? '同一工况' : '冻结后独立检验');
+  if (retrying) compare();
+  const prev = remembered[name];
+  if (prev) rig = prev.j;
   chart();
-  select(0);
+  install(prev?.i ?? 0);
+  started = prev?.started ?? false;
+  draw(prev?.t ?? 0.68);
 }
-function setView(i) {
-  view = i;
-  stage.camera?.(i);
-  [...$('views').children].forEach((b, j) => b.classList.toggle('on', j === i));
+function compare() {
+  const example = retryCase();
+  $('compare').replaceChildren();
+  example.clips.forEach((r, i) => {
+    const b = document.createElement('button');
+    b.textContent =
+      '第 ' +
+      (i + 1) +
+      ' 弓 · 动作 ' +
+      r.trial +
+      '　' +
+      r.audio.hits +
+      '/' +
+      r.audio.frames +
+      ' ' +
+      (r.audio.passed ? '通过' : '未通过');
+    b.onclick = () => playEntry(i, true);
+    $('compare').append(b);
+  });
 }
-$('train').onclick = () => mode(false);
-$('test').onclick = () => mode(true);
-$('prev').onclick = () => select(idx - 1);
-$('next').onclick = () => select(idx + 1);
+if (cases.length) {
+  $('retry').hidden = false;
+  const names = {
+    test: '固定',
+    blind: '随机',
+    reserve: '扩展 A',
+    fresh: '扩展 B',
+    confirmation: '独立确认',
+  };
+  for (const c of cases)
+    $('caseList').add(new Option(names[c.panel] + ' · ' + pad(c.id) + '　' + c.clips.length + ' 弓'));
+  $('caseList').onchange = () => {
+    stop();
+    compare();
+    chart();
+    select(0);
+  };
+  const d = DATA.retries;
+  txt(
+    'totals',
+    '首弓通过 ' +
+      d.first +
+      ' / ' +
+      d.total +
+      '　最多三弓通过 ' +
+      d.passed +
+      ' / ' +
+      d.total +
+      '　动作顺序 ' +
+      d.order.join(' → '),
+  );
+}
+for (const name of ['train', 'test', 'retry']) $(name).onclick = () => mode(name);
+$('playlist').value = edit.mode;
+$('playlist').onchange = () => {
+  edit.mode = $('playlist').value;
+  buildTrend();
+  select(idx);
+};
+$('rig').onchange = () => {
+  if (edit.mode !== 'bows') {
+    edit.mode = $('playlist').value = 'bows';
+    buildTrend();
+  }
+  choose(idx, $('rig').selectedIndex);
+};
+$('prev').onclick = () => playEntry(index - 1);
+$('next').onclick = () => playEntry(index + 1);
 $('play').onclick = toggle;
 $('sound').onclick = () => {
   silent = !silent;
@@ -433,53 +745,97 @@ $('sound').onclick = () => {
 };
 $('auto').onclick = () => {
   auto = !auto;
+  pending = false;
   buttons();
 };
-$('rig').onchange = () => {
-  rig = $('rig').selectedIndex;
-  select(idx);
-};
-let resumeSeek = false;
 $('seek').oninput = () => {
   resumeSeek = resumeSeek || running;
-  const t = Number($('seek').value);
-  stop();
-  started = true;
-  draw(t);
+  seek(+$('seek').value);
 };
 $('seek').onchange = () => {
-  if (resumeSeek && position < DATA.duration) start(position);
+  if (resumeSeek && position < duration) start(position);
   resumeSeek = false;
+};
+$('backFrame').onclick = () => seek((Math.round(position * 60) - 1) / 60);
+$('nextFrame').onclick = () => seek((Math.round(position * 60) + 1) / 60);
+$('finishBow').onclick = () => seek(DATA.duration);
+$('reaction').onclick = () => seek((current.event.impact ?? current.event.confirm) / 60);
+$('audition').onclick = () => seek(current.event.wind / 60, true, (current.event.impact + 36) / 60);
+$('rate').onchange = () => {
+  rate = +$('rate').value;
+  if (running) seek(position, true, previewEnd);
+};
+$('notation').onclick = () => {
+  $('sheet').hidden = !$('sheet').hidden;
+  $('notation').classList.toggle('on', !$('sheet').hidden);
+  $('notation').setAttribute('aria-pressed', String(!$('sheet').hidden));
+  draw(position);
+};
+$('full').onclick = async () => {
+  const lab = $('space').parentElement;
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else if (lab.requestFullscreen) await lab.requestFullscreen();
+    else lab.classList.toggle('expanded');
+  } catch {
+    lab.classList.toggle('expanded');
+  }
 };
 $('info').onclick = () => {
   stop();
   $('help').showModal();
 };
 $('close').onclick = () => $('help').close();
-[...$('views').children].forEach(
-  (b, i) =>
-    (b.onclick = () => {
-      setView(i);
-      draw(position);
-    }),
-);
-window.repaint = () => draw(position);
-window.onresize = () => {
-  axis();
+function setView(i) {
+  view = i;
+  cameraMode = [1, 2, 3, 4, 0][i];
+  Object.assign(pan, { az: 0, el: 0, zoom: 1 });
+  [...$('views').children].forEach((b, j) => b.classList.toggle('on', i === j));
   draw(position);
+}
+[...$('views').children].forEach((b, i) => (b.onclick = () => setView(i)));
+const surface = $('scene');
+surface.onpointerdown = (e) => {
+  dragging = { x: e.clientX, y: e.clientY, ...pan, moved: false };
+  surface.setPointerCapture(e.pointerId);
 };
+surface.onpointermove = (e) => {
+  if (!dragging || !stage.pose) return;
+  const dx = e.clientX - dragging.x,
+    dy = e.clientY - dragging.y;
+  if (Math.abs(dx) + Math.abs(dy) > 4) dragging.moved = true;
+  if (!dragging.moved) return;
+  pan.az = dragging.az - dx * 0.006;
+  pan.el = Math.max(-0.24, Math.min(0.92, dragging.el + dy * 0.005));
+  if (!running) draw(position);
+};
+surface.onpointerup = () => {
+  dragging = null;
+};
+surface.onpointercancel = () => {
+  dragging = null;
+};
+surface.ondblclick = () => setView(view);
+surface.onwheel = (e) => {
+  if (!stage.pose) return;
+  e.preventDefault();
+  pan.zoom = Math.min(2.1, Math.max(0.5, pan.zoom * Math.exp(0.001 * e.deltaY)));
+  if (!running) draw(position);
+};
+new ResizeObserver(() => {
+  if (current && !running) draw(position);
+}).observe($('space'));
+window.onresize = axis;
 window.onkeydown = (e) => {
+  if (e.key === 'Escape') $('space').parentElement.classList.remove('expanded');
   if ($('help').open || ['SELECT', 'INPUT'].includes(e.target.tagName)) return;
   if (e.code === 'Space') {
     e.preventDefault();
     toggle();
-  } else if (e.key === 'ArrowLeft') select(idx - 1);
-  else if (e.key === 'ArrowRight') select(idx + 1);
+  } else if (e.key === 'ArrowLeft') playEntry(index - 1);
+  else if (e.key === 'ArrowRight') playEntry(index + 1);
 };
-let followingUpdate = true,
-  following = true;
-mode(false);
-followingUpdate = false;
+mode('train');
 function follow(value) {
   following = value;
   $('follow').classList.toggle('on', value);
@@ -503,32 +859,36 @@ if (DATA.live) {
   const status = document.querySelector('.engine');
   async function update() {
     status.textContent =
-      train.length === DATA.budget ? '验证中…' : '训练中  ' + train.length + ' / ' + DATA.budget;
+      train.length === DATA.budget ? '验证中…' : '训练中 ' + train.length + ' / ' + DATA.budget;
     try {
       const resp = await fetch('/progress/' + train.length, { cache: 'no-store' });
       if (!resp.ok) throw Error('服务不可用');
       const event = await resp.json();
       if (event.error) {
-        status.textContent = '训练中断，请检查终端';
+        status.textContent = '训练异常，请检查终端';
         return;
       }
       if (event.trials.length || event.end) {
         train.push(...event.trials);
-        hero = train[train.length - 1].best - 1;
+        hero = train.at(-1).best - 1;
         first = train.findIndex((t) => t.passed);
         if (event.end) {
           Object.assign(DATA, event.end, { live: false });
           tests = DATA.test.concat(DATA.blind);
           $('test').disabled = false;
           followBtn.remove();
-          status.textContent = '训练完成 · ' + train.length + ' 轮';
+          status.textContent = '已完成 · ' + train.length + ' 轮';
         }
         chart();
         if (following) {
           install(event.end ? hero : train.length - 1);
           started = false;
           draw(0.68);
-        } else install(idx);
+        } else {
+          install(idx);
+          if (pending && index + 1 < queue.length) playEntry(index + 1, true);
+          else if (!running) draw(position);
+        }
       }
     } catch (e) {
       status.textContent = '连接中断，正在重试';
@@ -543,7 +903,7 @@ if (film) {
   running = false;
   window.frame = (i, t, cam, caption, angle = 0, test = false) => {
     if (testing !== test) {
-      mode(test);
+      mode(test ? 'test' : 'train');
       running = true;
       buttons();
       running = false;

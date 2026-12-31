@@ -7,23 +7,14 @@ function scoreState(t) {
   const fault = e.impact != null && frame >= e.verdict;
   const done = e.confirm != null && frame >= e.confirm;
   const checks = [0, 0, 0];
-  if (!edit.uncut) {
-    for (let j = 0; j < i; j++) {
-      const old = edit.takes[j];
-      checks[old.marks / 4 - 1] = old.audio.passed ? 1 : -1;
-    }
-    for (let gate = 0; gate < r.marks / 4 - 1; gate++) {
-      if (frame >= Math.round(r.start * edit.fps) + [80, 170][gate])
-        checks[gate] = 1;
-    }
-    if (
-      r.audio.passed &&
-      r.marks === 12 &&
-      frame >= Math.round(r.start * edit.fps) + 260
-    )
-      checks[2] = 1;
+  // Each mark is a measured condition. Never disclose future results.
+  if (r.results && edit.mode === "bows")
+    for (let j = 0; j < r.rig; j++) checks[j] = r.results[j] ? 1 : -1;
+  if (fault || done) {
+    if (edit.mode === "rounds")
+      r.results.forEach((pass, j) => (checks[j] = pass ? 1 : -1));
+    else checks[r.rig] = fault ? -1 : 1;
   }
-  if (fault || done) checks[r.marks / 4 - 1] = fault ? -1 : 1;
   const meter = done
     ? "✓"
     : fault
@@ -31,7 +22,7 @@ function scoreState(t) {
       : cents == null
         ? "–"
         : (cents > 0 ? "+" : "") + cents + "¢";
-  return { i, m, fault, done, meter, checks };
+  return { i: r.trial - 1, rig: r.rig, m, fault, done, meter, checks };
 }
 function paintScore(canvas, state) {
   const { i, m, fault, done, meter, checks } = state;
@@ -84,6 +75,7 @@ function paintScore(canvas, state) {
     c.restore();
   }
   text(String(i + 1).padStart(2, "0"), 76, 80, i >= 99 ? 26 : 39, ink);
+  text(state.label || ["STD", "LOW", "HIGH"][state.rig], 76, 105, 13, light);
   for (let j = 0; j < 5; j++)
     line(153, 45 + j * 10.4, 918, 45 + j * 10.4, 0.89, "#a4a6a8");
   for (let x of [153, 580, 911, 918])

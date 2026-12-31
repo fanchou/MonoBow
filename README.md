@@ -10,19 +10,19 @@
 [![MuJoCo 4.2.0](https://img.shields.io/badge/MuJoCo-4.2.0-087F73?style=flat-square)](monobow/arm.xml)
 [![MIT License](https://img.shields.io/badge/License-MIT-253441?style=flat-square)](LICENSE)
 
-[演示视频 · 22 秒](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [试听音轨](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [运行演示](#快速开始) · [实验结果](ACCEPTANCE.md) · [参考来源](#参考来源)
+[40 轮视频 · 每轮一弓](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [试听音轨](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [运行演示](#快速开始) · [实验结果](ACCEPTANCE.md) · [参考来源](#参考来源)
 
-[![07 号机器人完成 A 弦练习，辅助机械臂静止，谱面显示通过](docs/media/studio.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4)
+[![单弦实验室，07 号机器人练琴，右侧显示频谱，下方显示 40 轮学习曲线及启发式策略](docs/media/learning.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4)
 
 </div>
 
-第 16 轮，机器人拉出了接近 440 Hz 的声音。100 个检测窗里有 94 个合格，离过关只差一个。它停弓、转头，旁边的机械臂挥了一鞭。第 17 轮，三组训练工况首次全部通过。
+第 16 轮的标准工况下，机器人拉出了接近 440 Hz 的声音。100 个检测窗里有 94 个合格，离过关只差一个。它停弓、转头，旁边的机械臂挥了一鞭。第 17 轮，三组训练工况首次全部通过，机械臂没有动。第 18 轮，高弦位又失败了，鞭子再次落下。
 
 **机器人如何知道下一弓该怎么拉？** 每一轮，MuJoCo 求解弓弦接触，琴弦模型把摩擦和振动变成声音。听音器从波形测量音准、周期性和音量变化。学习器只读这份听音结果，调整弓压、弓速、距桥位置、起弓时间和起弓压力倍率。
 
 | 琴桥特写 · 运弓 | 第 16 轮 · 判定失败后触肩 |
 | --- | --- |
-| ![琴弓与琴桥之间的距离及弓毛接触位置](docs/media/bridge.jpg) | ![第 837 帧，鞭梢碰到机器人的肩盖，稳定率为 94%](docs/media/contact.jpg) |
+| ![琴弓与琴桥之间的距离及弓毛接触位置](docs/media/bridge.jpg) | ![第 16 轮标准工况，鞭梢碰到机器人的肩盖，稳定率为 94%](docs/media/contact.jpg) |
 
 ### 快速开始
 
@@ -39,21 +39,23 @@ python -m monobow.studio
 
 Windows PowerShell 请把激活环境的命令换成 `.\.venv\Scripts\Activate.ps1`。
 
-用支持 WebGL 2 的桌面浏览器打开生成的 **`MonoBow-Studio.html`**。程序会根据仓库中保存的动作参数重新仿真四次试弓。页面可离线播放，先调低音量。
+用支持 WebGL 2 的浏览器打开 **`MonoBow-Studio.html`**，先调低音量。程序从仓库保存的动作参数重新仿真 40 轮，页面可以离线播放。默认包含学习回放和扰动验证。需要第三个「失败重试」标签时，运行下方完整实验。
 
-- 在前三段点击 **试听挥鞭与触肩**。先听鞭身破空、鞭梢脆响，再听肩壳受击和金属支架的余振。第四段通过，机械臂保持静止。
-- 用空格播放或暂停，左右方向键逐帧查看。切到琴桥机位，拖动旋转，双击复位。
-- 试试 `python -m monobow.studio --trials 32 16 17 --out replay.html`。三次完整试弓换了顺序，只有中间一次触发挥鞭。
+- **逐弓反馈** 默认按训练顺序播放全部 120 弓。听完一弓，失败就挥鞭一次，通过就等待、点头。跳到第 10 轮，看同一个动作在三种工况下依次通过、失败、通过。
+- **每轮一弓** 与上方视频一致。三种工况都通过才算该轮达标。未达标时播放失败中得分最低的一弓。
+- 点击学习曲线选轮次，点击曲线下的小格选具体的一弓。画面、声谱、弓压、速度和策略统计同步切换。空格播放或暂停，左右键切换试弓，±1 帧按钮精确定位。点击「收弓」查看判定，失败后点「听挥鞭」试听破空声、脆响和肩壳余振。
 
 ### 看机器人从第一弓学起
 
 ```bash
-python -m monobow.live --out run_live --seed 17 --attempts 40
+python -m monobow.live --studio --out run_live --seed 17 --attempts 40
 ```
 
-浏览器会随每次试弓更新频谱、动作参数和学习曲线。结束后打开 `run_live/MonoBow.html` 可以逐轮回听。再次训练请换用新目录。
+浏览器收到第一轮后点播放。每轮仿真完成后，新录音和轨迹按顺序加入队列。训练结束后可打开 `run_live/MonoBow.html` 离线回放。`--studio` 会额外保存同一页面为 `MonoBow-Studio.html`。再次训练请换用新目录。
 
-![单弦实验室的第 32 轮，展示四轴机构、439.98 Hz 频谱、40 轮得分和策略统计](docs/media/learning.jpg)
+![40 轮逐弓判定，每十轮击打数依次为 28、15、10、9](docs/media/feedback.jpg)
+
+每个小格代表一弓，绿色代表通过，橙色代表失败，灰色代表尚未播放。种子 17 的 120 弓触发 62 次击打，换成种子 29 后变为 46 次。[核对两次训练的判定与触肩记录](ACCEPTANCE.md#听音与击打)。
 
 图中的柱子表示每轮得分，阶梯线记录当前最优动作。可以先听第 1 轮，再跳到第 17 和 32 轮，最后打开扰动验证的 B17。即使 100 个窗口都合格，整段音量波动过大仍然会失败。
 
@@ -66,7 +68,7 @@ python -m monobow.live --out run_live --seed 17 --attempts 40
 | 另行筛选的策略，196 组扰动 | 首弓通过 185 组，第二弓新增 9 组，第三弓新增 2 组 |
 | 其中最后 64 组独立确认 | 首弓 61/64，最多三弓 64/64 |
 
-空弦已调到 A4。实验室中的四轴机构负责单弦发声。摄影棚把弓程映射到双臂机器人，另外三根弦仅用于显示。头部反应、挥鞭和触肩属于编排动画，拟音在评分完成后混入。当前结果仅覆盖仿真，尚未在实机上验证。
+空弦已调到 A4。实验室中的四轴机构负责单弦发声。摄影棚把弓程映射到双臂机器人，另外三根弦仅用于显示。听音结果决定是否挥鞭，失准程度影响反应时间。动作由程序动画呈现，拟音在评分后混入，学习器只使用原始琴声的指标。当前结果仅覆盖仿真，尚未在实机上验证。
 
 <details>
 <summary><strong>复现完整实验，并在一个页面里对比失败和重试录音</strong></summary>
@@ -79,7 +81,7 @@ python -m monobow.build run_demo --out run_demo/MonoBow.html
 python -m monobow.studio run_demo --lab --out run_demo/Studio.html
 ```
 
-打开 `run_demo/Studio.html`，在「扰动复测」选「扩展 B · 18」。听同一工况下的三次动作，稳定窗由 89 变为 86，再达到 100。策略在复测前已经冻结，每次失败才允许换动作。
+打开 `run_demo/Studio.html`，在「失败重试」选「扩展 B · 18」。听同一工况下的三次动作，稳定窗由 89 变为 86，再达到 100。策略在复测前已经冻结，每次失败才允许换动作。
 
 </details>
 

@@ -8,7 +8,11 @@ from importlib.metadata import distribution
 from pathlib import Path
 
 import numpy as np
-from scipy.io import wavfile
+
+from .feedback import FPS, recording, response
+from .foley import foley
+from .listener import GATES, TARGET
+from .string import SR
 
 WEB = Path(__file__).resolve().parent / "web"
 
@@ -29,19 +33,28 @@ def b64(x):
 
 
 def enrich(folder, row, sr, duration):
-    key = row["key"]
-    rate, x = wavfile.read(folder / (key + ".wav"))
-    pcm = x.astype("<i2", copy=False)
-    if (
-        rate != sr
-        or len(x) != int(sr * duration)
-        or hashlib.sha256(pcm.tobytes()).hexdigest() != row["pcm_hash"]
-    ):
-        raise ValueError(f"bad recording: {key}")
+    pcm, tr, metrics, ear = recording(folder, row, sr, duration)
+    # Match the training signal and keep the response outside the measurement.
+    row["audio"] = metrics
     row["pcm"] = b64(pcm)
-    with np.load(folder / (key + ".npz")) as z:
-        row["motion"] = z["trace"][::10, :7].round(7).tolist()
-        row["ear"] = z["listener"].round(5).tolist()
+    row["motion"] = tr[:, :7].round(7).tolist()
+    row["pos"] = tr[:, 8].round(6).tolist()
+    row["ear"] = ear.round(5).tolist()
+    event = row["event"] = response(metrics, duration)
+    if not metrics["passed"]:
+        seed = int.from_bytes(
+            hashlib.sha256(row["key"].encode()).digest()[:8], "little"
+        )
+        if (
+            row["key"].startswith("t")
+            and row["key"][1:4].isdigit()
+            and "_" in row["key"]
+        ):
+            trial, rig = row["key"][1:].split("_")
+            seed = [117, int(trial), int(rig)]
+        audio = np.zeros((event["ready"] + 3) * (sr // FPS))
+        foley(audio, event, sr, np.random.default_rng(seed), FPS)
+        row["tail"] = b64(np.rint(audio[round(duration * sr) :] * 32767).astype("<i2"))
     # Hann window, 10 ms hop. 160 bins of 25 Hz, shared -86..-18 dBFS scale.
     w = np.hanning(960)
     windows = np.lib.stride_tricks.sliding_window_view(
@@ -53,8 +66,15 @@ def enrich(folder, row, sr, duration):
     )
 
 
-def build(folder, out):
+def build(folder, out, mode="bows"):
     data = json.loads((folder / "training.json").read_text(encoding="utf8"))
+    if data["target"] != TARGET or data["audio_hz"] != SR or data["gate"] != GATES:
+        raise ValueError("Recording and listener settings differ")
+    data["mode"] = mode
+    if (folder / "robust" / "summary.json").is_file():
+        from .studio import retry_examples
+
+        data["retries"] = retry_examples(folder, dashboard=True)
     for r in (
         [r for t in data["trials"] for r in t["rows"]] + data["test"] + data["blind"]
     ):
@@ -68,7 +88,9 @@ def page(data):
     for filename in (
         "style.css",
         "vendor/three.min.js",
-        "stage.js",
+        "sculpt.js",
+        "director.js",
+        "score.js",
         "app.js",
         "vendor/THREE-LICENSE.txt",
     ):
