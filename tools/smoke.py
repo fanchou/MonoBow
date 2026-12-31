@@ -363,7 +363,11 @@ def dashboard_checks(p, full):
 
 def melody_checks(p):
     p.wait_for_function("!!stage && !!current")
-    assert p.evaluate("noteCount=>notes.length===noteCount && !!firstFinal", 14)
+    coupled = p.evaluate("!!DATA.physical")
+    assert p.evaluate(
+        "noteCount=>notes.length===noteCount && !!firstFinal", 42 if coupled else 14
+    )
+    assert p.locator("#handPanel").is_visible() == coupled
     assert p.locator("#sheet").is_visible()
     assert p.evaluate("""() => {
       const point = () => stage.tip.getWorldPosition(new THREE.Vector3());
@@ -377,7 +381,22 @@ def melody_checks(p):
           if (!node.userData.link || !node.children.some(o=>o.isMesh)) return false;
           const tip=violin.worldToLocal(node.getWorldPosition(new THREE.Vector3()));
           const z=25.485+(22.45-25.485)*(tip.x+6)/154;
-          if (j===r.finger) {
+          if (r.left) {
+            const h=leftSample(r,.45), scale=154/.33, digit=3-j;
+            const skin=stage.scene.getObjectByName("skin"+j);
+            if (Math.abs(tip.x-148+scale*h[8+digit])>1e-6 ||
+                Math.abs(tip.z-z-1.667-scale*(.0026-h[12+digit]))>1e-6 ||
+                Math.abs(skin.scale.z-1+scale*h[16+digit]/2.8)>1e-6) return false;
+            if (j===r.finger) {
+              const wire=stage.scene.getObjectByName("toBridge");
+              if (!wire.userData.link || wire.scale.y<75) return false;
+              const end=violin.worldToLocal(wire.localToWorld(new THREE.Vector3(0,.5,0)));
+              const bottom=violin.worldToLocal(skin.localToWorld(new THREE.Vector3(0,0,-1.4)));
+              if (Math.abs(end.x-bottom.x)>.001 || Math.abs(bottom.z-end.z-.267)>.03)
+                return false;
+              if(r.audio.passed && h[4]<=0) return false;
+            }
+          } else if (j===r.finger) {
             if (Math.abs(tip.x-148+r.bow.stop*154/.33)>1e-6 ||
                 Math.abs(tip.z-z-1.667)>1e-6) return false;
           } else if (tip.z-z<6) return false;
@@ -403,7 +422,7 @@ def melody_checks(p):
     assert "未通过" in p.inner_text("#verdict")
     p.click("#prev")
     p.keyboard.press("ArrowRight")
-    assert p.evaluate("current.index===1")
+    assert p.evaluate("current.index") == (2 if coupled else 1)
     p.click("#notation")
     assert p.locator("#sheet").is_hidden()
     p.click("#notation")
@@ -417,24 +436,33 @@ def melody_checks(p):
     p.mouse.click(x, y)
     assert p.evaluate("!running && current.index===3")
     p.keyboard.press("ArrowRight")
-    assert p.evaluate("current.index===4 && current.n.name==='E5'")
+    assert p.evaluate(
+        "current.index===4 && current.n.name===(DATA.physical?'F#5':'E5')"
+    )
     p.click("#alternatives button:first-child")
     p.wait_for_function("!running && seen(current)")
     assert p.evaluate("current.index===4 && !current.audio.passed && !source")
     p.click("#recital")
     assert p.evaluate("""recital && running && source && ctx.state==='running' &&
-        endTime()-startTime()===16 && current.run===finalRun""")
+        endTime()-startTime()===(DATA.physical?48:16) && current.run===finalRun""")
     p.evaluate("seek(startTime()+7.4)")
     assert p.evaluate("current.index===6 && current.n.beats===2")
     p.keyboard.press("ArrowRight")
-    assert p.evaluate("current.n.name==='C5' && current.index===7")
+    assert p.evaluate("current.n.name===(DATA.physical?'D5':'C5') && current.index===7")
+    if coupled:
+        p.evaluate("seek(firstFinal.start+4.5)")
+        assert p.inner_text("#touch") == "压实"
+        assert p.inner_text("#force") == "1.30 N"
+        assert p.inner_text("#squash") == "0.361 mm"
+        p.evaluate("seek(firstFinal.start+40.3)")
+        assert p.evaluate("current.index===35 && layout().first===8")
     p.evaluate("seek(endTime()-.1,true)")
     p.wait_for_function("!running && position===endTime()")
-    assert "14 / 14" in p.inner_text("#tally")
+    assert ("42 / 42" if coupled else "14 / 14") in p.inner_text("#tally")
     assert "击打 0" in p.inner_text("#tally")
     p.click("#lesson")
     p.evaluate("seek(duration)")
-    assert "击打 7" in p.inner_text("#tally")
+    assert ("击打 20" if coupled else "击打 7") in p.inner_text("#tally")
     assert p.evaluate("!recital && !running")
     for width in (1440, 1024, 768, 390, 360):
         p.set_viewport_size({"width": width, "height": 820})

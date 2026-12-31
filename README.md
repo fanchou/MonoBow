@@ -2,9 +2,9 @@
 
 # MonoBow
 
-**机器人如何靠听觉反馈学会运弓？**
+**机器人怎样听着自己的琴声，学会拉《小星星》？**
 
-MonoBow 是一项基于 MuJoCo 的启发式学习实验。机器人根据琴声调整弓压、弓速和触弦位置，先在小提琴 A 弦上拉稳两秒的 A4（440 Hz），再学习按弦、换弓，并按谱拉完一段旋律。
+MonoBow 是一项基于 MuJoCo 的启发式学习实验。机器人先学会拉稳一根空弦，再根据自己拉出的声音调整左手指位、按弦力度和右手运弓。最后，它要从头到尾连续拉完《小星星》的 42 个音。
 
 简体中文 · [English](README.en.md)
 
@@ -12,7 +12,7 @@ MonoBow 是一项基于 MuJoCo 的启发式学习实验。机器人根据琴声�
 [![MuJoCo 4.2.0](https://img.shields.io/badge/MuJoCo-4.2.0-087F73?style=flat-square)](monobow/arm.xml)
 [![MIT License](https://img.shields.io/badge/License-MIT-253441?style=flat-square)](LICENSE)
 
-[按谱学琴 · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 轮长弓训练 · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [试听音轨](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [运行演示](#快速开始) · [实验结果](#结果与边界) · [参考来源](#参考来源)
+[双手学琴《小星星》 · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [按谱学琴 · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 轮长弓训练 · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [试听音轨](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [运行演示](#快速开始) · [实验结果](#结果与边界) · [参考来源](#参考来源)
 
 [![单弦实验室，07 号机器人练琴，顶部显示同步乐谱，右侧显示频谱，下方显示 40 轮学习曲线及启发式策略](docs/media/learning.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4)
 
@@ -30,7 +30,19 @@ MonoBow 是一项基于 MuJoCo 的启发式学习实验。机器人根据琴声�
 | --- | --- |
 | ![琴弓与琴桥之间的距离及弓毛接触位置](docs/media/bridge.jpg) | ![第 16 轮标准工况，鞭梢碰到机器人的肩盖，稳定窗为 94/100](docs/media/contact.jpg) |
 
-### 第二阶段 · 按谱拉完《回汐》
+### 第二阶段 · 双手配合拉《小星星》
+
+[![《小星星》交互琴谱、左右手接触数据与逐音训练记录](docs/media/twinkle.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4)
+
+[看练习片段和完整演奏](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [听 48 秒连续仿真原声](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.wav) · [指尖特写](docs/media/fingertips.jpg) · [乐谱](monobow/twinkle.json) · [全部 187 次试奏](evidence/twinkle.json)
+
+第一个 E5 听起来仍然像空弦，只有 440.36 Hz。机器人把指力从 0.45 N 增至 1.30 N，音高升到 645.78 Hz。它把落点从距弦枕 105.0 mm 移到 109.4 mm，再调整右手运弓，增强基频。换到 F♯5 时，同一根手指沿用了刚学到的力度。
+
+**从 00:33.15 开始听完整演奏。** 种子 17 的单练失败了 17 次。前三遍连奏分别停在第 20、27、39 音，都是 C♯5。第四遍 42/42 个音通过，稳定窗为 1,347/1,350。短片选取部分失误，交互回放保留全部 20 次挥鞭，每次都发生在声音判定失败之后。
+
+四根线性机械指与琴弓在同一个 MuJoCo 模型中运行，每指有移位、下压、指腹弹性和局部琴弦位移四个自由度。学习器只依据琴声修正动作。简化接触模型的适用范围见[模型与验收](TWINKLE.md)。旋律取自[1896 年公版乐谱](https://commons.wikimedia.org/wiki/File:Song-stories-for-the-kindergarten_1896_twinkle-twinkle-little-star_sheet-music.gif)，移调至 A 大调。
+
+### 对照实验 · 理想截弦的《回汐》
 
 [![《回汐》的五线谱、指位、实测频谱和逐音训练记录](docs/media/melody.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4)
 
@@ -38,7 +50,7 @@ MonoBow 是一项基于 MuJoCo 的启发式学习实验。机器人根据琴声�
 
 第 8 个音 C5，单练时 75 个稳定窗全部通过。接在两拍的 B4 后面，同一套动作只过了 70 个窗。机器人停弓，机械臂挥鞭。学习器保留指位，把弓压从 0.107 调到 0.114 N，距琴桥从 55.8 调到 61.9 mm。**从 00:45.25 开始听第二遍**，14 个音连续通过，450/450 个窗稳定。
 
-这首原创练习曲有 4 小节，速度为每分钟 60 拍。第一阶段学到的运弓作为起点。逐音试奏失败 6 次，第一次连奏失败 1 次，第二次连奏没有失败。每次失败都在听完当前音后触发一次挥鞭。连奏从第一拍运行到最后一拍，沿用同一份 MuJoCo 状态和弦振动历史。左手使用理想截弦点，尚未模拟指腹形变和按弦力。
+这首原创练习曲有 4 小节，速度为每分钟 60 拍。第一阶段学到的运弓作为起点。逐音试奏失败 6 次，第一次连奏失败 1 次，第二次连奏没有失败。每次失败都在听完当前音后触发一次挥鞭。连奏从第一拍运行到最后一拍，沿用同一份 MuJoCo 状态和弦振动历史。这个早期对照实验采用理想截弦点，可用 `--ideal` 复现。
 
 ### 快速开始
 
@@ -55,13 +67,13 @@ python -m monobow.studio
 
 Windows PowerShell 请把激活环境的命令换成 `.\.venv\Scripts\Activate.ps1`。
 
-第二阶段在安装依赖后可直接运行，无需先训练第一阶段。输出目录需为新目录。
+第二阶段默认以四指接触模型学习《小星星》，无需先训练第一阶段。输出目录需为新目录。
 
 ```bash
 python -m monobow.melody --out run_melody --seed 17
 ```
 
-打开 `run_melody/MonoBow-Melody.html`。点「最终演奏」听全曲。点「学习过程」看每次试错，点音符或下方记录跳转，点对比卡片单独试听。可用 `--score` 传入另一份同格式 JSON。详见[逐音学习与验收](MELODY.md)。
+打开 `run_melody/MonoBow-Melody.html`。点「最终演奏」听全曲。点「学习过程」看每次试错，点音符或下方记录跳转，点对比卡片单独试听。可用 `--score` 传入另一份同格式 JSON。详见[逐音学习与验收](TWINKLE.md)。
 
 第一阶段用支持 WebGL 2 的浏览器打开 **`MonoBow-Studio.html`**，先调低音量。程序从仓库保存的动作参数重新仿真 40 轮，页面可以离线播放。默认包含学习回放和扰动验证。需要第三个「失败重试」标签时，运行下方完整实验。
 

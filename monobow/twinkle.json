@@ -1,0 +1,21 @@
+{
+  "title": "小星星",
+  "source": "Song Stories for the Kindergarten (1896), Twinkle, Twinkle, Little Star",
+  "url": "https://commons.wikimedia.org/wiki/File:Song-stories-for-the-kindergarten_1896_twinkle-twinkle-little-star_sheet-music.gif",
+  "key": "A",
+  "bpm": 60,
+  "bars": [
+    [["A4",1], ["A4",1], ["E5",1], ["E5",1]],
+    [["F#5",1], ["F#5",1], ["E5",2]],
+    [["D5",1], ["D5",1], ["C#5",1], ["C#5",1]],
+    [["B4",1], ["B4",1], ["A4",2]],
+    [["E5",1], ["E5",1], ["D5",1], ["D5",1]],
+    [["C#5",1], ["C#5",1], ["B4",2]],
+    [["E5",1], ["E5",1], ["D5",1], ["D5",1]],
+    [["C#5",1], ["C#5",1], ["B4",2]],
+    [["A4",1], ["A4",1], ["E5",1], ["E5",1]],
+    [["F#5",1], ["F#5",1], ["E5",2]],
+    [["D5",1], ["D5",1], ["C#5",1], ["C#5",1]],
+    [["B4",1], ["B4",1], ["A4",2]]
+  ]
+}

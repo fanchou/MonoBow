@@ -5,7 +5,7 @@ const $ = (id) => document.getElementById(id),
   fmt = (v, n = 1) => (v == null ? "—" : v.toFixed(n)),
   signed = (v, n = 0) => (v == null ? "—" : (v > 0 ? "+" : "") + fmt(v, n));
 const { notes, score, rows, fps, sr } = DATA;
-const fingers = { A4: -1, B4: 3, C5: 2, D5: 1, E5: 0 };
+const fingers = { A4: -1, B4: 3, C5: 2, "C#5": 2, D5: 1, E5: 0, "F#5": 0 };
 const takes = rows.map((row, k) => {
   const n = notes[row.index],
     start = row.start / fps;
@@ -34,7 +34,7 @@ const takes = rows.map((row, k) => {
 });
 for (const r of takes)
   r.returnTo = clamp(((takes[r.k + 1] || r).pos[0] + 0.59) / 0.52);
-const edit = { fps, melody: true, takes },
+const edit = { fps, melody: true, physical: DATA.physical, takes },
   sheet = $("sheet"),
   surface = $("scene"),
   finalRun = DATA.passed ? takes.at(-1).run : -1,
@@ -163,7 +163,18 @@ function cell(label, cn, parent = matrix, kind = "div") {
 }
 function records() {
   matrix.style.gridTemplateColumns =
-    "60px repeat(" + notes.length + ",minmax(44px,1fr))";
+    "60px " +
+    notes
+      .map(
+        (_, i) =>
+          "minmax(" +
+          Math.max(
+            44,
+            takes.filter((r) => !r.run && r.index === i).length * 24,
+          ) +
+          "px,1fr)",
+      )
+      .join(" ");
   matrix.style.minWidth = 64 + notes.length * 50 + "px";
   cell("音符", "group");
   for (const n of notes) cell(n.name, "mark" + (!n.beat ? " bar" : ""));
@@ -244,6 +255,19 @@ function recordState(r) {
       b,
       "small",
     );
+    if (x.hand)
+      cell(
+        seen(x)
+          ? "实测指力 " +
+              fmt(x.hand.normal_force, 2) +
+              " N　压缩 " +
+              fmt(1000 * x.hand.pad_compression, 2) +
+              " mm"
+          : "目标指力 " + fmt(x.bow.force, 2) + " N",
+        "",
+        b,
+        "small",
+      );
     b.onclick = () => go(x, true, true);
   }
   const a = r.audio,
@@ -313,7 +337,7 @@ function mistake(d) {
     if (takes[k].event.impact != null && takes[k].start >= startTime())
       return takes[k];
 }
-// Four natural scale steps above A4. Quarter and half notes occupy
+// Pitch height and finger index are independent. Quarter and half notes occupy
 // their actual beat widths. Only completed hearings change colour.
 function layout() {
   const w = (sheet.width * 128) / sheet.height;
@@ -322,14 +346,20 @@ function layout() {
     Math.floor((current.n.bar - 1) / span) * span,
     score.bars.length - span,
   );
-  const unit = (w - 113) / (4 * span);
+  const margin = score.key === "A" ? 128 : 92;
+  const unit = (w - margin - 21) / (4 * span);
   return {
     w,
     first,
     unit,
     span,
+    margin,
     heads: notes
-      .map((n, j) => ({ j, n, x: 92 + (beat(n) - 4 * first + 0.42) * unit }))
+      .map((n, j) => ({
+        j,
+        n,
+        x: margin + (beat(n) - 4 * first + 0.42) * unit,
+      }))
       .filter((o) => o.n.bar > first && o.n.bar <= first + span),
   };
 }
@@ -345,7 +375,7 @@ function staff(r) {
   }
   const c = sheet.getContext("2d"),
     z = height / 128,
-    { w, first, span, unit, heads } = layout();
+    { w, first, span, unit, heads, margin } = layout();
   c.setTransform(z, 0, 0, z, 0, 0);
   c.fillStyle = "#0e141d";
   c.fillRect(0, 0, w, 128);
@@ -360,10 +390,10 @@ function staff(r) {
   }
   for (let j = 0; j < 5; j++)
     line(10, 45 + j * 10.4, w - 16, 45 + j * 10.4, "#53687d");
-  clef(c, 6, "#e0f0fa");
+  clef(c, 6, "#e0f0fa", score.key === "A");
   c.textAlign = "center";
   for (let i = 0; i <= span; i++) {
-    const x = 92 + 4 * unit * i;
+    const x = margin + 4 * unit * i;
     line(x, 45, x, 87, "#8aa0b4", i === span ? 3 : 1.3);
     if (i < span) {
       c.fillStyle = "#859cb1";
@@ -372,7 +402,12 @@ function staff(r) {
     }
   }
   for (const { j, x, n } of heads) {
-    const y = 71 - 5.2 * (fingers[n.name] < 0 ? 0 : 4 - fingers[n.name]);
+    const y = 71 - 5.2 * "ABCDEF".indexOf(n.name[0]);
+    if (score.key !== "A" && n.name.includes("#")) {
+      c.font = "22px serif";
+      c.fillStyle = "#cdd7df";
+      c.fillText("♯", x - 13, y + 7);
+    }
     const last = byNote[j].findLast((t) => t.run === r.run && seen(t));
     let color = last ? (last.audio.passed ? "#6de4cb" : "#ff977e") : "#9caebe";
     if (j === r.index) {
@@ -398,7 +433,7 @@ function staff(r) {
     if (n.beats === 2) c.stroke();
     else c.fill();
     c.font = "bold 15px Arial";
-    c.fillText(n.name, x, 117);
+    c.fillText(n.name.replace("#", "♯"), x, 117);
   }
   sheet.setAttribute("aria-valuenow", r.index + 1);
   sheet.setAttribute(
@@ -471,6 +506,24 @@ function draw() {
   );
   $("sceneState").classList.toggle("fail", seen(r) && !a.passed);
   const m = r.motion[Math.min(r.motion.length - 1, Math.floor(time * 100))];
+  if (r.left) {
+    const h = leftSample(r, time);
+    txt(
+      "touch",
+      h[4] > 0.01
+        ? "压实"
+        : h[1] > 0.01
+          ? "轻触"
+          : r.finger < 0
+            ? "空弦"
+            : "离弦",
+    );
+    txt("where", h[1] > 0.01 ? fmt(h[0] * 1000) + " mm" : "—");
+    txt("force", fmt(h[1], 2) + " N");
+    txt("squash", fmt(Math.max(0, h[2]) * 1000, 3) + " mm");
+    txt("bend", fmt(Math.max(0, h[3]) * 1000, 3) + " mm");
+    txt("board", fmt(h[4], 2) + " N");
+  }
   txt("load", fmt(m[1], 3));
   txt("speed", fmt(m[2] * 1000));
   txt("dist", fmt(m[3] * 1000));
@@ -667,8 +720,27 @@ surface.onwheel = (e) => {
   );
   if (!running) draw();
 };
+if (DATA.physical) {
+  $("handPanel").hidden = false;
+  txt(
+    "model",
+    "MuJoCo 每秒求解 4,000 次。四指分别有移位、下压、指腹弹性和局部弦位移自由度。实测接触位置和指板反力改变弦的振动。左手面板显示当前仿真读数，对比卡显示持续段中位数。",
+  );
+  document.querySelector(".engine").textContent = "MuJoCo · 4 kHz";
+}
+$("source").hidden =
+  score.source !==
+  "Song Stories for the Kindergarten (1896), Twinkle, Twinkle, Little Star";
 txt("title", "《" + score.title + "》");
-txt("tempo", "A 弦　4/4　♩ = " + score.bpm + "　·　" + notes.length + " 音");
+txt(
+  "tempo",
+  (score.key === "A" ? "A 大调　" : "") +
+    "A 弦　4/4　♩ = " +
+    score.bpm +
+    "　·　" +
+    notes.length +
+    " 音",
+);
 records();
 seek(0);
 const resize = new ResizeObserver(() => {

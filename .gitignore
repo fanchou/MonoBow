@@ -19,3 +19,4 @@ node_modules/
 
 # Second-stage learning movie.
 !docs/media/melody.mp4
+!docs/media/twinkle.mp4

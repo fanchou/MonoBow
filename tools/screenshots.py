@@ -21,6 +21,15 @@ def capture(lab, out, exe=None):
         if p.locator("#recital").count():
             p.wait_for_function("!!stage && !!firstFinal")
             p.evaluate("document.fonts.ready.then(()=>true)")
+            if p.evaluate("DATA.physical"):
+                p.evaluate("seek(firstFinal.start+4.55)")
+                p.screenshot(path=out / "twinkle.jpg", quality=93, full_page=True)
+                p.click("#views button:nth-child(4)")
+                p.locator("#space").screenshot(path=out / "fingertips.jpg", quality=94)
+                browser.close()
+                if errors:
+                    raise RuntimeError(errors)
+                return
             p.evaluate("seek(firstFinal.start+9.35)")
             assert p.evaluate("current.index===7 && current.run===finalRun")
             p.screenshot(path=out / "melody.jpg", quality=94, full_page=True)

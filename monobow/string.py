@@ -24,7 +24,24 @@ def reflected(ring, i, delay, loss):
 
 
 @njit(cache=True)
-def junction(left, right, pos, signal, dt, delay_l, delay_r, z2, mu, n0, n1, v0, v1):
+def junction(
+    left,
+    right,
+    pos,
+    signal,
+    dt,
+    delay_l,
+    delay_r,
+    z2,
+    mu,
+    n0,
+    n1,
+    v0,
+    v1,
+    grip=1.0,
+    leak=0.0,
+    nut=0.0,
+):
     """Advance one control interval, then return tangential force in newtons."""
     reaction = 0.0
     for j in range(dt):
@@ -34,6 +51,8 @@ def junction(left, right, pos, signal, dt, delay_l, delay_r, z2, mu, n0, n1, v0,
         i = pos + j
         a = reflected(left, i, delay_l, 0.991)
         b = reflected(right, i, delay_r, 0.996)
+        if grip != 1.0:
+            b = grip * b + leak * reflected(right, i, nut, 0.996)
         # Incoming velocity a+b at an unforced junction. Sticking needs
         # F = 2*impedance*(bow - a - b); if traction fails, use falling friction.
         dv = bow - a - b

@@ -1,6 +1,6 @@
 // Studio scale: one unit is about a millimetre on this tabletop model.
 // Rigid parts are merged once per articulated link by compileStudio().
-function sculpt(melody = false) {
+function sculpt(melody = false, physical = false) {
   const T = THREE,
     pi = Math.PI,
     h = pi / 2,
@@ -440,6 +440,7 @@ function sculpt(melody = false) {
   }
   cyl(violin, 190, 0, 11, 9.9, 15, 0xab4216, "y", 10.3, 40, 1);
   let active;
+  const spans = [];
   for (let i = 0; i < 4; i++) {
     const string = link(violin);
     string.name = "string" + i;
@@ -460,7 +461,16 @@ function sculpt(melody = false) {
       [x, off * 3, 21],
     ];
     if (i === 1) active = nodes.slice(1, 3).map((n) => V(...n));
-    for (let k = 0; k < 3; k++)
+    for (let k = 0; k < 3; k++) {
+      if (physical && i === 1 && k === 1) {
+        for (const label of ["toBridge", "toNut"]) {
+          const span = joint(string, 0, 0, 0);
+          span.name = label;
+          cyl(span, 0, 0, 0, 0.267, 1, 0xf3d38e, "y", 0.267, 12);
+          spans.push(span);
+        }
+        continue;
+      }
       rod(
         string,
         nodes[k],
@@ -470,6 +480,7 @@ function sculpt(melody = false) {
         undefined,
         8,
       );
+    }
   }
   // A tangent frame on the A string. The arch gives clearance to both neighbours.
   const contact = joint(violin, 0, 0, 0),
@@ -549,6 +560,45 @@ function sculpt(melody = false) {
   // Stage II uses four narrow linear plungers. Each tip has a small
   // longitudinal slide, with a vertical actuator for pressing and releasing.
   const homes = [96, 109, 122, 134];
+  // Map measured SI rail and skin coordinates onto the sloping instrument.
+  const scale = 154 / 0.33;
+  if (physical) {
+    const support = joint(violin, 0, 0, 0);
+    support.position.copy(active[1]).lerp(active[0], 0.25);
+    support.quaternion.setFromRotationMatrix(bowBasis);
+    box(support, 0, 0, -1.37, 76, 3.7, 1.412, 0.25, ebony);
+    box(violin, 110, -2.5, 35.7, 60, 2.9, 1.6, 0.65, K);
+    box(violin, 110, -2.5, 36.5, 59, 1.6, 0.42, 0.18, brass);
+  }
+  function poseHand(sample, distance) {
+    let node = active[1].clone().lerp(active[0], 0.25),
+      offset = 0;
+    plungers.forEach(({ sled, tip, skin }, i) => {
+      const j = 3 - i;
+      const rail = sample[8 + j],
+        plunge = sample[12 + j],
+        squash = sample[16 + j];
+      const p = active[1].clone().lerp(active[0], rail / 0.33);
+      sled.position.set(p.x, p.y, 0);
+      const depth = Math.max(0, sample[20 + j]);
+      if (depth > offset) {
+        offset = depth;
+        node = p.clone();
+        node.z -= depth * scale;
+      }
+      const h = 1.4 - 0.5 * scale * squash;
+      tip.position.z = p.z + stringRadius + scale * (0.0026 - plunge) + 1.4;
+      skin.position.z = scale * squash * 0.5;
+      skin.scale.set(Math.sqrt(1.4 / h), Math.sqrt(1.4 / h), h / 1.4);
+    });
+    spans.forEach((span, j) => {
+      span.position.copy(active[j]).lerp(node, 0.5);
+      const v = node.clone().sub(active[j]);
+      span.scale.y = v.length();
+      span.quaternion.setFromUnitVectors(Y, v.normalize());
+    });
+    contact.position.z -= (offset * scale * distance) / ((node.x + 6) / scale);
+  }
   function fingerStop(index, stop, press) {
     const target = active[1].clone().lerp(active[0], stop / 0.33);
     plungers.forEach(({ sled, tip }, j) => {
@@ -573,8 +623,10 @@ function sculpt(melody = false) {
       box(sled, 0, 0, 34, 5.2, 5.2, 6, 1.6, B);
       cyl(sled, 0, 0, 30.8, 2.2, 2, G, "z");
       rod(tip, [0, 0, 0], [0, 0, 8.7], 0.91, S);
-      ball(tip, 0, 0, 0, 1.4, K);
-      plungers.push({ sled, tip });
+      const skin = joint(tip, 0, 0, 0);
+      skin.name = "skin" + i;
+      ball(skin, 0, 0, 0, 1.4, physical ? 0xd6773a : K);
+      plungers.push({ sled, tip, skin });
       continue;
     }
     const x = (i - 1.5) * 11.85;
@@ -853,6 +905,7 @@ function sculpt(melody = false) {
     pivot,
     placeBow,
     fingerStop,
+    poseHand,
     impactPoint: link(body, -120.92201, 165, 6),
     head,
     led,

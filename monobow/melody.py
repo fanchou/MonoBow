@@ -12,13 +12,16 @@ from scipy.io import wavfile
 from .build import b64, page, spectrum
 from .feedback import FPS, response
 from .foley import foley
+from .hand import FIELDS, RANGES, SUBSTEPS
 from .listener import GATES, listen
-from .physics import HZ, Bow, Rig, Stroke, perform
+from .physics import HZ, Bow, Fingering, Rig, Stroke, perform
 from .string import SR
 from .train import write
 
 SCORE = Path(__file__).with_name("etude.json")
-STEPS = {"A4": 0, "B4": 2, "C5": 3, "D5": 5, "E5": 7}
+TWINKLE = SCORE.with_name("twinkle.json")
+STEPS = {"A4": 0, "B4": 2, "C5": 3, "C#5": 4, "D5": 5, "E5": 7, "F#5": 9}
+DIGITS = {"A4": 0, "B4": 1, "C5": 2, "C#5": 2, "D5": 3, "E5": 4, "F#5": 4}
 # Transfer the open-string controller from evidence/frozen.json, trial 32.
 OPEN = Stroke(
     0.10704218931858972,
@@ -45,18 +48,20 @@ class Note:
 
 
 def read_score(score):
-    """Restrict the study to measured durations, first position and 4/4."""
+    """Restrict the study to measured durations, one string and 4/4."""
     if not isinstance(score.get("title"), str) or not score["title"].strip():
         raise ValueError("missing title")
     bpm = score.get("bpm")
-    if bpm not in (48, 60) or not 1 <= len(score["bars"]) <= 8:
-        raise ValueError("use 1–8 bars at 48 or 60 BPM")
+    if bpm not in (48, 60) or not 1 <= len(score["bars"]) <= 16:
+        raise ValueError("use 1–16 bars at 48 or 60 BPM")
     notes = []
     for bar, events in enumerate(score["bars"], 1):
         beat = 0
         for name, beats in events:
             if name not in STEPS or type(beats) is not int or beats not in (1, 2):
-                raise ValueError("expected A4 B4 C5 D5 E5 and quarter or half notes")
+                raise ValueError(
+                    "expected A4 B4 C5 C#5 D5 E5 F#5 and quarter or half notes"
+                )
             notes.append(Note(name, beats, bar, beat, beats * 60 / bpm))
             beat += beats
         if beat != 4:
@@ -148,7 +153,10 @@ class Tutor:
                     if 0.00008 < step < 0.00022:
                         slope = step
                         break
-            stop = float(np.clip(bow.stop - slope * err, 0.001, 0.12))
+            bounds = (
+                RANGES[bow.finger - 1] if isinstance(bow, Fingering) else (0.001, 0.12)
+            )
+            stop = float(np.clip(bow.stop - slope * err, *bounds))
             if abs(stop - bow.stop) > 1e-5:
                 return replace(
                     bow, stop=stop
@@ -178,6 +186,71 @@ class Tutor:
         return replace(parent, stroke=proposal), rule
 
 
+class BimanualTutor(Tutor):
+    """Only a note, the last actions and microphone features enter this policy."""
+
+    def propose(self, i, note):
+        b, rule = super().propose(i, note)
+        if isinstance(b, Fingering):
+            return b, "迁移双手动作"
+        finger = DIGITS[note.name]
+        for old in reversed(self.memory.values()):
+            if finger and old.finger == finger:
+                return replace(
+                    old, stop=b.stop, duration=b.duration, direction=b.direction
+                ), "同指换位，沿用指力"
+        return Fingering(
+            b.stroke, b.duration, b.stop, b.direction, finger, 0.45 if finger else 0.0
+        ), rule
+
+    def hear(self, i, note, bow, report):
+        if not report["passed"] and bow.finger:
+            # A faint open string or its harmonic under a stopped note
+            # suggests that a pitch-based shift would be unreliable.
+            heard = report["pitch"]
+            unseated = (
+                heard is None
+                or abs(heard - 440) < 8
+                or (report["level"] < -32 and abs(report["cents"]) > 160)
+            )
+            if unseated and bow.force < 3.65 and not self.history.get(i):
+                return replace(
+                    bow, force=min(4.2, bow.force + 0.85)
+                ), "余音近空弦或偏弱，加指力"
+            # When pitch is credible but the fundamental is weak, change
+            # the bow's contact point before spending more finger force.
+            if (
+                heard
+                and abs(report["cents"]) <= 6
+                and (
+                    report["fundamental"] < GATES["fundamental_min"]
+                    or report["level"] < GATES["level_min"]
+                )
+                and bow.stroke.distance > 0.039
+            ):
+                self.history.setdefault(i, []).append((bow, report))
+                stroke = replace(
+                    bow.stroke,
+                    distance=bow.stroke.distance - 0.006,
+                    load=min(0.195, bow.stroke.load + 0.005),
+                )
+                return replace(bow, stroke=stroke), "保持指位，靠近琴桥"
+        return super().hear(i, note, bow, report)
+
+
+def contact_report(tr):
+    body = tr[300:-200, 10:]
+    return dict(
+        **{
+            k: float(np.median(v))
+            for k, v in zip(FIELDS[:7], body[:, :7].T, strict=True)
+        },
+        max_overlap=float(tr[:, 17].max()),
+        peak_force=float(tr[:, 11].max()),
+        max_compression=float(tr[:, 26:30].max()),
+    )
+
+
 def pcm(wave):
     return np.rint(np.clip(wave, -1, 1) * 32767).astype("<i2")
 
@@ -202,10 +275,12 @@ def audit_audio(path, notes):
     return reports
 
 
-def train(score, out, seed=17, limit=16, rig=None):
+def train(score, out, seed=17, limit=16, rig=None, *, physical=True):
     if rig is None:
         rig = Rig()
     notes = read_score(score)
+    if not physical and any(n.name == "F#5" for n in notes):
+        raise ValueError("use physical fingers for high positions")
     # Choose one origin for all takes. Never re-centre between notes.
     travel = np.cumsum(
         [0.0]
@@ -221,7 +296,7 @@ def train(score, out, seed=17, limit=16, rig=None):
     if limit < 1:
         raise ValueError("positive attempt budget required")
     out.mkdir(parents=True, exist_ok=False)
-    tutor = Tutor(seed)
+    tutor = BimanualTutor(seed) if physical else Tutor(seed)
     plan = []
     rows = []
     media = []
@@ -245,6 +320,7 @@ def train(score, out, seed=17, limit=16, rig=None):
                 index=i,
                 run=run,
                 rule=rule,
+                **({"hand": contact_report(tr)} if physical else {}),
                 bow=asdict(bow),
                 audio=audio,
                 reason=diagnosis(audio),
@@ -315,6 +391,8 @@ def train(score, out, seed=17, limit=16, rig=None):
 
     result = dict(
         score=score,
+        physical=physical,
+        **({"hand_fields": FIELDS, "physics_hz": HZ * SUBSTEPS} if physical else {}),
         notes=[dict(**asdict(n), hz=n.hz) for n in notes],
         origin=start,
         seed=seed,
@@ -340,6 +418,9 @@ def replay(result, media):
                 **row,
                 ear=ear.round(6).tolist(),
                 motion=tr[:, [3, 4, 5, 6, 8]].round(7).tolist(),
+                **(
+                    {"left": tr[:, 10:].round(8).tolist()} if result["physical"] else {}
+                ),
                 spec=spectrum(clip[:n]),
             )
         )
@@ -354,16 +435,26 @@ def replay(result, media):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--score", type=Path, default=SCORE)
+    p.add_argument("--score", type=Path)
+    p.add_argument(
+        "--ideal",
+        action="store_true",
+        help="Reproduce the earlier rigid-stop control experiment",
+    )
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--seed", type=int, default=17)
     p.add_argument("--limit", type=int, default=16)
     args = p.parse_args()
     data, media = train(
-        json.loads(args.score.read_text(encoding="utf8")),
+        json.loads(
+            (args.score or (SCORE if args.ideal else TWINKLE)).read_text(
+                encoding="utf8"
+            )
+        ),
         args.out,
         args.seed,
         args.limit,
+        physical=not args.ideal,
     )
     (args.out / "MonoBow-Melody.html").write_text(
         page(replay(data, media), melody=True), encoding="utf8"

@@ -7,6 +7,7 @@ from pathlib import Path
 import mujoco as mj
 import numpy as np
 
+from .hand import FIELDS, RANGES, SUBSTEPS, Hand, check_hand_limits, model_with_hand
 from .string import DENSITY, LENGTH, RATE, TENSION, junction, radiate
 
 HZ = 1000
@@ -68,7 +69,27 @@ class Bow:
     direction: int = 1
 
 
+@dataclass(frozen=True)
+class Fingering(Bow):
+    """The stop is now a rail target. Only detected contact stops the waves."""
+
+    finger: int = 0
+    force: float = 0.0
+
+
 def _check(bow, rig):
+    if isinstance(bow, Fingering):
+        if not (
+            type(bow.finger) is int and 0 <= bow.finger <= 4 and 0 <= bow.force <= 4.2
+        ):
+            raise ValueError("invalid finger or force")
+        if bow.finger:
+            low, high = RANGES[bow.finger - 1]
+            if not low <= bow.stop <= high:
+                raise ValueError("finger outside rail")
+        elif bow.stop or bow.force:
+            raise ValueError("open string has no stop")
+
     s, duration = bow.stroke, bow.duration
     if not (
         0.018 <= s.distance <= 0.095
@@ -77,7 +98,7 @@ def _check(bow, rig):
         and -1 <= s.load <= 3.6
         and 0.15 <= s.accent <= 1.9
         and duration >= 1.0
-        and 0 <= bow.stop <= 0.12
+        and 0 <= bow.stop <= (0.149 if isinstance(bow, Fingering) else 0.12)
         and bow.direction in (-1, 1)
         and s.speed * (duration - 0.2) <= 0.54
         and abs(rig.height) < 0.003
@@ -102,18 +123,28 @@ def perform(bows, rig=Rig(), *, start=-0.45, feedback=True, regulate=True):
         raise ValueError("invalid bow programme")
     for bow in bows:
         _check(bow, rig)
-    model = mj.MjModel.from_xml_path(str(ARM))
+    physical = isinstance(bows[0], Fingering)
+    if any(isinstance(b, Fingering) != physical for b in bows):
+        raise ValueError("cannot switch instruments during a take")
+    model = (
+        model_with_hand(ARM, rig.height)
+        if physical
+        else mj.MjModel.from_xml_path(str(ARM))
+    )
+    hand = Hand(model, rig) if physical else None
     assert model.opt.timestep == 1 / HZ
+    if physical:
+        model.opt.timestep = 1 / (SUBSTEPS * HZ)
     model.geom_pos[model.geom("string").id, 2] += rig.height
     data = mj.MjData(model)
     body = model.body("carriage").id
     count = sum(round(b.duration * HZ) for b in bows)
     load = np.zeros(count * NS)
     left, right = np.zeros(256), np.zeros(256)
-    trace = np.zeros((count, 10))
+    trace = np.zeros((count, 10 + (len(FIELDS) if physical else 0)))
     x = start
     y = -0.125 + bows[0].stroke.distance
-    data.qpos[:] = [*solve(x, y), 0.003]
+    data.qpos[:4] = [*solve(x, y), 0.003]
     mj.mj_forward(model, data)
     allowed = (model.geom("string").id, model.geom("hair").id)
     c = check_contacts(model, data, allowed)
@@ -124,11 +155,12 @@ def perform(bows, rig=Rig(), *, start=-0.45, feedback=True, regulate=True):
     offset = 0
     for bow in bows:
         s, duration = bow.stroke, bow.duration
-        # Change the acoustic termination while the bow is lifted. The left
-        # hand is a kinematic boundary, not a second simulated contact.
+        # A new finger command requires an unloaded bow. The ideal control
+        # changes length here. The physical instrument uses solved contacts below.
         if offset and c is not None:
             raise RuntimeError("finger change under bow load")
-        length = LENGTH - bow.stop
+        length = LENGTH if hand else LENGTH - bow.stop
+        grip, leak = 1.0, 0.0
         old_y, dest_y = y, -0.125 + s.distance
         correction = 0.0
         for step in range(round(duration * HZ)):
@@ -149,21 +181,32 @@ def perform(bows, rig=Rig(), *, start=-0.45, feedback=True, regulate=True):
                 raise ValueError("insufficient bow travel")
             down = smooth((t - 0.03) / 0.105) * smooth((duration - 0.035 - t) / 0.105)
             pre = s.load * (1 + (s.accent - 1) * (1 - smooth((t - 0.16) / 0.28)))
-            data.ctrl[:] = [
+            data.ctrl[:4] = [
                 *solve(x, y),
                 0.003 * (1 - down) - down * (pre + correction) / 1600,
             ]
             data.qfrc_applied[:] = data.qfrc_bias
+            if hand:
+                hand.drive(data, bow, t, smooth)
             data.xfrc_applied[body, :] = 0
             if feedback and ft and c is not None:
                 data.xfrc_applied[body, 0] = -ft
                 data.xfrc_applied[body, 5] = ft * (c.pos[1] - data.xipos[body, 1])
-            mj.mj_step(model, data)
+            if hand:
+                trace[k, 17] = hand.step(model, data, allowed)
+            else:
+                mj.mj_step(model, data)
             n = v = 0.0
             dist = y + 0.125 if offset else s.distance
-            c = check_contacts(model, data, allowed)
+            if hand:
+                c, length, tension, grip, leak = hand.observe(
+                    model, data, allowed, trace[k, 10:]
+                )
+                wave = sqrt(tension / DENSITY)
+            else:
+                c = check_contacts(model, data, allowed)
             if c is not None:
-                mj.mj_contactForce(model, data, 0, wrench)
+                mj.mj_contactForce(model, data, hand.bow_index if hand else 0, wrench)
                 n = max(0.0, wrench[0])
                 dist = c.pos[1] + 0.125
                 # All body rotations are about Z. Evaluate v at the solved contact point.
@@ -187,21 +230,26 @@ def perform(bows, rig=Rig(), *, start=-0.45, feedback=True, regulate=True):
                 n,
                 prev_v,
                 v,
+                grip,
+                leak,
+                2 * (LENGTH - dist) * RATE / wave,
             )
             # Low-level normal-force integral trim. No pitch information here.
             if regulate and 0.14 < t < duration - 0.15:
                 correction = min(0.16, max(-0.16, correction + 0.036 * (pre - n)))
             prev_n, prev_v = n, v
-            trace[k, :4] = data.qpos
-            trace[k, 4:] = n, v, dist, ft, data.xpos[body, 0], data.xpos[body, 1]
+            trace[k, :4] = data.qpos[:4]
+            trace[k, 4:10] = n, v, dist, ft, data.xpos[body, 0], data.xpos[body, 1]
         offset += round(duration * HZ)
     if not np.isfinite(trace).all() or abs(data.time - count / HZ) > 0.001:
         raise RuntimeError("invalid physics run")
     # mj_step reports contacts for the start of its integration interval.
     mj.mj_fwdPosition(model, data)
     check_contacts(model, data, allowed)
-    if (trace[:, :4] < model.jnt_range[:, 0]).any() or (
-        trace[:, :4] > model.jnt_range[:, 1]
+    if (trace[:, :4] < model.jnt_range[:4, 0]).any() or (
+        trace[:, :4] > model.jnt_range[:4, 1]
     ).any():
         raise RuntimeError("joint limit exceeded")
+    if hand:
+        check_hand_limits(model, trace)
     return radiate(load), trace

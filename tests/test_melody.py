@@ -35,7 +35,7 @@ class Melody(unittest.TestCase):
         cls.score = json.loads(SCORE.read_text())
         cls.notes = read_score(cls.score)
         with contextlib.redirect_stdout(io.StringIO()):
-            cls.data, cls.media = train(cls.score, cls.folder)
+            cls.data, cls.media = train(cls.score, cls.folder, physical=False)
         cls.rows = cls.data["rows"]
         cls.finale = cls.rows[-len(cls.notes) :]
 
@@ -138,7 +138,10 @@ class Melody(unittest.TestCase):
         path = self.folder.parent / "limited"
         with contextlib.redirect_stdout(io.StringIO()):
             result, _ = train(
-                dict(self.score, bars=[[["B4", 2], ["D5", 2]]]), path, limit=1
+                dict(self.score, bars=[[["B4", 2], ["D5", 2]]]),
+                path,
+                limit=1,
+                physical=False,
             )
         self.assertFalse(result["passed"])
         self.assertFalse((path / "performance.wav").exists())

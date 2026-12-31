@@ -236,3 +236,39 @@
 #takes .stack button {
   padding: 7px 0;
 }
+.handPanel:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1.08fr repeat(5, 1fr);
+  margin-top: 16px;
+  padding: 18px 24px;
+  gap: 14px;
+  align-items: center;
+  color: var(--soft);
+  font-size: 13px;
+}
+.handPanel h2 {
+  color: #e1eef8;
+}
+.handPanel b,
+#touch {
+  display: block;
+  margin-top: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.handPanel b {
+  color: #eef6ff;
+  font-size: 17px;
+  font-weight: 550;
+}
+#touch {
+  color: var(--mint);
+}
+@media (max-width: 800px) {
+  .handPanel:not([hidden]) {
+    grid-template-columns: repeat(3, 1fr);
+    padding: 14px;
+  }
+  .handPanel b {
+    font-size: 14px;
+  }
+}

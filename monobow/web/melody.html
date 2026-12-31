@@ -69,6 +69,14 @@
           <div id="note"></div>
         </article>
       </section>
+      <article class="handPanel" hidden id="handPanel">
+        <div><h2>左手按弦</h2><span id="touch"></span></div>
+        <div>实际落点<b id="where"></b></div>
+        <div>按弦力<b id="force"></b></div>
+        <div>指腹压缩<b id="squash"></b></div>
+        <div>琴弦下压<b id="bend"></b></div>
+        <div>指板反力<b id="board"></b></div>
+      </article>
       <article class="history">
         <div class="between"><h2>逐音记录</h2><div class="legend"><span class="pass">通过</span><span class="miss">未通过</span><span>待听</span></div><span id="tally"></span></div>
         <div class="matrix"><div id="takes"></div></div>
@@ -79,13 +87,13 @@
       </article>
       <footer>
         MonoBow &nbsp; / &nbsp; 02 &nbsp; 按谱学琴 &nbsp; · &nbsp; 物理仿真数据回放 &nbsp; · &nbsp; 音频 24
-        kHz &nbsp; · &nbsp; 拖动场景可旋转，滚轮缩放，空格播放，方向键切换<br />参考来源　<a href="https://x.com/Trinkle23897/status/2138156935421755597" target="_blank" rel="noopener noreferrer">启发式学习 · @Trinkle23897</a>　<a href="https://x.com/0xfflock/status/2138420825946759246" target="_blank" rel="noopener noreferrer">场景与节奏 · @0xfflock</a>
+        kHz &nbsp; · &nbsp; 拖动场景可旋转，滚轮缩放，空格播放，方向键切换<br />参考来源　<a href="https://x.com/Trinkle23897/status/2138156935421755597" target="_blank" rel="noopener noreferrer">启发式学习 · @Trinkle23897</a>　<a href="https://x.com/0xfflock/status/2138420825946759246" target="_blank" rel="noopener noreferrer">场景与节奏 · @0xfflock</a><span id="source" hidden>　<a href="https://commons.wikimedia.org/wiki/File:Song-stories-for-the-kindergarten_1896_twinkle-twinkle-little-star_sheet-music.gif" target="_blank" rel="noopener noreferrer">小星星 · 1896 年版</a></span>
       </footer>
     </main>
     <dialog id="help"><button id="close">关闭</button><h2>一音一判，整曲复验</h2>
       <p>先按谱逐音练习。每个音结束后再判定，失败就挥鞭一次并重试。通过后记住指位和运弓。连奏失败时只改出错的位置，从第一拍重新开始。最后一遍必须按谱连续通过，不能拼接单练录音。</p>
       <p>每 20 ms 检测一个 60 ms 窗。持续段取起弓后 0.30 秒至收弓前 0.20 秒。稳定窗至少占 95%，音偏 P95 不超过 15 音分，电平 −30 至 −19 dBFS，波动不超过 1.2 dB，峰值不超过 0.99。每个稳定窗的周期相关度至少 0.90，目标附近 ±36 Hz 的能量占比至少 38%。</p>
-      <p>按分弓奏法，起音在每个音的首拍后 170 ms，收音在音符结束前 50 ms，均允许偏差 50 ms。音符的高低、时值和顺序来自谱面。MuJoCo 求解运弓，按弦采用理想截弦点。画面中的手指和挥鞭是动作示意，拟音不参与评分。</p>
+      <p>按分弓奏法，起音在每个音的首拍后 170 ms，收音在音符结束前 50 ms，均允许偏差 50 ms。音符的高低、时值和顺序来自谱面。<span id="model">MuJoCo 求解运弓，按弦采用理想截弦点。</span>挥鞭是失败提示，拟音不参与评分。</p>
       <p>点击上方音符、下方记录或拖动频谱定位。点对比卡片可单独试听这一弓和随后的反应。按空格播放，左右键换试弓。右侧显示最近一个完整听音窗，收弓后显示整音统计。此页为仿真数据回放。</p>
     </dialog>
     <script>

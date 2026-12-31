@@ -2,9 +2,9 @@
 
 # MonoBow
 
-**How does a robot learn to bow a violin by ear?**
+**How does a robot learn to play Twinkle, Twinkle, Little Star by ear?**
 
-MonoBow is a heuristic learning experiment in MuJoCo. A robot listens to a single violin string and adjusts bow pressure, speed and contact point. It first sustains A4 (440 Hz) for two seconds, then learns where to stop the string and how to play a complete melody from a score.
+MonoBow is a heuristic learning experiment in MuJoCo. A robot starts with a single open violin string, then learns to coordinate finger placement, pressure and bowing from acoustic feedback. To pass, it must play all 42 notes of Twinkle, Twinkle, Little Star in a single take.
 
 [简体中文](README.md) · English
 
@@ -12,7 +12,7 @@ MonoBow is a heuristic learning experiment in MuJoCo. A robot listens to a singl
 [![MuJoCo 4.2.0](https://img.shields.io/badge/MuJoCo-4.2.0-087F73?style=flat-square)](monobow/arm.xml)
 [![MIT License](https://img.shields.io/badge/License-MIT-253441?style=flat-square)](LICENSE)
 
-[Learning a melody · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 open-string rounds · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [Audio only](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [Quick start](#quick-start) · [Results](#results-and-limits) · [Inspiration](#inspiration)
+[Twinkle, Twinkle, Little Star · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [Learning a melody · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 open-string rounds · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [Audio only](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [Quick start](#quick-start) · [Results](#results-and-limits) · [Inspiration](#inspiration)
 
 [![Robot 07 with its synchronized staff, spectrogram, 40-round learning curve and policy statistics](docs/media/learning.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4)
 
@@ -30,7 +30,19 @@ The learner tests each action under three conditions. A round passes only if all
 | --- | --- |
 | ![Close-up of bow hair, strings and bridge](docs/media/bridge.jpg) | ![Round 16 under nominal conditions. The whip touches the shoulder after 94/100 windows pass](docs/media/contact.jpg) |
 
-### Stage II · Learning Returning Tide
+### Stage II · Two hands, one string
+
+[![Physical finger contacts, bowing and the interactive score for Twinkle, Twinkle, Little Star](docs/media/twinkle.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4)
+
+[Practice highlights and the complete take](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [48 seconds of unedited violin simulation](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.wav) · [Fingertip view](docs/media/fingertips.jpg) · [Score](monobow/twinkle.json) · [All 187 attempts](evidence/twinkle.json)
+
+The first E5 sounds like the open string at 440.36 Hz. Increasing finger force from 0.45 to 1.30 N brings it to 645.78 Hz. The learner moves the finger from 105.0 to 109.4 mm from the nut, then adjusts the bow to strengthen the fundamental. It reuses the same finger force for F♯5.
+
+**Jump to 00:33.15 for the complete performance.** With seed 17, 17 attempts failed in isolation. The next three takes stopped on notes 20, 27 and 39, each a C♯5. The fourth take passed 42/42 notes with 1,347/1,350 stable windows. The video shows selected mistakes. The interactive replay includes all 20 strikes. Each follows a failed sound check.
+
+Four linear fingers share the MuJoCo simulation with the bow. Each has a moving rail, a pressure actuator, a compliant pad and a local string displacement coordinate. The learner uses sound alone to revise its actions. This is a reduced contact model. The [model and tests](TWINKLE.md) document its limits. The melody is transposed to A major from the public-domain [1896 score](https://commons.wikimedia.org/wiki/File:Song-stories-for-the-kindergarten_1896_twinkle-twinkle-little-star_sheet-music.gif).
+
+### Control study · Returning Tide
 
 [![The score, finger positions, measured spectrum and note-by-note practice log](docs/media/melody.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4)
 
@@ -38,7 +50,7 @@ The learner tests each action under three conditions. A round passes only if all
 
 The eighth note, C5, passed all 75 windows in isolation. After a two-beat B4, the same action passed only 70. The robot stopped and the arm struck once. The learner kept the finger position, increased bow pressure from 0.107 to 0.114 N and moved the bow from 55.8 to 61.9 mm from the bridge. **Start at 00:45.25 to hear the second take.** All 14 notes passed in sequence, with 450/450 stable windows.
 
-This original four-bar study runs at 60 BPM. The learner starts with the bowing action from Stage I. Six isolated attempts failed, followed by one failure in the first full run and none in the second. Each failure triggers one strike after the note ends. Each run carries a single MuJoCo state and the string’s vibration history across beats. The left hand uses an ideal stop. Finger pad deformation and pressing force are outside the model.
+This original four-bar study runs at 60 BPM. The learner starts with the bowing action from Stage I. Six isolated attempts failed, followed by one failure in the first full run and none in the second. Each failure triggers one strike after the note ends. Each run carries a single MuJoCo state and the string’s vibration history across beats. This earlier control study uses an ideal stop. Run it with `--ideal`.
 
 ### Quick start
 
@@ -55,13 +67,13 @@ python -m monobow.studio
 
 In Windows PowerShell, activate the environment with `.\.venv\Scripts\Activate.ps1`.
 
-Stage II can run as soon as the dependencies are installed. It includes the Stage I starting action. Use a new output directory.
+Stage II defaults to Twinkle, Twinkle, Little Star and the four simulated fingers. It includes the Stage I starting action. Use a new output directory.
 
 ```bash
 python -m monobow.melody --out run_melody --seed 17
 ```
 
-Open `run_melody/MonoBow-Melody.html`. Select **最终演奏** for the uninterrupted take or **学习过程** for the full lesson. Click a note or an attempt to seek. Select a comparison card to hear that attempt alone. Pass another JSON score in the same format with `--score`. See the [training and acceptance guide, Chinese](MELODY.md).
+Open `run_melody/MonoBow-Melody.html`. Select **最终演奏** for the uninterrupted take or **学习过程** for the full lesson. Click a note or an attempt to seek. Select a comparison card to hear that attempt alone. Pass another JSON score in the same format with `--score`. See the [training and acceptance guide, Chinese](TWINKLE.md).
 
 For Stage I, open **`MonoBow-Studio.html`** in a WebGL 2 browser. The command re-simulates all 40 rounds from saved parameters. The result plays offline with training and held-out validation in one view. Run the full experiment below to add the failed-case retry tab. Start at low volume. The viewer labels are in Chinese.
 

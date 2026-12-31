@@ -1,4 +1,6 @@
-# 第二阶段 · 按谱学琴
+# 第二阶段对照实验 · 理想截弦
+
+当前默认使用[四指接触模型演奏《小星星》](TWINKLE.md)。以下示例保留早期模型，供比较。
 
 在同一根 A 弦上，机器人要从第一拍拉到最后一拍。每个音都要同时满足音准、音色、响度和节拍要求。单练全部通过后，整曲仍然可能失败。
 
@@ -19,7 +21,7 @@
 按 [README](README.md#快速开始) 安装 Python 3.12 和项目依赖后，在仓库根目录运行。每次训练使用新的输出目录。
 
 ```bash
-python -m monobow.melody --out run_melody --seed 17
+python -m monobow.melody --ideal --out run_melody --seed 17
 ```
 
 用支持 WebGL 2 的浏览器打开 `run_melody/MonoBow-Melody.html`。选择「学习过程」或「最终演奏」。在「学习过程」里点第 8 音，再点底部「同一音符对比」中的三张卡片，就能分别听单练、失败和修正。点逐音记录或拖动频谱可定位，空格播放或暂停，左右键切换试弓。页面离线回放已完成的仿真。要重新学习，请运行 Python 命令。
@@ -38,10 +40,10 @@ python -m monobow.melody --out run_melody --seed 17
 ```
 
 ```bash
-python -m monobow.melody --score alternate.json --out run_alternate --seed 29
+python -m monobow.melody --ideal --score alternate.json --out run_alternate --seed 29
 ```
 
-每小节四拍，音符写作 `[音名, 拍数]`。目前接受 A4、B4、C5、D5、E5，一拍或两拍，48 或 60 BPM，共 1–8 小节。相邻音交替换弓。训练前检查弓毛行程，超出可用长度会拒绝该谱。上述换谱实验单练失败 6 次，第一次连奏即 8/8 通过。
+每小节四拍，音符写作 `[音名, 拍数]`。目前接受 A4、B4、C5、D5、E5，一拍或两拍，48 或 60 BPM，共 1–16 小节。相邻音交替换弓。训练前检查弓毛行程，超出可用长度会拒绝该谱。上述换谱实验单练失败 6 次，第一次连奏即 8/8 通过。
 
 `--limit` 默认为 16，分别限制单个音的尝试次数及整曲复验遍数。用尽预算时命令会以非零状态退出，仍可打开回放诊断失败。此时不会生成合格演奏录音。
 

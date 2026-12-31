@@ -251,7 +251,7 @@ function bindScrub(element, read, move, staff = false) {
   };
 }
 
-function clef(c, left, ink) {
+function clef(c, left, ink, sharps = false) {
   c.save();
   c.translate(left - 153, 0);
   // Hand-drawn treble clef, barlines and signature.
@@ -261,6 +261,21 @@ function clef(c, left, ink) {
       "M185 23 C168 38 184 69 186 94 C188 108 177 108 174 104 C180 104 181 96 175 96 C168 96 170 108 179 108 C188 108 189 101 187 92 C182 68 173 39 185 31 C191 28 191 39 182 48 C173 57 163 63 165 75 C167 91 193 96 197 78 C200 61 175 58 175 73 C175 79 179 81 181 81 C174 74 181 66 188 69 C199 74 192 93 176 86 C160 77 178 61 185 53 C194 43 195 30 185 23Z",
     ),
   );
+  if (sharps) {
+    for (const [x, y] of [
+      [209, 45],
+      [221, 60.6],
+      [233, 39.8],
+    ]) {
+      for (const d of [-2, 2]) c.fillRect(x + d, y - 10, 1.25, 20);
+      c.save();
+      c.translate(x, y);
+      c.rotate(-0.27);
+      for (const d of [-4, 2]) c.fillRect(-4.6, d, 10, 2.5);
+      c.restore();
+    }
+    c.translate(36, 0);
+  }
   for (let y of [46, 67]) {
     c.save();
     c.translate(208, y);

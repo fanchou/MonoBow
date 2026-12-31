@@ -160,7 +160,10 @@ void main(){
 }`;
 function setupStudio(canvas, lab = false) {
   const T = THREE,
-    m = sculpt(typeof edit !== "undefined" && edit.melody),
+    m = sculpt(
+      typeof edit !== "undefined" && edit.melody,
+      typeof edit !== "undefined" && edit.physical,
+    ),
     scene = m.scene;
   compileStudio(scene);
   let floor = new T.PlaneGeometry(18000, 18000);
@@ -342,6 +345,14 @@ function completedWindow(ear, time) {
   }
   return lo - 1;
 }
+function leftSample(row, time) {
+  const frames = row.left;
+  const k = Math.min(frames.length - 1, Math.max(0, time * 100)),
+    i = Math.floor(k);
+  return frames[i].map((v, j) =>
+    lerp(v, frames[Math.min(i + 1, frames.length - 1)][j], k - i),
+  );
+}
 function cue(t) {
   let i = 0;
   for (let j = 1; j < edit.takes.length; j++)
@@ -475,7 +486,9 @@ function direct(m, lash, camera, t, cam, pan) {
     Math.max(gap, 6 * raise * (1 - reset) + 3 * recoil),
     sample(r.bridge),
   );
-  if (edit.melody) {
+  if (r.left) {
+    m.poseHand(leftSample(r, phase * dt), sample(r.bridge));
+  } else if (edit.melody) {
     const press =
       ease(0, 0.106, t - r.start) * (1 - ease(r.stop - 0.106, r.stop, t));
     m.fingerStop(r.finger, r.bow.stop, press);
