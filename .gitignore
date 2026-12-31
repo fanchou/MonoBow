@@ -21,3 +21,6 @@ node_modules/
 !docs/media/melody.mp4
 !docs/media/twinkle.mp4
 !docs/media/ode.mp4
+
+# Four-string score-only performance.
+!docs/media/solo.mp4

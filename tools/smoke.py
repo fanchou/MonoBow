@@ -402,7 +402,18 @@ def violin_checks(p):
     p.evaluate("seek(startTime()+30.8)")
     assert p.evaluate("current.index===29 && current.run===1 && layout().first===4")
     assert p.inner_text("#liveWire") == "实触 G 弦"
-    assert p.inner_text("#shift") == "50.6 mm"
+    autonomous = p.evaluate("!!DATA.autonomous")
+    if autonomous:
+        assert p.evaluate(
+            "Math.abs(parseFloat($('shift').textContent)-1000*current.hand.shift)<.1"
+        )
+        assert p.evaluate(
+            "buffer.length===DATA.frames*sr/fps && buffer.sampleRate===sr"
+        )
+        assert "入选" in p.inner_text("#alternatives")
+        assert "得分" in p.inner_text("#alternatives")
+    else:
+        assert p.inner_text("#shift") == "50.6 mm"
     assert p.inner_text("#touch") == "压实"
     p.click("#views button:nth-child(4)")
     p.click("#notation")
@@ -416,16 +427,30 @@ def violin_checks(p):
     assert p.inner_text("#hit") == "8 / 8"
     p.evaluate("seek(endTime())")
     assert "94 / 94" in p.inner_text("#tally") and "击打 0" in p.inner_text("#tally")
-    assert p.inner_text("#cycle") == "5.25 Hz"
+    assert p.evaluate("parseFloat($('cycle').textContent)===current.audio.rate")
+    if autonomous:
+        assert "持续段" in p.inner_text("#readout")
     p.click("#lesson")
-    p.evaluate("seek(takes[40].event.impact/fps)")
+    if autonomous:
+        p.evaluate("seek(0)")
+        assert "入选" not in p.inner_text("#alternatives")
+        p.evaluate("seek(firstFinal.start-.05)")
+        assert "已选定 93 / 94" in p.inner_text("#tally")
+        p.evaluate("seek(takes.find(r=>r.event.impact!=null).event.impact/fps)")
+    else:
+        p.evaluate("seek(takes[40].event.impact/fps)")
+        assert p.evaluate("!recital && current.index===29")
+        assert p.inner_text("#cycle") == "未检出"
     assert p.inner_text("#phase") == "触肩"
-    assert p.evaluate("!recital && current.index===29")
-    assert p.inner_text("#cycle") == "未检出"
     p.click("#alternatives button:first-child")
     assert p.evaluate("running && !!preview")
     p.evaluate("seek(duration)")
-    assert "击打 38" in p.inner_text("#tally")
+    impacts = (
+        p.evaluate("takes.filter(r=>r.event.impact!=null).length") if autonomous else 38
+    )
+    assert f"击打 {impacts}" in p.inner_text("#tally")
+    if autonomous:
+        assert p.evaluate("buttons.filter(b=>b.textContent==='★').length===94")
     for w in (1440, 1024, 768, 390, 360):
         p.set_viewport_size({"width": w, "height": 820})
         assert p.evaluate("""document.body.scrollWidth<=innerWidth &&

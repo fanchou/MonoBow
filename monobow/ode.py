@@ -80,11 +80,11 @@ def score():
     ), notes
 
 
-def vibrato(ear):
+def vibrato(ear, *, minimum=40):
     """Estimate speed, excursion and regularity from heard pitch only."""
     t, hz = ear[:, :2].T
     ok = (t >= 0.3) & (t <= t[-1] - 0.17) & (hz > 0)
-    if ok.sum() < 40:
+    if ok.sum() < minimum:
         return 0.0, 0.0, 0.0
     cents = 1200 * np.log2(hz[ok] / np.median(hz[ok]))
     rates = np.arange(2.0, 8.01, 0.05)
@@ -316,7 +316,11 @@ def contact(tr):
     )
 
 
-def verify_contacts(trace, plan):
+class IncompleteCoverage(ValueError):
+    """A mechanically sound take did not exercise all required strings."""
+
+
+def verify_contacts(trace, plan, *, all_strings=True):
     """Independent physical audit after learning, never a policy observation."""
     offset = 0
     used = set()
@@ -335,18 +339,13 @@ def verify_contacts(trace, plan):
         ):
             raise ValueError(f"Unexpected bow or finger contact at step {offset}")
         used.add(lane)
-    if len(trace) != offset or len(used) != 4:
-        raise ValueError("Incomplete four-string performance")
+    if len(trace) != offset:
+        raise ValueError("Unexpected length of contact trace")
+    if all_strings and len(used) != 4:
+        raise IncompleteCoverage("Incomplete four-string performance")
 
 
-def train(out, seed=17, limit=32):
-    if limit < 1:
-        raise ValueError("invalid trial budget")
-    out.mkdir(parents=True, exist_ok=False)
-    sheet, notes = score()
-    coach = Coach(seed)
-    rig = Violin()
-    plan = []
+def recorder(notes, seed, evaluate):
     rows = []
     media = []
     head = 0
@@ -354,7 +353,7 @@ def train(out, seed=17, limit=32):
     def record(i, b, run, rule, w, tr):
         nonlocal head
         n = notes[i]
-        a, ear = grade(pcm(w), n)
+        a, ear = evaluate(pcm(w), n) if run == 0 else grade(pcm(w), n)
         event = response(a, n.duration)
         frames = (
             event["verdict"]
@@ -399,6 +398,19 @@ def train(out, seed=17, limit=32):
             flush=True,
         )
         return a
+
+    return rows, media, record
+
+
+def train(out, seed=17, limit=32):
+    if limit < 1:
+        raise ValueError("invalid trial budget")
+    out.mkdir(parents=True, exist_ok=False)
+    sheet, notes = score()
+    coach = Coach(seed)
+    rig = Violin()
+    plan = []
+    rows, media, record = recorder(notes, seed, grade)
 
     for i, n in enumerate(notes):
         b, rule = coach.propose(n)
@@ -451,7 +463,7 @@ def train(out, seed=17, limit=32):
         gate=GATES,
         rig=dict(height=0.0),
         passed=passed,
-        frames=head,
+        frames=sum(row["frames"] for row in rows),
         rows=rows,
     )
     write(out / "lesson.json", data)

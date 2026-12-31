@@ -1,9 +1,17 @@
 "use strict";
 const $ = (id) => document.getElementById(id),
   txt = (id, v) => ($(id).textContent = v),
-  dataBytes = (raw) => Uint8Array.from(atob(raw), (c) => c.charCodeAt(0)),
   fmt = (v, n = 1) => (v == null ? "—" : v.toFixed(n)),
   signed = (v, n = 0) => (v == null ? "—" : (v > 0 ? "+" : "") + fmt(v, n));
+// A lesson may contain hundreds of trials. Avoid allocating one JS array
+// element per decoded character when starting playback.
+function dataBytes(raw) {
+  if (Uint8Array.fromBase64) return Uint8Array.fromBase64(raw);
+  const binary = atob(raw);
+  const bytes = new Uint8Array(binary.length);
+  for (let j = 0; j < bytes.length; j++) bytes[j] = binary.charCodeAt(j);
+  return bytes;
+}
 const { notes, score, rows, fps, sr } = DATA;
 const wires = "GDAE";
 function fingerDistance(b) {
@@ -122,10 +130,20 @@ function seek(t, resume = false, solo = null) {
       ctx = new AudioContext();
       gain = ctx.createGain();
       gain.connect(ctx.destination);
-      const samples = new Int16Array(dataBytes(DATA.pcm).buffer);
-      buffer = ctx.createBuffer(1, samples.length, sr);
+      buffer = ctx.createBuffer(1, (DATA.frames * sr) / fps, sr);
       const channel = buffer.getChannelData(0);
-      for (let j = 0; j < samples.length; j++) channel[j] = samples[j] / 32768;
+      // Each 8 base64 characters encode exactly 3 PCM16 samples.
+      const block = 262144;
+      let offset = 0;
+      for (let k = 0; k < DATA.pcm.length; k += block) {
+        const samples = new Int16Array(
+          dataBytes(DATA.pcm.slice(k, k + block)).buffer,
+        );
+        for (let j = 0; j < samples.length; j++)
+          channel[offset++] = samples[j] / 32768;
+      }
+      if (offset !== channel.length) throw Error("Incomplete recording");
+      DATA.pcm = null;
     }
     ctx.resume();
     gain.gain.value = muted ? 0 : 0.67;
@@ -216,18 +234,29 @@ function records() {
     }
   }
 }
+// A passed audition can lose to another. Reveal the decision only once
+// the last comparison has finished, even when scrubbing backwards.
+function chosen(r) {
+  return r.selected && seen(byNote[r.index].findLast((x) => !x.run));
+}
+function modulation(r) {
+  return DATA.autonomous ? r.bow.depth > 0 : r.n.beats === 2;
+}
 function recordState(r) {
   for (const x of takes) {
     const b = buttons[x.k];
     b.className = state(x) + (r === x ? " active" : "");
-    b.textContent = seen(x)
-      ? x.audio.passed
-        ? "✓"
-        : "×"
-      : r === x
-        ? "▶"
-        : "·";
-    b.ariaLabel = b.title + " " + (seen(x) ? x.reason : "待听");
+    b.textContent = chosen(x)
+      ? "★"
+      : seen(x)
+        ? x.audio.passed
+          ? "✓"
+          : "×"
+        : r === x
+          ? "▶"
+          : "·";
+    b.ariaLabel =
+      b.title + " " + (chosen(x) ? "入选" : seen(x) ? x.reason : "待听");
   }
   const rail = matrix.parentElement,
     slot = buttons[r.k].parentElement;
@@ -248,7 +277,38 @@ function recordState(r) {
       $("alternatives"),
       "button",
     );
-    cell(tag(x) + "　" + (seen(x) ? x.reason : "待听"), "", b, "b");
+    cell(
+      tag(x) + "　" + (chosen(x) ? "★ 入选" : seen(x) ? x.reason : "待听"),
+      "",
+      b,
+      "b",
+    );
+    if (DATA.autonomous) {
+      cell(fingerLabel(x), "", b, "small");
+      cell(
+        (x.bow.direction === 1 ? "下弓" : "上弓") +
+          "　起弓 " +
+          fmt(1000 * x.bow.onset, 0) +
+          " ms　提前收弓 " +
+          fmt(1000 * x.bow.cutoff, 0) +
+          " ms",
+        "",
+        b,
+        "small",
+      );
+      if (seen(x))
+        cell(
+          "起收偏差 " +
+            signed(x.audio.attack_ms) +
+            " / " +
+            signed(x.audio.release_ms) +
+            " ms" +
+            (x.run ? "" : "　得分 " + fmt(x.utility)),
+          "",
+          b,
+          "small",
+        );
+    }
     cell(
       seen(x)
         ? fmt(x.audio.pitch, 2) +
@@ -304,18 +364,22 @@ function recordState(r) {
         b,
         "small",
       );
-      if (x.n.beats === 2)
+      if (modulation(x)) {
+        const signal = x.modulation || x.audio;
         cell(
           seen(x)
             ? "实测揉弦 " +
-                (x.audio.fit >= 0.8
-                  ? fmt(x.audio.rate, 2) + " Hz　" + fmt(x.audio.depth) + " ¢"
+                (signal.fit >= 0.8
+                  ? fmt(signal.rate, 2) + " Hz　" + fmt(signal.depth) + " ¢"
                   : "未检出稳定周期")
-            : "长音 · 听辨揉弦",
+            : DATA.autonomous
+              ? "揉弦起点 " + fmt(x.bow.vibrato_in * 1000, 0) + " ms"
+              : "长音 · 听辨揉弦",
           "",
           b,
           "small",
         );
+      }
     }
     b.onclick = () => go(x, true, true);
   }
@@ -354,7 +418,9 @@ function recordState(r) {
   }))
     txt(key, done ? v : "—");
   const count = takes.filter(
-    (x) => x.run === r.run && seen(x) && x.audio.passed,
+    (x) =>
+      x.run === r.run &&
+      (DATA.autonomous && !r.run ? chosen(x) : seen(x) && x.audio.passed),
   ).length;
   const hits = takes.filter(
     (x) =>
@@ -363,14 +429,23 @@ function recordState(r) {
   ).length;
   txt(
     "tally",
-    "本遍通过 " + count + " / " + notes.length + "　累计击打 " + hits,
+    (DATA.autonomous && !r.run ? "已选定 " : "本遍通过 ") +
+      count +
+      " / " +
+      notes.length +
+      "　累计击打 " +
+      hits,
   );
   txt(
     "session",
     position >= endTime()
       ? DATA.passed
         ? "完整通过 · " + notes.length + " 音"
-        : "练习预算用尽"
+        : r.run
+          ? DATA.coverage_error
+            ? "复验未覆盖四弦"
+            : "连奏复验未通过"
+          : "练习预算用尽"
       : tag(r) + "　·　第 " + (r.index + 1) + " / " + notes.length + " 音",
   );
   $("prev").disabled = r.start <= startTime();
@@ -462,7 +537,9 @@ function staff(r) {
       c.fillStyle = "#cdd7df";
       c.fillText("♯", x - 13, y + 7);
     }
-    const last = byNote[j].findLast((t) => t.run === r.run && seen(t));
+    const last =
+      (!r.run && byNote[j].find(chosen)) ||
+      byNote[j].findLast((t) => t.run === r.run && seen(t));
     let color = last ? (last.audio.passed ? "#6de4cb" : "#ff977e") : "#9caebe";
     if (j === r.index) {
       if (!seen(r)) color = "#ffbf82";
@@ -604,20 +681,18 @@ function draw() {
       txt("shift", fmt(Math.max(0, h[25]) * 1000) + " mm");
       // Successful long notes run straight into the next bow. Keep the
       // last measured cycle visible until the following long note.
-      const held =
-        r.n.beats === 2
-          ? r
-          : takes.findLast(
-              (x) => x.run === r.run && x.n.beats === 2 && seen(x),
-            );
-      const complete = held && seen(held) && held.audio.fit >= 0.8;
+      const held = modulation(r)
+        ? r
+        : takes.findLast((x) => x.run === r.run && modulation(x) && seen(x));
+      const signal = held?.modulation || held?.audio;
+      const complete = held && seen(held) && signal.fit >= 0.8;
       const pending = !held ? "—" : seen(held) ? "未检出" : "听辨中";
       txt(
         "vibHint",
         held && held !== r ? "第 " + (held.index + 1) + " 音揉弦" : "揉弦频率",
       );
-      txt("cycle", complete ? fmt(held.audio.rate, 2) + " Hz" : pending);
-      txt("depth", complete ? fmt(held.audio.depth) + " ¢" : pending);
+      txt("cycle", complete ? fmt(signal.rate, 2) + " Hz" : pending);
+      txt("depth", complete ? fmt(signal.depth) + " ¢" : pending);
     }
     txt(
       "touch",
@@ -672,13 +747,19 @@ function draw() {
         : f[0] >= 0.3 && f[0] <= r.n.duration - 0.2,
     );
   txt("hit", frames.filter((v) => v[5]).length + " / " + frames.length);
+  // The last release window may contain only the decay of the string.
+  // Once the note is complete, match the pitch above with its sustain report.
   txt(
     "readout",
-    win
-      ? cents == null
+    seen(r)
+      ? a.cents == null
         ? "未检出基频"
-        : signed(cents) + " ¢　" + fmt(win[2]) + " dBFS"
-      : "等待起音",
+        : "持续段 " + signed(a.cents, 1) + " ¢　" + fmt(a.level) + " dBFS"
+      : win
+        ? cents == null
+          ? "未检出基频"
+          : signed(cents) + " ¢　" + fmt(win[2]) + " dBFS"
+        : "等待起音",
   );
   txt("pitch", fmt(seen(r) ? a.pitch : win?.[1] || null, 2));
   $("cursor").style.left = (100 * time) / r.n.duration + "%";
@@ -859,8 +940,9 @@ txt(
     " 音",
 );
 if (DATA.violin) {
-  $("odeSource").hidden = $("violinPanel").hidden = $("brief").hidden = false;
-  document.title = "MonoBow · 四弦演奏《欢乐颂》";
+  $("odeSource").hidden = !score.source?.includes("1864, B.9");
+  $("violinPanel").hidden = $("brief").hidden = false;
+  document.title = "MonoBow · 四弦演奏《" + score.title + "》";
   txt("stageLabel", "03　四弦演奏");
   txt(
     "policy",
@@ -869,6 +951,21 @@ if (DATA.violin) {
   txt(
     "model",
     "MuJoCo 以 4 kHz 解算弓毛与四弦的接触、左手移把和指腹受力。四路弦波汇入同一琴体发声。弦名高亮显示实际受弓的弦，左手弦名表示目标弦。长音结束后显示由录音测得的揉弦。",
+  );
+}
+if (DATA.autonomous) {
+  txt("stageLabel", "03　自主选奏");
+  txt(
+    "policy",
+    "只读音高和时值。先试弓 " +
+      DATA.probes.length +
+      " 次，测得空弦 " +
+      DATA.stations.map((x) => fmt(x.hz, 1)).join("、") +
+      " Hz。每音从同一个状态试听不同动作，通过后仍可比较，组内结束后标 ★ 的动作入选。得分综合音色、节奏、音准、周期性和动作代价。冻结整谱动作后连续演奏，两拍长音的揉弦要求只在连奏复验时使用。",
+  );
+  txt(
+    "model",
+    "MuJoCo 以 4 kHz 解算四弦接触。每次失败挥鞭一次。对比卡片显示弓的动作时刻和实测声音相对目标的时间差。短音可能不足以测出揉弦周期。",
   );
 }
 records();

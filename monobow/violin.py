@@ -44,6 +44,16 @@ class Gesture(Fingering):
     rate: float = 0.0
 
 
+@dataclass(frozen=True)
+class PhraseGesture(Gesture):
+    """All times in seconds. The score sets the beat clock, not the envelopes."""
+
+    onset: float = 0.095
+    cutoff: float = 0.056
+    vibrato_in: float = 0.12
+    vibrato_out: float = 0.09
+
+
 def model():
     """Gravity-balanced wrist and carriage. Each rail samples all four wires."""
     bodies = [
@@ -175,6 +185,17 @@ class Violin:
 
     def play(self, b):
         s = b.stroke
+        onset, cutoff, vib_in, vib_out = 0.095, 0.056, 0.12, 0.09
+        if isinstance(b, PhraseGesture):
+            onset, cutoff = b.onset, b.cutoff
+            vib_in, vib_out = b.vibrato_in, b.vibrato_out
+            if not (
+                0.055 <= onset <= 0.15
+                and 0.028 <= cutoff <= 0.107
+                and 0.04 <= vib_in <= 0.34
+                and 0.04 <= vib_out <= 0.23
+            ):
+                raise ValueError("invalid phrasing")
         if not (
             0.5 <= b.duration <= 2
             and b.direction in (-1, 1)
@@ -219,8 +240,8 @@ class Violin:
             self.x += (
                 b.direction
                 * s.speed
-                * smooth((t - 0.095) / s.attack)
-                * smooth((tail - 0.056) / 0.106)
+                * smooth((t - onset) / s.attack)
+                * smooth((tail - cutoff) / 0.106)
                 / HZ
             )
             if abs(self.x) > 0.272:
@@ -237,8 +258,8 @@ class Violin:
             osc = (
                 b.depth
                 * sin(2 * pi * b.rate * t)
-                * smooth((t - 0.12) / 0.15)
-                * smooth((tail - 0.09) / 0.13)
+                * smooth((t - vib_in) / 0.15)
+                * smooth((tail - vib_out) / 0.13)
             )
             # Joint order per rail: longitudinal, lateral, push, skin, G/D/A/E bend.
             for j, home in enumerate(HOMES):

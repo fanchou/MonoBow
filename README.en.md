@@ -2,7 +2,7 @@
 
 # MonoBow
 
-**Why try again when the note is already in tune?**
+**How would a robot play a score with no fingering marks?**
 
 MonoBow is a violin robot that learns by ear in MuJoCo. It starts with one open string, plays Twinkle, Twinkle, Little Star and then tackles Ode to Joy across all four strings. After each attempt, a heuristic learner uses the recording to refine the next movement. The final performance must pass in one continuous take.
 
@@ -12,13 +12,25 @@ MonoBow is a violin robot that learns by ear in MuJoCo. It starts with one open 
 [![MuJoCo 4.2.0](https://img.shields.io/badge/MuJoCo-4.2.0-087F73?style=flat-square)](monobow/arm.xml)
 [![MIT License](https://img.shields.io/badge/License-MIT-253441?style=flat-square)](LICENSE)
 
-[Ode to Joy on four strings · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [Twinkle, Twinkle, Little Star · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [Learning a melody · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 open-string rounds · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [Audio only](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [Quick start](#quick-start) · [Results](#results-and-limits) · [Inspiration](#inspiration)
+[Score-only performance · 01:37.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4) · [Ode to Joy on four strings · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [Twinkle, Twinkle, Little Star · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [Learning a melody · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 open-string rounds · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [Audio only](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [Quick start](#quick-start) · [Results](#results-and-limits) · [Inspiration](#inspiration)
 
-[![Note 30 on the G string. The measured vibrato is visible in the spectrogram.](docs/media/ode.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4)
+[![Ode to Joy with the chosen finger, measured string, bow tilt, hand travel and spectrum](docs/media/solo.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4)
 
 </div>
 
-### Stage III · Ode to Joy across four strings
+### Stage III · Learning from a bare score
+
+**The video starts at the first beat.** The robot uses 22 probes to hear how finger placement changes pitch on each string. Given pitch and duration, it can try different fingers, strings, shifts, bow directions, attack and release times, straight tones and vibrato from the same point in the phrase. For note 30, both open and stopped D4 were in tune. The robot chose its fourth finger on G with vibrato.
+
+With seed 17, 138 of 381 auditions failed. The frozen actions ran for 96 seconds from a fresh state, passing 94/94 notes and 2,546/2,546 windows. Compared with the earlier version below, mean absolute attack error fell from 14.47 ms to 3.19 ms and release error from 21.91 ms to 4.04 ms. Crossings rose from 23 to 38 and the worst per-note P95 pitch error rose from 11.77 to 12.34 cents.
+
+[Complete audio](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.wav) · [Learner](monobow/explore.py) · [Training and audit](monobow/solo.py) · [Auditions](evidence/solo.json) · [Control without a vibrato bonus](evidence/solo-control.json) · [Results and limitations, Chinese](SOLO.md)
+
+The score has no expression markings. Human choices remain in the timing target, a preference for regular vibrato and the cost of movement. With the vibrato bonus disabled, only 1 of 6 two-beat notes passed the vibrato audit. This is a reduced MuJoCo simulation, with no hardware validation.
+
+### Stage III · Ode to Joy across four strings (earlier version)
+
+[![Note 30 on the G string. The measured vibrato is visible in the spectrogram.](docs/media/ode.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4)
 
 **Watch note 30 at 00:06.70.** The open D is just −0.34 cents from the target, but the exercise calls for vibrato and the microphone detects no regular oscillation. The robot tilts the bow onto the stopped G string. Pitch feedback guides the hand from 44.0 mm to 51.6 mm, then back to 50.6 mm. The fourth attempt passes both pitch and vibrato checks.
 
@@ -81,7 +93,13 @@ python -m monobow.studio
 
 In Windows PowerShell, activate the environment with `.\.venv\Scripts\Activate.ps1`.
 
-Run Stage III directly. Open `run_ode/MonoBow-Ode.html` and choose **最终演奏** for the complete take or **学习过程** to compare attempts. The four-string panel shows the loaded string, bow angle, hand shift and vibrato measured on the most recent sustained note.
+Run the new Stage III independently. Open `run_solo/MonoBow-Solo.html` in a browser. Choose **最终演奏** for the whole take or **学习过程** to compare auditions. A ★ marks the selected action.
+
+```bash
+python -m monobow.solo --out run_solo --seed 17
+```
+
+To reproduce the earlier four-string experiment, run the command below. Open `run_ode/MonoBow-Ode.html` and choose **最终演奏** for the complete take or **学习过程** to compare attempts. The four-string panel shows the loaded string, bow angle, hand shift and vibrato measured on the most recent sustained note.
 
 ```bash
 python -m monobow.ode --out run_ode --seed 17

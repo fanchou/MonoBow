@@ -2,7 +2,7 @@
 
 # MonoBow
 
-**音已经拉准了，为什么还要重来？**
+**给机器人一份没写指法的琴谱，它会怎么拉？**
 
 MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦到《小星星》，再到四弦演奏《欢乐颂》，每次试弓后，它根据录音调整动作。最后，机器人必须连续拉完整首练习曲。
 
@@ -12,13 +12,25 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 [![MuJoCo 4.2.0](https://img.shields.io/badge/MuJoCo-4.2.0-087F73?style=flat-square)](monobow/arm.xml)
 [![MIT License](https://img.shields.io/badge/License-MIT-253441?style=flat-square)](LICENSE)
 
-[四弦《欢乐颂》 · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [双手学琴《小星星》 · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [按谱学琴 · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 轮长弓训练 · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [试听音轨](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [运行演示](#快速开始) · [实验结果](#结果与边界) · [参考来源](#参考来源)
+[自主选奏 · 01:37.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4) · [四弦《欢乐颂》 · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [双手学琴《小星星》 · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [按谱学琴 · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 轮长弓训练 · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [试听音轨](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [运行演示](#快速开始) · [实验结果](#结果与边界) · [参考来源](#参考来源)
 
-[![第 30 音，机器人换到 G 弦，移动左手并揉弦，右侧频谱显示实测波动](docs/media/ode.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4)
+[![机器人按谱演奏《欢乐颂》，显示手指、实触琴弦、弓角、移把和录音频谱](docs/media/solo.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4)
 
 </div>
 
-### 第三阶段 · 四弦演奏《欢乐颂》
+### 第三阶段 · 只给琴谱
+
+**从第一拍开始听。** 机器人先用 22 弓测出四根弦的音高和按弦位置的关系。给定音高和时值后，它可以在同一拍起点换指、换弦、移动手掌、改变弓向和起收时刻，也可以比较直音与揉弦。第 30 音 D4，空弦和按弦都能拉准，最终入选的是 G 弦四指加揉弦。
+
+种子 17 共试听 381 弓，其中 138 弓未通过。冻结动作后，机器人从零状态连续拉完 96 秒，94/94 音和 2,546/2,546 个稳定窗全部通过。和下方旧版相比，起音平均绝对偏差从 14.47 ms 降到 3.19 ms，收音从 21.91 ms 降到 4.04 ms。换弦从 23 次增至 38 次，最差单音的音偏 P95 从 11.77 增至 12.34 音分。
+
+[完整原声](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.wav) · [学习器](monobow/explore.py) · [训练和复验](monobow/solo.py) · [试弓记录](evidence/solo.json) · [关闭揉弦偏好的对照](evidence/solo-control.json) · [结果与边界](SOLO.md)
+
+谱面没有表情标记。评分仍带有人设定的节奏目标、对规律揉弦的偏好和动作代价。关闭揉弦奖励后，6 个两拍长音中只有 1 个通过揉弦复检。实验采用简化的 MuJoCo 机构，尚未在真实机器人上验证。
+
+### 第三阶段 · 四弦演奏《欢乐颂》（上一版）
+
+[![第 30 音，机器人换到 G 弦，移动左手并揉弦，右侧频谱显示实测波动](docs/media/ode.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4)
 
 **从 00:06.70 开始看第 30 个音。** 机器人拉响 D 空弦，音高只偏了 −0.34 音分。但乐谱要求揉弦，听音器没有测到稳定波动。它调整弓角，换到按着的 G 弦，再根据听到的音偏把左手从 44.0 mm 移到 51.6 mm，最后回到 50.6 mm。第四弓，音准和揉弦一起通过。
 
@@ -81,7 +93,13 @@ python -m monobow.studio
 
 Windows PowerShell 请把激活环境的命令换成 `.\.venv\Scripts\Activate.ps1`。
 
-第三阶段可以直接运行。打开 `run_ode/MonoBow-Ode.html`，点「最终演奏」听整曲，点「学习过程」比较同一个音的多次试弓。四弦面板显示实际受弓的弦、弓角、左手移把和最近一次长音的揉弦测量值。
+新版第三阶段可以独立运行。用浏览器打开 `run_solo/MonoBow-Solo.html`，点「最终演奏」听整曲，点「学习过程」查看同一音的候选。★ 表示这一音最终选用的动作。
+
+```bash
+python -m monobow.solo --out run_solo --seed 17
+```
+
+复现上一版四弦实验。打开 `run_ode/MonoBow-Ode.html`，点「最终演奏」听整曲，点「学习过程」比较同一个音的多次试弓。四弦面板显示实际受弓的弦、弓角、左手移把和最近一次长音的揉弦测量值。
 
 ```bash
 python -m monobow.ode --out run_ode --seed 17
