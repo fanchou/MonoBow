@@ -80,20 +80,22 @@ const txt = (id, s) => ($(id).textContent = s);
 const show = (id, on) => ($(id).style.display = on ? '' : 'none');
 const pct = (v) => fmt(100 * v, 0) + '%';
 
-let analysisWindows = [],
+let analysisEar = [],
+  analysisWindows = [],
   lastWindow = -2;
 function spec(row) {
   // Measurements become available at the end of each 60 ms window.
   let hits = 0,
     total = 0;
   lastWindow = -2;
-  analysisWindows = row.ear.map(([t, hz, , , , ok]) => {
+  analysisEar = row.ear;
+  analysisWindows = analysisEar.map(([t, hz, , , , ok]) => {
     const active = t >= 0.3 && t <= 2.3;
     if (active) {
       total++;
       hits += Number(ok);
     }
-    return { end: t + 0.03, hz, hits, total, state: !active ? '' : ok ? 'pass' : 'miss' };
+    return { hz, hits, total, state: !active ? '' : ok ? 'pass' : 'miss' };
   });
   const c = $('spec'),
     g = c.getContext('2d'),
@@ -506,8 +508,7 @@ function statusAt(t) {
 function showWindow(t) {
   const el = $('spectrum');
   el.setAttribute('aria-valuenow', t.toFixed(3));
-  let k = analysisWindows.length - 1;
-  while (k >= 0 && analysisWindows[k].end > t + 1e-6) k--;
+  const k = completedWindow(analysisEar, t);
   if (k === lastWindow) return;
   lastWindow = k;
   const w = analysisWindows[k];
@@ -548,13 +549,20 @@ function draw(t, angle = 0) {
     stage.pose(time, cameraMode, { ...pan, az: pan.az + angle });
     stage.draw();
   } else stage.render(m, m[4], m[6]);
-  if (!$('sheet').hidden) {
+  if (!sheet.hidden) {
+    const ratio = Math.min(3, Math.max(2, devicePixelRatio));
+    const w = Math.round(sheet.clientWidth * ratio);
+    const h = Math.round(sheet.clientHeight * ratio);
+    if (w && h && (sheet.width !== w || sheet.height !== h)) {
+      sheet.width = w;
+      sheet.height = h;
+    }
     const score = scoreState(time);
     if (testing) {
       score.checks = [0, 0, 0];
       score.label = retrying ? 'R' + (idx + 1) : label(idx);
     }
-    paintScore($('sheet'), score);
+    displayStaff(sheet, score, sample, DATA.duration, true);
   }
   statusAt(position);
   const active = position <= DATA.duration;
@@ -724,46 +732,13 @@ function seek(t, resume = false, end = Infinity) {
   if (resume && t < duration) start(t, end);
   else draw(t);
 }
-const spectrum = $('spectrum');
-let scrub = null,
-  scrubFrame;
-function plotTime(e) {
-  const box = spectrum.getBoundingClientRect();
-  return clamp((e.clientX - box.left) / box.width) * DATA.duration;
+const sheet = $('sheet');
+function bowClock() {
+  const at = audioPosition();
+  return { key: current, start: 0, stop: DATA.duration, position: at, playing: running };
 }
-spectrum.onpointerdown = (e) => {
-  if (scrub || e.button !== 0) return;
-  e.preventDefault();
-  spectrum.focus({ preventScroll: true });
-  spectrum.setPointerCapture(e.pointerId);
-  scrub = { id: e.pointerId, resume: running, recording: current };
-  seek(plotTime(e));
-};
-spectrum.onpointermove = (e) => {
-  if (scrub?.id !== e.pointerId) return;
-  const t = plotTime(e);
-  cancelAnimationFrame(scrubFrame);
-  scrubFrame = requestAnimationFrame(() => {
-    if (scrub?.recording === current) draw(t);
-  });
-};
-function finishScrub(e) {
-  if (scrub?.id !== e.pointerId) return;
-  cancelAnimationFrame(scrubFrame);
-  const { resume, recording } = scrub;
-  scrub = null;
-  if (recording === current && !running) seek(e.type === 'pointerup' ? plotTime(e) : position, resume);
-}
-spectrum.onpointerup = spectrum.onpointercancel = spectrum.onlostpointercapture = finishScrub;
-spectrum.onkeydown = (e) => {
-  const step = e.shiftKey ? 0.1 : 0.02;
-  const t = Math.min(DATA.duration, audioPosition());
-  const values = { Home: 0, End: DATA.duration, ArrowLeft: t - step, ArrowRight: t + step };
-  if (!Object.hasOwn(values, e.key)) return;
-  e.stopPropagation();
-  e.preventDefault();
-  seek(Math.min(DATA.duration, values[e.key]), running);
-};
+bindScrub($('spectrum'), bowClock, seek);
+bindScrub(sheet, bowClock, seek, true);
 const remembered = {};
 function mode(name) {
   if (DATA.live && name !== 'train') return;
@@ -897,9 +872,9 @@ $('rate').onchange = () => {
   if (running) seek(at, true, previewEnd);
 };
 $('notation').onclick = () => {
-  $('sheet').hidden = !$('sheet').hidden;
-  $('notation').classList.toggle('on', !$('sheet').hidden);
-  $('notation').setAttribute('aria-pressed', String(!$('sheet').hidden));
+  sheet.hidden = !sheet.hidden;
+  $('notation').classList.toggle('on', !sheet.hidden);
+  $('notation').setAttribute('aria-pressed', String(!sheet.hidden));
   draw(position);
 };
 $('full').onclick = async () => {
@@ -953,9 +928,11 @@ surface.onwheel = (e) => {
   pan.zoom = Math.min(2.1, Math.max(0.5, pan.zoom * Math.exp(0.001 * e.deltaY)));
   if (!running) draw(position);
 };
-new ResizeObserver(() => {
+const sceneResize = new ResizeObserver(() => {
   if (current && !running) draw(position);
-}).observe($('space'));
+});
+sceneResize.observe($('space'));
+sceneResize.observe(sheet);
 window.onresize = axis;
 window.onkeydown = (e) => {
   if (e.key === 'Escape') $('space').parentElement.classList.remove('expanded');

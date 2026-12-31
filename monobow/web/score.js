@@ -1,7 +1,7 @@
 // Original two-measure open-A drill. Each bar totals four quarter beats.
 // Tick marks summarize complete measured takes. The cursor is an edit cue.
 function scoreState(t) {
-  const { r, i, m, cents } = cue(t);
+  const { r, m, cents } = cue(t);
   const frame = t * edit.fps + 1e-7,
     e = r.event;
   const fault = e.impact != null && frame >= e.verdict;
@@ -18,25 +18,51 @@ function scoreState(t) {
   const meter = done
     ? "✓"
     : fault
-      ? Math.round(edit.takes[i].audio.stable * 100) + "%"
+      ? Math.round(r.audio.stable * 100) + "%"
       : cents == null
         ? "–"
         : (cents > 0 ? "+" : "") + cents + "¢";
   return { i: r.trial - 1, rig: r.rig, m, fault, done, meter, checks };
 }
-function paintScore(canvas, state) {
+// Drawing and hit testing share the same staff coordinates. The beamed
+// pairs are closer together, so a linear canvas percentage misses notes.
+function staffLayout(canvas) {
+  const scale = canvas.height / 128;
+  const width = canvas.width / scale;
+  const compact = width < 915;
+  const left = compact ? 98 : 153;
+  const right = width - (compact ? 126 : 182);
+  const x0 = left + 107;
+  const xs = [0, 65, 115, 180, 245, 295, 350, 415, 465, 530, 595, 645].map(
+    (x) => x0 + ((right - 13 - x0) * x) / 645,
+  );
+  return { scale, width, left, right, xs, compact };
+}
+function staffFraction(canvas, ratio) {
+  const { width, xs } = staffLayout(canvas);
+  const x = width * ratio;
+  if (x <= xs[0]) return 0;
+  const count = xs.length;
+  xs.push(Math.min(width, 2 * xs[count - 1] - xs[count - 2]));
+  const next = xs.findIndex((v) => v > x);
+  if (next < 0) return 1;
+  const f = (x - xs[next - 1]) / (xs[next] - xs[next - 1]);
+  // Give each head a small snap zone and interpolate through the gaps.
+  return (next - 1 + clamp((f - 0.18) / 0.64)) / count;
+}
+function paintScore(canvas, state, dark = false) {
   const { i, m, fault, done, meter, checks } = state;
-  const paper = "#fcfcfc",
-    ink = "#171b21",
-    light = "#a6acb1",
-    active = "#d87a00",
-    red = "#ee3028",
-    green = "#008962";
-  const c = canvas.getContext("2d"),
-    k = canvas.width / 1100;
-  c.setTransform(k, 0, 0, k, 0, 0);
+  const { scale, width, left, right, xs, compact } = staffLayout(canvas);
+  const paper = dark ? "#0e141d" : "#fcfcfc",
+    ink = dark ? "#e2eff6" : "#171b21",
+    light = dark ? "#8196ab" : "#a6acb1",
+    active = dark ? "#ffb876" : "#d87a00",
+    red = dark ? "#ff8e77" : "#ee3028",
+    green = dark ? "#6de4cb" : "#008962";
+  const c = canvas.getContext("2d");
+  c.setTransform(scale, 0, 0, scale, 0, 0);
   c.fillStyle = paper;
-  c.fillRect(0, 0, 1100, 132);
+  c.fillRect(0, 0, width, 128);
   function line(x, y, a, b, w = 1, color = ink) {
     c.strokeStyle = color;
     c.lineWidth = w;
@@ -74,12 +100,30 @@ function paintScore(canvas, state) {
     }
     c.restore();
   }
-  text(String(i + 1).padStart(2, "0"), 76, 80, i >= 99 ? 26 : 39, ink);
-  text(state.label || ["STD", "LOW", "HIGH"][state.rig], 76, 105, 13, light);
+  const center = left / 2;
+  const meterX = (width + right) / 2;
+  text(String(i + 1).padStart(2, "0"), center, 74, i >= 99 ? 28 : 40, ink);
+  text(
+    state.label || ["STD", "LOW", "HIGH"][state.rig],
+    center,
+    103,
+    18,
+    light,
+  );
   for (let j = 0; j < 5; j++)
-    line(153, 45 + j * 10.4, 918, 45 + j * 10.4, 0.89, "#a4a6a8");
-  for (let x of [153, 580, 911, 918])
-    line(x, 44.6, x, 87.1, x === 918 ? 3.6 : 1.36);
+    line(
+      left,
+      45 + j * 10.4,
+      right,
+      45 + j * 10.4,
+      1.2,
+      dark ? "#506379" : "#a4a6a8",
+    );
+  const middle = (xs[5] + xs[6]) / 2;
+  for (const x of [left, middle, right - 7, right])
+    line(x, 44.6, x, 87.1, x === right ? 3.6 : 1.36);
+  c.save();
+  c.translate(left - 153, 0);
   // Hand-drawn treble clef, barlines and signature.
   c.fillStyle = ink;
   c.fill(
@@ -97,11 +141,15 @@ function paintScore(canvas, state) {
     );
     c.restore();
   }
-  const xs = [260, 325, 375, 440, 505, 555, 610, 675, 725, 790, 855, 905];
+  c.restore();
   for (let j = 0; j < 12; j++) {
     let x = xs[j],
       y = 71,
       color = j < m || done ? ink : j === m ? (fault ? red : active) : light;
+    if (dark && j === m && !done) {
+      c.fillStyle = fault ? "#ff8e7729" : "#ffb87626";
+      c.fillRect(x - 11, 29, 24, 64);
+    }
     let up = x + 5.86;
     ellipse(x, y, 7.36, 4.45, -0.496, color);
     line(up, y, up, 38, 1.87, color);
@@ -120,6 +168,104 @@ function paintScore(canvas, state) {
       if (checks[gate]) mark(x, 108, checks[gate] === 1);
     }
   }
-  if (done) mark(1002, 66, true, 2.84);
-  else text(meter, 1004, 76, meter.length > 5 ? 25 : 31, fault ? red : ink);
+  if (done) mark(meterX, 66, true, 2.84);
+  else
+    text(
+      meter,
+      meterX,
+      76,
+      compact && meter.length > 5 ? 25 : 32,
+      fault ? red : ink,
+    );
+}
+
+function displayStaff(canvas, state, seconds, duration, dark = false) {
+  canvas.setAttribute("aria-valuemax", duration.toFixed(3));
+  canvas.setAttribute("aria-valuenow", seconds.toFixed(3));
+  const label = state.label || ["标准工况", "低弦位", "高弦位"][state.rig];
+  const value = state.done
+    ? "通过"
+    : state.fault
+      ? "未通过，稳定窗 " + state.meter
+      : state.meter;
+  canvas.setAttribute(
+    "aria-valuetext",
+    "第 " +
+      (state.i + 1) +
+      " 轮，" +
+      label +
+      "，第 " +
+      (state.m + 1) +
+      " / 12 格，" +
+      seconds.toFixed(2) +
+      " 秒，" +
+      value,
+  );
+  paintScore(canvas, state, dark);
+}
+
+// Both views of the bow use the same transport. Lock one take during a
+// gesture so that a late pointerup cannot seek a newly selected recording.
+function bindScrub(element, read, move, staff = false) {
+  let drag = null,
+    frame;
+  function target(e) {
+    const box = element.getBoundingClientRect();
+    const x = clamp((e.clientX - box.left) / box.width);
+    return (
+      drag.start +
+      (drag.stop - drag.start) * (staff ? staffFraction(element, x) : x)
+    );
+  }
+  element.onpointerdown = (e) => {
+    if (drag || e.button !== 0 || !e.isPrimary) return;
+    e.preventDefault();
+    e.stopPropagation();
+    element.focus({ preventScroll: true });
+    element.setPointerCapture(e.pointerId);
+    drag = { ...read(), id: e.pointerId };
+    move(target(e), false);
+  };
+  element.onpointermove = (e) => {
+    if (drag?.id !== e.pointerId) return;
+    const time = target(e);
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      if (drag && drag.key === read().key) move(time, false);
+    });
+  };
+  function finish(e) {
+    if (drag?.id !== e.pointerId) return;
+    cancelAnimationFrame(frame);
+    const now = read();
+    const time = e.type === "pointerup" ? target(e) : now.position;
+    const { key, playing } = drag;
+    drag = null;
+    if (now.key === key && !now.playing) move(time, playing);
+  }
+  element.onpointerup =
+    element.onpointercancel =
+    element.onlostpointercapture =
+      finish;
+  element.onkeydown = (e) => {
+    if (!["Home", "End", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
+    e.stopPropagation();
+    e.preventDefault();
+    const { start, stop, position, playing } = read();
+    const duration = stop - start;
+    const t = Math.min(duration, position - start);
+    const step = e.shiftKey ? 0.1 : 0.02;
+    const note = (t * 12) / duration;
+    const values = {
+      Home: 0,
+      End: duration,
+      ArrowLeft: staff
+        ? ((Math.ceil(note - 1e-7) - 1) * duration) / 12
+        : t - step,
+      ArrowRight: staff
+        ? ((Math.floor(note + 1e-7) + 1) * duration) / 12
+        : t + step,
+    };
+    move(start + Math.max(0, Math.min(duration, values[e.key])), playing);
+  };
 }

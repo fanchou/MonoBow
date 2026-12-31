@@ -140,7 +140,12 @@ svg {
   height: 100%;
 }
 #staff {
-  pointer-events: none;
+  cursor: pointer;
+  touch-action: none;
+}
+#staff:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: -3px;
 }
 #notice {
   position: absolute;
@@ -445,7 +450,7 @@ article footer a {color:#47525d;text-underline-offset:3px;white-space:nowrap}
 <section id="deck">
 <div id="stage">
 <video id="film" playsinline preload="auto" hidden></video>
-<canvas id="surface" hidden></canvas><canvas id="staff" width="2200" height="256" hidden></canvas>
+<canvas id="surface" hidden></canvas><canvas id="staff" width="2200" height="256" role="slider" tabindex="0" aria-label="A 弦练习谱，左右键切换进度标记" aria-valuemin="0" aria-valuenow="0" title="点击音符或拖动定位，左右键逐格移动" hidden></canvas>
 <div id="notice" hidden></div>
 </div>
 <div id="row">

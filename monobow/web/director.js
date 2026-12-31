@@ -326,6 +326,16 @@ function setupStudio(canvas, lab = false) {
 const clamp = (x) => Math.max(0, Math.min(1, x)),
   smooth = (x) => ((x = clamp(x)), x * x * (3 - 2 * x)),
   lerp = (a, b, u) => a + (b - a) * u;
+// A 60 ms listening window becomes available 30 ms after its centre.
+function completedWindow(ear, time) {
+  let lo = 0, hi = ear.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (ear[mid][0] + 0.03 <= time + 1e-6) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo - 1;
+}
 function cue(t) {
   let i = 0;
   for (let j = 1; j < edit.takes.length; j++)
@@ -337,16 +347,11 @@ function cue(t) {
     phase = clamp(f) * r.strokes - stroke,
     dt = (r.stop - r.start) / r.strokes,
     time = phase * dt;
-  const frame = Math.max(
-    0,
-    Math.min(r.ear.length - 1, Math.round((time - 0.03) / 0.02)),
-  );
-  let hz = r.ear[frame][1],
-    cents =
-      hz > 0 && time > 0.09
-        ? Math.round(1200 * Math.log2(hz / edit.target))
-        : null;
-  let m = Math.min(r.marks - 1, Math.floor(clamp(f) * r.marks));
+  const frame = completedWindow(r.ear, time);
+  const hz = r.ear[frame]?.[1];
+  const cents = hz > 0 ? Math.round(1200 * Math.log2(hz / edit.target)) : null;
+  // A seek to an exact note boundary must survive the absolute time offset.
+  const m = Math.min(r.marks - 1, Math.floor(clamp(f) * r.marks + 1e-7));
   return { r, i, d, m, f, stroke, phase, dt, time, cents };
 }
 // Pure evaluation keeps playback, exports and random seeks identical. All

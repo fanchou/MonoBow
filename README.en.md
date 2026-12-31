@@ -14,7 +14,7 @@ MonoBow is a heuristic learning experiment in MuJoCo. A robot listens to a singl
 
 [Watch all 40 rounds · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [Audio only](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [Quick start](#quick-start) · [Results](#results-and-limits) · [Inspiration](#inspiration)
 
-[![Robot 07 with its synchronized spectrogram, 40-round learning curve and policy statistics](docs/media/learning.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4)
+[![Robot 07 with its synchronized staff, spectrogram, 40-round learning curve and policy statistics](docs/media/learning.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4)
 
 </div>
 
@@ -49,6 +49,7 @@ Open **`MonoBow-Studio.html`** in a WebGL 2 browser. The command re-simulates al
 
 - **Every stroke (逐弓反馈)** plays all 120 strokes in training order by default. A failed stroke triggers one strike. On a pass, the arm waits and the robot nods. In round 10, the same action passes, fails and passes across the three conditions.
 - **One stroke per round (每轮一弓)** matches the video. You hear the lowest-scoring failed stroke or, if all three pass, the lowest-scoring pass. With seed 17, 9 of 40 rounds pass and 31 trigger a strike.
+- **The staff above the robot** tracks a single sustained stroke with 12 note markers. Click a note or drag to move the robot, sound and spectrogram together. With the staff focused, use the arrow keys to move between markers and Home or End to reach the start or end of the stroke. Toggle the staff with **乐谱**.
 - **Scrub the spectrogram** to move the robot and audio together. The top-right readout shows the pitch of the last complete window and the running count of stable windows. With the plot focused, the left and right arrows step by 20 ms, or 100 ms with Shift.
 - Click a bar for a round or a cell below the chart for a particular stroke. The robot, spectrogram, telemetry and policy update together. Space toggles playback, arrow keys change strokes and the ±1 controls step through frames. Click **End stroke (收弓)** to jump to the decision. After a failure, **Replay strike (听挥鞭)** isolates the swing, crack and shoulder impact.
 

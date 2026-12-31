@@ -14,7 +14,7 @@ MonoBow 是一项基于 MuJoCo 的启发式学习实验。机器人根据琴声�
 
 [观看 40 轮训练 · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [试听音轨](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [运行演示](#快速开始) · [实验结果](#结果与边界) · [参考来源](#参考来源)
 
-[![单弦实验室，07 号机器人练琴，右侧显示频谱，下方显示 40 轮学习曲线及启发式策略](docs/media/learning.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4)
+[![单弦实验室，07 号机器人练琴，顶部显示同步乐谱，右侧显示频谱，下方显示 40 轮学习曲线及启发式策略](docs/media/learning.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4)
 
 </div>
 
@@ -49,6 +49,7 @@ Windows PowerShell 请把激活环境的命令换成 `.\.venv\Scripts\Activate.p
 
 - **逐弓反馈** 默认按训练顺序播放全部 120 弓。听完一弓，失败就挥鞭一次，通过就等待、点头。跳到第 10 轮，看同一个动作在三种工况下依次通过、失败、通过。
 - **每轮一弓** 与上方视频一致。优先播放失败中得分最低的一弓，三弓都通过时播放其中得分最低的一弓。种子 17 的 40 轮中有 9 轮通过，31 轮触发击打。
+- **顶部乐谱** 的 12 个音符标出同一弓长音的进度。点击音符或拖动，动作、琴声和频谱会一起跳转。选中乐谱后，左右键逐格移动，Home 和 End 跳到起弓和收弓。点「乐谱」可收起或展开。
 - **拖动频谱** 可定位到任意时刻，机器人和声音随之切换。频谱右上角显示最近一个完整分析窗的音高与累计稳定窗数。选中频谱时，左右键移动 20 毫秒，按住 Shift 可移动 100 毫秒。
 - 点击学习曲线选轮次，点击曲线下的小格选具体的一弓。画面、声谱、弓压、速度和策略统计同步切换。空格播放或暂停，左右键切换试弓，±1 帧按钮精确定位。点击「收弓」查看判定，失败后点「听挥鞭」试听破空声、脆响和肩壳余振。
 

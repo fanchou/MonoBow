@@ -29,6 +29,9 @@
     <main class="wrap">
       <section class="front">
         <article class="lab">
+          <canvas id="sheet" width="1760" height="210" role="slider" tabindex="0"
+            aria-label="A 弦练习谱，左右键切换进度标记" aria-valuemin="0" aria-valuenow="0"
+            title="点击音符或拖动定位，左右键切换进度标记，空格播放或暂停"></canvas>
           <div id="space">
             <canvas id="scene" aria-label="07 号机器人运弓、收弓和听音反馈"></canvas>
             <div class="overlay">
@@ -47,7 +50,6 @@
               ><span>距琴桥 <b id="dist"></b> mm</span>
             </div>
           </div>
-          <canvas id="sheet" hidden width="1760" height="210" aria-label="空弦进度和听音结果"></canvas>
           <div id="transport">
             <button id="prev" title="前一次" aria-label="前一次">
               <svg viewBox="0 0 24 24"><path d="M5 5h2v14H5zM19 5v14L8 12z" /></svg>
@@ -67,7 +69,7 @@
             <button id="nextFrame" title="下一帧" aria-label="下一帧">+1 帧</button>
             <button id="finishBow">收弓</button>
             <button id="reaction" hidden>触肩</button><button id="audition" hidden>听挥鞭</button>
-            <button id="notation" aria-pressed="false">乐谱</button>
+            <button id="notation" class="on" aria-controls="sheet" aria-pressed="true" title="显示或隐藏顶部乐谱">乐谱</button>
             <button id="full" title="切换全屏">全屏</button>
           </div>
         </article>
@@ -164,7 +166,7 @@
       </p>
       <p>
         每弓结束后，未达标就挥鞭一次，通过则等待点头。选择「每轮一弓」时按三组工况综合判定，优先播放得分最低的失败录音。曲线下每一个小格代表一次试弓。点击小格可定位到对应的录音。击打数统计到当前播放位置。<br /><br />
-          点击或拖动频谱可同步定位运弓动作。频谱右上角显示到当前位置为止的稳定窗数和最近一个完整分析窗的音高，左右键按 20 毫秒步进。下方指标是整弓统计。<br /><br />
+          顶部乐谱的十二个音符标示同一弓的进度。点击音符或拖动可定位，选中乐谱后左右键逐格移动，Home / End 跳到起弓或收弓。点「乐谱」可收起或展开。<br /><br />点击或拖动频谱可同步定位运弓动作。频谱右上角显示到当前位置为止的稳定窗数和最近一个完整分析窗的音高，左右键按 20 毫秒步进。下方指标是整弓统计。<br /><br />
           频谱和听音仅覆盖 2.5 秒原始琴声。收弓后频谱游标停在末端，动作和拟音继续。接触力、速度和距桥位置来自仿真，辅助臂与触肩由动画呈现，拟音不会参与评分。
       </p>
     </dialog>

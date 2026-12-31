@@ -140,6 +140,18 @@ class StudioTimeline(unittest.TestCase):
           assert.ok(frame.r.ear.every(a=>a.every(Number.isFinite)));
           assert.ok(!state.meter.includes('NaN'));
         }
+        for (const [width,height] of [[2200,256],[720,110],[3600,126]]) {
+          const canvas={width,height};
+          const layout=staffLayout(canvas);
+          assert.equal(staffFraction(canvas,0),0);
+          assert.equal(staffFraction(canvas,1),1);
+          layout.xs.forEach((x,n)=>{
+            const fraction=staffFraction(canvas,x/layout.width);
+            assert.equal(fraction,n/12);
+            for(const r of edit.takes)
+              assert.equal(cue(r.start+(r.stop-r.start)*fraction).m,n);
+          });
+        }
         const impacts=[];
         for(let j=0;j<Math.round(edit.duration*edit.fps);j++){
           const {r}=cue(j/60), part=acting(r.event,j);
@@ -150,6 +162,13 @@ class StudioTimeline(unittest.TestCase):
         }
         assert.deepEqual(impacts,edit.takes.filter(r=>!r.audio.passed).map(r=>r.event.impact));
         for(const r of edit.takes){
+          assert.equal(cue(r.start+.059).cents,null);
+          r.ear.forEach(([center,hz],index)=>{
+            assert.equal(completedWindow(r.ear,center+.029),index-1);
+            assert.equal(completedWindow(r.ear,center+.030),index);
+            assert.equal(cue(r.start+center+.030).cents,
+              hz>0 ? Math.round(1200*Math.log2(hz/edit.target)) : null);
+          });
           const prior=scoreState(r.stop-1/60);
           assert.ok(!prior.done && !prior.fault);
           assert.equal(prior.checks[r.rig],0);

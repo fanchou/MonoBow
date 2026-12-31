@@ -499,8 +499,9 @@ function draw() {
   if (engine && !surface.hidden) {
     engine.pose(t, mode, pan);
     engine.draw();
-    paintScore(staff, scoreState(t));
   }
+  const { r } = cue(t);
+  displayStaff(staff, scoreState(t), Math.min(t, r.stop) - r.start, r.stop - r.start);
 }
 function nextFrame() {
   if (!playing) return;
@@ -574,7 +575,8 @@ function cameraView() {
   $("orbit").classList.toggle("on", manual);
   $("orbit").textContent = manual ? "返回分镜" : "自由视角";
   film.hidden = manual || !videoMode;
-  staff.hidden = surface.hidden = !film.hidden;
+  surface.hidden = !film.hidden;
+  staff.hidden = false;
   Object.assign(pan, { az: 0, el: 0, zoom: 1 });
   fit();
   draw();
@@ -641,6 +643,14 @@ $("orbit").onclick = () => {
   cameraView();
   if (free) note("拖动旋转 · 滚轮缩放 · 双击复位");
 };
+bindScrub(staff, () => {
+  const { r } = cue(t);
+  return { key: r, start: r.start, stop: r.stop, position: t, playing };
+}, (time, resume) => {
+  if (!resume) pause();
+  seek(time);
+  if (resume && !playing) play();
+}, true);
 stage.onpointerdown = (e) => {
   drag = { x: e.clientX, y: e.clientY, az: pan.az, el: pan.el, moved: false };
   stage.setPointerCapture(e.pointerId);
@@ -659,8 +669,8 @@ stage.onpointerup = () => {
   drag = null;
 };
 stage.onpointercancel = () => (drag = null);
-stage.ondblclick = () => {
-  if (!surface.hidden) cameraView();
+stage.ondblclick = (e) => {
+  if (!surface.hidden && e.target !== staff) cameraView();
 };
 stage.onwheel = (e) => {
   if (surface.hidden) return;

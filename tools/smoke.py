@@ -9,12 +9,64 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 
+def note_points(p, selector):
+    score = p.locator(selector)
+    score.scroll_into_view_if_needed()
+    assert score.is_visible() and score.get_attribute("role") == "slider"
+    return score.evaluate("""canvas => {
+      const {xs,width}=staffLayout(canvas), box=canvas.getBoundingClientRect();
+      return xs.map(x=>[box.x+x*box.width/width,box.y+box.height*.55]);
+    }""")
+
+
+def staff_checks(p):
+    sheet = p.locator("#sheet")
+    assert p.get_attribute("#notation", "aria-pressed") == "true"
+    assert sheet.evaluate("""el=>Math.abs(el.getBoundingClientRect().bottom-
+        document.querySelector('#space').getBoundingClientRect().top)<1""")
+    notes = note_points(p, "#sheet")
+    p.mouse.click(*notes[6])
+    assert p.evaluate("""!running && position===1.25 && current.key==='t032_0' &&
+        $('cursor').style.left==='50%' && lastWindow===completedWindow(current.ear,position)""")
+    assert "第 7 / 12 格" in sheet.get_attribute("aria-valuetext")
+    p.keyboard.press("ArrowLeft")
+    assert p.evaluate("Math.abs(position-5*2.5/12)<1e-6 && index===93")
+    p.keyboard.press("ArrowRight")
+    assert p.evaluate("position===1.25 && index===93")
+    p.keyboard.press("End")
+    assert p.evaluate("position===2.5 && !running && $('cursor').style.left==='100%'")
+    p.keyboard.press("Home")
+    assert p.evaluate("position===0 && lastWindow===-1")
+    p.mouse.move(*notes[1])
+    p.mouse.down()
+    p.mouse.move(*notes[9], steps=3)
+    p.mouse.up()
+    assert p.evaluate("!running && position===1.875 && index===93")
+    p.select_option("#rate", value=".5")
+    p.evaluate("seek(.1,true)")
+    p.mouse.move(*notes[2])
+    p.mouse.down()
+    assert p.evaluate("!running && !src && !queued")
+    p.mouse.move(*notes[6], steps=2)
+    p.mouse.up()
+    assert p.evaluate("running && src && queued && audioPosition()>=1.24 && index===93")
+    p.evaluate("seek(.68)")
+    p.select_option("#rate", value="1")
+    print("score, note seeking, keyboard, drag and audio resume OK", flush=True)
+
+
 def feedback_checks(p):
     p.wait_for_function(
         'engine!=null && document.querySelector("#events button")!== null'
     )
     assert p.evaluate("edit.mode==='bows' && edit.takes.length===120")
     assert p.evaluate("edit.takes.filter(t=>t.event.impact!=null).length===62")
+    p.mouse.click(*note_points(p, "#staff")[6])
+    assert p.evaluate("!playing && t===1.25")
+    p.keyboard.press("ArrowRight")
+    assert p.evaluate("!playing && Math.abs(t-7*2.5/12)<1e-6")
+    p.keyboard.press("Home")
+    assert p.evaluate("t===0 && !playing")
     assert p.locator("#swing").count() == 0
     assert p.inner_text("#decision") == "听完这一弓再判定"
     assert p.locator("#trend i.ok, #trend i.miss").count() == 0
@@ -80,10 +132,14 @@ def studio_checks(p):
     p.click("#compare button:nth-child(1)")
     assert p.evaluate("example.source.buffer.duration==2.5 && !playing")
     p.click("#compare button:nth-child(2)")
-    p.click("#compare button:nth-child(3)")
-    assert p.evaluate("example.button.classList.contains('ok')")
-    p.click("#compare button:nth-child(3)")
-    assert p.evaluate("example===null")
+    # Test the second click before the 2.5 s sample can expire on a busy host.
+    assert p.locator("#compare button:nth-child(3)").evaluate("""button => {
+        button.click();
+        if (example?.button!==button || !button.classList.contains('ok') ||
+            !button.classList.contains('playing')) return false;
+        button.click();
+        return example===null && !button.classList.contains('playing');
+    }""")
     p.set_viewport_size({"width": 393, "height": 850})
     assert p.evaluate("document.body.scrollWidth<=innerWidth")
     p.click("#toLab")
@@ -156,13 +212,18 @@ def dashboard_checks(p, full):
     assert p.evaluate("position===2.5") and "100/100" in p.inner_text("#readout")
     assert p.evaluate("""()=>{showWindow(.059); const before=lastWindow;showWindow(.06);
         return before===-1 && lastWindow===0}""")
+    staff_checks(p)
     p.select_option("#rig", index=1)
     assert p.evaluate("current.key==='t032_1' && edit.takes[0].audio===current.audio")
     p.click("#views button:nth-child(3)")
     assert p.evaluate("cameraMode===3")
     p.click("#notation")
-    assert p.locator("#sheet").is_visible()
+    assert p.locator("#sheet").is_hidden()
+    assert p.get_attribute("#notation", "aria-pressed") == "false"
     p.click("#notation")
+    assert p.locator("#sheet").is_visible()
+    assert p.evaluate("position===.68 && cameraMode===3 && current.key==='t032_1'")
+    assert "低弦位" in p.get_attribute("#sheet", "aria-valuetext")
     p.click("#views button:first-child")
     p.click("#trend div:nth-child(10) button:nth-child(1)")
     p.click("#finishBow")
@@ -172,9 +233,12 @@ def dashboard_checks(p, full):
     p.click("#next")
     assert p.evaluate("current.key==='t010_1' && idx===9 && rig===1")
     assert p.inner_text("#hit") == "40 / 100"
+    assert p.evaluate("scoreState(selected().offset/60+position).checks") == [1, 0, 0]
     p.click("#finishBow")
     assert p.inner_text("#phase") == "收弓"
     p.click("#reaction")
+    assert p.evaluate("scoreState(selected().offset/60+position).checks") == [1, -1, 0]
+    assert "40%" in p.get_attribute("#sheet", "aria-valuetext")
     assert p.inner_text("#phase") == "触肩" and "击打 28" in p.inner_text("#tally")
     assert p.evaluate("""stage.tip.getWorldPosition(new THREE.Vector3()).distanceTo(
        stage.shoulder.getWorldPosition(new THREE.Vector3()))<.0001 &&
@@ -211,16 +275,25 @@ def dashboard_checks(p, full):
     assert p.evaluate("!running && gain.gain.value>.6 && !src && !queued")
     print("audio preview and seeking OK", flush=True)
     p.select_option("#rate", value="1")
-    p.evaluate("seek(duration-.03,true)")
-    p.wait_for_function("current.key==='t010_2' && running")
-    p.evaluate("stop();seek(duration-.03,true)")
-    # Toggle inside the browser after the transition. A remote click may
-    # otherwise arrive a whole stroke later on a software renderer.
-    p.wait_for_function("""() => {
-        if(current.key!=='t011_0'||!running) return false;
+    # Observe both transitions on the playback clock. A remote Playwright
+    # round trip can outlast a stroke on software-rendered Chromium.
+    transitions = p.evaluate("""async () => {
+        choose(9,1,false);
+        const keys=[current.key];
+        for (let hop=0;hop<2;hop++) {
+            const initial=index;
+            seek(duration-.03,true);
+            const until=performance.now()+10000;
+            while(index===initial && running && performance.now()<until)
+                await new Promise(requestAnimationFrame);
+            if(!running || index!==initial+1) throw Error('Expected one automatic transition');
+            keys.push(current.key);
+        }
         document.querySelector('#auto').click();
-        return !auto && !queued;
+        return keys;
     }""")
+    assert transitions == ["t010_1", "t010_2", "t011_0"]
+    assert p.evaluate("!auto && !queued")
     p.evaluate("seek(duration-.05,true)")
     p.wait_for_function("!running")
     assert p.evaluate(
@@ -243,6 +316,7 @@ def dashboard_checks(p, full):
     p.click("#marks button:last-child")
     assert p.inner_text("#jitter") == "1.90 dB" and p.inner_text("#verdict") == "未达标"
     assert p.evaluate("testing && current.key==='b17' && current.event.impact>150")
+    assert "B17" in p.get_attribute("#sheet", "aria-valuetext")
     p.click("#info")
     assert p.locator("#help").is_visible()
     p.click("#close")
@@ -260,6 +334,7 @@ def dashboard_checks(p, full):
             )
         p.evaluate("seek(duration)")
         assert "击打 2" in p.inner_text("#tally")
+        assert "R3" in p.get_attribute("#sheet", "aria-valuetext")
     p.click("#train")
     assert p.evaluate("!running && current.key==='t010_1' && position===1.12")
     p.keyboard.press("ArrowRight")
@@ -268,12 +343,15 @@ def dashboard_checks(p, full):
     p.wait_for_function(
         "!!document.fullscreenElement || !!document.querySelector('.expanded')"
     )
+    assert p.locator("#sheet").is_visible()
     p.click("#full")
     p.wait_for_function(
         "!document.fullscreenElement && !document.querySelector('.expanded')"
     )
     for width in [1440, 1024, 768, 390, 360]:
         p.set_viewport_size({"width": width, "height": 850})
+        p.mouse.click(*note_points(p, "#sheet")[3])
+        assert p.evaluate("position===.625 && current.key==='t010_2'"), width
         assert p.evaluate("""document.body.scrollWidth<=innerWidth &&
           ['tools','transport','marks'].every(id=>{const el=document.getElementById(id);
           return el.scrollWidth<=el.clientWidth+1})"""), width
