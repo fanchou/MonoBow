@@ -131,10 +131,13 @@ let preview = null, manualShot = null;
 const widePan = { az: 0, el: 0, zoom: 1, lab: true };
 const clock = () =>
   running ? Math.min(endTime(), origin + ctx.currentTime * rate) : position;
+// A fresh pickup belongs to the final run too. Its silent lead-in
+// overlaps the *indices* of earlier attempts, never their PCM or poses.
+const musicStart = () => recital
+  ? (referenceMode ? takes.find((x) => x.run === 1) : firstFinal).start
+  : 0;
 const startTime = () =>
-  recital
-    ? (referenceMode ? takes.find((x) => x.run === 1) : firstFinal).start
-    : -pickupTime;
+  musicStart() - (!recital || DATA.pickup?.rack_seed != null ? pickupTime : 0);
 const icon = (d) =>
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
 function icons() {
@@ -212,9 +215,8 @@ function seek(t, resume = false, solo = null) {
     source.connect(gain);
     const now = ctx.currentTime;
     origin = position - now * rate;
-    // Negative time is the quiet approach. Schedule the first PCM sample
-    // at t=0, including after a seek or playback-rate change on the rack.
-    const offset = Math.max(0, position);
+    // Schedule the first note after the remaining silent approach.
+    const offset = Math.max(musicStart(), position);
     source.start(now + (offset-position) / rate, offset, (preview?.end ?? endTime()) - offset);
   }
   icons();
@@ -407,11 +409,16 @@ function recordState(r) {
           fmt(100 * (0.28 + x.bow.balance), 1) + "%", "", b, "small");
       if (x.bow.brace)
         cell("换弦增握 +" + fmt(x.bow.brace, 1) + " N　上限 6 N", "", b, "small");
+      if (x.bow.brace && x.bow.brace_rise_ms < 12)
+        cell("增握提前至 " + x.bow.brace_rise_ms + " ms 达峰", "", b, "small");
+      if (x.bow.roll_scale > 1)
+        cell("转腕时间延长 " + fmt(100 * (x.bow.roll_scale - 1), 0) + "% · 推迟落弓", "", b, "small");
       if (x.review_peak_N != null && seen(x)) {
         const over = overloaded(x);
         if (x.unloaded_steps != null) {
           const contact = x.unloaded_steps
-            ? "卸力 " + x.unloaded_steps + " 步"
+            ? "卸力 " + x.unloaded_steps + " 步" +
+              (x.first_unload_step ? " · 首次 " + fmt(x.first_unload_step * 1000 / DATA.physics_hz, 2) + " ms" : "")
             : "五指最低 " + fmt(x.min_pad_N, 3) + " N";
           cell(contact + "　最大偏移 " + fmt(x.peak_slip_mm, 3) + " mm",
             x.unloaded_steps ? "overload" : "", b, "small");
@@ -604,7 +611,7 @@ function recordState(r) {
           : "练习预算用尽"
       : tag(r) + "　·　第 " + (r.index + 1) + " / " + notes.length + " 音",
   );
-  $("prev").disabled = r.start <= startTime();
+  $("prev").disabled = r.start <= musicStart();
   $("next").disabled =
     r === takes.at(-1) || (recital && takes[r.k + 1]?.run !== track());
   $("lesson").classList.toggle("on", !recital);
@@ -615,7 +622,7 @@ function recordState(r) {
 }
 function mistake(d) {
   for (let k = current.k + d; k >= 0 && k < takes.length; k += d)
-    if (takes[k].event.impact != null && takes[k].start >= startTime())
+    if (takes[k].event.impact != null && takes[k].start >= musicStart())
       return takes[k];
 }
 // Pitch height and finger index are independent. Quarter and half notes occupy
@@ -905,11 +912,11 @@ function setupSearch(p) {
   const target = project(p.search.center);
   target[0] += DATA.hand_geometry.arms.frog[1] * Math.cos(p.search.yaw || 0);
   target[1] += DATA.hand_geometry.arms.frog[2] - 0.021;
-  return function visible(picking) {
+  return function visible(picking, approach) {
     panel.hidden = !picking;
     ear.hidden = !!picking;
     if (!picking) return;
-    const elapsed = position + pickupTime, k = elapsed*p.hz, e = p.events;
+    const elapsed = Math.max(0, approach + pickupTime), k = elapsed*p.hz, e = p.events;
     const phase = k < e.reach ? "深度扫描" : k < e.grasp ? "对准弓根" :
       k < e.carry ? "五指合拢" : k < e.free ? "确认离架" : k < e.ready ? "提弓就位" : "准备起奏";
     txt("seekPhase", phase);
@@ -919,7 +926,7 @@ function setupSearch(p) {
       const num = p.options.filter(o => o.cost != null).length;
       txt("scanCount", "朝向 " + fmt(p.search.yaw * 180/Math.PI, 1) + "° · 可行姿态 " + num + "/" + p.options.length);
     }
-    const h = leftSample(current,position);
+    const h = leftSample(current,approach);
     const j = Math.min(path.length-1,Math.floor(elapsed*100));
     txt("approachGap", k < e.reach ? "—" : fmt(1000*Math.hypot(...h.slice(grip,grip+3)),2));
     const adjustment = !p.posture && p.lift_m && k >= e.carry
@@ -948,7 +955,8 @@ function setupSearch(p) {
         ctx.fillStyle="#b2c8d2"; ctx.font="23px sans-serif";
         ctx.fillText("肘部旋转 " + fmt(degrees,1) + "°　侧移 " + fmt(p.posture.side*1000, 0) + " mm",22,38);
         ctx.fillText("起弓高度 " + fmt(p.posture.lift*1000,1) + " mm　握力 " + fmt(p.skill.squeeze,2) + " N",22,75);
-        if(p.failed_trials?.length) ctx.fillText("离架回碰 · 已重试 " + p.failed_trials.length + " 次",22,112);
+        if (p.rack_seed != null) ctx.fillText("随机场景 " + p.rack_seed,22,112);
+        if (p.failed_trials?.length) ctx.fillText("离架回碰 · 已重试 " + p.failed_trials.length + " 次",22,p.rack_seed != null ? 149 : 112);
       }
       ctx.setLineDash([6,6]); ctx.strokeStyle = "#88c5be88"; ctx.lineWidth=2;
       if (k < e.grasp) {
@@ -963,7 +971,8 @@ function setupSearch(p) {
 }
 
 function drawFrame() {
-  const { r, time, cents } = cue(position),
+  const approach = position - musicStart();
+  const { r, time, cents } = cue(Math.max(musicStart(), position)),
     at = position * fps;
   const phase = acting(r.event, at).phase,
     a = r.audio;
@@ -974,7 +983,7 @@ function drawFrame() {
   const wide = responding && manualShot !== r &&
     (preview?.reaction || camera === 3 || camera === 4 || camera === 6 || camera === 7);
   const shot = wide ? 1 : camera;
-  const picking = position < 0 && DATA.pickup;
+  const picking = approach < 0 && DATA.pickup;
   if (current !== r || (viewKey.startsWith("pickup/") && !picking)) {
     current = r;
     paintSpectrum(r, r.n.duration, r.target);
@@ -1036,7 +1045,7 @@ function drawFrame() {
   $("sceneState").classList.toggle("fail", seen(r) && !a.passed);
   const m = r.motion[Math.min(r.motion.length - 1, Math.floor(time * 100))];
   if (r.left) {
-    const h = leftSample(r, picking ? position : time);
+    const h = leftSample(r, picking ? approach : time);
     if (DATA.hand_geometry?.arms) {
       const start = DATA.hand_geometry.arms.start;
       for (const [name, index] of [
@@ -1138,7 +1147,7 @@ function drawFrame() {
         Math.PI;
       stage.camera.updateProjectionMatrix();
     }
-    stage.pose(position, shot, wide ? widePan : pan);
+    stage.pose(picking ? approach : position, shot, wide ? widePan : pan);
     stage.draw();
   }
   staff(r);
@@ -1170,7 +1179,7 @@ function drawFrame() {
   $("cursor").style.left = (100 * time) / r.n.duration + "%";
   $("spectrum").setAttribute("aria-valuenow", time.toFixed(3));
   if (picking) {
-    const elapsed = position + pickupTime;
+    const elapsed = Math.max(0, approach + pickupTime);
     const step = elapsed * picking.hz;
     const load = picking.rest_N[Math.min(picking.rest_N.length-1, Math.round(elapsed*100))];
     const onStand = step <= picking.last_support_step;
@@ -1187,7 +1196,7 @@ function drawFrame() {
     txt("target", "首音 " + r.n.name + " / " + fmt(r.target,2) + " Hz");
     for (const id of ["speed","dist","pitch"]) txt(id, "—");
   }
-  showSearch?.(picking);
+  showSearch?.(picking, approach);
   $("seek").max = endTime() - startTime();
   $("seek").value = position - startTime();
   txt(
@@ -1587,6 +1596,11 @@ if (DATA.pickup) {
   pickup.id = "pickup";
   pickup.textContent = showSearch ? "自主取弓" : "取弓";
   pickup.title = "从弓架取弓，接着播放学习过程";
+  if (DATA.pickup.rack_seed != null) {
+    $("recital").title = "从随机弓架取弓，直接连续演奏整曲";
+    $("model").append(" 场景种子 " + DATA.pickup.rack_seed +
+      "。控制器从深度测量估计弓根位置和朝向。最终演奏从重新取弓开始，连续执行冻结的动作。");
+  }
   $("strike").after(pickup);
   pickup.onclick = () => { view(5); mode(false); };
   txt("stageLabel",showSearch ? "04　寻弓与自由运弓" : "04　取弓与自由运弓");

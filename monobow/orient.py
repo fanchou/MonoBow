@@ -5,6 +5,7 @@ from math import asin, atan2, cos, hypot, pi, sin
 
 import numpy as np
 
+from .acquire import MAX_HEADING_DEG
 from .arms import (
     BOUNDS,
     BOW,
@@ -44,6 +45,8 @@ def supports():
 
 
 class OrientedBow(SeekBow):
+    adaptive_trim = True
+
     def __init__(self, offset=(0.0, 0.0, 0.0), skill=None, *, rack_yaw=0):
         if not np.isfinite(rack_yaw):
             raise ValueError("Non-finite fixture angle")
@@ -215,7 +218,7 @@ def assess(reach, angle, posture):
 
 def select(reach, angle):
     # Keep picks inside the validated range, including subpixel error at its ends.
-    if abs(angle) > np.deg2rad(35) + 2e-5:
+    if abs(angle) > np.deg2rad(MAX_HEADING_DEG) + 2e-5:
         raise Miss("orientation outside tested reach envelope")
     options = []
     best = None

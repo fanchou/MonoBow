@@ -109,6 +109,7 @@ class FreeBow(GripViolin):
     columns = S + 7
 
     reserve = 0.00180
+    adaptive_trim = False
     pad_shift = 0.0
     pad_delta = 0.0
 
@@ -220,14 +221,27 @@ class FreeBow(GripViolin):
         dz = relative[2]
         # When lateral slip uses up the remaining clearance, reduce
         # vertical drift proactively. Keep the 2 mm rejection gate separate.
-        near_limit = np.linalg.norm(relative) > self.reserve
+        slip = np.linalg.norm(relative)
+        near_limit = slip > self.reserve
         change = (
             np.clip(dz, -0.00024, 0.00024)
             if abs(dz) > (0.00035 if near_limit else 0.00105)
             else 0.0
         )
+        # Trim is finger travel in the contact Jacobian, not permitted
+        # handle drift. When the normal trim saturates, use the measured
+        # hinge reserves to keep centering without lifting any pad. Reserve
+        # half the range for grip, and stay on the middle half of the frog.
+        travel = 0.002
+        if self.adaptive_trim and (slip > 0.00175 or abs(self.pad_start) > travel):
+            joints = self.m.actuator_trnid[self.grip_control, 0]
+            reserve = np.min(np.abs(self.m.jnt_range[joints]), axis=1) / 2
+            travel = min(
+                self.m.geom("frog").size[2] / 2,
+                float(np.min(reserve / abs(RESEAT))),
+            )
         self.pad_delta = (
-            np.clip(self.pad_start + change, -0.002, 0.002) - self.pad_start
+            np.clip(self.pad_start + change, -travel, travel) - self.pad_start
         )
         self.last_trim = self.trim
         self.x0 = self.x

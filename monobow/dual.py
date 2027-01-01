@@ -51,6 +51,8 @@ def export(out, result, media):
             if "rack_yaw" in result["pickup"]
             else "MonoBow-Seek.html"
         )
+    if "rack_seed" in result.get("pickup", {}):
+        name = "MonoBow-Recital.html"
     (out / name).write_text(page(data, melody=True), encoding="utf8")
 
 

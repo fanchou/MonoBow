@@ -14,13 +14,35 @@ MonoBow is a violin robot that learns by ear in MuJoCo. It starts with one open 
 
 [Earlier Ode to Joy demo · 02:19.90](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.mp4) · [Compare two bowings · 01:45.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.mp4) · [Score-only performance · 01:37.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4) · [Ode to Joy on four strings · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [Twinkle, Twinkle, Little Star · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [Learning a melody · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 open-string rounds · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [Audio only](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [Quick start](#quick-start) · [Results](#results-and-limits) · [Inspiration](#inspiration)
 
-[![The robot reaches for a rotated bow with measured heading and posture selection](docs/media/orient-scan.jpg)](docs/media/orient-scan.jpg)
+[![The robot reaches for a rotated bow with measured heading and posture selection](docs/media/recital-scan.jpg)](docs/media/recital-scan.jpg)
 
 </div>
 
+### Stage IV · From a randomly placed bow to a complete Ode to Joy
+
+[Playing view](docs/media/recital-stage.jpg) · [Listen to the full take](docs/media/recital.wav) · [Random pickup tests](evidence/random-racks.json) · [Practice log](evidence/recital.json) · [Joints and fingertips](evidence/recital-pads.json) · [Browser mesh audit](evidence/recital-geometry.json)
+
+Open the generated `MonoBow-Recital.html` and click **最终演奏**. The robot locates and picks up the bow in 2.40 seconds, then plays for 96 seconds without a break. Select **学习过程** to inspect the sound and motion of each attempt. Click **自主取弓** to replay the scan and grasp.
+
+- **Finding the bow.** The rack is translated by up to ±30, ±40 and ±20 mm along the three axes and rotated by up to ±35° in its plane. This draw gave (−29.26, +27.83, +6.39) mm and +23.75°. The controller estimated the frog position and heading from two depth views, evaluated 12 poses, chose one of 3 feasible poses and succeeded on the first attempt.
+- **Learning the score again.** The robot retained its pickup skill and started with empty musical memory. After 22 calibration probes it tried 376 strokes. Audio rejected 272 and mechanical checks rejected another 10 that sounded correct. On note 54 the little finger lost load just 2.5 ms into a string change. The next trial shortened the grip rise from 12 ms to 2 ms. Near the slip limit the learner tried the current string first. On the final sustained note it narrowed vibrato in response to the measured pitch deviation.
+- **Full take.** The frozen actions covered 24 bars and 42 string changes. **94/94 notes, 2,546/2,546 stability windows and 6/6 sustained vibratos passed.** The highest per-note P95 pitch error was 13.28 cents against a limit of 15. Independent replay matched all 2,304,000 recorded samples.
+- **Mechanics.** Across 393,600 physics steps from pickup through performance, all 44 joints stayed within limits with at least 0.512° to spare. Both elbows and the fingers flexed in the expected direction. All five right fingertips remained loaded during play, with a minimum of 0.193 N. Peak frog drift was 1.815 mm against a 2 mm limit. Numerical overlap at allowed contacts peaked at about 0.0232 mm against a 0.060 mm limit.
+- **Browser geometry.** The mesh audit covered 144 pickup frames and 61,035 practice and performance frames, including the left finger links and pads. No intersections were found among the tested pairs outside fitted joints and designated contacts. All 272 audio failures had shoulder contact, recoil, rebound and reset.
+
+The full score was tested on this one randomized layout. Another 12 independent layouts all passed pickup on the first attempt and were tested for pickup only. The simulation assumes a stationary rack, known frog and support dimensions and noise-free depth readings. Keep `--random-rack` and omit its number to draw a fresh layout. The program prints and saves the seed.
+
+```bash
+python -m monobow.transfer --pickup evidence/acquisition.json --random-rack 20270101 --seed 17 --out run_random
+python -m tools.orientation_audit evidence/acquisition.json --random-seeds 20270102 12 --out random-racks.json
+python -m tools.pad_audit run_random/lesson.json run_random/performance.wav --mechanics --out recital-pads.json
+npm ci --prefix tools
+node tools/arm_audit.cjs run_random/MonoBow-Recital.html > recital-geometry.json
+```
+
 ### Stage IV · Reading bow orientation and choosing a grasp
 
-[Playing view](docs/media/orient-stage.jpg) · [Heading and pickup tests](evidence/orientation.json) · [Note results](evidence/orient.json) · [Finger audit](evidence/orient-pads.json) · [Mesh audit](evidence/orient-geometry.json) · [Previous pickup](docs/media/seek-scan.jpg)
+[Pickup view](docs/media/orient-scan.jpg) · [Playing view](docs/media/orient-stage.jpg) · [Heading and pickup tests](evidence/orientation.json) · [Note results](evidence/orient.json) · [Finger audit](evidence/orient-pads.json) · [Mesh audit](evidence/orient-geometry.json) · [Previous pickup](docs/media/seek-scan.jpg)
 
 Open `MonoBow-Orient.html` and click **自主取弓**. The bow and rack have been rotated 25° in their plane. The panel shows the measured heading, feasible poses, chosen elbow swivel, lateral travel and grip force. Pickup took 2.35 seconds. After 28 practice attempts the robot played the opening four bars of Ode to Joy continuously. **15/15 notes and 433/433 stability windows passed**. Independent replay matched all 384,000 audio samples.
 
@@ -28,7 +50,7 @@ Open `MonoBow-Orient.html` and click **自主取弓**. The bow and rack have bee
 - **Posture.** The [planner](monobow/orient.py) uses the previously learned pickup parameters and ranks 12 combinations by joint reserves, motion and forearm clearance. If all fail it examines 9 intermediate configurations. The −35° case needed this refinement. Two pairs of short lips keep the bow from slipping off the rack before the hand closes. The bow remains a free rigid body without a drive or weld.
 - **Release.** Of 7 fixed headings and 12 randomized placements and headings, 18 passed on the first attempt. One touched the rack again after lifting. The simulator discarded that trial and retried with adjusted grip force, giving **19/19** successful pickups. Successful motions took 1.90–2.65 seconds excluding retries.
 
-Pickup is limited to ±35° in the rack plane. The arm stops before reaching outside this range. The experiment uses known frog and rack dimensions and ideal range readings. The rotated performance covers the opening four bars. The 94-note performance below used an unrotated rack.
+Pickup is limited to ±35° in the rack plane. The arm stops before reaching outside this range. The experiment uses known frog and rack dimensions and ideal range readings. This earlier 25° test covers the opening four bars. The 94-note performance in the next section used an unrotated rack.
 
 ```bash
 python -m tools.orientation_audit evidence/acquisition.json --out orientation.json

@@ -13,6 +13,14 @@ from .seek import Miss, SeekBow, Skill
 from .train import write
 
 SPAN = np.array([0.030, 0.040, 0.020])
+MAX_HEADING_DEG = 35
+
+
+def random_rack(seed):
+    """Reproducible fixture layout, independent of the musical learner's RNG."""
+    rng = np.random.default_rng(seed)
+    yaw = float(np.deg2rad(rng.uniform(-MAX_HEADING_DEG, MAX_HEADING_DEG)))
+    return rng.uniform(-SPAN, SPAN), yaw
 
 
 def trial(offset, skill):

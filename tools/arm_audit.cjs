@@ -159,6 +159,22 @@ if (DATA.pickup) {
       pairs.push([part, obj]);
   }
 }
+// The soft pressure markers (pressureN) are UI overlays. The rigid
+// phalanges, fingertip skins and the thumb pad are real scene geometry.
+const leftLinks = names.filter(n => /^(proximal|middle|distal|skin)[0-4]$|^thumbPad$/.test(n));
+const fingerIndex = n => n === "thumbPad" ? 4 : Number(n.at(-1));
+if (grip && DATA.pickup) {
+  if (leftLinks.length !== 20) throw Error("Missing left-hand geometry");
+  for (const a of leftLinks) {
+    for (const b of leftLinks)
+      if (a < b && fingerIndex(a) !== fingerIndex(b)) pairs.push([a, b]);
+    for (const b of ["head", "body", "bow", "hair", "fist", "boom", "lash",
+                     "tuft", "rack", ...digits])
+      pairs.push([a, b]);
+    // Pads can press strings or the neck. The hard links must stay clear.
+    if (!a.startsWith("skin") && a !== "thumbPad") pairs.push([a, "violin"]);
+  }
+}
 const clearanceMm = { practice: {}, recoil: {}, recital: {} };
 const result = {},
   M = new T.Matrix4(),
@@ -381,7 +397,7 @@ for (let i = -prep; i < DATA.frames; i++) {
     }
   }
   for (const [a, b] of pairs) {
-    // Only the three physical contact surfaces may touch the bow during
+    // Only the designated physical contact surfaces may touch the bow during
     // the initial pickup. MuJoCo audits their depths and release at 4 kHz.
     if (i < 0 && (i + prep) / edit.fps <= release
       && ((a === "rack_ledge" && b === "hair") ||

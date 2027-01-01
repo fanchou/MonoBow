@@ -15,6 +15,8 @@ from .physics import HZ
 class SupportedStroke(GripGesture):
     # Transient grip increment, in N, for changing strings in free flight.
     brace: float = 0.0
+    brace_rise_ms: int = 12
+    roll_scale: float = 1.0
 
 
 def recover(action, previous):
@@ -42,9 +44,17 @@ class SteadyBow(FreeBow):
 
     def play(self, b, **kw):
         self.brace = getattr(b, "brace", 0.0)
-        if not 0 <= self.brace <= 1.7:
+        self.rise = getattr(b, "brace_rise_ms", 12)
+        self.roll_scale = getattr(b, "roll_scale", 1.0)
+        if not (
+            0 <= self.brace <= 1.7
+            and 2 <= self.rise <= 12
+            and 1 <= self.roll_scale <= 1.2
+        ):
             raise ValueError("Out of range grip transient")
         self.unloaded = 0
+        self.first_unload = None
+        self.stroke_start = self.pad_steps
         self.lowest = np.full(5, np.inf)
         self.drift_peak = 0.0
         out = super().play(b, **kw)
@@ -53,11 +63,14 @@ class SteadyBow(FreeBow):
         return out
 
     def crossing(self, delta):
-        self.nominal_time = super().crossing(delta)
-        return self.nominal_time * (1 + 0.12 * self.brace / 1.7)
+        nominal = super().crossing(delta)
+        # A slower roll also needs more time above the string. Starting
+        # descent on the old clock would cause a large normal impulse.
+        self.nominal_time = nominal * self.roll_scale
+        return nominal * (1 + 0.12 * self.brace / 1.7) * self.roll_scale
 
     def approach_delay(self, transition_time):
-        # Extra travel time comes out of the hover margin, not the note.
+        # The grip pulse uses the hover margin. Slower rolling delays landing.
         return super().approach_delay(self.nominal_time)
 
     def move_arms(self, k):
@@ -66,7 +79,9 @@ class SteadyBow(FreeBow):
         # Raise the normal load before the wrist rolls and give the little
         # finger more leverage. Remove the transient before steady bowing.
         pulse = (
-            self.brace * self.transition(k / 12) * (1 - self.transition((k - 65) / 95))
+            self.brace
+            * self.transition(k / self.rise)
+            * (1 - self.transition((k - 65) / 95))
         )
         load, share = self.squeeze, self.balance
         self.squeeze = min(6.0, load + pulse)
@@ -81,6 +96,8 @@ class SteadyBow(FreeBow):
             self.pad_steps += 1
             self.lowest = np.minimum(self.lowest, self.pressures)
             if min(self.pressures) <= 0:
+                if self.first_unload is None:
+                    self.first_unload = self.pad_steps - self.stroke_start
                 self.unloaded += 1
             end, mount = self.arm_sites[:2]
             delta = self.d.site_xpos[end] - self.d.site_xpos[mount]

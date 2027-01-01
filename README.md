@@ -14,13 +14,35 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 
 [早期版《欢乐颂》演示 · 02:19.90](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.mp4) · [听分弓与连弓的差别 · 01:45.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.mp4) · [自主选奏 · 01:37.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4) · [四弦《欢乐颂》 · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [双手学琴《小星星》 · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [按谱学琴 · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 轮长弓训练 · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [试听音轨](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [运行演示](#快速开始) · [实验结果](#结果与边界) · [参考来源](#参考来源)
 
-[![机器人从旋转的弓架取弓，右侧显示朝向和姿态选择](docs/media/orient-scan.jpg)](docs/media/orient-scan.jpg)
+[![机器人从旋转的弓架取弓，右侧显示朝向和姿态选择](docs/media/recital-scan.jpg)](docs/media/recital-scan.jpg)
 
 </div>
 
+### 第四阶段 · 从随机摆放的琴弓到完整演奏《欢乐颂》
+
+[演奏画面](docs/media/recital-stage.jpg) · [听完整演奏](docs/media/recital.wav) · [随机取弓测试](evidence/random-racks.json) · [逐音学习记录](evidence/recital.json) · [关节与指腹复核](evidence/recital-pads.json) · [网页模型检查](evidence/recital-geometry.json)
+
+打开生成的 `MonoBow-Recital.html`，点击「最终演奏」。机器人用 2.40 秒找到并拿起琴弓，随后连续演奏 96 秒。切回「学习过程」可查看每次试奏的声音和动作，点击「自主取弓」可重看扫描和抓取。
+
+- **找弓**　弓架沿三个轴随机平移，范围分别为 ±30、±40、±20 mm，平面内随机旋转 ±35°。这次的偏移为 (−29.26, +27.83, +6.39) mm，转角为 +23.75°。控制器从两个视角的深度读数估计弓根位置和朝向，比较 12 种姿态，从 3 种可行姿态中选出一种，首次抓取成功。
+- **重新学琴**　保留已学会的取弓技能，清空演奏记忆。经过 22 次校音探测和 376 次试奏，272 次声音未达标，另有 10 次声音达标但动作未通过。第 54 音换弦时，小指在 2.5 ms 就卸了力，下一次把增握时间从 12 ms 缩短到 2 ms。接近滑移上限时优先试用原弦，收尾长音则根据实测音偏收窄揉弦。
+- **整曲验收**　固定选出的动作，连续拉完 24 小节，换弦 42 次。**94/94 音、2,546/2,546 个稳定窗、6/6 个揉弦长音通过**。逐音音偏 P95 最高为 13.28 音分，上限为 15。独立复算与录音的 2,304,000 个采样点逐一吻合。
+- **机械复核**　取弓与演奏共 393,600 个物理步，44 个关节均在限位内，最小余量 0.512°。双肘和手指屈曲方向正常。演奏期间右手五指始终受力，单指最低 0.193 N，弓根最大滑移 1.815 mm，上限为 2 mm。允许接触处的最大数值重叠约 0.0232 mm，阈值为 0.060 mm。
+- **网页模型**　逐帧检查取弓的 144 帧和练习、演奏的 61,035 帧，纳入左手指节和指腹。除装配连接与指定接触面外，受检网格未发现相交。272 次听觉判错均有触肩、后缩、回弹和复位。
+
+整曲只验证了上述一个随机布局。另外 12 个独立布局均首次取弓成功，未在这 12 个布局上跑整曲。仿真假定弓架静止、弓根和托架尺寸已知、深度读数无噪声。保留 `--random-rack` 并省略后面的数字即可抽取新布局，程序会打印并保存种子。
+
+```bash
+python -m monobow.transfer --pickup evidence/acquisition.json --random-rack 20270101 --seed 17 --out run_random
+python -m tools.orientation_audit evidence/acquisition.json --random-seeds 20270102 12 --out random-racks.json
+python -m tools.pad_audit run_random/lesson.json run_random/performance.wav --mechanics --out recital-pads.json
+npm ci --prefix tools
+node tools/arm_audit.cjs run_random/MonoBow-Recital.html > recital-geometry.json
+```
+
 ### 第四阶段 · 辨认琴弓朝向，选择抓取姿态
 
-[演奏画面](docs/media/orient-stage.jpg) · [方向与取弓测试](evidence/orientation.json) · [逐音结果](evidence/orient.json) · [指腹复核](evidence/orient-pads.json) · [网格检查](evidence/orient-geometry.json) · [上一版取弓](docs/media/seek-scan.jpg)
+[取弓画面](docs/media/orient-scan.jpg) · [演奏画面](docs/media/orient-stage.jpg) · [方向与取弓测试](evidence/orientation.json) · [逐音结果](evidence/orient.json) · [指腹复核](evidence/orient-pads.json) · [网格检查](evidence/orient-geometry.json) · [上一版取弓](docs/media/seek-scan.jpg)
 
 打开 `MonoBow-Orient.html`，点击「自主取弓」。琴弓和弓架在同一平面内转过 25°，右侧显示测得的朝向、可行姿态数以及选中的肘部角度、侧移和握力。机器人在 2.35 秒内完成取弓，经 28 次试奏后，连续拉完《欢乐颂》开篇四小节。**15/15 音、433/433 个稳定窗通过**，独立复核的 384,000 个音频采样点全部一致。
 
@@ -28,7 +50,7 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 - **姿态选择**　[规划器](monobow/orient.py)沿用上一轮学习的取弓参数，根据关节余量、动作幅度和前臂间隙比较 12 种组合。如果全部不可行，再在相邻肘部转角之间细分 9 种。−35° 时第二轮才找到解。弓架新增两对短挡块，防止琴弓在握紧前滑落。琴弓仍是无驱动、无焊接的自由刚体。
 - **离架复核**　7 个固定角度和 12 个随机角度与位置的组合中，18 个首次成功，1 个在离架后碰回托架。模拟器丢弃这次尝试，调整握力重新试握后成功，最终 **19/19**。耗时 1.90–2.65 秒为成功动作时长，不含试错。
 
-已验证的抓取模式限制在平面内 ±35°，超出范围时在伸手前停止。使用已知弓根、托架尺寸和理想深度读数。旋转测试中的演奏只覆盖开篇四小节，下面的 94 音整曲记录对应未旋转的弓架。
+已验证的抓取模式限制在平面内 ±35°，超出范围时在伸手前停止。使用已知弓根、托架尺寸和理想深度读数。早期的 25° 测试只演奏开篇四小节，下一节的 94 音整曲记录使用未旋转的弓架。
 
 ```bash
 python -m tools.orientation_audit evidence/acquisition.json --out orientation.json

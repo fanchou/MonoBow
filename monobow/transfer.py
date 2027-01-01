@@ -11,7 +11,7 @@ from .dual import export
 from .explore import Player, UnresolvedStops, calibrate, length, place, timing
 from .freebow import FreeBow
 from .grip import GripGesture, GripViolin
-from .listener import listen
+from .listener import GATES, listen
 from .melody import pcm
 from .ode import recorder, vibrato_passed
 from .physics import Stroke
@@ -64,8 +64,8 @@ def feedback(samples, n):
 
 class Apprentice(Player):
     """Try the current lesson cache first, then transferred examples and
-    ear-calibrated routes. Only audio and a binary mechanical veto are
-    exposed to the search. Every proposed gesture starts on the same fork.
+    ear-calibrated routes. Search uses audio, a mechanical veto and tactile
+    feedback (slip and timing of load loss). Every trial uses the same fork.
     """
 
     def __init__(self, stations, seed, expression, library):
@@ -85,6 +85,7 @@ class Apprentice(Player):
     require_pads = False
     arm_shift = False
     learned_pickup = False
+    prior_slip = 0.0
 
     def select(self, n, attempt, limit):
         key = n.hz, n.duration
@@ -99,10 +100,56 @@ class Apprentice(Player):
             # No sound or punishment for a rejected IK proposal. The fork
             # is discarded. Never catch an actual collision or limit error.
             try:
-                a, ok = attempt(b, label)
+                a, ok, *touch = attempt(b, label)
             except UnreachableTarget:
                 return False
             heard.append((b, a, ok, len(heard)))
+            # Wide, periodic modulation can itself violate the pitch
+            # gate. Correct it before resampling bow loads, even if the
+            # pitch failure prevented a passing tone score.
+            if (
+                self.learned_pickup
+                and ok
+                and n.beats == 2
+                and a["fit"] >= 0.8
+                and a["depth"] > GATES["pitch_p95_max"]
+                and not a["passed"]
+            ):
+                if probe(self.refine(b, a), "按实测音偏收窄揉弦并校正节奏"):
+                    return True
+            # A crossing can unload a pad before the normal grip pulse
+            # has even peaked. Try reaching peak grip just before the
+            # measured loss. Never change the peak load or the veto.
+            if self.learned_pickup and not ok and getattr(b, "brace", 0) and touch:
+                lost_ms = touch[0]
+                if lost_ms is not None and lost_ms < b.brace_rise_ms:
+                    rise = max(2, int(lost_ms - 0.25))
+                    if probe(replace(b, brace_rise_ms=rise), "按指腹卸力时刻提前增握"):
+                        return True
+                elif (
+                    lost_ms is not None
+                    and lost_ms <= 65
+                    and b.brace == 1.7
+                    and b.roll_scale == 1
+                    and a["passed"]
+                ):
+                    # Already at maximum extra grip during the roll. Preserve
+                    # the sound, reducing acceleration instead of squeezing.
+                    if probe(
+                        replace(b, roll_scale=1.12), "换弦时卸力，放缓转腕并推迟落弓"
+                    ):
+                        return True
+                elif (
+                    len(touch) > 1
+                    and touch[1] >= 0.002
+                    and b.roll_scale == 1
+                    and a["stable"] >= 0.95
+                ):
+                    if probe(
+                        replace(timing(b, a), roll_scale=1.2),
+                        "按弓根滑移放慢换弦，校正收弓",
+                    ):
+                        return True
             if self.require_pads and not ok and not getattr(b, "brace", 0):
                 for retry in recover(b, self.last):
                     if probe(retry, "调整换弦握力和落弓位置"):
@@ -126,11 +173,36 @@ class Apprentice(Player):
                     continue
                 b = self.vibrate(b)
             starts.append(b)
-        for j, b in enumerate(starts):
+        # Crossing consumes grip reserve. Once 80% of the displacement
+        # budget has been used, first try a different stop on the current
+        # string. Carry over the last audible stroke, never its pitch.
+        if self.learned_pickup and self.last and self.prior_slip >= 0.0016:
+            nearby = [b for b in starts if b.angle == self.last.angle]
+            if nearby and starts[0].angle != self.last.angle:
+                for same in nearby:
+                    if probe(
+                        replace(
+                            same,
+                            stroke=self.last.stroke,
+                            onset=self.last.onset,
+                            cutoff=self.last.cutoff,
+                        ),
+                        "减少滑移，优先在原弦试奏",
+                    ):
+                        break
+                starts.sort(key=lambda g: abs(g.angle - self.last.angle))
+        for b in starts:
+            if (
+                heard
+                and heard[-1][2]
+                and heard[-1][1]["passed"]
+                and heard[-1][1]["stable"] == 1
+            ):
+                break
             if probe(
                 b,
                 "复用本轮动作"
-                if j == 0 and key in self.cache
+                if b == self.cache.get(key)
                 else "迁移已验证的握弓动作"
                 if b in prior
                 else "按耳测音域试奏",
@@ -193,6 +265,31 @@ class Apprentice(Player):
                 and heard[-1][1]["stable"] < 0.95
             ):
                 parent, audio, _, _ = heard[-1]
+                # A quiet crossing can stay below the audible range even
+                # under higher load. Retain the stable grip while bringing
+                # the contact closer to the bridge and increasing bow speed.
+                if self.learned_pickup and audio["level"] < -29:
+                    stroke = parent.stroke
+                    if any(
+                        probe(
+                            replace(
+                                timing(parent, audio),
+                                stroke=replace(
+                                    stroke,
+                                    speed=min(0.23, stroke.speed + faster),
+                                    distance=max(0.026, stroke.distance - closer),
+                                    load=min(0.26, stroke.load * factor),
+                                ),
+                            ),
+                            "弱音换弦，提速并靠近琴桥",
+                        )
+                        for faster, closer, factor in (
+                            (0.04, 0.010, 1.4),
+                            (0.02, 0.005, 1.0),
+                            (0.04, 0.015, 1.15),
+                        )
+                    ):
+                        break
                 gain = (1.4, 0.8, 1.7) if audio["level"] < -26 else (0.8, 1.4, 1.7)
                 if any(
                     probe(
@@ -326,6 +423,15 @@ def practice(notes, seed, limit, expression, *, factory, library):
                     peak_slip_mm=candidate.drift_peak * 1000,
                 )
             states.append((candidate, g))
+            if player.learned_pickup:
+                step = candidate.first_unload
+                rows[-1]["first_unload_step"] = step
+                return (
+                    a,
+                    ok,
+                    step * 1000 * candidate.m.opt.timestep if step else None,
+                    candidate.drift_peak,
+                )
             return a, ok
 
         index = player.select(note, attempt, limit)
@@ -334,6 +440,8 @@ def practice(notes, seed, limit, expression, *, factory, library):
             break
         rows[base + index]["selected"] = True
         rig, g = states[index]
+        if player.learned_pickup:
+            player.prior_slip = rig.drift_peak
         plan.append(g)
         print(
             f"Note {i + 1}: selected {index + 1}/{len(states)}, opposing force ≥ {rig.min_opposition:.3f} N, bow peak {rig.stroke_peak:.3f} N",
@@ -435,18 +543,46 @@ def main():
         type=float,
         help="Rotate the rack in the instrument plane and enable blind heading estimation.",
     )
+    cli.add_argument(
+        "--random-rack",
+        nargs="?",
+        const="auto",
+        metavar="SEED",
+        help="Randomize both position and heading. Supply a seed to repeat a layout.",
+    )
     args = cli.parse_args()
     if args.pickup:
         import numpy as np
 
-        from .acquire import SPAN, fit
+        from .acquire import SPAN, fit, random_rack
         from .seek import seeking_factory
 
-        offset = (
-            np.asarray(args.rack_offset_mm) / 1000
-            if args.rack_offset_mm
-            else np.random.default_rng(args.seed + 2).uniform(-SPAN, SPAN)
-        )
+        scene_seed = None
+        if args.random_rack is not None:
+            if args.rack_offset_mm is not None or args.rack_yaw_deg is not None:
+                cli.error("Choose --random-rack or explicit rack coordinates")
+            if args.random_rack == "auto":
+                from secrets import randbits
+
+                scene_seed = randbits(32)
+            else:
+                try:
+                    scene_seed = int(args.random_rack)
+                except ValueError:
+                    cli.error("Expected an integer scene seed")
+                if not 0 <= scene_seed < 2**32:
+                    cli.error("Scene seed must be an unsigned 32-bit integer")
+            print("Rack seed", scene_seed, flush=True)
+            offset, yaw = random_rack(scene_seed)
+        else:
+            offset = (
+                np.asarray(args.rack_offset_mm) / 1000
+                if args.rack_offset_mm
+                else np.random.default_rng(args.seed + 2).uniform(-SPAN, SPAN)
+            )
+            yaw = (
+                np.deg2rad(args.rack_yaw_deg) if args.rack_yaw_deg is not None else None
+            )
         if not np.all(np.abs(offset) <= SPAN):
             cli.error("Rack offset outside the calibrated workspace (+/-30, 40, 20 mm)")
         if args.out.exists():
@@ -456,7 +592,8 @@ def main():
             if args.pickup is True
             else json.loads(args.pickup.read_text(encoding="utf8"))
         )
-        yaw = np.deg2rad(args.rack_yaw_deg) if args.rack_yaw_deg is not None else None
+        if scene_seed is not None:
+            profile["rack_seed"] = scene_seed
         if yaw is not None:
             from .orient import rehearse
             from .seek import Skill
@@ -464,7 +601,11 @@ def main():
             rig, failures = rehearse(offset, Skill(**profile["skill"]), yaw)
             profile.update(skill=asdict(rig.skill), failed_trials=failures)
         args.factory = seeking_factory(profile, offset, rack_yaw=yaw)
-    elif args.rack_offset_mm or args.rack_yaw_deg is not None:
+    elif (
+        args.rack_offset_mm
+        or args.rack_yaw_deg is not None
+        or args.random_rack is not None
+    ):
         cli.error("Rack options require --pickup")
     library = []
     if args.memory:

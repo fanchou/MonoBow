@@ -283,6 +283,8 @@ def seeking_factory(profile, offset, *, rack_yaw=None):
         def preparation(self):
             data = super().preparation()
             data.update(options)
+            if "rack_seed" in profile:
+                data["rack_seed"] = profile["rack_seed"]
             if profile.get("failed_trials"):
                 data["failed_trials"] = profile["failed_trials"]
             data["scene_offset"] = self.offset.tolist()
