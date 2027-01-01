@@ -18,6 +18,63 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 
 </div>
 
+### 第六阶段 · 换了琴弓，四次试弓能改善首演吗？
+
+[逐音对照](evidence/adaptation.json) · [冻结的动作库](evidence/adaptation-profile.json) · [动作筛选](evidence/adaptation-training.json) · [试弓筛选](evidence/adaptation-calibration.json) · [迁移策略](monobow/adapt.py)
+
+在同一份《欢乐颂》琴谱上，机器人用前一阶段 30 组记录找出常见失误，再从其中 3 组环境里筛选能跨环境复用的动作和试弓参数。冻结策略后，用未参与开发的 54000–54005 六组仿真做配对测试。每组改变弓架位置和朝向、弓重和重心、松香摩擦、弓毛接触刚度、弦张力与测距噪声，演奏中还会出现一次短时张力扰动。
+
+| 演奏方式 | 通过音数 | 通过率 | 逐音音偏 P95 的中位数（音分） | 整曲通过 |
+| --- | ---: | ---: | ---: | ---: |
+| 直接复用原动作 | 437/564 | 77.5% | 3.48 | 0/6 |
+| 共享动作库与在线反馈 | 481/564 | 85.3% | 2.99 | 0/6 |
+| 加上试弓校准，直接首演 | 492/564 | 87.2% | 1.46 | 0/6 |
+| 校准、复练后重新取弓验收 | 564/564 | 100.0% | 1.40 | 6/6 |
+
+**试弓本身的效果看中间两行。** 从取弓后的同一状态分出四次独立仿真，每根空弦各拉 0.5 秒。24 次读数中采纳 21 次，其他保留原指位。只对按弦音修正目标落点。加入校准后，43 音恢复通过、32 音新增失误，净变化 +11 音。音偏统计只包含能测出音高的音，逐音通过率的分母包含计划内所有音。
+
+**首演和复练分开验收。** 首演中有 4 个物理步出现指腹卸力，握弓失稳仍会否决整曲。复练在仿真分支上共试奏 747 次（含每音第一次尝试），每音最多 32 次。正式验收重新取弓，连续演奏 96 秒，中间不重置。用原始 24 kHz 录音重新评分，对迁移策略逐步检查 44 个关节的限位、屈曲方向与接触。结果只覆盖这首曲子和这些仿真环境。
+
+**看一次握弓失误。** 点击「定位握弓修正」跳到场景 54003 第 80 音。首演时声音稳定窗达到 25/25，右手指腹却有一个物理步卸力。复练前十次都没握稳，第十一次放慢转腕、调整支撑后才通过。六组验收的最大弓根滑移小于 1.858 mm，44 个关节的最小限位余量为 0.512°。检查覆盖 MuJoCo 模型，不涵盖网页渲染网格。
+
+[独立重载复核](evidence/adaptation-reloaded.json) 覆盖全部 6 组。第 29 音和第 61 音的入弓位置只差约 3.6 mm，旧记忆按厘米取整，两个场景重载后选错弓压。新记忆保留毫米级弓位和反馈控制方式，不保存曲谱序号。重新载入各场景已验收的动作库，无需再次校准或复练，重新取弓后所有逐音记录和录音样本均与上次验收一致。这检验了相同环境下的记忆复现能力。
+
+用仓库中的记录生成无音频对照页。选择场景和「试弓前后」，点击「下个差异」可查看同一位置的四次判定。
+
+```bash
+python -m tools.adaptation_report evidence/adaptation.json --html MonoBow-Adaptation.html
+```
+
+<details>
+<summary>重新训练、复核录音和生成带声音的对照页</summary>
+
+可选的重新训练会写入新目录。要使用新动作库，请把下方两处配置文件路径都改为 `run_ensemble/frozen.json`。
+
+```bash
+python -m tools.ensemble --out run_ensemble
+python -m tools.probe_fit --out run_ensemble/calibration.json
+python -m tools.probe_fit --profile run_ensemble/profile.json --calibration run_ensemble/calibration.json --out run_ensemble/frozen.json
+```
+
+以下命令使用随仓库提供的冻结策略，各轮输出目录需尚未创建。最后一步逐音核对原始 WAV，使用带 libmp3lame 的 FFmpeg 嵌入试听音轨。切换策略时保留播放进度。
+
+```bash
+python -m tools.field_audit --mode direct --first 54000 --count 6 --jobs 4 --out run_holdout/direct
+for policy in uncalibrated adapt refine; do
+  python -m tools.field_audit --mode "$policy" --profile evidence/adaptation-profile.json --first 54000 --count 6 --jobs 4 --out "run_holdout/$policy"
+done
+python -m tools.adaptation_report run_holdout --profile evidence/adaptation-profile.json --out run_holdout/report.json --html MonoBow-Adaptation.html --sound run_holdout
+```
+
+独立复演会在新进程中按场景读取各自的技能库，核对录音样本、逐音动作、反馈、接触和关节检查结果。
+
+```bash
+python -m tools.field_audit --mode retained --memory run_holdout/refine --first 54000 --count 6 --jobs 4 --out run_holdout/retained
+python -m tools.reload_audit run_holdout --out run_holdout/reloaded.json
+```
+
+</details>
+
 ### 第五阶段 · 换一把琴弓，还能拉准吗？
 
 [听复练后的整曲](docs/media/field.wav) · [30 组对照](evidence/field.json) · [原条件下的记忆复现](evidence/field-recall.json) · [复练记录](evidence/field-practice.json) · [重载后的逐音复核](evidence/field-retained.json)

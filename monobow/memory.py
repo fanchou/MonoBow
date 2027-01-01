@@ -66,6 +66,10 @@ class SkillBank:
     def __len__(self):
         return sum(e["wins"] > 0 for e in self.data["entries"])
 
+    @property
+    def balanced(self):
+        return self.data.get("controller") == "balanced"
+
     def rank(self, n, x, previous, travel):
         incoming = context(x, previous)
 
@@ -75,6 +79,9 @@ class SkillBank:
             return (
                 distance(e["incoming"], incoming),
                 -e.get("verified_in", 0),
+                # A coarse position can alias two distinct incoming strokes.
+                # Older generations have only centimetre resolution.
+                abs(e["incoming"].get("travel_mm", round(x * 1000)) - round(x * 1000)),
                 -reliability,
                 -e["score"],
                 repr(b),
@@ -108,6 +115,8 @@ class SkillBank:
             raise ValueError("Rejected stroke cannot enter the usable repertoire")
         key = (n.hz, n.duration)
         incoming = context(x, previous)
+        if self.balanced:
+            incoming["travel_mm"] = round(x * 1000)
         pool = self.by_note.setdefault(key, [])
         e = next((e for e, g in pool if b == g and e["incoming"] == incoming), None)
         if e is None:

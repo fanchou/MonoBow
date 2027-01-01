@@ -113,7 +113,9 @@ def audio_summary(row):
     )
 
 
-def pregrip(start, previous, b, notes, bank, earlier, current, limit):
+def pregrip(
+    start, previous, b, notes, bank, earlier, current, limit, *, balanced=False
+):
     """Respond to early pad loss by changing the grip *before* crossing.
 
     Both notes must pass on the same continuous fork. Keep the old winner
@@ -126,7 +128,9 @@ def pregrip(start, previous, b, notes, bank, earlier, current, limit):
         if any(gesture(r["bow"]) == lead for r in earlier):
             continue
         mid = start.fork()
-        a, _, trace = measure(mid, lead, notes[0], bank, recatch=False)
+        a, _, trace = measure(
+            mid, lead, notes[0], bank, recatch=False, balanced=balanced
+        )
         verify_contacts(trace, [lead], all_strings=False)
         trial = dict(
             x=start.x, rule="prepare grip before crossing", bow=asdict(lead), **a
@@ -134,7 +138,9 @@ def pregrip(start, previous, b, notes, bank, earlier, current, limit):
         if a["passed"]:
             end = mid.fork()
             tail = place(b, mid.x, mid.travel_limit)
-            z, _, trace = measure(end, tail, notes[1], bank, recatch=False)
+            z, _, trace = measure(
+                end, tail, notes[1], bank, recatch=False, balanced=balanced
+            )
             verify_contacts(trace, [tail], all_strings=False)
             current.append(
                 dict(x=mid.x, rule="cross after pregrip", bow=asdict(tail), **z)
@@ -147,15 +153,18 @@ def pregrip(start, previous, b, notes, bank, earlier, current, limit):
     return None
 
 
-def rehearse(rig, notes, bank, limit, log):
+def rehearse(rig, notes, bank, limit, log, *, guide=None):
     """One successful fork advances the practice state. Never reset a played note in a take."""
     plan = []
     prior_start = None
+    balanced = guide is not None
     for i, note in enumerate(notes):
         previous = plan[-1] if plan else None
         x = rig.x
         matches = bank.rank(note, x, previous, rig.travel_limit)
         queue = [(b, "recall") for b in matches]
+        if balanced:
+            queue.insert(0, (place(guide[i], x, rig.travel_limit), "ensemble"))
         seen = set()
         history = []
         log.append(history)
@@ -168,7 +177,9 @@ def rehearse(rig, notes, bank, limit, log):
             seen.add(b)
             candidate = rig.fork()
             try:
-                row, _, trace = measure(candidate, b, note, bank, recatch=False)
+                row, _, trace = measure(
+                    candidate, b, note, bank, recatch=False, balanced=balanced
+                )
             except UnreachableTarget:
                 continue
             verify_contacts(trace, [b], all_strings=False)
@@ -196,6 +207,7 @@ def rehearse(rig, notes, bank, limit, log):
                     log[-2],
                     history,
                     limit,
+                    balanced=balanced,
                 )
                 if pair:
                     prior_start, rig, lead, tail = pair
@@ -219,6 +231,25 @@ def rehearse(rig, notes, bank, limit, log):
             # Prioritize a direct response to the observed failure. Do not
             # let an endless chain of variations starve alternative gestures.
             fixes = sorted(repairs(b, row, previous), key=strength, reverse=True)
+            if balanced:
+                from .adapt import alternatives, retune
+
+                station = min(
+                    bank.data["stations"], key=lambda s: abs(s["angle"] - b.angle)
+                )
+                fixes = (
+                    list(retune(b, row, station["slope"], note.hz))
+                    + list(alternatives(b, guide[i], [row]))
+                    + fixes
+                )
+                # Drop duplicates before reserving places at the head of the queue.
+                keep = seen.copy()
+                distinct = []
+                for choice, reason in fixes:
+                    if choice not in keep:
+                        distinct.append((choice, reason))
+                        keep.add(choice)
+                fixes = distinct
             print("retry", i + 1, len(history), failure, audio_summary(row), flush=True)
             if len(history) == 1:
                 # Explore distinct repairs and at least one alternative
@@ -238,7 +269,7 @@ def rehearse(rig, notes, bank, limit, log):
     return plan
 
 
-def consolidate(bank, notes, log, final):
+def consolidate(bank, notes, log, final, *, balanced=False):
     """Update durable memory only after an independent certified take."""
     if not len(notes) == len(log) == len(final) or any(
         not trials
@@ -248,6 +279,8 @@ def consolidate(bank, notes, log, final):
         for trials, checked in zip(log, final, strict=True)
     ):
         raise ValueError("Practice and certification disagree")
+    if balanced:
+        bank.data["controller"] = "balanced"
     bank.data["generation"] = 1 + bank.data.get("generation", 0)
     previous = None
     for note, attempts in zip(notes, log, strict=True):

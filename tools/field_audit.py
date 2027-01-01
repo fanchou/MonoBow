@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 from scipy.io import wavfile
 
+from monobow.adapt import calibrate, retrieve, tune
 from monobow.conditions import TestBow, World, acquire
 from monobow.explore import place
 from monobow.listener import GATES
@@ -69,6 +70,7 @@ def run(
     limit=32,
     nominal=False,
     contrast=False,
+    profile=None,
 ):
     source = json.loads(lesson.read_text())
     sheet = score()[0]
@@ -79,6 +81,8 @@ def run(
         or source["gate"] != GATES
     ):
         raise ValueError("Expected a certified source with identical gates and score")
+    if mode == "retained" and memory is not None and memory.is_dir():
+        memory = memory / f"{seed}-skills.json"
     plan = []
     world = World.nominal(seed) if nominal else World.draw(seed)
     rows = []
@@ -86,6 +90,20 @@ def run(
     waves = []
     bank = None
     report["mode"] = mode
+    transfer = mode in ("adapt", "refine", "uncalibrated")
+    if transfer:
+        contents = profile.read_bytes()
+        library = json.loads(contents)
+        if (
+            seed in library["development"]
+            or seed == source["pickup"].get("rack_seed")
+            or nominal
+            or memory
+        ):
+            raise ValueError(
+                "Transfer tests require unseen randomized scenes and the original lesson"
+            )
+        report["profile_sha256"] = hashlib.sha256(contents).hexdigest()
     if mode == "direct":
         plan = [gesture(r["bow"]) for r in source["rows"] if r["run"]]
     else:
@@ -98,7 +116,9 @@ def run(
         rig, failures = acquire(
             world,
             Skill(**source["pickup"]["skill"]),
-            factory=CheckedBow if mode in ("guarded", "retained") else TestBow,
+            factory=CheckedBow
+            if transfer or mode in ("guarded", "retained")
+            else TestBow,
         )
         report.update(
             pickup=dict(
@@ -111,14 +131,28 @@ def run(
                 lowest_N=float(rig.air_min),
             )
         )
-        if mode == "learn":
+        if transfer:
+            probes = (
+                []
+                if mode == "uncalibrated"
+                else calibrate(rig, bank, library["recipes"])
+            )
+            report["probes"] = probes
+            recalled = retrieve(library, notes, bank, rig.travel_limit)
+            plan = [
+                tune(b, n, probes, bank.data["stations"])
+                for b, n in zip(recalled, notes, strict=True)
+            ]
+        if mode in ("learn", "refine"):
             log = []
             report["practice"] = log
-            plan = rehearse(rig, notes, bank, limit, log)
+            plan = rehearse(
+                rig, notes, bank, limit, log, guide=plan if transfer else None
+            )
             rig, failures = acquire(
                 world, Skill(**source["pickup"]["skill"]), factory=CheckedBow
             )
-        elif mode != "retained" and bank is not None:
+        elif not transfer and mode != "retained" and bank is not None:
             plan = bank.plan(notes, rig.travel_limit)
         trace = np.empty((sum(round(HZ * n.duration) for n in notes), rig.columns))
         pos = 0
@@ -142,9 +176,13 @@ def run(
                 rig,
                 action,
                 note,
-                bank if mode in ("feedback", "learn", "retained", "guarded") else None,
+                bank
+                if transfer or mode in ("feedback", "learn", "retained", "guarded")
+                else None,
                 recatch=mode == "feedback",
-                balanced=mode == "guarded",
+                balanced=transfer
+                or mode == "guarded"
+                or (mode == "retained" and bank.balanced),
             )
             if shadow is not None and row.get("events"):
                 try:
@@ -154,7 +192,7 @@ def run(
                     row["without_feedback"] = no_feedback
                 except (ValueError, RuntimeError) as exc:
                     row["without_feedback"] = dict(error=str(exc), passed=False)
-            if mode in ("guarded", "retained", "learn"):
+            if transfer or mode in ("guarded", "retained", "learn"):
                 if abs(rig.x) > rig.travel_limit + 1e-7:
                     raise RuntimeError("Correction exceeded the arm travel budget")
                 row["x_end"] = rig.x
@@ -187,8 +225,8 @@ def run(
             peak_bow_N=safety["arm_safety"]["peak_bow_N"],
             passed=all(r["passed"] for r in rows),
         )
-        if mode == "learn" and report["passed"]:
-            consolidate(bank, notes, log, rows)
+        if mode in ("learn", "refine") and report["passed"]:
+            consolidate(bank, notes, log, rows, balanced=transfer)
             bank.save(out / f"{seed}-skills.json")
     except (RuntimeError, ValueError) as e:
         report["passed"] = False
@@ -206,10 +244,27 @@ def main():
     p.add_argument("--jobs", type=int, default=1)
     p.add_argument(
         "--mode",
-        choices=("direct", "recall", "feedback", "guarded", "learn", "retained"),
+        choices=(
+            "direct",
+            "recall",
+            "feedback",
+            "guarded",
+            "learn",
+            "retained",
+            "uncalibrated",
+            "adapt",
+            "refine",
+        ),
         default="direct",
     )
-    p.add_argument("--memory", type=Path)
+    p.add_argument(
+        "--memory",
+        type=Path,
+        help="Skill file or, for retained play, a directory of SEED-skills.json files",
+    )
+    p.add_argument(
+        "--profile", type=Path, help="Shared profile fitted on separate training worlds"
+    )
     p.add_argument(
         "--nominal",
         action="store_true",
@@ -222,6 +277,8 @@ def main():
     )
     p.add_argument("--limit", type=int, default=32)
     a = p.parse_args()
+    if bool(a.profile) != (a.mode in ("adapt", "refine", "uncalibrated")):
+        p.error("Use --profile only with adapt, refine or uncalibrated")
     if a.contrast and a.mode != "retained":
         p.error("Use contrast with retained mode")
     if a.jobs < 1:
@@ -246,6 +303,7 @@ def main():
                 limit=a.limit,
                 nominal=a.nominal,
                 contrast=a.contrast,
+                profile=a.profile,
             ),
             range(a.first, a.first + a.count),
         ):

@@ -18,6 +18,63 @@ MonoBow is a violin robot that learns by ear in MuJoCo. It starts with one open 
 
 </div>
 
+### Stage VI · How far do four open-string probes get us?
+
+[Paired notes](evidence/adaptation.json) · [Frozen library](evidence/adaptation-profile.json) · [Gesture selection](evidence/adaptation-training.json) · [Probe selection](evidence/adaptation-calibration.json) · [Transfer policy](monobow/adapt.py)
+
+Using the same Ode to Joy score, the robot identified recurring failures in the 30 earlier trials and selected gestures and probes across 3 of those environments. After freezing the policy, we ran paired tests on six unseen simulated scenes, 54000–54005. Each varies rack position and heading, bow mass and balance, rosin friction, hair contact stiffness, string tensions and range noise. Each take also includes one brief tension disturbance.
+
+| Policy | Accepted notes | Rate | Median per-note P95 pitch error (cents) | Full passes |
+| --- | ---: | ---: | ---: | ---: |
+| Original gestures | 437/564 | 77.5% | 3.48 | 0/6 |
+| Shared library with online feedback | 481/564 | 85.3% | 2.99 | 0/6 |
+| First take with added calibration | 492/564 | 87.2% | 1.46 | 0/6 |
+| Fresh pickup after calibration and rehearsal | 564/564 | 100.0% | 1.40 | 6/6 |
+
+**The middle rows isolate calibration.** Four independent simulations start from the same post-pickup state and play one open string each for 0.5 seconds. The robot used 21 of 24 readings to adjust stopped notes and kept its original finger positions for the other strings. Calibration recovered 43 notes and introduced 32 new misses, a net change of +11 notes. The pitch statistic includes only notes with pitch estimates. Acceptance uses all scheduled notes.
+
+**First takes and rehearsed takes have separate verdicts.** On calibrated first takes, pads lost load for 4 physics steps. A grip failure still disqualifies the entire take. Rehearsal used 747 simulated note trials including the initial attempts, with a limit of 32 per note. Each final test starts with a fresh pickup and runs for 96 seconds without resets. The listener rescored the original 24 kHz recordings. We checked joint limits, flexion and contact on the transfer runs, tracking 44 hinges at every physics step. The results cover this score and these simulated conditions only.
+
+**Inspect a grip failure.** Click “定位握弓修正” to jump to note 80 in scene 54003. All 25/25 audio windows passed, but a finger pad lost load for one physics step. The first ten practice trials failed the grip check. Slowing the wrist roll and adjusting support worked on trial eleven. Across six final takes, peak slip stayed below 1.858 mm and the smallest joint margin was 0.512°. These checks cover the MuJoCo model and exclude the web meshes.
+
+[Independent reload checks](evidence/adaptation-reloaded.json) cover all 6 scenes. The incoming bow positions for notes 29 and 61 differ by about 3.6 mm. Rounding to centimetres caused the old memory to select the wrong bow force in two scenes. New memories keep millimetre travel and the feedback mode without score indices. After loading each scene’s certified library and taking the bow again, the robot reproduced every note record and PCM sample with no probes or rehearsal. This measures repeatability under the same conditions.
+
+Generate a silent viewer from the repository data. Select a scene, choose “试弓前后” and click “下个差异” to compare all four verdicts at a changed note.
+
+```bash
+python -m tools.adaptation_report evidence/adaptation.json --html MonoBow-Adaptation.html
+```
+
+<details>
+<summary>Retrain the policy, verify recordings and embed audio previews</summary>
+
+Optional retraining writes a new directory. To use the new library, replace both profile paths in the evaluation commands with `run_ensemble/frozen.json`.
+
+```bash
+python -m tools.ensemble --out run_ensemble
+python -m tools.probe_fit --out run_ensemble/calibration.json
+python -m tools.probe_fit --profile run_ensemble/profile.json --calibration run_ensemble/calibration.json --out run_ensemble/frozen.json
+```
+
+These commands use the shipped profile. Choose fresh output directories for each run. The last command checks every note against the original WAV and embeds previews using FFmpeg with libmp3lame. Switching takes preserves playback position.
+
+```bash
+python -m tools.field_audit --mode direct --first 54000 --count 6 --jobs 4 --out run_holdout/direct
+for policy in uncalibrated adapt refine; do
+  python -m tools.field_audit --mode "$policy" --profile evidence/adaptation-profile.json --first 54000 --count 6 --jobs 4 --out "run_holdout/$policy"
+done
+python -m tools.adaptation_report run_holdout --profile evidence/adaptation-profile.json --out run_holdout/report.json --html MonoBow-Adaptation.html --sound run_holdout
+```
+
+A fresh process loads the skill bank for each scene. The audit checks the PCM samples, every action and response, contact and joint summaries.
+
+```bash
+python -m tools.field_audit --mode retained --memory run_holdout/refine --first 54000 --count 6 --jobs 4 --out run_holdout/retained
+python -m tools.reload_audit run_holdout --out run_holdout/reloaded.json
+```
+
+</details>
+
 ### Stage V · Can the robot play in tune with a different bow?
 
 [Listen to the retrained take](docs/media/field.wav) · [30 paired trials](evidence/field.json) · [Original-condition recall](evidence/field-recall.json) · [Practice history](evidence/field-practice.json) · [Independent reload](evidence/field-retained.json)
