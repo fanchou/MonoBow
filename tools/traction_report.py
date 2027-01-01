@@ -169,6 +169,8 @@ def collect(root, first=61000, count=6, *, settle=False, coordination=None):
                 or data.get("coordination_sha256")
                 != (coordination.digest if joint else None)
                 or data.get("settle", False) != (active and settle)
+                or data.get("protect", False) != (joint and coordination.protect)
+                or data.get("supplemental", False)
                 or data["decisions"] != decisions
                 or data["changes"] != changes
                 or data["mode"] != "debut"

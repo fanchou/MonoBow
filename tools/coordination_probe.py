@@ -13,7 +13,7 @@ from scipy.io import wavfile
 
 from monobow.adapt import calibrate, retrieve
 from monobow.conditions import World, acquire
-from monobow.coordination import SPAN, Coordinator
+from monobow.coordination import SPAN, Coordinator, GuardedCoordinator
 from monobow.debut import propose
 from monobow.memory import SkillBank
 from monobow.ode import verify_contacts
@@ -26,6 +26,7 @@ from monobow.stand import clearance
 from monobow.string import SR
 from monobow.traction import Policy, prepare_crossings
 from tools.coordination_fit import MODEL, sha, store
+from tools.coordination_screen import SCREEN
 from tools.debut_report import BASE, NOTES, policies
 from tools.field_audit import CheckedBow, boundary
 from tools.field_report import outcome
@@ -39,9 +40,10 @@ def run(seed, root):
     path = root / "coordination" / f"{seed}.json"
     data = json.loads(path.read_bytes())
     rate, pcm = wavfile.read(path.with_suffix(".wav"))
+    policy = MODEL if data["coordination_sha256"] == sha(MODEL) else SCREEN
     if (
         rate != SR
-        or data["coordination_sha256"] != sha(MODEL)
+        or data["coordination_sha256"] != sha(policy)
         or len(data["rows"]) != len(NOTES)
     ):
         raise ValueError("Missing or incompatible original take")
@@ -58,8 +60,8 @@ def run(seed, root):
     rig.tone_rules = load_rules(files["tone"])
     rig.track_vibrato = rig.guard_tone = True
     rig.traction = Policy(json.loads(FROZEN.read_bytes()), conservative=True)
-    player = Coordinator(
-        json.loads(POLICY.read_bytes()), json.loads(MODEL.read_bytes())
+    player = (GuardedCoordinator if data.get("protect") else Coordinator)(
+        json.loads(POLICY.read_bytes()), json.loads(policy.read_bytes())
     )
 
     def play(arm, agent, i, disable=False):
@@ -81,15 +83,20 @@ def run(seed, root):
         if boundary(rig) != expected["entry"]:
             raise ValueError("Wrong replay prefix")
         d = expected["phrase"]
-        if d["reason"] == "compare" and "load" in d:
+        if (
+            (d["reason"] == "compare" and "load" in d)
+            or d.get("restore")
+            or "support_N" in d
+        ):
             arm = rig.fork()
             agent = copy.deepcopy(player)
             if boundary(arm) != expected["entry"]:
                 raise ValueError("Branch changed entry state")
-            length = d["offsets"][-1] + 3
+            offsets = d.get("offsets", [0])
+            length = min(offsets[-1] + 3, len(NOTES) - i)
             item = dict(
                 first=i + 1,
-                offsets=d["offsets"],
+                offsets=offsets,
                 code=d["code"],
                 applied=[outcome(r) for r in data["rows"][i : i + length]],
                 without=[],
@@ -160,7 +167,9 @@ if __name__ == "__main__":
         a.out,
         dict(
             format="monobow.coordination-posthoc/1",
-            policy=sha(MODEL),
+            policy=json.loads(
+                (a.root / "coordination" / f"{a.first}.json").read_bytes()
+            )["coordination_sha256"],
             metrics=metrics,
             scenes=scenes,
         ),

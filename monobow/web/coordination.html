@@ -50,7 +50,7 @@ footer{padding:22px 0 38px;font-size:13px}#play{background:var(--b);color:#0b272
 </main>
 <script>
 const report=__TRIALS__,music=__MUSIC__;
-const $=id=>document.getElementById(id), keys=['control','coordination'],sets=report.prior?[report,report.prior]:[report];
+const $=id=>document.getElementById(id), keys=['control','coordination'],sets=[report.screen,report.guard,report.prior,report].filter(Boolean);
 const causes={grip:'握弓失稳',pitch:'音偏超限',tone:'音色不稳',fundamental:'基频偏弱',timing:'时值偏差',vibrato:'揉弦偏差'};
 let data,c,index=0,mode=1,track=null,from=0,until=0,head=0,playing=false,frame=0;
 const notes=report.notes,t=[0];notes.forEach(n=>t.push(t.at(-1)+n.duration));
@@ -59,7 +59,7 @@ function fill(id,html){$(id).innerHTML=html}
 function changeSet(){
  data=sets[+$('batch').value];let x=data.totals.control,y=data.totals.coordination;
  let w=y.stable-x.stable;
- $('summary').textContent='相同的六个场景，分别连续拉完 94 音。协同调压参考过去四音，在演奏前比较三至五音的训练结果。每次只执行当下的一弓。';
+ $('summary').textContent=(data.screened?'只保留两批复演都带来改善、且未新增失误的调压方案。':data.protect?'修订版限制连续减压，在换向长音中加强握力。':'控制器参考最近四音的声音和指腹反馈，比较三至五音的训练结果。')+'六个场景各自独立取弓，零复练演奏 94 音。整曲需通过全部音符和机械检查。';
  fill('metrics',[['通过音数',x.accepted+' → '+y.accepted,'共 '+data.scheduled*notes.length+' 音'],['整曲达标',y.passed+' / '+data.scheduled,'最好 '+Math.max(...data.cases.map(q=>q.coordination.accepted))+' / 94 音'],['连续三音全过',x.triples+' → '+y.triples,'共 '+y.possible+' 个重叠片段'],['连锁失误',x.cascades+' → '+y.cascades,'失误后两音内再次失误'],['稳定窗',y.stable.toLocaleString(),(w>=0?'+':'−')+Math.abs(w)+' 窗 · 卸力 '+y.unloaded+' 步']].map(r=>'<div><small>'+r[0]+'</small><strong>'+r[1]+'</strong><small>'+r[2]+'</small></div>').join(''));
  $('scenes').replaceChildren();data.cases.forEach((q,i)=>{let b=el('button','');b.append(el('small','场景 '+q.world.seed),el('span',q.control.accepted+' → '+q.coordination.accepted));b.onclick=()=>chooseCase(i);$('scenes').append(b)});
  $('foot').textContent='两条录音均来自连续的 96 秒仿真。试听采用压缩音频，验收使用原始 PCM。三音片段按一音的步长滑动。某音失败且随后两音内再有失败，计为一次连锁失误。图中虚线为 38% 基频占比门槛，灰色区域为起音和收音，完整判定还包括音准、节奏、揉弦和握弓。绿色和红色只表示同一谱位的差别，前一弓的影响也会延续。机械检查针对仿真碰撞体，未逐帧复核网页模型。';
@@ -101,7 +101,8 @@ function chooseNote(j){
  fill('details',rows.map(([label,fmt])=>'<tr><td>'+label+'</td>'+keys.map(k=>'<td>'+fmt(c[k].signals[j])+'</td>').join('')+'</tr>').join(''));
  let e=capture(c,j),q=c.coordination.decisions[j],r=c.coordination;
  let label=['','减轻持续压力','加强持续压力','平衡弓压','柔和起弓'];
- let desc=e?(e.reason==='continue'?'延续上一组动作，按最新反馈修正。':'参考 '+e.support+' 组训练样本，比较 '+(e.offsets.at(-1)+3)+' 音。')+label[e.code]+'，弓压从本次原计划的 '+e.original.toFixed(3)+' N 调到 '+e.load.toFixed(3)+' N。':q.reason==='grip'?'握弓余量不足或尚无历史反馈，沿用原计划。':'当前音沿用原控制器。此前的调压仍可能影响声音和握弓。';
+ let desc=e?(e.restore?'上一音基频占比下降，取消本次大幅减压。':(e.reason==='continue'?'延续上一组动作，按最新反馈修正。':'参考 '+e.support+' 组训练样本，比较 '+(e.offsets.at(-1)+3)+' 音。')+label[e.code]+'。')+'弓压从原计划的 '+e.original.toFixed(3)+' N 调到 '+e.load.toFixed(3)+' N。':q.vetoed?'前序观测不足或后续失误风险较高，本轮未采用额外调压。':q.reason==='grip'?'握弓余量不足或尚无历史反馈，沿用原计划。':'当前音沿用原控制器。此前的调压仍可能影响声音和握弓。';
+ if(q.support_N)desc='长音换向，持续握力调至 '+q.support_N.toFixed(2)+' N，增加小指支撑。';
  if(j>0)desc+=' 前一音最低指腹力 '+r.minimum_N[j-1].toFixed(3)+' N，弓根最大滑移 '+r.signals[j-1][7].toFixed(3)+' mm。';
  fill('details',$('details').innerHTML+'<tr><td>最低指腹力</td>'+keys.map(k=>'<td>'+c[k].minimum_N[j].toFixed(3)+' N</td>').join('')+'</tr>');
  $('decision').textContent=desc;
@@ -128,6 +129,6 @@ async function play(){if(!track)return;if(playing){pause();return}let active=tra
 $('play').onclick=play;$('stop').onclick=stop;$('extent').onchange=()=>{stop();range()};
 $('seek').oninput=()=>{let v=+$('seek').value;if(v<from||v>=until){$('extent').value='all';range()}head=v;if(track)track.currentTime=v;clock()};
 ['A','B'].forEach((id,k)=>$(id).onclick=()=>{if(k===mode)return;let resume=playing;mode=k;attach();if(resume)play()});
-sets.forEach((d,i)=>$('batch').add(new Option((d.first===64000?'首演对照':'独立验证')+' · '+d.first+'–'+(d.first+d.scheduled-1),i)));
+sets.forEach((d,i)=>$('batch').add(new Option((d.screened?'筛选后验证':d.protect?'修订版验证':d.first===64000?'初版首演':'初版独立验证')+' · '+d.first+'–'+(d.first+d.scheduled-1),i)));
 $('batch').onchange=changeSet;changeSet();
 </script></html>

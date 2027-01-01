@@ -147,6 +147,7 @@ def run(
     traction=None,
     settle=False,
     coordination=None,
+    protect=False,
 ):
     source = json.loads(lesson.read_text())
     sheet = score()[0]
@@ -243,6 +244,8 @@ def run(
     player = None
     capture = None
     horizon = HORIZON
+    if protect and not coordination:
+        raise ValueError("Risk protection requires coordination")
     if coordination and not (
         settle and traction and phrase and clear_rack and mode == "debut"
     ):
@@ -282,7 +285,7 @@ def run(
             capture = Policy(model, conservative=settle)
             report["traction_sha256"] = hashlib.sha256(raw).hexdigest()
             if coordination:
-                from monobow.coordination import SPAN, Coordinator
+                from monobow.coordination import SPAN, Coordinator, GuardedCoordinator
 
                 blob = coordination.read_bytes()
                 policy_data = json.loads(blob)
@@ -297,7 +300,13 @@ def run(
                     raise ValueError(
                         "Coordination policy mismatch or development leakage"
                     )
-                player = Coordinator(learned, policy_data)
+                if protect:
+                    report["protect"] = True
+                    if seed in (*range(64000, 64006), *range(65000, 65006)):
+                        report["supplemental"] = True
+                player = (GuardedCoordinator if protect else Coordinator)(
+                    learned, policy_data
+                )
                 report["coordination_sha256"] = hashlib.sha256(blob).hexdigest()
                 horizon = SPAN
     if mode == "direct":
@@ -591,6 +600,11 @@ def main():
         action="store_true",
         help="Use conservative capture and prepare loaded reversals",
     )
+    p.add_argument(
+        "--protect",
+        action="store_true",
+        help="Veto risky pressure schedules and support loaded reversals",
+    )
     a = p.parse_args()
     if a.coordination and not a.settle:
         p.error("Use --coordination only with --settle")
@@ -655,6 +669,7 @@ def main():
                 traction=a.traction,
                 settle=a.settle,
                 coordination=a.coordination,
+                protect=a.protect,
                 clear_rack=a.clear_rack,
                 swivel_limit=a.swivel_limit if a.swivel_limit is not None else 0.24,
                 track_vibrato=a.track_vibrato,

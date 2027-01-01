@@ -1,0 +1,329 @@
+{
+ "format": "monobow.coordination-posthoc/1",
+ "policy": "7ce8ded7e97edaa59407e5be939bed866e0cfc9f6a9563db2186bcc6c6e6d053",
+ "metrics": {
+  "windows": 16,
+  "incomplete": 0,
+  "recovered": 1,
+  "lost": 7,
+  "later_recovered": 0,
+  "later_lost": 1,
+  "shifted": 0
+ },
+ "scenes": [
+  {
+   "seed": 67000,
+   "matched_samples": 2304000,
+   "matched_notes": 94,
+   "cases": [
+    {
+     "first": 5,
+     "offsets": [
+      0
+     ],
+     "code": 2,
+     "applied": [
+      "fundamental",
+      "ok",
+      "ok"
+     ],
+     "without": [
+      "ok",
+      "ok",
+      "ok"
+     ]
+    },
+    {
+     "first": 25,
+     "offsets": [
+      0
+     ],
+     "code": 3,
+     "applied": [
+      "timing",
+      "ok",
+      "ok"
+     ],
+     "without": [
+      "ok",
+      "ok",
+      "ok"
+     ]
+    },
+    {
+     "first": 79,
+     "offsets": [
+      0
+     ],
+     "code": 0,
+     "applied": [
+      "ok",
+      "ok",
+      "ok"
+     ],
+     "without": [
+      "ok",
+      "ok",
+      "ok"
+     ]
+    }
+   ]
+  },
+  {
+   "seed": 67001,
+   "matched_samples": 2304000,
+   "matched_notes": 94,
+   "cases": [
+    {
+     "first": 25,
+     "offsets": [
+      0
+     ],
+     "code": 3,
+     "applied": [
+      "ok",
+      "ok",
+      "ok"
+     ],
+     "without": [
+      "ok",
+      "ok",
+      "ok"
+     ]
+    },
+    {
+     "first": 79,
+     "offsets": [
+      0
+     ],
+     "code": 0,
+     "applied": [
+      "fundamental",
+      "ok",
+      "ok"
+     ],
+     "without": [
+      "fundamental",
+      "ok",
+      "ok"
+     ]
+    }
+   ]
+  },
+  {
+   "seed": 67002,
+   "matched_samples": 2304000,
+   "matched_notes": 94,
+   "cases": [
+    {
+     "first": 5,
+     "offsets": [
+      0
+     ],
+     "code": 2,
+     "applied": [
+      "tone",
+      "ok",
+      "ok"
+     ],
+     "without": [
+      "tone",
+      "ok",
+      "ok"
+     ]
+    },
+    {
+     "first": 25,
+     "offsets": [
+      0
+     ],
+     "code": 3,
+     "applied": [
+      "ok",
+      "fundamental",
+      "ok"
+     ],
+     "without": [
+      "ok",
+      "ok",
+      "ok"
+     ]
+    },
+    {
+     "first": 79,
+     "offsets": [
+      0
+     ],
+     "code": 0,
+     "applied": [
+      "ok",
+      "ok",
+      "ok"
+     ],
+     "without": [
+      "tone",
+      "ok",
+      "ok"
+     ]
+    }
+   ]
+  },
+  {
+   "seed": 67003,
+   "matched_samples": 2304000,
+   "matched_notes": 94,
+   "cases": [
+    {
+     "first": 25,
+     "offsets": [
+      0
+     ],
+     "code": 3,
+     "applied": [
+      "ok",
+      "ok",
+      "ok"
+     ],
+     "without": [
+      "ok",
+      "ok",
+      "ok"
+     ]
+    },
+    {
+     "first": 79,
+     "offsets": [
+      0
+     ],
+     "code": 0,
+     "applied": [
+      "fundamental",
+      "ok",
+      "ok"
+     ],
+     "without": [
+      "fundamental",
+      "ok",
+      "ok"
+     ]
+    }
+   ]
+  },
+  {
+   "seed": 67004,
+   "matched_samples": 2304000,
+   "matched_notes": 94,
+   "cases": [
+    {
+     "first": 5,
+     "offsets": [
+      0
+     ],
+     "code": 2,
+     "applied": [
+      "fundamental",
+      "ok",
+      "ok"
+     ],
+     "without": [
+      "ok",
+      "ok",
+      "ok"
+     ]
+    },
+    {
+     "first": 25,
+     "offsets": [
+      0
+     ],
+     "code": 3,
+     "applied": [
+      "fundamental",
+      "ok",
+      "ok"
+     ],
+     "without": [
+      "ok",
+      "ok",
+      "ok"
+     ]
+    },
+    {
+     "first": 79,
+     "offsets": [
+      0
+     ],
+     "code": 0,
+     "applied": [
+      "tone",
+      "ok",
+      "ok"
+     ],
+     "without": [
+      "ok",
+      "ok",
+      "ok"
+     ]
+    }
+   ]
+  },
+  {
+   "seed": 67005,
+   "matched_samples": 2304000,
+   "matched_notes": 94,
+   "cases": [
+    {
+     "first": 5,
+     "offsets": [
+      0
+     ],
+     "code": 2,
+     "applied": [
+      "fundamental",
+      "ok",
+      "ok"
+     ],
+     "without": [
+      "ok",
+      "ok",
+      "ok"
+     ]
+    },
+    {
+     "first": 25,
+     "offsets": [
+      0
+     ],
+     "code": 3,
+     "applied": [
+      "ok",
+      "ok",
+      "ok"
+     ],
+     "without": [
+      "ok",
+      "ok",
+      "ok"
+     ]
+    },
+    {
+     "first": 79,
+     "offsets": [
+      0
+     ],
+     "code": 0,
+     "applied": [
+      "ok",
+      "ok",
+      "ok"
+     ],
+     "without": [
+      "ok",
+      "ok",
+      "ok"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -10,6 +10,7 @@ from monobow.coordination import (
     MEMORY,
     RECIPES,
     Coordinator,
+    GuardedCoordinator,
     adjust,
     choose_schedule,
     recent,
@@ -80,6 +81,59 @@ class Coordination(unittest.TestCase):
         )
         self.assertEqual(choose_schedule(ns, **self.policy["params"])[0], 0)
 
+    def test_guard_cannot_start_a_schedule_with_one_observation(self):
+        self.example["state"] = recent([signals(sound())])
+        p = GuardedCoordinator(self.phrase, self.policy)
+        p.observe(sound())
+        b, d = p.choose(NOTES[:5], self.plan)
+        self.assertEqual(d["code"], 0)
+        self.assertEqual(d["vetoed"], 1)
+        self.assertEqual(b, self.plan[0])
+
+    def test_sustained_support_requires_measured_low_load(self):
+        from dataclasses import asdict
+
+        from monobow.steady import SupportedStroke
+
+        template = asdict(self.plan[0])
+        template.update(
+            stroke=self.plan[0].stroke,
+            direction=-1,
+            duration=2,
+            depth=0.001,
+            brace=1.7,
+            squeeze=5.55,
+        )
+        b = SupportedStroke(**template)
+        p = GuardedCoordinator(self.phrase, self.policy)
+        p.observe(dict(sound(), load_N=0.65))
+        self.assertEqual(p.choose(NOTES[:1], [b])[0], b)
+        p.observe(dict(sound(), load_N=0.40))
+        out, _ = p.choose(NOTES[:1], [b])
+        self.assertEqual(out.squeeze, 5.95)
+        self.assertEqual(out.stroke, b.stroke)
+        self.assertEqual(
+            p.choose(NOTES[:1], [replace(b, brace=0)])[0].squeeze, b.squeeze
+        )
+
+    def test_protected_evaluation_rejects_used_scenes(self):
+        from tools.coordination_report import audit
+
+        with self.assertRaisesRegex(ValueError, "retest"):
+            audit(Path("."), 64000, True)
+
+    def test_frozen_policy_and_transfers(self):
+        from tools.coordination_report import Verification
+        from tools.coordination_train import SEEDS
+
+        frozen = Verification().model
+        self.assertTrue(set(SEEDS) <= set(frozen["development"]))
+        self.assertTrue(set(range(62000, 62006)) <= set(frozen["development"]))
+        self.assertTrue(
+            all("seed" not in e and "first" not in e for e in frozen["examples"])
+        )
+        self.assertIsNotNone(frozen["validation"][0]["quality"])
+
     def test_unsafe_or_insufficient_support(self):
         ns = [(0, 0, self.example)] * 4
         self.assertEqual(choose_schedule(ns, **self.policy["params"])[0], 0)
@@ -123,6 +177,20 @@ class Coordination(unittest.TestCase):
         ]
         self.assertEqual(p.choose(NOTES[:5], alt)[0], self.plan[0])
         self.assertEqual(p.choose(NOTES[:4], self.plan[:4])[0], self.plan[0])
+
+    def test_replicated_policy_excludes_all_previous_worlds(self):
+        verifier = Verification(True, True)
+        data = verifier.model
+        self.assertEqual(data["retained"], 2)
+        for first in (63000, 64000, 65000, 66000):
+            self.assertTrue(set(range(first, first + 6)) <= set(data["development"]))
+        self.assertTrue(
+            all(sum(x is not None for x in e["effects"]) <= 1 for e in data["examples"])
+        )
+
+    def test_screened_actions_require_the_hand_guard(self):
+        with self.assertRaisesRegex(ValueError, "Unverified"):
+            Verification(False, True)
 
     def test_invalid_inputs(self):
         with self.assertRaises(ValueError):

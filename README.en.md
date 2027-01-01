@@ -18,6 +18,58 @@ MonoBow is a violin robot that learns by ear in MuJoCo. It starts with one open 
 
 </div>
 
+### Stage XII · Can a pressure change push a miss into the next stroke?
+
+[Training](evidence/coordination-training.json) · [Initial policy](evidence/coordination-policy.json) · [First trial](evidence/coordination.json) · [Confirmation](evidence/coordination-confirm.json) · [Grip protection](evidence/coordination-guard.json) · [Screened policy](evidence/coordination-screen.json) · [Final trial](evidence/coordination-final.json)
+
+**The best of 24 candidate first takes reached 91/94 notes. No take passed the full score.** Each performance started with an independent randomized bow pickup, four 0.5-second open-string probes and 96 seconds of continuous playing. No rehearsal, branching or rollback during evaluation. All notes and the mechanical audit must still pass. The new controller remains optional. Arrows compare the revised Stage XI baseline with the candidate on identical scenes.
+
+| Scenes and version | Notes / 564 | Intact triples / 552 | Cascades | Unloaded pad steps | Best candidate / 94 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 64000–64005 · A | 521 → 514 | 436 → 419 | 6 → 8 | 0 → 1 | 89 |
+| 65000–65005 · A | 508 → 520 | 395 → 431 | 7 → 7 | 0 → 0 | 90 |
+| 66000–66005 · B | 513 → 508 | 413 → 405 | 10 → 12 | 0 → 0 | 91 |
+| 67000–67005 · C | 513 → 503 | 422 → 386 | 14 → 11 | 2 → 0 | 86 |
+
+Triples start one note apart and overlap. A cascade is a failed note with at least one further failure within two notes. Scattered misses also interrupt successful runs. C had 3 fewer cascades but lost 36 intact triples. Notes 11–13 all passed in 4 scenes, up from 3, while weak fundamentals rose from 25 to 39 across the score. The cascade count alone can overstate the benefit.
+
+**Decisions.** The two Stage XI trials identified 16 recurring trouble spots. In 63000–63013, four attack and sustain profiles were compared at 224 matched starting states for 896 development branches. Each branch continued through two notes after the last modification. Grip checks left 211 groups. Parameter selection held out entire scenes. The online controller matches up to four completed notes of recorded sound, slip, minimum pad load and peak pressure to the upcoming score and planned gestures. It estimates gains, new misses and intact spans over 3–5 notes. It updates the adjustment on each attack and cancels pending actions if grip reserve drops.
+
+**Revisions.** Both A batches used one frozen policy. B tightened the limit on predicted downstream losses and sustained little-finger support into long reversals with low pad reserve. A separate 64001 retest improved from 82 to 89 accepted notes and restored minimum pad load on note 79 to 0.364 N. The original control had 90 notes. The table excludes the retest. C keeps the grip guard and relaxes the per-successor prediction limit for actions that helped with no new losses in at least four replays in each A batch. Two action types survived. Matching uses score and gesture features. Only 67000–67005 are fresh for C. The other three batches informed development or diagnosis.
+
+**Post-hoc replays.** [First trial](evidence/coordination-probe.json) · [Confirmation](evidence/coordination-probe-confirm.json) · [Grip protection](evidence/coordination-probe-guard.json) · [Final trial](evidence/coordination-probe-final.json). The replay checks boundary states, commands and raw PCM against the original. It suppresses one decision at a time while leaving subsequent feedback active. Of 70 local comparisons across the first two batches, 4 recovered the initial note at the expense of a later note. Overlapping windows cannot be summed into a full-score gain. All 558 boundaries in the final candidate batch were continuous. Across 2,354,200 steps including pickup, slip peaked at 1.875 mm and minimum pad load was 0.100 N. The mechanical audit covers simulation collision shapes and joints. It does not inspect every frame of the web mesh.
+
+**Final checks.** In 16 local replays C recovered 1 note and lost 7. On fixed histories, disabling only sound matching changed 4 choices and disabling only hand matching changed none. Hand measurements still control the strength of adjustments and safety vetoes. These results do not establish a benefit from matching hand histories. The full suite ran 250 tests. All 17 new tests passed and the same 16 failure records remained as in Stage XI, covering historical floating-point data, pickup, grasp and posture reproduction.
+
+**Reproduction.** Use Python 3.12, pinned dependencies, LF line endings, Bash and fresh output directories. Run these commands in a copy as they regenerate training and evaluation files. Audio export requires FFmpeg. Numerical differences across machines can affect exact replay.
+
+```bash
+python -m tools.coordination_train --out run_xii/train --jobs 14
+python -m tools.coordination_fit --from-runs run_xii/train
+shared="--mode debut --clear-rack --profile evidence/adaptation-profile.json --policy evidence/selection-policy.json --tone evidence/resonance-policy.json --debut evidence/debut-revised.json --phrase evidence/phrase-policy.json --traction evidence/traction-policy.json --settle --count 6 --jobs 6"
+for item in "64000 run_xii" "65000 run_confirm" "66000 run_guard" "67000 run_screen"; do
+    read -r first root <<< "$item"
+    policy=evidence/coordination-policy.json
+    flag=""
+    audit=""
+    suffix=""
+    if [ "$first" = 65000 ]; then suffix=-confirm; fi
+    if [ "$first" = 66000 ]; then suffix=-guard; flag=--protect; fi
+    if [ "$first" = 67000 ]; then
+        python -m tools.coordination_screen
+        suffix=-final
+        policy=evidence/coordination-screen.json
+        flag=--protect
+        audit=--screened
+    fi
+    python -m tools.field_audit $shared --first "$first" --out "$root/control"
+    python -m tools.field_audit $shared --first "$first" --coordination "$policy" $flag --out "$root/coordination"
+    python -m tools.coordination_report --root "$root" --first "$first" $flag $audit --report "evidence/coordination$suffix.json"
+    python -m tools.coordination_probe --root "$root" --first "$first" --out "evidence/coordination-probe$suffix.json"
+done
+python -m tools.coordination_report --sound run_xii --confirm-root run_confirm --guard-root run_guard --screen-root run_screen --html MonoBow-Coordination.html
+```
+
 ### Stage XI · Can the robot recover a weak note mid-stroke?
 
 [Paired training](evidence/traction-training.json) · [Frozen policy](evidence/traction-policy.json) · [Initial comparison](evidence/traction.json) · [Independent confirmation](evidence/traction-confirm.json) · [Note 11 replay](evidence/traction-probe.json)

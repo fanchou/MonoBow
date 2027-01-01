@@ -7,11 +7,12 @@ from pathlib import Path
 import numpy as np
 from scipy.io import wavfile
 
-from monobow.coordination import SPAN, Coordinator
+from monobow.coordination import SPAN, Coordinator, GuardedCoordinator
 from monobow.listener import GATES
 from monobow.string import SR
 from tools.adaptation_report import preview, render
 from tools.coordination_fit import MODEL, TRAIN, fit, sha, store
+from tools.coordination_screen import SCREEN, fit_screen
 from tools.debut_report import BASE, NOTES
 from tools.phrase_report import continuity
 from tools.traction_report import collect
@@ -42,14 +43,22 @@ def streaks(outcomes):
 
 
 class Verification:
-    def __init__(self):
+    def __init__(self, protect=False, screened=False):
+        self.protect = protect
         self.model = json.loads(MODEL.read_bytes())
         self.digest = sha(MODEL)
         if self.model != fit(TRAIN.read_bytes()):
             raise ValueError("Cannot reproduce pressure schedules")
+        if screened:
+            self.model = json.loads(SCREEN.read_bytes())
+            self.digest = sha(SCREEN)
+            if not protect or self.model != fit_screen():
+                raise ValueError("Unverified schedule selection")
 
     def replay(self, rows, plan, phrase):
-        player = Coordinator(phrase, self.model)
+        player = (GuardedCoordinator if self.protect else Coordinator)(
+            phrase, self.model
+        )
         expected = list(plan)
         decisions = []
         changed = {}
@@ -91,7 +100,7 @@ class Verification:
             if a["entry"] != b["entry"]:
                 raise ValueError("Changed entry before first adjustment")
             if a["bow"] != b["bow"]:
-                if "load" not in b["phrase"]:
+                if not ("load" in b["phrase"] or "support_N" in b["phrase"]):
                     raise ValueError("Unexplained first action")
                 cut = i
                 break
@@ -115,10 +124,16 @@ class Verification:
         )
 
 
-def audit(root, first):
-    verification = Verification()
+def audit(root, first, protect=False, screened=False):
+    if protect and first < 66000:
+        raise ValueError("Do not pool a development retest into confirmation")
+    verification = Verification(protect, screened)
     result = collect(root, first, 6, settle=True, coordination=verification)
     result.update(format=FORMAT, coordination_sha256=verification.digest)
+    if protect:
+        result["protect"] = True
+    if screened:
+        result["screened"] = True
     for m in MODES:
         all_runs = []
         for case in result["cases"]:
@@ -157,16 +172,27 @@ def main():
     p.add_argument(
         "--confirm-report", type=Path, default=BASE / "coordination-confirm.json"
     )
+    p.add_argument("--protect", action="store_true")
+    p.add_argument("--screened", action="store_true")
+    p.add_argument("--screen-root", type=Path)
+    p.add_argument(
+        "--screen-report", type=Path, default=BASE / "coordination-final.json"
+    )
+    p.add_argument("--guard-root", type=Path)
+    p.add_argument(
+        "--guard-report", type=Path, default=BASE / "coordination-guard.json"
+    )
     a = p.parse_args()
     if a.root:
-        data = audit(a.root, a.first)
+        data = audit(a.root, a.first, a.protect, a.screened)
         store(a.report, data)
     else:
         data = json.loads(a.report.read_bytes())
         if (
             data["format"] != FORMAT
             or data["gate"] != GATES
-            or data["coordination_sha256"] != sha(MODEL)
+            or data["coordination_sha256"]
+            != sha(SCREEN if data.get("screened") else MODEL)
         ):
             raise ValueError("Invalid report")
     if a.html:
@@ -196,6 +222,53 @@ def main():
                             a.confirm_root / m / f"{seed}.wav", c[m]["pcm"]
                         )
             data = dict(data, prior=second)
+        if a.guard_root:
+            guard = json.loads(a.guard_report.read_bytes())
+            if (
+                not a.confirm_root
+                or guard["first"] != 66000
+                or not guard.get("protect")
+                or any(
+                    guard[k] != data[k]
+                    for k in (
+                        "format",
+                        "gate",
+                        "notes",
+                        "coordination_sha256",
+                        "scheduled",
+                    )
+                )
+            ):
+                raise ValueError("Mismatched guarded trial")
+            for c in guard["cases"]:
+                seed = c["world"]["seed"]
+                for m in MODES:
+                    if c[m]["completed"]:
+                        extra[f"{seed}/{m}"] = preview(
+                            a.guard_root / m / f"{seed}.wav", c[m]["pcm"]
+                        )
+            data = dict(data, guard=guard)
+        if a.screen_root:
+            final = json.loads(a.screen_report.read_bytes())
+            if (
+                not a.guard_root
+                or final["first"] != 67000
+                or not final.get("screened")
+                or final["coordination_sha256"] != sha(SCREEN)
+                or any(
+                    final[k] != data[k]
+                    for k in ("format", "gate", "notes", "scheduled")
+                )
+            ):
+                raise ValueError("Mismatched screened trial")
+            for c in final["cases"]:
+                seed = c["world"]["seed"]
+                for m in MODES:
+                    if c[m]["completed"]:
+                        extra[f"{seed}/{m}"] = preview(
+                            a.screen_root / m / f"{seed}.wav", c[m]["pcm"]
+                        )
+            data = dict(data, screen=final)
         render(
             data,
             a.html,

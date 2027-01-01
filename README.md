@@ -18,6 +18,58 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 
 </div>
 
+### 第十二阶段 · 一次减压会把失误推到下一弓吗？
+
+[训练记录](evidence/coordination-training.json) · [初版策略](evidence/coordination-policy.json) · [首轮](evidence/coordination.json) · [独立验证](evidence/coordination-confirm.json) · [握力保护](evidence/coordination-guard.json) · [筛选策略](evidence/coordination-screen.json) · [最终验证](evidence/coordination-final.json)
+
+**24 场新策略首演中，最高 91/94 音，整曲达标 0 场。** 所有场景均从随机弓架独立取弓，试四根空弦各 0.5 秒，随后连续拉 96 秒。首演中没有复练、复制或回退。验收仍要求逐音通过并满足整曲机械检查。新控制器保留为可选实验。每行箭头由同场景第十一阶段修订版指向候选策略。
+
+| 场景与版本 | 通过音数 / 564 | 连续三音全过 / 552 | 连锁失误 | 指腹卸力步数 | 候选最佳 / 94 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 64000–64005 · A | 521 → 514 | 436 → 419 | 6 → 8 | 0 → 1 | 89 |
+| 65000–65005 · A | 508 → 520 | 395 → 431 | 7 → 7 | 0 → 0 | 90 |
+| 66000–66005 · B | 513 → 508 | 413 → 405 | 10 → 12 | 0 → 0 | 91 |
+| 67000–67005 · C | 513 → 503 | 422 → 386 | 14 → 11 | 2 → 0 | 86 |
+
+连续三音从每个可用的谱位开始，窗口重叠。某音失败且紧接的两音中至少一音失败，记一次连锁失误。分散的失误也会打断连续通过的片段。C 版虽少了 3 次连锁失误，三音全过的片段也少了 36 个。第 11–13 音全过的场次从 3 增至 4，但全曲基频偏弱的音从 25 增至 39。仅看连锁失误容易误判整曲表现。
+
+**怎样选动作。** 从前两批第十一阶段实验找出 16 段反复出错的乐句。在 63000–63013 的 224 个相同起点上各比较 4 种起弓与持续弓压方案，训练分支共 896 次。每次都继续演奏至最后一次改动后的第二音。握弓检查后保留 211 组。按整场留出选择参数。在线控制只读取最近最多 4 音的录音指标、滑移、最低指腹力和峰值弓压，匹配当前及后续谱面与计划动作，比较 3–5 音的收益、失误及整段通过情况。每一弓都按新反馈修正幅度，握弓余量不足时取消后续方案。
+
+**为什么保留失败结果。** A 版两批使用同一冻结策略。B 版收紧后续退步风险限制，在指腹余量低的换向长音中维持小指支撑。64001 单独复测从 82 音升至 89 音，第 79 音最低指腹力恢复至 0.364 N。该场原对照为 90 音，复测不计入表格。C 版沿用握力保护，对两个初版批次中各有至少 4 次复演、都获益且都无新增失败的动作放宽单个后续音的预测风险限制。仅两类动作入选，实际匹配依据为乐谱和手势。最终独立场景为 67000–67005，前三批已用于开发或诊断。
+
+**事后复演。** [首轮](evidence/coordination-probe.json) · [独立验证](evidence/coordination-probe-confirm.json) · [握力保护](evidence/coordination-probe-guard.json) · [最终验证](evidence/coordination-probe-final.json)。复现原演奏的边界状态、指令和原始 PCM，再撤销一次决策并让后续反馈照常工作。前两批共 70 次局部对照中，4 次救回当前音却丢失后续音。片段可能重叠，不能把局部收益相加当成整曲收益。最终验证 558 个相邻边界连续，包含取弓共检查 2,354,200 步，最大滑移 1.875 mm，最低指腹力 0.100 N。机械检查针对仿真碰撞体和关节，未逐帧检查网页网格。
+
+**最终检查。** C 版 16 次局部复演仅救回 1 音，新增 7 次失误。固定已有反馈、只取消声音匹配时有 4 次动作选择改变，只取消手部匹配时为 0 次。手部信号仍用于直接调节力度和取消高风险动作。这次结果不足以证明手部相似度匹配有效。全量回归运行 250 项，新增 17 项全部通过，16 条失败记录与第十一阶段一致，涉及历史浮点数据、取弓、握弓及姿态复现。
+
+**复现。** 使用 Python 3.12、锁定的依赖、LF 换行、Bash 和新目录。以下命令会重新生成训练和验证记录，在副本中执行。导出带声音的页面需要 FFmpeg。不同机器的数值差异可能影响精确复演。
+
+```bash
+python -m tools.coordination_train --out run_xii/train --jobs 14
+python -m tools.coordination_fit --from-runs run_xii/train
+shared="--mode debut --clear-rack --profile evidence/adaptation-profile.json --policy evidence/selection-policy.json --tone evidence/resonance-policy.json --debut evidence/debut-revised.json --phrase evidence/phrase-policy.json --traction evidence/traction-policy.json --settle --count 6 --jobs 6"
+for item in "64000 run_xii" "65000 run_confirm" "66000 run_guard" "67000 run_screen"; do
+    read -r first root <<< "$item"
+    policy=evidence/coordination-policy.json
+    flag=""
+    audit=""
+    suffix=""
+    if [ "$first" = 65000 ]; then suffix=-confirm; fi
+    if [ "$first" = 66000 ]; then suffix=-guard; flag=--protect; fi
+    if [ "$first" = 67000 ]; then
+        python -m tools.coordination_screen
+        suffix=-final
+        policy=evidence/coordination-screen.json
+        flag=--protect
+        audit=--screened
+    fi
+    python -m tools.field_audit $shared --first "$first" --out "$root/control"
+    python -m tools.field_audit $shared --first "$first" --coordination "$policy" $flag --out "$root/coordination"
+    python -m tools.coordination_report --root "$root" --first "$first" $flag $audit --report "evidence/coordination$suffix.json"
+    python -m tools.coordination_probe --root "$root" --first "$first" --out "evidence/coordination-probe$suffix.json"
+done
+python -m tools.coordination_report --sound run_xii --confirm-root run_confirm --guard-root run_guard --screen-root run_screen --html MonoBow-Coordination.html
+```
+
 ### 第十一阶段 · 一弓之内能救回弱音吗？
 
 [配对训练](evidence/traction-training.json) · [冻结策略](evidence/traction-policy.json) · [初版对照](evidence/traction.json) · [独立验证](evidence/traction-confirm.json) · [第 11 音复演](evidence/traction-probe.json)

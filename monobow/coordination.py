@@ -123,6 +123,7 @@ class Coordinator:
         ):
             raise ValueError("Wrong coordination policy")
         self.base = Phrase(phrase)
+        self.replicated = bool(model.get("replicated"))
         self.params = model["params"]
         if not (
             0.25 <= self.params["width"] <= 32
@@ -200,3 +201,57 @@ class Coordinator:
         if d["reason"] == "compare" and d["code"]:
             self.pending = {n: d["code"] for n in d["offsets"]}
         self.pending = {j - 1: code for j, code in self.pending.items() if j > 0}
+
+
+class GuardedCoordinator(Coordinator):
+    """Risk limits derived after the first two trials. No scene or score indices."""
+
+    def choose(self, notes, plan, **kwargs):
+        b, log = super().choose(notes, plan, **kwargs)
+        if not reserve(self.history):
+            return b, log
+        nominal = plan[0]
+        if log["reason"] == "compare" and log["code"]:
+            result = log["scores"][str(log["code"])]
+            if (
+                len(self.history) < 2
+                or result["lost"] > 0.25
+                or (not self.replicated and min(result["delta"][1:], default=0) < -0.03)
+            ):
+                # Keep the existing phrase controller. No schedule is carried.
+                b, _ = self.base.choose(notes[:HORIZON], plan[:HORIZON])
+                log = {
+                    k: v
+                    for k, v in log.items()
+                    if k not in ("original", "load", "accent")
+                }
+                log.update(vetoed=log["code"], code=0)
+        if (
+            not log["code"]
+            and log["base"]["action"] == -1
+            and nominal.finger
+            and nominal.stroke.load >= 0.15
+            and self.history[-1][2] < 0.60
+            and len(self.history) >= 2
+            and self.history[-1][2] < self.history[-2][2]
+        ):
+            log.update(
+                restore=True,
+                original=b.stroke.load,
+                load=nominal.stroke.load,
+                accent=nominal.stroke.accent,
+            )
+            b = nominal
+        # A transient brace fades after 160 ms. Reserve sustained finger support
+        # across the reversal when the prior pad reserve was already low.
+        if (
+            getattr(b, "brace", 0) > 0
+            and b.duration >= 1.5
+            and b.depth
+            and b.direction < 0
+            and self.history[-1][5] < 0.52
+            and b.squeeze >= 5.5
+        ):
+            b = replace(b, squeeze=max(5.95, b.squeeze), balance=min(-0.05, b.balance))
+            log.update(support_N=b.squeeze, balance=b.balance)
+        return b, log
