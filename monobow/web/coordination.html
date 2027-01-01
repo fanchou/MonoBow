@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MonoBow · 第十二阶段 · 跨音协同</title>
+<style>
+:root{color-scheme:dark;--bg:#101416;--fg:#e5e9e7;--muted:#abb6b5;--a:#9cbbef;--b:#74e2bb;--bad:#ff997a;--line:#344044;--amber:#efcb87}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header{max-width:1190px;margin:auto;padding:0 32px}header,.line,.group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.line{justify-content:space-between}
+header{height:76px;border-bottom:1px solid var(--line)}header b{font:700 23px/1.1 Arial;letter-spacing:-1px}header svg{vertical-align:middle;margin-right:11px}
+button,select{color:var(--fg);background:#1a2225;border:1px solid #404e50;padding:8px 14px;font:inherit;cursor:pointer;border-radius:6px}button:hover,select:hover{border-color:#93afab}button:disabled{opacity:.42;cursor:default}button[aria-pressed=true]{color:var(--b);background:#15332d;border-color:var(--b)}button:focus-visible,select:focus-visible{outline:2px solid white;outline-offset:3px}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,3.2vw,42px);line-height:1.2;letter-spacing:-1px;margin:14px 0}h2{font-size:19px;font-weight:600}.hero{padding:30px 0 24px}.eyebrow{color:var(--b);font:600 12px/1.5 monospace;letter-spacing:2px}.muted,small,footer{color:var(--muted)}small{font-size:13px}.metrics{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0 20px;gap:12px}.metrics div+div{border-left:1px solid var(--line);padding-left:26px}.metrics strong{display:block;font-size:clamp(23px,2.4vw,32px);font-weight:550;line-height:1.5}
+section{padding:24px 0;border-bottom:1px solid var(--line)}#scenes{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:16px 0 22px}#scenes button{display:flex;flex-direction:column;align-items:start;padding:10px 15px}#scenes span{font-size:18px;font-weight:600}em{font-style:normal}.good,.b{color:var(--b)}.bad{color:var(--bad)}.a{color:var(--a)}.gold{color:var(--amber)}
+#grid{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:4px;margin:12px 0}#grid button{position:relative;display:grid;place-items:center;padding:5px 0 8px;background:#20282b;border:1px solid transparent;border-radius:4px;font:13px/1.45 ui-monospace,monospace}#grid .lost{background:#472a25;color:#ffc2ad}#grid .gain{background:#164239;color:#88ebc5}#grid .both{color:var(--amber);background:#393324}#grid button:hover,#grid .selected{border-color:white}#grid .hit:after{content:"";position:absolute;bottom:3px;background:currentColor;height:2px;width:12px}#grid .now{box-shadow:inset 0 0 0 2px var(--b)}
+.legend{font-size:13px;color:var(--muted)}.cols{display:grid;grid-template-columns:1.3fr 1fr;gap:34px;align-items:center}#chart{width:100%;display:block;margin:10px 0}.graph{background:#131b1e;border:1px solid var(--line);border-radius:8px;padding:18px}table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:6px 0;border-bottom:1px solid #2a3438}th:first-child,td:first-child{text-align:left;color:var(--muted);font-weight:400}#decision{margin-top:14px;color:#d3dcd9;min-height:52px}#playbar{display:flex;align-items:center;gap:14px;margin-top:15px}#seek{width:100%;min-width:60px;accent-color:var(--b);cursor:pointer}#stamp{font:14px monospace;white-space:nowrap}
+footer{padding:22px 0 38px;font-size:13px}#play{background:var(--b);color:#0b2720;font-weight:600}#message{font-size:13px;color:var(--amber)}@media(max-width:800px){main,header{padding:0 16px}header{height:64px}header small{display:none}.cols{grid-template-columns:1fr;gap:16px}#grid{grid-template-columns:repeat(12,1fr)}#scenes{grid-template-columns:repeat(3,1fr)}.metrics{grid-template-columns:1fr 1fr}.metrics div+div{padding-left:8px}.metrics div:nth-child(3){border:0;padding-left:0}button,select{font-size:14px;padding:8px 10px}#scenes button{padding:9px 8px}#scenes span{font-size:16px}.graph{padding:12px}.hero{padding-top:20px}section{padding:18px 0}}
+
+#path{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:13px 0 6px}
+#path button{padding:10px 13px;text-align:left;line-height:1.4}
+#path b{display:block;margin-bottom:6px;font-weight:560}
+#path i{display:block;height:4px;border-radius:2px;margin:5px 0}
+#path span{font:13px ui-monospace,monospace;display:block}
+#path .a i{background:var(--a)}#path .b i{background:var(--b)}
+#path small{white-space:nowrap}#path b em{float:right;font-size:13px}
+#bands{display:flex;gap:15px;flex-wrap:wrap;font-size:14px;margin:8px 0 0}
+#bands b{color:var(--fg);font-weight:550}
+@media(max-width:710px){#path{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#path button{padding:7px 3px}#path b{font-size:12px}#path b em{float:none;display:block}#path small{font-size:11px}#path span{font-size:11px}#batch{max-width:53vw}#bands{gap:6px}}
+</style>
+<header><b><svg viewBox="0 0 35 32" width="35" height="32" stroke="#74e2bb" stroke-width="3" stroke-linecap="round"><path d="M2 13v6m6-11v16m6-21v26m6-20v14m6-17v20m6-13v6"/></svg>MonoBow</b><small>MuJoCo　/　4 kHz 机械检查　·　24 kHz 原始录音</small><select id="batch" aria-label="实验批次"></select></header>
+<main>
+<div class="hero"><div class="eyebrow">XII　/　FIRST TAKE</div><h1>《欢乐颂》连续运弓与跨音调压</h1><p id="summary" class="muted"></p></div>
+<div class="metrics" id="metrics"></div>
+<section>
+<div class="line"><h2>六场首演 · 每场 94 音</h2><small>同一场景分别演奏，每组只试四次空弦。点击场景切换。</small></div>
+<div id="scenes"></div>
+<div class="line"><div class="group legend"><span class="good" id="won"></span><span class="bad" id="lost"></span><span class="gold">两组未过</span><span>两组通过</span><span>下划线表示采用新调压方案</span></div><div class="group"><button id="focus">第 11–13 音</button><button id="chain">下个连锁失误</button><button id="nextGood">下个改善</button><button id="nextBad">下个退步</button><button id="nextPulse">下次调压</button></div></div>
+<div id="grid" aria-label="逐音结果"></div>
+<div class="line"><small id="safety"></small><small>选择任一音符查看频谱指标与反馈</small></div>
+</section>
+<section>
+<div class="line"><h2>五音连读 · 计划弓压</h2><small>单位 N　<span class="a">━ 第十一阶段</span>　<span class="b">━ 协同调压</span>　点击音符查看细节</small></div>
+<div id="path"></div><div class="muted" id="bands"></div>
+</section>
+<section class="cols">
+<div class="graph"><div class="line"><h2 id="note"></h2><small id="verdict"></small></div><svg id="chart" viewBox="0 0 550 204" role="img" aria-label="两次演奏的基频能量占比"></svg><div class="line legend"><span>基频能量占比 · 每 20 毫秒一窗</span><span class="a">━ 第十一阶段</span><span class="b">━ 协同调压</span></div></div>
+<div><table><thead><tr><th>逐音复核</th><th class="a">第十一阶段</th><th class="b">协同调压</th></tr></thead><tbody id="details"></tbody></table><p id="decision"></p></div>
+</section>
+<section id="player"><div class="line"><div class="group"><button id="play">▶ 播放</button><button id="stop">停止</button><select id="extent" aria-label="试听范围"><option value="one">当前音</option><option value="three" selected>当前音及后两音</option><option value="all">完整演奏</option></select></div>
+<div class="group"><button id="A">A　第十一阶段</button><button id="B">B　协同调压</button></div></div><div id="playbar"><input id="seek" type="range" min="0" max="96" step=".01" value="0" aria-label="播放位置"><span id="stamp"></span></div><p id="message"></p></section>
+<footer id="foot"></footer>
+</main>
+<script>
+const report=__TRIALS__,music=__MUSIC__;
+const $=id=>document.getElementById(id), keys=['control','coordination'],sets=report.prior?[report,report.prior]:[report];
+const causes={grip:'握弓失稳',pitch:'音偏超限',tone:'音色不稳',fundamental:'基频偏弱',timing:'时值偏差',vibrato:'揉弦偏差'};
+let data,c,index=0,mode=1,track=null,from=0,until=0,head=0,playing=false,frame=0;
+const notes=report.notes,t=[0];notes.forEach(n=>t.push(t.at(-1)+n.duration));
+function el(tag,txt){let b=document.createElement(tag);b.textContent=txt;return b}
+function fill(id,html){$(id).innerHTML=html}
+function changeSet(){
+ data=sets[+$('batch').value];let x=data.totals.control,y=data.totals.coordination;
+ let w=y.stable-x.stable;
+ $('summary').textContent='相同的六个场景，分别连续拉完 94 音。协同调压参考过去四音，在演奏前比较三至五音的训练结果。每次只执行当下的一弓。';
+ fill('metrics',[['通过音数',x.accepted+' → '+y.accepted,'共 '+data.scheduled*notes.length+' 音'],['整曲达标',y.passed+' / '+data.scheduled,'最好 '+Math.max(...data.cases.map(q=>q.coordination.accepted))+' / 94 音'],['连续三音全过',x.triples+' → '+y.triples,'共 '+y.possible+' 个重叠片段'],['连锁失误',x.cascades+' → '+y.cascades,'失误后两音内再次失误'],['稳定窗',y.stable.toLocaleString(),(w>=0?'+':'−')+Math.abs(w)+' 窗 · 卸力 '+y.unloaded+' 步']].map(r=>'<div><small>'+r[0]+'</small><strong>'+r[1]+'</strong><small>'+r[2]+'</small></div>').join(''));
+ $('scenes').replaceChildren();data.cases.forEach((q,i)=>{let b=el('button','');b.append(el('small','场景 '+q.world.seed),el('span',q.control.accepted+' → '+q.coordination.accepted));b.onclick=()=>chooseCase(i);$('scenes').append(b)});
+ $('foot').textContent='两条录音均来自连续的 96 秒仿真。试听采用压缩音频，验收使用原始 PCM。三音片段按一音的步长滑动。某音失败且随后两音内再有失败，计为一次连锁失误。图中虚线为 38% 基频占比门槛，灰色区域为起音和收音，完整判定还包括音准、节奏、揉弦和握弓。绿色和红色只表示同一谱位的差别，前一弓的影响也会延续。机械检查针对仿真碰撞体，未逐帧复核网页模型。';
+ chooseCase(0);
+}
+function capture(q,i){let d=q.coordination.decisions[i];return d&&d.load!=null?d:null}
+function route(j){
+ let cards=$('path');cards.replaceChildren();
+ let start=Math.max(0,Math.min(j-1,notes.length-5));
+ for(let i=start;i<start+5;i++){
+  let a=c.control.pressure[i],b=c.coordination.pressure[i],n=notes[i],v=i+1;
+  let item=el('button','');item.setAttribute('aria-pressed',j===i);item.onclick=()=>chooseNote(i);
+  let u=c.control.failed[v],z=c.coordination.failed[v];
+  let label=(u?'×':'✓')+' → '+(z?'×':'✓');
+  item.innerHTML='<b>'+v+' '+n.name+'<em class="'+(z?'bad':u?'good':'muted')+'">'+label+'</em></b>'+[a,b].map((r,k)=>'<span class="'+(k?'b':'a')+'"><i style="width:'+Math.min(100,100*r[0]/.25)+'%"></i>'+r[0].toFixed(3)+'</span>').join('')+'<small>'+(capture(c,i)?'协同调压':'')+'</small>';
+  cards.append(item)
+ }
+ let labels=[['连续三音全过',r=>r.triples],['连锁失误',r=>r.cascade_starts.length],['最长连续通过',r=>r.longest],['第 11–13 音',r=>r.focus.map(y=>y?'✓':'×').join(' ')]];
+ fill('bands',labels.map(([name,f])=>'<span>'+name+'　<b>'+keys.map(k=>f(c[k].runs)).join(' → ')+'</b></span>').join(''));
+}
+function chooseCase(i){
+ stop();c=data.cases[i];[...$('scenes').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ let a=c.change.recovered,b=c.change.regressed,all=c.coordination;
+ $('won').textContent='改善 '+a.length+' 音';$('lost').textContent='退步 '+b.length+' 音';
+ $('safety').textContent='弓根最大滑移 '+all.peak_slip_mm.toFixed(3)+' mm　·　指腹卸力 '+all.unloaded+' 步　·　连续衔接 '+all.links+'/93'+(all.error?'　·　机械验收未通过':'');
+ $('grid').replaceChildren();notes.forEach((n,j)=>{let v=j+1,button=el('button',v),k=a.includes(v)?'gain':b.includes(v)?'lost':all.failed[v]?'both':'';
+ button.className=k+(capture(c,j)?' hit':'');button.title='第 '+v+' 音 · '+n.name;button.onclick=()=>chooseNote(j);$('grid').append(button)});
+ for(let [id,arr] of [['nextGood',a],['nextBad',b],['nextPulse',all.applied],['chain',all.runs.cascade_starts]]){
+ $(id).disabled=!arr.length;$(id).onclick=()=>chooseNote((arr.find(v=>v>index+1)||arr[0])-1)}
+ $('focus').onclick=()=>{$('extent').value='three';chooseNote(10)};
+ chooseNote(10);
+}
+function chooseNote(j){
+ stop();index=j;route(j);[...$('grid').children].forEach((b,i)=>b.classList.toggle('selected',i===j));
+ let n=notes[j],v=j+1;
+ $('note').textContent='第 '+v+' 音　'+n.name+'　·　第 '+n.bar+' 小节';
+ $('verdict').textContent=(causes[c.control.failed[v]]||'通过')+' → '+(causes[c.coordination.failed[v]]||'通过');
+ let rows=[['稳定窗',s=>s[0]+' / '+s[1]],['平均基频占比',s=>s[3].toFixed(1)+'%'],['音偏 P95',s=>s[2]==null?'—':s[2].toFixed(2)+' 音分'],['峰值弓压',s=>s[6].toFixed(3)+' N'],['弓根滑移',s=>s[7].toFixed(3)+' mm']];
+ fill('details',rows.map(([label,fmt])=>'<tr><td>'+label+'</td>'+keys.map(k=>'<td>'+fmt(c[k].signals[j])+'</td>').join('')+'</tr>').join(''));
+ let e=capture(c,j),q=c.coordination.decisions[j],r=c.coordination;
+ let label=['','减轻持续压力','加强持续压力','平衡弓压','柔和起弓'];
+ let desc=e?(e.reason==='continue'?'延续上一组动作，按最新反馈修正。':'参考 '+e.support+' 组训练样本，比较 '+(e.offsets.at(-1)+3)+' 音。')+label[e.code]+'，弓压从本次原计划的 '+e.original.toFixed(3)+' N 调到 '+e.load.toFixed(3)+' N。':q.reason==='grip'?'握弓余量不足或尚无历史反馈，沿用原计划。':'当前音沿用原控制器。此前的调压仍可能影响声音和握弓。';
+ if(j>0)desc+=' 前一音最低指腹力 '+r.minimum_N[j-1].toFixed(3)+' N，弓根最大滑移 '+r.signals[j-1][7].toFixed(3)+' mm。';
+ fill('details',$('details').innerHTML+'<tr><td>最低指腹力</td>'+keys.map(k=>'<td>'+c[k].minimum_N[j].toFixed(3)+' N</td>').join('')+'</tr>');
+ $('decision').textContent=desc;
+ let x=s=>38+495*s/n.duration,y=f=>171-1.54*f,lo=n.duration===.5?.22:.3,hi=n.duration-(n.duration===.5?.12:.2);
+ let svg='<g font-family="system-ui" font-size="12" fill="#a7b7bc"><rect x="38" y="17" width="495" height="154" fill="#273034"/><rect x="'+x(lo)+'" y="17" width="'+(x(hi)-x(lo))+'" height="154" fill="#0e1518"/>';
+ for(let f of [0,38,70,100])svg+='<path stroke="'+(f===38?'#d9b778':'#384248')+'" stroke-dasharray="'+(f===38?'5 4':'0')+'" d="M38 '+y(f)+'H533"/><text x="31" text-anchor="end" y="'+(y(f)+4)+'">'+f+'</text>';
+ for(let k=0;k<=4;k++)svg+='<text x="'+x(n.duration*k/4)+'" y="194" text-anchor="middle">'+n.duration*k*250+'</text>';
+ keys.forEach((k,a)=>{let line=c[k].fundamentals[j].map((f,h)=>x(.03+.02*h)+','+y(f)).join(' ');svg+='<polyline points="'+line+'" fill="none" stroke="'+(a?'#74e2bb':'#9cbbef')+'" stroke-width="2.6" stroke-linejoin="round"/>'});
+ if(c.coordination.commands.some(h=>h.note===j+1&&h.kind==='capture'))svg+='<path stroke="#efcb87" stroke-width="1.5" d="M'+x(.2)+' 17V171"/><text x="'+(x(.2)+5)+'" y="31" fill="#efcb87">200 ms</text>';
+ fill('chart',svg+'</g>');range();attach();
+}
+function range(){let v=$('extent').value;from=v==='all'?0:t[index];until=v==='all'?t.at(-1):t[Math.min(notes.length,index+(v==='three'?3:1))];head=from;clock()}
+function time(x){return Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0')+'.'+String(Math.floor(x*10)%10)}
+function clock(){$('seek').value=head;$('stamp').textContent=time(head)+' / '+time(t.at(-1));let i=t.findIndex(s=>s>head)-1;[...$('grid').children].forEach((b,j)=>b.classList.toggle('now',playing&&j===i))}
+function pause(){playing=false;cancelAnimationFrame(frame);if(track)track.pause();$('play').textContent='▶ 播放';if(c)clock()}
+function stop(){pause();head=from;if(c)clock()}
+function attach(){
+ pause();let url=music[c.world.seed+'/'+keys[mode]];track=url?new Audio('data:audio/mpeg;base64,'+url):null;
+ $('play').disabled=!track;$('message').textContent=track?'':'此报告未嵌入录音。';
+ ['A','B'].forEach((id,k)=>$(id).setAttribute('aria-pressed',mode===k));
+}
+function tick(){if(!playing)return;head=track.currentTime;if(head>=until||track.ended){stop();return}clock();frame=requestAnimationFrame(tick)}
+async function play(){if(!track)return;if(playing){pause();return}let active=track;try{if(head>=until)head=from;active.currentTime=head;playing=true;$('play').textContent='Ⅱ 暂停';await active.play();if(playing&&active===track)tick()}catch(e){if(active===track&&playing){pause();$('message').textContent='播放失败，请在桌面浏览器中打开下载后的文件。'}}}
+$('play').onclick=play;$('stop').onclick=stop;$('extent').onchange=()=>{stop();range()};
+$('seek').oninput=()=>{let v=+$('seek').value;if(v<from||v>=until){$('extent').value='all';range()}head=v;if(track)track.currentTime=v;clock()};
+['A','B'].forEach((id,k)=>$(id).onclick=()=>{if(k===mode)return;let resume=playing;mode=k;attach();if(resume)play()});
+sets.forEach((d,i)=>$('batch').add(new Option((d.first===64000?'首演对照':'独立验证')+' · '+d.first+'–'+(d.first+d.scheduled-1),i)));
+$('batch').onchange=changeSet;changeSet();
+</script></html>

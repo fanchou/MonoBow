@@ -108,7 +108,12 @@ def check_pair(paths, takes):
     return dict(prefix_samples=count, max_travel_delta_m=delta)
 
 
-def collect(root, first=61000, count=6, *, settle=False):
+def collect(root, first=61000, count=6, *, settle=False, coordination=None):
+    modes = MODES
+    if coordination is not None:
+        if not settle:
+            raise ValueError("Coordination requires the revised baseline")
+        modes = ("control", "coordination")
     files, hashes = policies(True)
     source = json.loads((BASE / "recital.json").read_bytes())
     bank = SkillBank.learn(source)
@@ -125,11 +130,12 @@ def collect(root, first=61000, count=6, *, settle=False):
     for seed in range(first, first + count):
         if (
             seed in frozen["development"]
+            or (coordination is not None and seed in coordination.model["development"])
             or seed == source["pickup"].get("rack_seed")
             or (settle and seed in range(61000, 61006))
         ):
             raise ValueError("Development seed in evaluation")
-        paths = [root / m / f"{seed}.json" for m in MODES]
+        paths = [root / m / f"{seed}.json" for m in modes]
         takes = [json.loads(p.read_bytes()) for p in paths]
         base = takes[0]
         world = json.loads(json.dumps(asdict(World.draw(seed))))
@@ -150,8 +156,9 @@ def collect(root, first=61000, count=6, *, settle=False):
         plan, poses = clearance(np.array(scan["target"]), scan["yaw"], plan, 0.24)
         if poses != case["postures"]:
             raise ValueError("Rack planning mismatch")
-        for mode, path, data in zip(MODES, paths, takes, strict=True):
-            active = mode == "traction"
+        for mode, path, data in zip(modes, paths, takes, strict=True):
+            active = mode == "traction" or coordination is not None
+            joint = mode == "coordination"
             if (
                 any(
                     data.get(k) != case[k]
@@ -159,6 +166,8 @@ def collect(root, first=61000, count=6, *, settle=False):
                 )
                 or any(data.get(k) != v for k, v in hashes.items())
                 or data.get("traction_sha256") != (sha if active else None)
+                or data.get("coordination_sha256")
+                != (coordination.digest if joint else None)
                 or data.get("settle", False) != (active and settle)
                 or data["decisions"] != decisions
                 or data["changes"] != changes
@@ -175,8 +184,20 @@ def collect(root, first=61000, count=6, *, settle=False):
                 raise ValueError("Paired protocol violation")
             rows = data["rows"]
             original = prepare_crossings(plan) if active and settle else plan
-            expected, history = replay(rows, original, model)
+            if joint:
+                expected, history = coordination.replay(rows, original, model)
+            else:
+                expected, history = replay(rows, original, model)
             t = case[mode] = verify_take(data, path, expected, [], bank)
+            if coordination is not None:
+                t["pressure"] = [
+                    [r["bow"]["stroke"][k] for k in ("load", "accent")] for r in rows
+                ]
+                if joint:
+                    t.update(
+                        diagnostics=history["diagnostics"],
+                        decisions=history["decisions"],
+                    )
             t.update(
                 links=history["links"],
                 minimum_N=history["minimum_N"],
@@ -204,9 +225,11 @@ def collect(root, first=61000, count=6, *, settle=False):
                     _, track = grade(pcm[pos:end], note)
                     t["fundamentals"].append(np.round(track[:, 4] * 100, 1).tolist())
                     pos = end
-        if all(case[m]["completed"] for m in MODES):
-            case["pair"] = check_pair(paths, takes)
-        case["change"] = compare(case["control"], case["traction"])
+        if all(case[m]["completed"] for m in modes):
+            case["pair"] = (coordination.check_pair if coordination else check_pair)(
+                paths, takes
+            )
+        case["change"] = compare(case["control"], case[modes[1]])
         cases.append(case)
     return dict(
         format=FORMAT,
@@ -217,7 +240,7 @@ def collect(root, first=61000, count=6, *, settle=False):
         first=first,
         scheduled=count,
         notes=[dict(name=n.name, bar=n.bar, duration=n.duration) for n in NOTES],
-        totals={m: combined(cases, m) for m in MODES},
+        totals={m: combined(cases, m) for m in modes},
         cases=cases,
     )
 

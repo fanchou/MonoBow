@@ -146,6 +146,7 @@ def run(
     phrase=None,
     traction=None,
     settle=False,
+    coordination=None,
 ):
     source = json.loads(lesson.read_text())
     sheet = score()[0]
@@ -241,6 +242,11 @@ def run(
         report["debut_sha256"] = hashlib.sha256(raw).hexdigest()
     player = None
     capture = None
+    horizon = HORIZON
+    if coordination and not (
+        settle and traction and phrase and clear_rack and mode == "debut"
+    ):
+        raise ValueError("Coordination requires the revised first-take controller")
     if settle and not traction:
         raise ValueError("The release revision requires traction")
     if traction is not None and phrase is None:
@@ -275,6 +281,25 @@ def run(
                 report["settle"] = True
             capture = Policy(model, conservative=settle)
             report["traction_sha256"] = hashlib.sha256(raw).hexdigest()
+            if coordination:
+                from monobow.coordination import SPAN, Coordinator
+
+                blob = coordination.read_bytes()
+                policy_data = json.loads(blob)
+                if (
+                    seed in policy_data["development"]
+                    or not set(model["development"]) <= set(policy_data["development"])
+                    or any(
+                        policy_data[k] != report[k]
+                        for k in ("phrase_sha256", "traction_sha256")
+                    )
+                ):
+                    raise ValueError(
+                        "Coordination policy mismatch or development leakage"
+                    )
+                player = Coordinator(learned, policy_data)
+                report["coordination_sha256"] = hashlib.sha256(blob).hexdigest()
+                horizon = SPAN
     if mode == "direct":
         plan = [gesture(r["bow"]) for r in source["rows"] if r["run"]]
     else:
@@ -380,7 +405,7 @@ def run(
             action = plan[i]
             if player:
                 action, decision = player.choose(
-                    notes[i : i + HORIZON], plan[i : i + HORIZON]
+                    notes[i : i + horizon], plan[i : i + horizon]
                 )
                 plan[i] = action
                 before = boundary(rig)
@@ -534,6 +559,9 @@ def main():
     p.add_argument("--tone", type=Path, help="Frozen within-note recovery policy")
     p.add_argument("--traction", type=Path, help="Frozen traction policy for --phrase")
     p.add_argument(
+        "--coordination", type=Path, help="Matched pressure schedules for --settle"
+    )
+    p.add_argument(
         "--track-vibrato",
         action="store_true",
         help="Separate phase-aware follow-up for resonant-refine",
@@ -564,6 +592,8 @@ def main():
         help="Use conservative capture and prepare loaded reversals",
     )
     a = p.parse_args()
+    if a.coordination and not a.settle:
+        p.error("Use --coordination only with --settle")
     if a.settle and not a.traction:
         p.error("Use --settle only with --traction")
     if a.swivel_limit is not None and (
@@ -624,6 +654,7 @@ def main():
                 phrase=a.phrase,
                 traction=a.traction,
                 settle=a.settle,
+                coordination=a.coordination,
                 clear_rack=a.clear_rack,
                 swivel_limit=a.swivel_limit if a.swivel_limit is not None else 0.24,
                 track_vibrato=a.track_vibrato,
