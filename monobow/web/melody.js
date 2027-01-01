@@ -918,7 +918,9 @@ function setupSearch(p) {
     const h = leftSample(current,position);
     const j = Math.min(path.length-1,Math.floor(elapsed*100));
     txt("approachGap", k < e.reach ? "—" : fmt(1000*Math.hypot(...h.slice(grip,grip+3)),2));
-    txt("standForce","弓架受力 " + fmt(p.rest_N[j],3) + " N");
+    const adjustment = p.lift_m && k >= e.carry
+      ? "避障增高 " + fmt((p.lift_m-p.skill.clearance)*1000) + " mm · " : "";
+    txt("standForce", adjustment + "弓架受力 " + fmt(p.rest_N[j],3) + " N");
     const w = 2*c.clientWidth, height = 2*c.clientHeight;
     if (c.width !== w || c.height !== height) { c.width = w; c.height = height; }
     ctx.clearRect(0,0,w,height);

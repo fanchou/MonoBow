@@ -6,9 +6,9 @@ from math import hypot
 import mujoco as mj
 import numpy as np
 
-from .arms import FROG
+from .arms import BOW, ELBOW_TRIM, FOREARM_RADIUS, FROG, WRIST_TRIM
 from .depth import FROG_TOP, depth_sensor, locate
-from .pickup import RATE, REST, SAMPLE, PickupBow, rack
+from .pickup import RATE, REST, SADDLE_HALF, SADDLE_OFFSET, SAMPLE, PickupBow, rack
 from .reach import ReachBow
 from .string import LENGTH
 from .violin import tangent
@@ -61,6 +61,48 @@ class Reach:
         xy = ease(u / self.skill.lead)
         ref = self.start + self.travel * [xy, xy, ease(u)]
         return ref, u >= 1 and hypot(*(measured - self.goal)) < 0.0003
+
+
+def carry_point(target, clearance, u):
+    bump = 64 * (u * (1 - u)) ** 3
+    p = target + (HOME - target) * ReachBow.transition(u)
+    p[0] -= clearance * bump * 0.25
+    p[2] += clearance * bump
+    return p
+
+
+def forearm_gap(target, clearance):
+    """Predict capsule-to-saddle clearance in the observed frog frame.
+
+    The saddle dimensions and its relation to the seated bow are known.
+    No simulator poses enter the plan. Sampling is a planning heuristic,
+    with actual collisions still checked at every integration step.
+    """
+    wrist = (
+        np.array([carry_point(target, clearance, i / 200) for i in range(201)]) + FROG
+    )
+    yaw, lift = np.array([BOW.solve(*pt, 0)[:2] for pt in wrist]).T
+    direction = np.column_stack(
+        (np.cos(lift) * np.cos(yaw), np.cos(lift) * np.sin(yaw), np.sin(lift))
+    )
+    elbow = BOW.base + BOW.u * (direction @ BOW.frame.T)
+    along = np.linspace(ELBOW_TRIM, BOW.v - WRIST_TRIM, 160) / BOW.v
+    axis = elbow[:, None, :] + along[None, :, None] * (wrist - elbow)[:, None, :]
+    outside = np.maximum(np.abs(axis - (target + SADDLE_OFFSET)) - SADDLE_HALF, 0)
+    return float(np.linalg.norm(outside, axis=2).min() - FOREARM_RADIUS)
+
+
+def plan_lift(target, clearance):
+    """Try the learned lift first. Increase only when the arm needs room."""
+    while True:
+        try:
+            if forearm_gap(target, clearance) >= 0.003:
+                return clearance
+        except ValueError as exc:
+            raise Miss("carry: unreachable lift") from exc
+        if clearance >= 0.16:
+            raise Miss("carry: no clear lift within the allowed travel")
+        clearance = min(0.16, clearance + 0.01)
 
 
 class SeekBow(PickupBow):
@@ -125,6 +167,7 @@ class SeekBow(PickupBow):
             mj.mj_forward(self.m, d)
             self.found = locate(depth_sensor(self.m, d))
             self.target = np.array(self.found.center) - [FROG[0], 0, FROG_TOP]
+            self.lift = plan_lift(self.target, self.skill.clearance)
             self.planner = Reach(PARK, self.target, self.skill)
             self.approach = self.planner.length
         current = d.site_xpos[self.arm_sites[0]] - FROG
@@ -149,18 +192,14 @@ class SeekBow(PickupBow):
             self.servo(self.target, close, ease(self.streak / 240))
             if self.streak >= 240 and self.rest_count and close >= 1:
                 self.duration = travel_time(
-                    float(np.linalg.norm(HOME - self.target)) + 2 * s.clearance, s.speed
+                    float(np.linalg.norm(HOME - self.target)) + 2 * self.lift, s.speed
                 )
                 self.enter("carry", k + 1)
             elif now > 0.24:
                 raise Miss("grasp: no sustained five-finger opposition")
         elif self.phase == "carry":
             u = min(1.0, now / self.duration)
-            bump = 64 * (u * (1 - u)) ** 3
-            p = self.target + (HOME - self.target) * ease(u)
-            p[0] -= s.clearance * bump * 0.25
-            p[2] += s.clearance * bump
-            self.servo(p, 1, 1)
+            self.servo(carry_point(self.target, self.lift, u), 1, 1)
             if u >= 1 and np.linalg.norm(current - HOME) < 0.00035 and self.in_air:
                 self.enter("ready", k + 1)
         else:
@@ -201,6 +240,7 @@ class SeekBow(PickupBow):
         return {
             **super().preparation(),
             "search": asdict(self.found),
+            **({"lift_m": self.lift} if self.lift != self.skill.clearance else {}),
             "events": self.events,
             "skill": asdict(self.skill),
         }

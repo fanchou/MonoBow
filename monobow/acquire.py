@@ -2,6 +2,7 @@
 
 import argparse
 from dataclasses import asdict
+from itertools import product
 from pathlib import Path
 
 import numpy as np
@@ -41,6 +42,7 @@ def trial(offset, skill):
         peak_N=rig.load_peak,
         vision=asdict(rig.found),
         events=rig.events,
+        **({"lift_m": rig.lift} if rig.lift != skill.clearance else {}),
     )
 
 
@@ -104,6 +106,17 @@ def fit(seed=17, budget=8):
     return data
 
 
+def boundary_trials(skill):
+    """Eight deterministic stress cases separate from the random holdout."""
+    results = []
+    for signs in product((-1, 1), repeat=3):
+        offset = SPAN * signs
+        row = trial(offset, skill)
+        results.append(dict(offset=offset.tolist(), **row))
+        print("corner", signs, row.get("error", "ok"), flush=True)
+    return results
+
+
 def learn(out, seed=17, budget=8, holdout=12):
     if budget < 1 or holdout < 1:
         raise ValueError("Expected positive search and evaluation budgets")
@@ -118,7 +131,9 @@ def learn(out, seed=17, budget=8, holdout=12):
         results.append(dict(offset=v.tolist(), **r))
         print("held out", len(results), r.get("error", "ok"), flush=True)
     write(out / "validation.json", dict(skill=asdict(skill), tests=results))
-    if not all(r["success"] for r in results):
+    corners = boundary_trials(skill)
+    write(out / "corners.json", dict(skill=asdict(skill), tests=corners))
+    if not all(r["success"] for r in results + corners):
         raise SystemExit("Validation failed")
 
 

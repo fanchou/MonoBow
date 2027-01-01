@@ -4,13 +4,23 @@ import unittest
 from dataclasses import replace
 from unittest.mock import Mock, patch
 
+import mujoco as mj
 import numpy as np
 
 from monobow.acquire import SPAN, propose
 from monobow.depth import EYE, FROG_TOP, NotFound, locate
 from monobow.explore import PROBE, UnresolvedStops
 from monobow.pickup import RATE, PickupBow, Y, Z
-from monobow.seek import PARK, Miss, Reach, SeekBow, Skill, seeking_factory
+from monobow.seek import (
+    PARK,
+    Miss,
+    Reach,
+    SeekBow,
+    Skill,
+    forearm_gap,
+    plan_lift,
+    seeking_factory,
+)
 from monobow.transfer import gesture, identify_strings
 from tests.test_freebow import result
 
@@ -57,6 +67,8 @@ class SeekTests(unittest.TestCase):
             r = Blind(offset, self.skill)
         expected = np.array([0.33, Y, Z + FROG_TOP]) + offset
         np.testing.assert_allclose(r.found.center, expected, atol=0.00001)
+        self.assertEqual(r.lift, self.skill.clearance)
+        self.assertEqual(r.preparation()["poses"], result("seek")["pickup"]["poses"])
         self.assertGreater(r.found.views, 1)
         self.assertGreater(r.found.rays, 1000)
         self.assertEqual(r.prepared, True)
@@ -129,6 +141,38 @@ class SeekTests(unittest.TestCase):
         self.assertIsNone(rows[0]["cost"])
         self.assertLess(best[0], next(x["cost"] for x in rows if x["cost"] is not None))
 
+    def test_predictive_lift_at_low_corner(self):
+        class Measured(SeekBow):
+            minimum = float("inf")
+
+            def inspect(self, row, wrench):
+                result = super().inspect(row, wrench)
+                if self.preparing and self.phase == "carry":
+                    gap = mj.mj_geomDistance(
+                        self.m,
+                        self.d,
+                        self.m.geom("bow_radius").id,
+                        self.m.geom("saddle").id,
+                        0.10,
+                        None,
+                    )
+                    self.minimum = min(gap, self.minimum)
+                return result
+
+        with (
+            patch("monobow.seek.plan_lift", lambda target, clearance: clearance),
+            self.assertRaisesRegex(Miss, "Collision bow_radius/saddle"),
+        ):
+            SeekBow(-SPAN, self.skill)
+        r = Measured(-SPAN, self.skill)
+        self.assertLess(forearm_gap(r.target, self.skill.clearance), 0)
+        self.assertGreater(r.lift, self.skill.clearance)
+        self.assertGreater(r.minimum, 0.003)
+        self.assertAlmostEqual(r.minimum, forearm_gap(r.target, r.lift), delta=0.0001)
+        with patch("monobow.seek.forearm_gap", return_value=-0.001):
+            with self.assertRaisesRegex(Miss, "no clear lift"):
+                plan_lift(r.target, self.skill.clearance)
+
     def test_calibration_fails_closed(self):
         probes = []
 
@@ -181,8 +225,14 @@ class SeekTests(unittest.TestCase):
         validation = result("acquisition-test")
         self.assertEqual(validation["skill"], self.profile["skill"])
         self.assertEqual(len(validation["tests"]), 12)
+        corners = result("acquisition-corners")
+        self.assertEqual(corners["skill"], self.profile["skill"])
+        offsets = {tuple(r["offset"]) for r in corners["tests"]}
+        self.assertEqual(len(offsets), 8)
+        for offset in offsets:
+            np.testing.assert_array_equal(np.abs(offset), SPAN)
         training = self.profile["train_offsets"]
-        for row in validation["tests"]:
+        for row in validation["tests"] + corners["tests"]:
             self.assertNotIn(row["offset"], training)
             self.assertTrue(row["success"])
             expected = np.array([0.33, Y, Z + FROG_TOP]) + row["offset"]

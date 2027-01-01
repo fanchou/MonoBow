@@ -19,9 +19,11 @@ SAMPLE = RATE // 100  # 100 Hz viewer poses, with contact checks at every step.
 CLOSED = round(0.440 * RATE)
 CLEAR = round(0.525 * RATE)
 Y, Z = 0.570, 0.165
+SADDLE_OFFSET = (0.348, 0, -0.003)
+SADDLE_HALF = (0.010, 0.005, 0.004)
 REST = {
     "ledge": ("hair", [-0.085, Y, Z - 0.0053], [0.012, 0.010, 0.004]),
-    "saddle": ("frog", [0.348, Y, Z - 0.003], [0.010, 0.005, 0.004]),
+    "saddle": ("frog", np.add([0, Y, Z], SADDLE_OFFSET).tolist(), list(SADDLE_HALF)),
     "heel": ("pommel", [0.417, Y, Z + 0.018], [0.004, 0.008, 0.009]),
 }
 

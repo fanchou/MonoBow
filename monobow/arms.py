@@ -74,6 +74,8 @@ BOUNDS = (
     (-1.2, 1.2),
     (-1.1, 1.1),
 )
+FOREARM_RADIUS = 0.037
+ELBOW_TRIM, WRIST_TRIM = 0.022, 0.064
 FROG = (0.33, 35 / SCALE, 2 / SCALE)
 NATIVE = 10 + len(HAND_FIELDS)
 JOINT_START = 35
@@ -188,10 +190,10 @@ class Chain:
         geom(
             fore,
             "_radius",
-            0.037,
+            FOREARM_RADIUS,
             0.090,
             type="capsule",
-            fromto=numbers((0.022, 0, 0, self.v - 0.064, 0, 0)),
+            fromto=numbers((ELBOW_TRIM, 0, 0, self.v - WRIST_TRIM, 0, 0)),
         )
         geom(wrist, "_bearing", 0.035 if tag == "bow" else 0.022, 0.018, type="sphere")
         ET.SubElement(
