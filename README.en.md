@@ -18,6 +18,38 @@ MonoBow is a violin robot that learns by ear in MuJoCo. It starts with one open 
 
 </div>
 
+### Stage X · What does the next stroke inherit?
+
+[Three-note trials](evidence/phrase-training.json) · [Frozen policy](evidence/phrase-policy.json) · [Full performances](evidence/phrase.json)
+
+**The best first take passed 89/94 notes. 0/6 takes met the full standard.** Both policies picked up a randomly placed bow in each of six new scenes (59000–59005), used the same clearance planner and received four independent 0.5-second open-string probes. Each take lasted 96 seconds without rehearsal. All 94 notes must meet the pitch, tone, rhythm, vibrato and grip requirements, and the complete performance must pass the mechanical checks.
+
+| Policy | Notes passed | Finished | Certified | Steps with unloaded pads |
+| --- | ---: | ---: | ---: | ---: |
+| Revised pressure with rack clearance | 504/564 | 6/6 | 0/6 | 0 |
+| Cross-note feedback | 509/564 | 6/6 | 0/6 | 0 |
+
+**Five more notes passed, while the sustained sound lost stability.** Five scenes improved and scene 59003 dropped from 90 to 80 notes. Stable windows fell from 14,418/15,276 to 14,261/15,276. The new runs had 38 weak fundamentals, 16 unstable tones and one pitch error. Note 57 failed in four scenes. The cross-note policy remains opt-in with `--phrase`.
+
+**Training.** In six development scenes (58000–58005), we selected 18 difficult transitions. Starting from the same state, the robot played three consecutive notes with normal, lower or higher pressure on the first stroke only. Two of the 108 windows had unsafe preceding grips. We retained those records and estimated action values from the other 106. Calibration held out one scene at a time. Scores from overlapping windows were used only for training.
+
+**Playing.** The controller remembers up to three previous notes, including stable window share, fundamental energy, pitch error, slip at the frog, minimum finger load and peak bow force. It matches the current and next two planned gestures against training examples, compares the total estimated gain, then executes one stroke and reevaluates. Sparse evidence or inadequate grip reserve keeps the original action. There are no simulation branches, retries or future recordings during performance. The existing 20 ms listening loop stays active.
+
+**How far did changes carry?** Among 33 pressure changes, 11 notes recovered and 4 regressed. Grouping by the most recent change, 4 recovered and 7 regressed within the next two notes. Farther away, 28 recovered and 27 regressed. These paired outcomes cannot identify which earlier stroke caused a change. Recomputing decisions with the same recorded history changed 16 choices without acoustic matching, 5 without hand matching and 18 with a one-note horizon. These counts describe choices only.
+
+**Continuity.** The new runs checked movement and hand state, four string delay lines and body filters at 558 note boundaries. Across 2,355,600 physics steps including pickup, the minimum margin for 44 hinges was 0.512°, maximum slip was 1.889 mm and minimum pad force was 0.0965 N. Checks cover MuJoCo collision shapes, joint limits and flexion directions. Web meshes were not inspected frame by frame.
+
+Run `python -m tools.phrase_report --html run_x.html` for a silent comparison. To reproduce the runs, use fresh directories and FFmpeg. The first two commands regenerate the training evidence and policy. Skip them to use the frozen files. The final command checks microphone feedback, scores, pressure decisions and travel against the recordings and sensor logs, then builds the audio comparison.
+
+```bash
+python -m tools.phrase_fit --out run_x/training --jobs 4
+python -m tools.phrase_fit --from-runs run_x/training
+shared="--mode debut --clear-rack --profile evidence/adaptation-profile.json --policy evidence/selection-policy.json --tone evidence/resonance-policy.json --debut evidence/debut-revised.json --first 59000 --count 6 --jobs 4"
+python -m tools.field_audit $shared --out run_x/control
+python -m tools.field_audit $shared --phrase evidence/phrase-policy.json --out run_x/debut
+python -m tools.phrase_report --root run_x --report run_x/results.json --sound --html run_x/comparison.html
+```
+
 ### Stage IX · Can the robot perform with an unfamiliar bow on the first try?
 
 [First comparison](evidence/debut.json) · [Attack screening](evidence/debut-training.json) · [Revised policy](evidence/debut-revised.json) · [Independent confirmation](evidence/debut-confirm.json) · [Rack clearance retest](evidence/debut-clearance.json)

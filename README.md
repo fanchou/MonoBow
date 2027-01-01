@@ -18,6 +18,38 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 
 </div>
 
+### 第十阶段 · 上一弓怎样影响下一音？
+
+[三音训练记录](evidence/phrase-training.json) · [冻结策略](evidence/phrase-policy.json) · [整曲对照](evidence/phrase.json)
+
+**零复练首演最高 89/94 音，0/6 场整曲达标。** 在 59000–59005 六个新场景中，两组各自从随机弓架取弓，用同一套避碰规划，各做四次独立的 0.5 秒空弦测量。每场正式演奏连续 96 秒。验收要求 94 音的音准、音色、节奏、揉弦和握弓全部合格，整曲还要通过机械检查。
+
+| 策略 | 通过音数 | 完成演奏 | 整曲达标 | 指腹卸力步数 |
+| --- | ---: | ---: | ---: | ---: |
+| 第九阶段修订版加弓架避碰 | 504/564 | 6/6 | 0/6 | 0 |
+| 跨音反馈 | 509/564 | 6/6 | 0/6 | 0 |
+
+**净增 5 音，但持续发声仍有退步。** 5 场的通过音数提高，59003 从 90 音降至 80 音。稳定分析窗从 14,418/15,276 降至 14,261/15,276。新策略剩下 38 音基频偏弱、16 音音色不稳、1 音音偏超限。第 57 音在 4 场失败。跨音策略目前只通过 `--phrase` 启用，原策略仍可独立使用。
+
+**如何学习。** 在 58000–58005 六个开发场景中，从 18 个容易失误的位置各取相同的起始状态，对照原弓压、减压和加压。只改变第一弓，连拉三音。108 组中有两组的前序握弓不安全，保留原记录，另外 106 组用于估计动作收益。按场景轮流留出选择参数，重叠窗口的分数只用于训练。
+
+**演奏时如何选择。** 读取最近最多三音的稳定窗比例、基频占比、音偏、弓根滑移、最低指腹力和峰值弓压。用当前音与后两音的琴谱和原计划匹配训练样本，比较三音累计收益。只执行当下这一弓，收音后重新判断。无足够依据或握弓余量不足时沿用原动作。演奏中没有仿真分支、重试或未来录音。原有 20 ms 听音控制仍然生效。
+
+**影响延续了多久。** 33 次调压中，11 音恢复、4 音新增失误。按最近一次调整划分，随后两音内恢复 4 音、新增失误 7 音，更远的位置恢复 28 音、新增失误 27 音。这是同一谱位的对照，无法将后续变化归因于某一次调压。使用同一实测历史重算，分别去掉声音匹配、手部匹配或只看本音时，动作选择有 16、5、18 次不同。这些重算只比较选择，不代表重新演奏的成绩。
+
+**连续性检查。** 跨音组核对 558 个相邻音边界的关节与手部状态、四弦波形缓冲区和琴体滤波状态。含取弓共检查 2,355,600 个仿真步，44 个关节最小限位余量 0.512°，最大滑移 1.889 mm，最低指腹力 0.0965 N。机械检查覆盖 MuJoCo 碰撞体、关节限位与弯曲方向，未逐帧检查网页模型。
+
+运行 `python -m tools.phrase_report --html run_x.html` 可查看无声对照页。完整复现需 FFmpeg 和新的输出目录。前两条命令用于重新生成仓库中的训练记录与策略，可直接使用冻结文件跳过。最后一条命令从原始 WAV 复核听音、评分、跨音决策及行程，并导出带试听的对照页。
+
+```bash
+python -m tools.phrase_fit --out run_x/training --jobs 4
+python -m tools.phrase_fit --from-runs run_x/training
+shared="--mode debut --clear-rack --profile evidence/adaptation-profile.json --policy evidence/selection-policy.json --tone evidence/resonance-policy.json --debut evidence/debut-revised.json --first 59000 --count 6 --jobs 4"
+python -m tools.field_audit $shared --out run_x/control
+python -m tools.field_audit $shared --phrase evidence/phrase-policy.json --out run_x/debut
+python -m tools.phrase_report --root run_x --report run_x/results.json --sound --html run_x/comparison.html
+```
+
 ### 第九阶段 · 换一把弓，能直接拉完整曲吗？
 
 [第一批首演](evidence/debut.json) · [起弓筛选](evidence/debut-training.json) · [修订策略](evidence/debut-revised.json) · [独立复核](evidence/debut-confirm.json) · [弓架避碰补测](evidence/debut-clearance.json)

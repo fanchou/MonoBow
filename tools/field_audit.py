@@ -18,6 +18,7 @@ from monobow.explore import place
 from monobow.listener import GATES
 from monobow.memory import SkillBank
 from monobow.ode import audit, score, verify_contacts
+from monobow.phrase import HORIZON, Phrase
 from monobow.physics import HZ
 from monobow.rehearsal import consolidate, measure, rehearse
 from monobow.resonance import DECIDE_MS, load_rules
@@ -95,6 +96,34 @@ def isolated_control(shadow, action, note, bank, audio, block, x_end, path):
     )
 
 
+def boundary(rig):
+    """Audit only. Never expose string buffers or simulator state to the learner."""
+
+    def fingerprint(*parts):
+        h = hashlib.sha256()
+        for a in parts:
+            h.update(np.ascontiguousarray(a, dtype="<f8").tobytes())
+        return h.hexdigest()
+
+    d = rig.d
+    return dict(
+        steps=rig.count,
+        motion=fingerprint(
+            d.qpos,
+            d.qvel,
+            d.qacc_warmstart,
+            d.ctrl,
+            rig.x,
+            rig.velocity,
+            rig.normals,
+            rig.pressures,
+        ),
+        waves=fingerprint(
+            rig.left, rig.right, rig.body.state, *(z for _, _, z in rig.body.modes)
+        ),
+    )
+
+
 def run(
     seed,
     *,
@@ -114,6 +143,7 @@ def run(
     debut=None,
     clear_rack=False,
     swivel_limit=0.24,
+    phrase=None,
 ):
     source = json.loads(lesson.read_text())
     sheet = score()[0]
@@ -207,6 +237,22 @@ def run(
         ):
             raise ValueError("Wrong debut partition or policy")
         report["debut_sha256"] = hashlib.sha256(raw).hexdigest()
+    player = None
+    if phrase is not None:
+        if not clear_rack or mode != "debut":
+            raise ValueError(
+                "Phrase feedback requires a first take with scanned clearance"
+            )
+        contents = phrase.read_bytes()
+        learned = json.loads(contents)
+        if (
+            seed in learned["development"]
+            or not set(planner["development"]) <= set(learned["development"])
+            or learned["debut_sha256"] != report["debut_sha256"]
+        ):
+            raise ValueError("Wrong phrase policy or development leakage")
+        player = Phrase(learned)
+        report["phrase_sha256"] = hashlib.sha256(contents).hexdigest()
     if mode == "direct":
         plan = [gesture(r["bow"]) for r in source["rows"] if r["run"]]
     else:
@@ -305,6 +351,14 @@ def run(
             if mode == "guarded":
                 plan[i] = place(plan[i], rig.x, rig.travel_limit)
             action = plan[i]
+            if player:
+                action, decision = player.choose(
+                    notes[i : i + HORIZON], plan[i : i + HORIZON]
+                )
+                plan[i] = action
+                before = boundary(rig)
+                if rows and rows[-1]["exit"] != before:
+                    raise RuntimeError("Discontinuous arm or acoustic state")
             # Use only a separate, pre-stroke fork for the control trial.
             # The performance never reads or advances from the fork.
             shadow = rig.fork() if contrast or mode == "resonant" else None
@@ -320,6 +374,9 @@ def run(
                 or mode == "guarded"
                 or (mode == "retained" and bank.balanced),
             )
+            if player:
+                row.update(phrase=decision, entry=before, exit=boundary(rig))
+                player.observe(row)
             if mode == "resonant" and any(e["kind"] == "tone" for e in row["events"]):
                 row["without_tone"] = isolated_control(
                     shadow,
@@ -442,6 +499,11 @@ def main():
     p.add_argument(
         "--debut", type=Path, help="Frozen attack and hand preparation policy"
     )
+    p.add_argument(
+        "--phrase",
+        type=Path,
+        help="Use a frozen multi-stroke policy with debut and --clear-rack",
+    )
     p.add_argument("--tone", type=Path, help="Frozen within-note recovery policy")
     p.add_argument(
         "--track-vibrato",
@@ -473,6 +535,8 @@ def main():
         not a.clear_rack or not 0 <= a.swivel_limit <= 0.24
     ):
         p.error("Use --swivel-limit in [0, .24] with --clear-rack")
+    if a.phrase and not a.clear_rack:
+        p.error("Use --phrase only with --clear-rack")
     if a.clear_rack and a.mode != "debut":
         p.error("Use --clear-rack only with debut")
     if a.prepare_release and not a.track_vibrato:
@@ -520,6 +584,7 @@ def main():
                 policy=a.policy,
                 tone=a.tone,
                 debut=a.debut,
+                phrase=a.phrase,
                 clear_rack=a.clear_rack,
                 swivel_limit=a.swivel_limit if a.swivel_limit is not None else 0.24,
                 track_vibrato=a.track_vibrato,
