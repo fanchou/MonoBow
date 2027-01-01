@@ -7,12 +7,14 @@ import numpy as np
 from .dexterous import UnreachableTarget
 from .explore import place, timing
 from .hand import SUBSTEPS
+from .intonation import VibratoMonitor
 from .melody import pcm
 from .memory import diagnosis
 from .ode import grade, verify_contacts
 from .online import Monitor
 from .physics import HZ
-from .steady import recover
+from .resonance import ToneMonitor
+from .steady import prepare_release, recover
 from .transfer import gesture
 
 
@@ -22,9 +24,23 @@ def measure(rig, action, note, bank=None, *, recatch=False, balanced=False):
         station = min(
             bank.data["stations"], key=lambda s: abs(s["angle"] - action.angle)
         )
-        rig.monitor = Monitor(
-            note.hz, station["slope"], recatch=recatch, balanced=balanced
-        )
+        rules = getattr(rig, "tone_rules", None)
+        if rules is not None:
+            if not balanced or recatch:
+                raise ValueError("Tone recovery requires balanced feedback")
+            monitor = (
+                VibratoMonitor if getattr(rig, "track_vibrato", False) else ToneMonitor
+            )
+            rig.monitor = monitor(
+                note.hz,
+                station["slope"],
+                rules,
+                guard=getattr(rig, "guard_tone", False),
+            )
+        else:
+            rig.monitor = Monitor(
+                note.hz, station["slope"], recatch=recatch, balanced=balanced
+            )
     wave, trace = rig.play(action)
     if not np.isfinite(wave).all() or abs(wave).max() >= 1:
         raise RuntimeError("Saturated recording")
@@ -43,6 +59,8 @@ def measure(rig, action, note, bank=None, *, recatch=False, balanced=False):
     )
     if rig.monitor:
         row.update(events=rig.monitor.events)
+        if getattr(rig.monitor, "guard", False):
+            row["prefix_slip_mm"] = rig.monitor.slip_mm
     return row, audio, trace
 
 
@@ -131,10 +149,19 @@ def pregrip(
     Both notes must pass on the same continuous fork. Keep the old winner
     until a whole pair is certified. Charge each trial to its own note.
     """
-    for force, balance in ((5.55, -0.035), (5.95, -0.05), (4.8, 0.0), (5.1, -0.065)):
+    controls = ((5.55, -0.035), (5.95, -0.05), (4.8, 0.0), (5.1, -0.065))
+    leads = [
+        (replace(previous, squeeze=f, balance=p), "prepare grip before crossing")
+        for f, p in controls
+    ]
+    if getattr(start, "prepare_release", False):
+        leads.extend(
+            (prepare_release(previous, f, p), "prepare grip at release")
+            for f, p in controls
+        )
+    for lead, preparation in leads:
         if len(earlier) >= limit or len(current) >= limit:
             break
-        lead = replace(previous, squeeze=force, balance=balance)
         if any(gesture(r["bow"]) == lead for r in earlier):
             continue
         mid = start.fork()
@@ -142,9 +169,7 @@ def pregrip(
             mid, lead, notes[0], bank, recatch=False, balanced=balanced
         )
         verify_contacts(trace, [lead], all_strings=False)
-        trial = dict(
-            x=start.x, rule="prepare grip before crossing", bow=asdict(lead), **a
-        )
+        trial = dict(x=start.x, rule=preparation, bow=asdict(lead), **a)
         if a["passed"]:
             tails = [(b, "cross after pregrip")]
             tested = set()
@@ -181,7 +206,13 @@ def pregrip(
                         tails.append(
                             (
                                 replace(
-                                    tail, squeeze=lead.squeeze, balance=lead.balance
+                                    tail,
+                                    squeeze=getattr(
+                                        lead, "release_force", lead.squeeze
+                                    ),
+                                    balance=getattr(
+                                        lead, "release_balance", lead.balance
+                                    ),
                                 ),
                                 "match grip across notes",
                             )

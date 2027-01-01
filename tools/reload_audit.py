@@ -14,7 +14,7 @@ from tools.field_report import NOTES, STEPS, digest
 
 def verify(original, replay, bank):
     if (
-        original["mode"] not in ("refine", "selective-refine")
+        original["mode"] not in ("refine", "selective-refine", "resonant-refine")
         or replay["mode"] != "retained"
     ):
         raise ValueError("Expected a rehearsed take and an independent memory run")
@@ -77,7 +77,9 @@ if __name__ == "__main__":
     cli.add_argument("--first", type=int, default=54000)
     cli.add_argument("--count", type=int, default=6)
     cli.add_argument(
-        "--reference", choices=("refine", "selective-refine"), default="refine"
+        "--reference",
+        choices=("refine", "selective-refine", "resonant-refine"),
+        default="refine",
     )
     cli.add_argument("--out", type=Path, required=True)
     args = cli.parse_args()

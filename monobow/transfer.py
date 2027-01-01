@@ -18,12 +18,14 @@ from .physics import Stroke
 from .pickup import PickupBow
 from .recoil import attach
 from .solo import listen_trial, train
-from .steady import SteadyBow, SupportedStroke, recover
+from .steady import ReleaseStroke, SteadyBow, SupportedStroke, recover
 from .train import write
 
 
 def gesture(d):
     kind = SupportedStroke if "brace" in d else GripGesture
+    if "release_force" in d:
+        kind = ReleaseStroke
     return kind(**{**d, "stroke": Stroke(**d["stroke"])})
 
 

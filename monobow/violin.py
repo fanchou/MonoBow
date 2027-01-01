@@ -324,6 +324,8 @@ class Violin:
         m = self.m
         n = round(b.duration * HZ)
         monitor = self.monitor
+        steer = getattr(monitor, "bridge", None)
+        sense_grip = monitor.sense_grip if getattr(monitor, "guard", False) else None
         if monitor is not None:
             monitor.start(b)
             microphone = np.empty(round(b.duration * SR))
@@ -380,9 +382,14 @@ class Violin:
                 )
             if abs(self.x) > 0.272:
                 raise ValueError("insufficient bow travel")
+            target_dist = old_dist + (s.distance - old_dist) * transition
+            if steer is not None:
+                target_dist = steer(k, target_dist)
+                if not 0.025 <= target_dist <= 0.085:
+                    raise ValueError("Bridge target out of range")
             self.drive(
                 [
-                    old_dist + (s.distance - old_dist) * transition,
+                    target_dist,
                     self.bow_height(
                         angle, down, pre + correction, t - self.landing_delay
                     ),
@@ -448,6 +455,8 @@ class Violin:
                 load = loads[:, (end - block) * NS : end * NS].sum(axis=0)
                 chunk = self.body.emit(load)
                 microphone[(end - block) * SR // HZ : end * SR // HZ] = chunk
+                if sense_grip is not None:
+                    sense_grip(self.drift_peak)
                 monitor.observe(chunk)
             if (incoming or 0.14 + self.landing_delay < t) and (
                 outgoing or t < b.duration - 0.15

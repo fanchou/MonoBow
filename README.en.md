@@ -18,6 +18,62 @@ MonoBow is a violin robot that learns by ear in MuJoCo. It starts with one open 
 
 </div>
 
+### Stage VIII · Can the robot rescue a note mid-stroke?
+
+[Paired results](evidence/resonance.json) · [Branch trials](evidence/resonance-training.json) · [Frozen policy](evidence/resonance-policy.json) · [Tone controller](monobow/resonance.py) · [Vibrato tracking](monobow/intonation.py)
+
+**Of 40 interventions, 13 rescued a note and one spoiled a passing note.** After each trigger, we replayed the note from its exact initial simulation state with just that intervention disabled. Audio and motion had to agree for the first 200 ms. Pitch and level feedback remained active. Four notes passed both ways and 22 failed both ways. The controller never saw the comparison.
+
+The robot found 33 weak fundamentals in the first 35 notes of scenes 55000–55005 and tested nine motions per observation in MuJoCo. A candidate had to help at least two scenes, preserve passing notes and avoid mechanical failures. Only G and D qualified. For notes lasting at least one second, the controller looks at the most recent 40 ms at 200 ms. If pitch, level and coherence are reliable and the fundamental accounts for less than 33% on G or 35% on D, it briefly unloads the bow, shifts the contact point and applies opposite speed pulses to preserve stroke travel. The acceptance threshold remains 38%.
+
+**Frozen evaluation on 56000–56005.** Each pair shared its randomized rack pose, material conditions and four probe readings. All 6 × 94 scheduled notes count, including scenes where rehearsal stopped before certification.
+
+| Policy | First-take notes | Entire first takes | Rehearsed notes | Entire rehearsed takes |
+| --- | ---: | ---: | ---: | ---: |
+| Stage VII | 504/564 | 0/6 | 376/564 | 4/6 |
+| Within-stroke feedback | 510/564 | 0/6 | 376/564 | 4/6 |
+
+Across uninterrupted first takes, 37 score positions recovered and 31 regressed, a net gain of six. Earlier strokes change the hand and string state inherited by later notes. This explains why paired performances and isolated trials give different numbers. In the 4 scenes certified under both policies, rehearsal attempts went from 468 to 446, counting the first attempt on each note. The cap stayed at 32 per note. Certification requires a fresh pickup and 96 seconds of continuous playing.
+
+**Separate follow-ups informed by these failures**
+
+- The grip check vetoed 6 first-take interventions when slip in the first 200 ms reached 1.5 mm. The robot passed 513/564 notes. Grip failures went from 4 to 2 notes. Slip reaching 2 mm or any unloaded pad still disqualifies a note.
+- The rehearsal controller subtracts expected vibrato from the measured pitch deviation. In scene 56005, note 30 went from 19.67 cents P95 on the first take to 10.51 cents after follow-up practice, retaining 5.75 Hz vibrato. In scene 56003 a pad unloaded 2.5 ms into note 54. The robot began adjusting grip 74 ms before the end of note 53, verified the pair together and passed the entire piece.
+- Combined phase tracking and release preparation passed 6/6 scenes in 658 rehearsal attempts. Across certified performances we checked 2,355,800 steps and 44 hinges. Minimum joint-limit margin was 0.512°, maximum slip was 1.8868 mm and maximum allowed-contact overlap was 0.0264 mm. The audit covers MuJoCo collision geometry. Rendered meshes were not verified frame by frame.
+
+Generate the silent viewer from archived data. Choose “救回” or “误干预” to compare fundamental energy curves and “复练中断” to inspect rejected attempts.
+
+```bash
+python -m tools.resonance_report evidence/resonance.json --html MonoBow-Resonance.html
+```
+
+<details>
+<summary>Refit the policy, rerun the comparison and build an audible viewer</summary>
+
+Run in Bash with fresh output directories. The first command reads 297 archived candidate trials. To simulate the development split again, replace `--training evidence/resonance-training.json` with `--simulate run_training --jobs 4`. Full-track previews require FFmpeg with libmp3lame. Isolated examples use the original WAV samples.
+
+```bash
+python -m tools.resonance_fit --training evidence/resonance-training.json --out chosen.json
+base=(--profile evidence/adaptation-profile.json --policy evidence/selection-policy.json)
+batch=(--first 56000 --count 6 --jobs 4)
+for mode in selective selective-refine; do
+  python -m tools.field_audit --mode "$mode" "${base[@]}" "${batch[@]}" --out "run_tone/$mode"
+done
+for mode in resonant resonant-refine; do
+  python -m tools.field_audit --mode "$mode" "${base[@]}" "${batch[@]}" --tone chosen.json --out "run_tone/$mode"
+done
+python -m tools.field_audit --mode resonant "${base[@]}" "${batch[@]}" --tone chosen.json --guard-tone --out run_tone/guard
+for seed in 56003 56005; do
+  python -m tools.field_audit --mode resonant-refine "${base[@]}" --tone chosen.json --track-vibrato --first "$seed" --count 1 --out "run_tone/phase-$seed"
+done
+mkdir run_tone/supplement
+cp run_tone/phase-*/* run_tone/supplement/
+python -m tools.field_audit --mode resonant-refine "${base[@]}" "${batch[@]}" --tone chosen.json --track-vibrato --prepare-release --out run_tone/release
+python -m tools.resonance_report run_tone --tone chosen.json --followup --supplement run_tone/supplement --out run_tone/report.json --html MonoBow-Resonance.html --sound run_tone
+```
+
+</details>
+
 ### Stage VII · Which movements carry over to a new bow?
 
 [Paired notes](evidence/selection.json) · [Frozen policy](evidence/selection-policy.json) · [Action selection](monobow/selective.py) · [Independent reloads](evidence/selection-reloaded.json)

@@ -19,6 +19,7 @@ from monobow.memory import SkillBank
 from monobow.ode import audit, score, verify_contacts
 from monobow.physics import HZ
 from monobow.rehearsal import consolidate, measure, rehearse
+from monobow.resonance import DECIDE_MS, load_rules
 from monobow.seek import Skill
 from monobow.selective import select
 from monobow.solo import read_score
@@ -61,6 +62,38 @@ class CheckedBow(TestBow):
         )
 
 
+def isolated_control(shadow, action, note, bank, audio, block, x_end, path):
+    """Measure the same note with the tone action disabled. Never feed the
+    result back to the live rig, monitor, or skill bank."""
+    shadow.tone_rules = None
+    try:
+        before, original, trace = measure(shadow, action, note, bank, balanced=True)
+        verify_contacts(trace, [action], all_strings=False)
+        shadow.flush_poses()
+    except (RuntimeError, ValueError) as exc:
+        return {"error": str(exc)}
+    at = DECIDE_MS * SR // 1000
+    if (
+        not np.array_equal(original[:at], audio[:at])
+        or not np.array_equal(trace[:DECIDE_MS], block[:DECIDE_MS])
+        or abs(shadow.x - x_end) > 1e-9
+    ):
+        raise RuntimeError("Feedback changed the prefix or integrated travel")
+    # Compare the measured contact with what the hand would have done
+    # without this correction. All quantities here are audit-only.
+    delta = block[DECIDE_MS:, :6] - trace[DECIDE_MS:, :6]
+    wavfile.write(path, SR, original)
+    return dict(
+        row=before,
+        pcm=hashlib.sha256(original.tobytes()).hexdigest(),
+        prefix_sha256=hashlib.sha256(audio[:at].tobytes()).hexdigest(),
+        shift_mm=float(1000 * np.mean(delta[110:170, 0])),
+        speed_delta_mm_s=float(1000 * np.max(np.abs(delta[:, 5]))),
+        force_delta_N=float(np.max(np.abs(delta[:, 4]))),
+        travel_difference_mm=float(1000 * abs(shadow.x - x_end)),
+    )
+
+
 def run(
     seed,
     *,
@@ -73,6 +106,10 @@ def run(
     contrast=False,
     profile=None,
     policy=None,
+    tone=None,
+    track_vibrato=False,
+    guard_tone=False,
+    prepare_release=False,
 ):
     source = json.loads(lesson.read_text())
     sheet = score()[0]
@@ -92,7 +129,22 @@ def run(
     waves = []
     bank = None
     report["mode"] = mode
-    selective = mode in ("selective", "selective-refine")
+    if prepare_release:
+        if mode != "resonant-refine" or not track_vibrato:
+            raise ValueError("Release preparation requires the phase-aware follow-up")
+        report["prepare_release"] = True
+    if guard_tone:
+        if mode != "resonant":
+            raise ValueError("Grip veto is a separate first-take experiment")
+        report["guard_tone"] = True
+    if track_vibrato and mode != "resonant-refine":
+        raise ValueError("Vibrato tracking is a separate rehearsal experiment")
+    if track_vibrato:
+        report["track_vibrato"] = True
+    resonant = mode in ("resonant", "resonant-refine")
+    if bool(tone) != resonant:
+        raise ValueError("Tone policy required only for resonance trials")
+    selective = resonant or mode in ("selective", "selective-refine")
     if bool(policy) != selective:
         raise ValueError("Selection policy is required only for selective trials")
     reserves = None
@@ -120,6 +172,18 @@ def run(
             ):
                 raise ValueError("Incompatible policy or development scene")
             report["policy_sha256"] = hashlib.sha256(frozen).hexdigest()
+    if resonant:
+        preset = tone.read_bytes()
+        controller = json.loads(preset)
+        if (
+            controller["policy_sha256"] != report["policy_sha256"]
+            or seed in controller["development"]
+            or not set(selector["development"]) <= set(controller["development"])
+        ):
+            raise ValueError(
+                "Unseen scenes and the matching selection policy are required"
+            )
+        report["tone_sha256"] = hashlib.sha256(preset).hexdigest()
     if mode == "direct":
         plan = [gesture(r["bow"]) for r in source["rows"] if r["run"]]
     else:
@@ -164,7 +228,15 @@ def run(
                     tune(b, n, probes, bank.data["stations"])
                     for b, n in zip(recalled, notes, strict=True)
                 ]
-        if mode in ("learn", "refine", "selective-refine"):
+        if resonant:
+            rig.tone_rules = load_rules(controller)
+            rig.guard_tone = guard_tone
+            rig.prepare_release = prepare_release
+            rig.track_vibrato = track_vibrato
+        elif mode == "retained" and "tone" in bank.data:
+            rig.tone_rules = load_rules(bank.data["tone"])
+            rig.track_vibrato = bank.data.get("track_vibrato", False)
+        if mode in ("learn", "refine", "selective-refine", "resonant-refine"):
             log = []
             report["practice"] = log
             plan = rehearse(
@@ -179,6 +251,9 @@ def run(
             rig, failures = acquire(
                 world, Skill(**source["pickup"]["skill"]), factory=CheckedBow
             )
+            if resonant:
+                rig.tone_rules = load_rules(controller)
+                rig.track_vibrato = track_vibrato
         elif not transfer and mode != "retained" and bank is not None:
             plan = bank.plan(notes, rig.travel_limit)
         trace = np.empty((sum(round(HZ * n.duration) for n in notes), rig.columns))
@@ -198,7 +273,7 @@ def run(
             action = plan[i]
             # Use only a separate, pre-stroke fork for the control trial.
             # The performance never reads or advances from the fork.
-            shadow = rig.fork() if contrast else None
+            shadow = rig.fork() if contrast or mode == "resonant" else None
             row, audio, block = measure(
                 rig,
                 action,
@@ -211,7 +286,18 @@ def run(
                 or mode == "guarded"
                 or (mode == "retained" and bank.balanced),
             )
-            if shadow is not None and row.get("events"):
+            if mode == "resonant" and any(e["kind"] == "tone" for e in row["events"]):
+                row["without_tone"] = isolated_control(
+                    shadow,
+                    action,
+                    note,
+                    bank,
+                    audio,
+                    block,
+                    rig.x,
+                    out / f"{seed}-off-{i + 1}.wav",
+                )
+            elif contrast and row.get("events"):
                 try:
                     no_feedback, _, checks = measure(shadow, action, note)
                     verify_contacts(checks, [action], all_strings=False)
@@ -252,8 +338,15 @@ def run(
             peak_bow_N=safety["arm_safety"]["peak_bow_N"],
             passed=all(r["passed"] for r in rows),
         )
-        if mode in ("learn", "refine", "selective-refine") and report["passed"]:
+        if (
+            mode in ("learn", "refine", "selective-refine", "resonant-refine")
+            and report["passed"]
+        ):
             consolidate(bank, notes, log, rows, balanced=transfer)
+            if resonant:
+                bank.data["tone"] = controller
+            if track_vibrato:
+                bank.data["track_vibrato"] = True
             bank.save(out / f"{seed}-skills.json")
     except (RuntimeError, ValueError) as e:
         report["passed"] = False
@@ -281,6 +374,8 @@ def main():
             "uncalibrated",
             "selective",
             "selective-refine",
+            "resonant",
+            "resonant-refine",
             "adapt",
             "refine",
         ),
@@ -308,12 +403,37 @@ def main():
     p.add_argument(
         "--policy", type=Path, help="Frozen selection policy for selective trials"
     )
+    p.add_argument("--tone", type=Path, help="Frozen within-note recovery policy")
+    p.add_argument(
+        "--track-vibrato",
+        action="store_true",
+        help="Separate phase-aware follow-up for resonant-refine",
+    )
+    p.add_argument(
+        "--guard-tone",
+        action="store_true",
+        help="Separate onset grip check for resonant first takes",
+    )
+    p.add_argument(
+        "--prepare-release",
+        action="store_true",
+        help="Also search grip ramps at the end of the prior stroke",
+    )
     a = p.parse_args()
-    selective = a.mode in ("selective", "selective-refine")
+    if a.prepare_release and not a.track_vibrato:
+        p.error("Use --prepare-release with --track-vibrato")
+    if a.guard_tone and a.mode != "resonant":
+        p.error("Use --guard-tone only with resonant")
+    if a.track_vibrato and a.mode != "resonant-refine":
+        p.error("Use --track-vibrato only with resonant-refine")
+    resonant = a.mode in ("resonant", "resonant-refine")
+    if bool(a.tone) != resonant:
+        p.error("Use --tone only for resonant and resonant-refine")
+    selective = resonant or a.mode in ("selective", "selective-refine")
     if bool(a.profile) != (selective or a.mode in ("adapt", "refine", "uncalibrated")):
         p.error("Use --profile for transfer tests only")
     if bool(a.policy) != selective:
-        p.error("Use --policy for selective and selective-refine modes only")
+        p.error("Supply --policy for selective and resonant trials only")
     if a.contrast and a.mode != "retained":
         p.error("Use contrast with retained mode")
     if a.jobs < 1:
@@ -340,6 +460,10 @@ def main():
                 contrast=a.contrast,
                 profile=a.profile,
                 policy=a.policy,
+                tone=a.tone,
+                track_vibrato=a.track_vibrato,
+                guard_tone=a.guard_tone,
+                prepare_release=a.prepare_release,
             ),
             range(a.first, a.first + a.count),
         ):

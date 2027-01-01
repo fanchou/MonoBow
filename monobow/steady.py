@@ -19,6 +19,26 @@ class SupportedStroke(GripGesture):
     roll_scale: float = 1.0
 
 
+@dataclass(frozen=True)
+class ReleaseStroke(SupportedStroke):
+    """Prepare the next crossing while lifting the bow off this string."""
+
+    release_force: float = 4.8
+    release_balance: float = 0.0
+
+
+def prepare_release(b, force, balance):
+    return ReleaseStroke(
+        **{
+            f.name: getattr(b, f.name)
+            for f in fields(SupportedStroke)
+            if hasattr(b, f.name)
+        },
+        release_force=force,
+        release_balance=balance,
+    )
+
+
 def recover(action, previous):
     """Generate gentler approaches from the current hand, independent of the score."""
     step = previous.stroke.distance - action.stroke.distance if previous else 0.0
@@ -41,8 +61,14 @@ class SteadyBow(FreeBow):
         self.drift_peak = 0.0
         self.worst_drift = 0.0
         self.brace = 0.0
+        self.release_grip = None
 
     def play(self, b, **kw):
+        self.release_grip = None
+        if isinstance(b, ReleaseStroke):
+            if not (3.6 <= b.release_force <= 6 and -0.07 <= b.release_balance <= 0.07):
+                raise ValueError("Unsafe release grip")
+            self.release_grip = (b.release_force, b.release_balance)
         self.brace = getattr(b, "brace", 0.0)
         self.rise = getattr(b, "brace_rise_ms", 12)
         self.roll_scale = getattr(b, "roll_scale", 1.0)
@@ -74,6 +100,15 @@ class SteadyBow(FreeBow):
         return super().approach_delay(self.nominal_time)
 
     def move_arms(self, k):
+        if self.release_grip and k >= self.duration * HZ - 74:
+            # Keep the attack and sustain. Ramp over 60 ms, then hold the
+            # actual new squeeze and balance into the next stroke.
+            u = self.transition((k - self.duration * HZ + 74) / 60)
+            self.squeeze, self.balance = (
+                a + (b - a) * u
+                for a, b in zip(self.goal, self.release_grip, strict=True)
+            )
+            self.set_grip(self.squeeze)
         if not self.brace or k > 160:
             return super().move_arms(k)
         # Raise the normal load before the wrist rolls and give the little

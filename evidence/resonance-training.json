@@ -1,0 +1,3162 @@
+{
+ "format": "monobow.resonance-trials/1",
+ "source_sha256": "077ca83a8dda28c6f1f1e49af76d547d3bbe945438dd982f8822c241ba282ceb",
+ "prefix": 35,
+ "proposals": [
+  {
+   "offset_mm": 0,
+   "pressure_N": 0.105,
+   "swing": 0,
+   "threshold": 0.38
+  },
+  {
+   "offset_mm": -8,
+   "pressure_N": 0.105,
+   "swing": 0,
+   "threshold": 0.38
+  },
+  {
+   "offset_mm": 8,
+   "pressure_N": 0.105,
+   "swing": 0,
+   "threshold": 0.38
+  },
+  {
+   "offset_mm": -11,
+   "pressure_N": 0.095,
+   "swing": -0.6,
+   "threshold": 0.38
+  },
+  {
+   "offset_mm": 11,
+   "pressure_N": 0.095,
+   "swing": -0.6,
+   "threshold": 0.38
+  },
+  {
+   "offset_mm": -6,
+   "pressure_N": 0.074,
+   "swing": 0.65,
+   "threshold": 0.38
+  },
+  {
+   "offset_mm": 6,
+   "pressure_N": 0.074,
+   "swing": 0.65,
+   "threshold": 0.38
+  },
+  {
+   "offset_mm": -9,
+   "pressure_N": 0.14,
+   "swing": 0.5,
+   "threshold": 0.38
+  },
+  {
+   "offset_mm": 9,
+   "pressure_N": 0.14,
+   "swing": 0.5,
+   "threshold": 0.38
+  }
+ ],
+ "worlds": [
+  {
+   "seed": 55000,
+   "samples": [
+    {
+     "note": 20,
+     "angle": -0.12,
+     "heard": [
+      200,
+      0.22598515401340796,
+      -30.351517733811818,
+      0.9907725637711556,
+      0.25638141267895986
+     ],
+     "baseline": {
+      "outcome": "fundamental",
+      "stable": 0.0,
+      "fundamental": 0.2986568282597502,
+      "score": 50.4923,
+      "slip_mm": 1.107208449903166,
+      "peak_N": 0.07243770743363825
+     },
+     "trials": [
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.27170798783687045,
+       "score": 50.1466,
+       "slip_mm": 1.0989097145095081,
+       "peak_N": 0.10441031807293664
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.6461730053061795,
+       "score": 90.4179,
+       "slip_mm": 1.0983967591135027,
+       "peak_N": 0.11102492462171541
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.44,
+       "fundamental": 0.3904888263776731,
+       "score": 64.7581,
+       "slip_mm": 1.1064999855681557,
+       "peak_N": 0.10950794010998184
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.7269317192264572,
+       "score": 91.757,
+       "slip_mm": 1.103162637560799,
+       "peak_N": 0.10631711763301652
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.88,
+       "fundamental": 0.5772663580739826,
+       "score": 85.4779,
+       "slip_mm": 1.1120251267641619,
+       "peak_N": 0.10334531157006095
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.40294276854691197,
+       "score": 85.7877,
+       "slip_mm": 1.100602958301718,
+       "peak_N": 0.07784953802088007
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.8,
+       "fundamental": 0.5505276976193493,
+       "score": 82.589,
+       "slip_mm": 1.1103208853163418,
+       "peak_N": 0.08094848190887687
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.6967574730190408,
+       "score": 92.4711,
+       "slip_mm": 1.111376138912068,
+       "peak_N": 0.13929703946249208
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.04,
+       "fundamental": 0.3385377660546531,
+       "score": 50.6524,
+       "slip_mm": 1.1151596506903805,
+       "peak_N": 0.13925436469969663
+      }
+     ]
+    },
+    {
+     "note": 25,
+     "angle": -0.12,
+     "heard": [
+      200,
+      0.20457724008788447,
+      -30.376471197921788,
+      0.9863855709484596,
+      0.3369119585250551
+     ],
+     "baseline": {
+      "outcome": "ok",
+      "stable": 1.0,
+      "fundamental": 0.48524165274798287,
+      "score": 86.3735,
+      "slip_mm": 0.9941673719717867,
+      "peak_N": 0.18581850677304088
+     },
+     "trials": [
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.4645324693851665,
+       "score": 85.5168,
+       "slip_mm": 0.9941727388045022,
+       "peak_N": 0.18581850677304088
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5147216101814626,
+       "score": 87.2106,
+       "slip_mm": 0.9968806928370181,
+       "peak_N": 0.18581850677304088
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.13458815226291285,
+       "score": 47.4676,
+       "slip_mm": 0.999972123642256,
+       "peak_N": 0.18581850677304088
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5986625745575966,
+       "score": 90.9297,
+       "slip_mm": 1.0024714410671143,
+       "peak_N": 0.18581850677304088
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.34741369171982783,
+       "score": 50.5282,
+       "slip_mm": 1.003837208740329,
+       "peak_N": 0.18581850677304088
+      },
+      {
+       "outcome": "ok",
+       "stable": 0.96,
+       "fundamental": 0.4894890321151761,
+       "score": 85.6681,
+       "slip_mm": 0.9942102087971193,
+       "peak_N": 0.18581850677304088
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.28148700458851733,
+       "score": 49.7079,
+       "slip_mm": 0.9981469522632523,
+       "peak_N": 0.18581850677304088
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5266973247845638,
+       "score": 85.4452,
+       "slip_mm": 0.9959817361923378,
+       "peak_N": 0.18581850677304088
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.32,
+       "fundamental": 0.33323271771498647,
+       "score": 63.1259,
+       "slip_mm": 0.9996474885204485,
+       "peak_N": 0.18581850677304088
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": 55001,
+   "samples": [
+    {
+     "note": 3,
+     "angle": -0.36,
+     "heard": [
+      200,
+      0.6698031776623652,
+      -31.112547341877303,
+      0.9816311936252491,
+      0.22549328490480486
+     ],
+     "baseline": {
+      "outcome": "fundamental",
+      "stable": 0.0,
+      "fundamental": 0.233205065572393,
+      "score": 48.4032,
+      "slip_mm": 0.790070485283069,
+      "peak_N": 0.18019085917354835
+     },
+     "trials": [
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.12774666465352855,
+       "score": 46.5137,
+       "slip_mm": 0.790070485283069,
+       "peak_N": 0.18019085917354835
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.4969343945278363,
+       "score": 88.9086,
+       "slip_mm": 0.790070485283069,
+       "peak_N": 0.18019085917354835
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.36,
+       "fundamental": 0.35289947405549915,
+       "score": 59.4644,
+       "slip_mm": 0.8209847216056937,
+       "peak_N": 0.18019085917354835
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5567773756620622,
+       "score": 89.3296,
+       "slip_mm": 0.790070485283069,
+       "peak_N": 0.18019085917354835
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.52,
+       "fundamental": 0.40743198913522205,
+       "score": 66.176,
+       "slip_mm": 0.790070485283069,
+       "peak_N": 0.18019085917354835
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.84,
+       "fundamental": 0.5282143512699274,
+       "score": 83.7487,
+       "slip_mm": 0.790070485283069,
+       "peak_N": 0.18019085917354835
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.612557884215576,
+       "score": 89.0418,
+       "slip_mm": 0.790070485283069,
+       "peak_N": 0.18019085917354835
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.28,
+       "fundamental": 0.28826602979980714,
+       "score": 53.2896,
+       "slip_mm": 0.790070485283069,
+       "peak_N": 0.18019085917354835
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.08,
+       "fundamental": 0.26300094914779626,
+       "score": 49.502,
+       "slip_mm": 0.790070485283069,
+       "peak_N": 0.18019085917354835
+      }
+     ]
+    },
+    {
+     "note": 13,
+     "angle": -0.36,
+     "heard": [
+      200,
+      0.24517331048994087,
+      -34.714489857628664,
+      0.9568688979950916,
+      0.25783459605281234
+     ],
+     "baseline": {
+      "outcome": "fundamental",
+      "stable": 0.0,
+      "fundamental": 0.25137531290932835,
+      "score": 44.7051,
+      "slip_mm": 0.9872883166752128,
+      "peak_N": 0.1635270100486206
+     },
+     "trials": [
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.2221905797649257,
+       "score": 44.3584,
+       "slip_mm": 0.9872883166752128,
+       "peak_N": 0.1635270100486206
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.4354649969508664,
+       "score": 86.0919,
+       "slip_mm": 0.9872883166752128,
+       "peak_N": 0.1635270100486206
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.11583759093562866,
+       "score": 46.1614,
+       "slip_mm": 0.9872883166752128,
+       "peak_N": 0.1635270100486206
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5210437107116058,
+       "score": 87.3756,
+       "slip_mm": 0.9872883166752128,
+       "peak_N": 0.1635270100486206
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.15014513852535014,
+       "score": 46.8927,
+       "slip_mm": 0.9872883166752128,
+       "peak_N": 0.1635270100486206
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.49575920233581433,
+       "score": 85.1692,
+       "slip_mm": 0.9872883166752128,
+       "peak_N": 0.1635270100486206
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.06400018828806023,
+       "score": 44.2244,
+       "slip_mm": 0.9872883166752128,
+       "peak_N": 0.1635270100486206
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.32,
+       "fundamental": 0.3226008691792645,
+       "score": 58.2692,
+       "slip_mm": 0.9872883166752128,
+       "peak_N": 0.1635270100486206
+      },
+      {
+       "outcome": "timing",
+       "stable": 0.0,
+       "fundamental": 0.10625252789510826,
+       "score": 41.4199,
+       "slip_mm": 0.9872883166752128,
+       "peak_N": 0.1635270100486206
+      }
+     ]
+    },
+    {
+     "note": 19,
+     "angle": -0.12,
+     "heard": [
+      200,
+      -1.3460101813958465,
+      -30.27886191856272,
+      0.943830750917367,
+      0.19644447032037554
+     ],
+     "baseline": {
+      "outcome": "fundamental",
+      "stable": 0.0,
+      "fundamental": 0.16409473207947364,
+      "score": 47.4087,
+      "slip_mm": 1.0123860064363384,
+      "peak_N": 0.15977955243504482
+     },
+     "trials": [
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.1376037842153241,
+       "score": 47.0801,
+       "slip_mm": 1.0560765537354477,
+       "peak_N": 0.15977955243504482
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.6534404716928732,
+       "score": 89.162,
+       "slip_mm": 1.0624978617710572,
+       "peak_N": 0.15977955243504482
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.3388943253013469,
+       "score": 50.4493,
+       "slip_mm": 1.0622413240630268,
+       "peak_N": 0.15977955243504482
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.726891797292014,
+       "score": 90.9005,
+       "slip_mm": 1.042502399520296,
+       "peak_N": 0.15977955243504482
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.6653994442722443,
+       "score": 90.9624,
+       "slip_mm": 1.0378450087532094,
+       "peak_N": 0.15977955243504482
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.88,
+       "fundamental": 0.47231134762450383,
+       "score": 81.4045,
+       "slip_mm": 1.0123860064363384,
+       "peak_N": 0.15977955243504482
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.84,
+       "fundamental": 0.5524152034950687,
+       "score": 84.0856,
+       "slip_mm": 1.0123860064363384,
+       "peak_N": 0.15977955243504482
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.44232023640060064,
+       "score": 83.6862,
+       "slip_mm": 1.0202983253753928,
+       "peak_N": 0.15977955243504482
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.08,
+       "fundamental": 0.33333726661727675,
+       "score": 53.0414,
+       "slip_mm": 1.0180721619050737,
+       "peak_N": 0.15977955243504482
+      }
+     ]
+    },
+    {
+     "note": 31,
+     "angle": -0.12,
+     "heard": [
+      200,
+      2.0262662849615727,
+      -31.12738663420725,
+      0.9017376577653244,
+      0.33543628200531006
+     ],
+     "baseline": {
+      "outcome": "ok",
+      "stable": 1.0,
+      "fundamental": 0.5768780422528298,
+      "score": 88.3084,
+      "slip_mm": 0.8797712522374144,
+      "peak_N": 0.10501562474385627
+     },
+     "trials": [
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5918927534353411,
+       "score": 89.0658,
+       "slip_mm": 0.8797712522374144,
+       "peak_N": 0.10506250539968653
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5647580487883266,
+       "score": 88.0038,
+       "slip_mm": 0.8797712522374144,
+       "peak_N": 0.10501562474385627
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5706536281335416,
+       "score": 87.8389,
+       "slip_mm": 0.8797712522374144,
+       "peak_N": 0.10501562474385627
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.2,
+       "fundamental": 0.3179484509853032,
+       "score": 54.1011,
+       "slip_mm": 0.8797712522374144,
+       "peak_N": 0.10501562474385627
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5811328940400045,
+       "score": 87.7778,
+       "slip_mm": 0.8797712522374144,
+       "peak_N": 0.10501562474385627
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5532487133814306,
+       "score": 88.1898,
+       "slip_mm": 0.8797712522374144,
+       "peak_N": 0.10501562474385627
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5706337935884394,
+       "score": 87.4199,
+       "slip_mm": 0.8797712522374144,
+       "peak_N": 0.10501562474385627
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5755105861907128,
+       "score": 89.3108,
+       "slip_mm": 0.8978596143280246,
+       "peak_N": 0.13944046005297
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.56133067085555,
+       "score": 88.0838,
+       "slip_mm": 0.8797712522374144,
+       "peak_N": 0.13952772319314766
+      }
+     ]
+    },
+    {
+     "note": 33,
+     "angle": -0.12,
+     "heard": [
+      200,
+      0.9845148839944915,
+      -29.433695508871086,
+      0.9885667906145136,
+      0.1540146250102972
+     ],
+     "baseline": {
+      "outcome": "tone",
+      "stable": 0.92,
+      "fundamental": 0.4124361275827841,
+      "score": 81.9615,
+      "slip_mm": 1.048317325053613,
+      "peak_N": 0.2761778008804885
+     },
+     "trials": [
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.54493355287841,
+       "score": 87.3183,
+       "slip_mm": 1.0031398719924534,
+       "peak_N": 0.2761778008804885
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5690354857790605,
+       "score": 89.6182,
+       "slip_mm": 1.007677850016119,
+       "peak_N": 0.2761778008804885
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.6034839109902582,
+       "score": 87.8295,
+       "slip_mm": 1.0067580075319338,
+       "peak_N": 0.2761778008804885
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.560930336605862,
+       "score": 88.9592,
+       "slip_mm": 0.9954165884102798,
+       "peak_N": 0.2761778008804885
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5167543812291586,
+       "score": 87.0168,
+       "slip_mm": 0.9794797306025644,
+       "peak_N": 0.2761778008804885
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5881308039147174,
+       "score": 89.7247,
+       "slip_mm": 0.9649242630605206,
+       "peak_N": 0.2761778008804885
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.84,
+       "fundamental": 0.5108341454278236,
+       "score": 79.9398,
+       "slip_mm": 0.96577287395692,
+       "peak_N": 0.2761778008804885
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5491072300292236,
+       "score": 89.7647,
+       "slip_mm": 1.029649131388813,
+       "peak_N": 0.2761778008804885
+      },
+      {
+       "outcome": "ok",
+       "stable": 0.96,
+       "fundamental": 0.41592002872507505,
+       "score": 83.5125,
+       "slip_mm": 1.0258777322776607,
+       "peak_N": 0.2761778008804885
+      }
+     ]
+    },
+    {
+     "note": 35,
+     "angle": -0.12,
+     "heard": [
+      200,
+      2.3671045305979854,
+      -29.555575144723917,
+      0.9953739390797488,
+      0.2583426729609432
+     ],
+     "baseline": {
+      "outcome": "fundamental",
+      "stable": 0.0,
+      "fundamental": 0.2610289312612684,
+      "score": 50.4306,
+      "slip_mm": 1.1173298142887083,
+      "peak_N": 0.09266049070231752
+     },
+     "trials": [
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.2508765697898809,
+       "score": 50.2312,
+       "slip_mm": 1.1259953983366846,
+       "peak_N": 0.10386136599454758
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5161687818432541,
+       "score": 87.7537,
+       "slip_mm": 1.1251610929924565,
+       "peak_N": 0.10665977350614121
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.22112289309741784,
+       "score": 49.4178,
+       "slip_mm": 1.132731614650049,
+       "peak_N": 0.10408874434958933
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5629009495270395,
+       "score": 87.7672,
+       "slip_mm": 1.1191475808986764,
+       "peak_N": 0.09985684383330305
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.2712203952488658,
+       "score": 49.0191,
+       "slip_mm": 1.1236184332554933,
+       "peak_N": 0.09673352213102514
+      },
+      {
+       "outcome": "ok",
+       "stable": 0.96,
+       "fundamental": 0.41463696455440685,
+       "score": 84.9489,
+       "slip_mm": 1.1076554933666398,
+       "peak_N": 0.09392326181265324
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.2420001090709244,
+       "score": 48.3702,
+       "slip_mm": 1.0967608643158702,
+       "peak_N": 0.09226820269651165
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5030786404158603,
+       "score": 88.5515,
+       "slip_mm": 1.1309454542758082,
+       "peak_N": 0.13848725622699334
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.13873631242883935,
+       "score": 47.5496,
+       "slip_mm": 1.1281450378835027,
+       "peak_N": 0.13839664961661605
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": 55002,
+   "samples": [
+    {
+     "note": 3,
+     "angle": -0.36,
+     "heard": [
+      200,
+      0.5856607903543342,
+      -31.990590948209196,
+      0.9810094093110489,
+      0.15840143521478917
+     ],
+     "baseline": {
+      "outcome": "fundamental",
+      "stable": 0.0,
+      "fundamental": 0.171181253322893,
+      "score": 46.8301,
+      "slip_mm": 0.7636547856741894,
+      "peak_N": 0.18960760981435573
+     },
+     "trials": [
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.10094720746359087,
+       "score": 45.5746,
+       "slip_mm": 0.7636547856741894,
+       "peak_N": 0.18960760981435573
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.48,
+       "fundamental": 0.3795922294056917,
+       "score": 68.418,
+       "slip_mm": 0.7636547856741894,
+       "peak_N": 0.18960760981435573
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.10804914710944917,
+       "score": 41.2468,
+       "slip_mm": 0.7636547856741894,
+       "peak_N": 0.18960760981435573
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.325628056010042,
+       "score": 50.9066,
+       "slip_mm": 0.7781375876311938,
+       "peak_N": 0.18960760981435573
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.13077580606815692,
+       "score": 42.5637,
+       "slip_mm": 0.7636547856741894,
+       "peak_N": 0.18960760981435573
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.18694080246530526,
+       "score": 47.3372,
+       "slip_mm": 0.7636547856741894,
+       "peak_N": 0.18960760981435573
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.15156055890851566,
+       "score": 43.2139,
+       "slip_mm": 0.7636547856741894,
+       "peak_N": 0.18960760981435573
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.64,
+       "fundamental": 0.37613921498130504,
+       "score": 74.2306,
+       "slip_mm": 0.7636547856741894,
+       "peak_N": 0.18960760981435573
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.10369580592834929,
+       "score": 42.2685,
+       "slip_mm": 0.7636547856741894,
+       "peak_N": 0.18960760981435573
+      }
+     ]
+    },
+    {
+     "note": 10,
+     "angle": -0.12,
+     "heard": [
+      200,
+      3.519528707619774,
+      -27.451154770289445,
+      0.9807061326569941,
+      0.31902072998961517
+     ],
+     "baseline": {
+      "outcome": "tone",
+      "stable": 0.6,
+      "fundamental": 0.3868421761397145,
+      "score": 71.5792,
+      "slip_mm": 0.8769947990163469,
+      "peak_N": 0.18868270480018298
+     },
+     "trials": [
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.44115565750134267,
+       "score": 86.3165,
+       "slip_mm": 0.9115805384126212,
+       "peak_N": 0.1861609514917902
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5978090415188388,
+       "score": 87.7808,
+       "slip_mm": 0.911430994895299,
+       "peak_N": 0.19220251703184021
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.64,
+       "fundamental": 0.38230505777566104,
+       "score": 74.5845,
+       "slip_mm": 0.9173581683400782,
+       "peak_N": 0.18267163525611624
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.6871509652009746,
+       "score": 89.2858,
+       "slip_mm": 0.9139039635809579,
+       "peak_N": 0.1944323218695736
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.92,
+       "fundamental": 0.4109960488348463,
+       "score": 84.5232,
+       "slip_mm": 0.9214264597974925,
+       "peak_N": 0.18353962750711322
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5910962275565929,
+       "score": 89.624,
+       "slip_mm": 0.9110194843594257,
+       "peak_N": 0.1907783079594094
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.44265742855480456,
+       "score": 86.713,
+       "slip_mm": 0.9149488333653338,
+       "peak_N": 0.1835398115117191
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5812497755334494,
+       "score": 88.0639,
+       "slip_mm": 0.9143793791439316,
+       "peak_N": 0.19279433302554772
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.76,
+       "fundamental": 0.38533520223246875,
+       "score": 78.6365,
+       "slip_mm": 0.9195047377999462,
+       "peak_N": 0.18245479023502595
+      }
+     ]
+    },
+    {
+     "note": 19,
+     "angle": -0.12,
+     "heard": [
+      200,
+      -1.6262073913989787,
+      -29.94761191252484,
+      0.9459269001834214,
+      0.2435160936442771
+     ],
+     "baseline": {
+      "outcome": "fundamental",
+      "stable": 0.0,
+      "fundamental": 0.2938156729668951,
+      "score": 50.257,
+      "slip_mm": 1.072113271492254,
+      "peak_N": 0.16108780911298656
+     },
+     "trials": [
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.2816962834629914,
+       "score": 50.2143,
+       "slip_mm": 1.1075312168465064,
+       "peak_N": 0.16108780911298656
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.6902540087489274,
+       "score": 90.3074,
+       "slip_mm": 1.1145080524221382,
+       "peak_N": 0.16108780911298656
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.32,
+       "fundamental": 0.360098252698537,
+       "score": 59.7278,
+       "slip_mm": 1.1145215760550642,
+       "peak_N": 0.16108780911298656
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.7196897152584133,
+       "score": 91.1941,
+       "slip_mm": 1.096575638849244,
+       "peak_N": 0.16108780911298656
+      },
+      {
+       "outcome": "pitch",
+       "stable": 0.0,
+       "fundamental": 0.06127026750857696,
+       "score": 39.1425,
+       "slip_mm": 1.0941303203974608,
+       "peak_N": 0.16108780911298656
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.08,
+       "fundamental": 0.32581243502506685,
+       "score": 52.8284,
+       "slip_mm": 1.072113271492254,
+       "peak_N": 0.16108780911298656
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.56,
+       "fundamental": 0.39694038879259175,
+       "score": 71.2441,
+       "slip_mm": 1.072113271492254,
+       "peak_N": 0.16108780911298656
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.6918285768609554,
+       "score": 92.0508,
+       "slip_mm": 1.078992386774909,
+       "peak_N": 0.16108780911298656
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.32534988295640427,
+       "score": 49.2432,
+       "slip_mm": 1.0730369194146971,
+       "peak_N": 0.16108780911298656
+      }
+     ]
+    },
+    {
+     "note": 20,
+     "angle": -0.12,
+     "heard": [
+      200,
+      3.6976628074464557,
+      -30.98512814245263,
+      0.9941122633991751,
+      0.34978639173434767
+     ],
+     "baseline": {
+      "outcome": "fundamental",
+      "stable": 0.0,
+      "fundamental": 0.21307193632636173,
+      "score": 47.8522,
+      "slip_mm": 1.1004899542487505,
+      "peak_N": 0.07223318437984934
+     },
+     "trials": [
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.18519644805708424,
+       "score": 47.4937,
+       "slip_mm": 1.0999276020775761,
+       "peak_N": 0.1043791552360616
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.32,
+       "fundamental": 0.3388514123527523,
+       "score": 61.2375,
+       "slip_mm": 1.0970045713624392,
+       "peak_N": 0.11102246965724975
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.92,
+       "fundamental": 0.5036241444634743,
+       "score": 84.4537,
+       "slip_mm": 1.10536055781947,
+       "peak_N": 0.11014776328869194
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.3453991716818407,
+       "score": 48.785,
+       "slip_mm": 1.0955305248447038,
+       "peak_N": 0.10625923736201001
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.45693003280513855,
+       "score": 84.9511,
+       "slip_mm": 1.0979062509284916,
+       "peak_N": 0.1033916840986502
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.23594380106144372,
+       "score": 49.108,
+       "slip_mm": 1.0953279998358463,
+       "peak_N": 0.07776561863859102
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.36,
+       "fundamental": 0.367009120697489,
+       "score": 63.3705,
+       "slip_mm": 1.103819748167017,
+       "peak_N": 0.0809152931563787
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.8,
+       "fundamental": 0.46642597323714097,
+       "score": 79.498,
+       "slip_mm": 1.102409330810269,
+       "peak_N": 0.13931763264603045
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.4,
+       "fundamental": 0.38801312118909204,
+       "score": 63.798,
+       "slip_mm": 1.106762995940833,
+       "peak_N": 0.13926317913585365
+      }
+     ]
+    },
+    {
+     "note": 25,
+     "angle": -0.12,
+     "heard": [
+      200,
+      3.5077122116029003,
+      -32.196554556446564,
+      0.98178452125181,
+      0.16638446786999794
+     ],
+     "baseline": {
+      "outcome": "tone",
+      "stable": 0.76,
+      "fundamental": 0.38796390310445383,
+      "score": 77.5559,
+      "slip_mm": 0.9915315776366197,
+      "peak_N": 0.17408349586825186
+     },
+     "trials": [
+      {
+       "outcome": "fundamental",
+       "stable": 0.68,
+       "fundamental": 0.3791941537568878,
+       "score": 74.1078,
+       "slip_mm": 0.9915372751053322,
+       "peak_N": 0.17408349586825186
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.1431509718777101,
+       "score": 44.9459,
+       "slip_mm": 0.9942377443441683,
+       "peak_N": 0.17408349586825186
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.6,
+       "fundamental": 0.4352014774867262,
+       "score": 71.097,
+       "slip_mm": 0.9973886653345562,
+       "peak_N": 0.17408349586825186
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.2064532247342571,
+       "score": 45.7662,
+       "slip_mm": 0.9998117262364101,
+       "peak_N": 0.17408349586825186
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.6001490451981486,
+       "score": 88.4317,
+       "slip_mm": 1.0012319007606185,
+       "peak_N": 0.17408349586825186
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.08153783304136515,
+       "score": 44.1994,
+       "slip_mm": 0.9915009730413521,
+       "peak_N": 0.17408349586825186
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.2589657744652816,
+       "score": 46.6461,
+       "slip_mm": 0.9955557448215182,
+       "peak_N": 0.17408349586825186
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.020917281770444753,
+       "score": 43.4699,
+       "slip_mm": 0.9912525477084779,
+       "peak_N": 0.17408349586825186
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.88,
+       "fundamental": 0.5051315871230064,
+       "score": 83.9882,
+       "slip_mm": 0.992665662553682,
+       "peak_N": 0.17408349586825186
+      }
+     ]
+    },
+    {
+     "note": 35,
+     "angle": -0.12,
+     "heard": [
+      200,
+      2.5280287772785734,
+      -29.713706335799515,
+      0.9952069853631214,
+      0.23270642293333418
+     ],
+     "baseline": {
+      "outcome": "fundamental",
+      "stable": 0.0,
+      "fundamental": 0.22980478390009168,
+      "score": 49.7948,
+      "slip_mm": 1.0122225063914267,
+      "peak_N": 0.09252115715017085
+     },
+     "trials": [
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.2282471042845585,
+       "score": 49.7803,
+       "slip_mm": 1.025190878064752,
+       "peak_N": 0.10368672263659603
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.29992885879427666,
+       "score": 48.5123,
+       "slip_mm": 1.0254077969778128,
+       "peak_N": 0.1064764676419124
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.09856001997504751,
+       "score": 46.7569,
+       "slip_mm": 1.0300537162755476,
+       "peak_N": 0.10395065983492227
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.36,
+       "fundamental": 0.3700714133703202,
+       "score": 60.9278,
+       "slip_mm": 1.0158755473927954,
+       "peak_N": 0.09949508322945237
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.23037869796482052,
+       "score": 48.33,
+       "slip_mm": 1.0186225452708575,
+       "peak_N": 0.09589549590332204
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.3053872509055309,
+       "score": 49.997,
+       "slip_mm": 1.0044525794681252,
+       "peak_N": 0.09305899730238187
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.11294023870581704,
+       "score": 45.0445,
+       "slip_mm": 0.9937959802208068,
+       "peak_N": 0.0919357845684359
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.2891584526774635,
+       "score": 49.6046,
+       "slip_mm": 1.0317106107941139,
+       "peak_N": 0.13834731977718734
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.09824775287283208,
+       "score": 47.0067,
+       "slip_mm": 1.0245795631691244,
+       "peak_N": 0.13820797734373239
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": 55003,
+   "samples": [
+    {
+     "note": 3,
+     "angle": -0.36,
+     "heard": [
+      200,
+      0.3970055995776583,
+      -31.148203726444173,
+      0.9822400476754721,
+      0.3112263939637428
+     ],
+     "baseline": {
+      "outcome": "fundamental",
+      "stable": 0.2,
+      "fundamental": 0.32562559766237315,
+      "score": 56.6739,
+      "slip_mm": 0.6354930386697525,
+      "peak_N": 0.2895497507101854
+     },
+     "trials": [
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.6711101931065542,
+       "score": 91.1629,
+       "slip_mm": 0.6354930386697525,
+       "peak_N": 0.2895497507101854
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5762537505427228,
+       "score": 90.0899,
+       "slip_mm": 0.6354930386697525,
+       "peak_N": 0.2895497507101854
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.44,
+       "fundamental": 0.39708642067382144,
+       "score": 62.7966,
+       "slip_mm": 0.6354930386697525,
+       "peak_N": 0.2895497507101854
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5740852806087761,
+       "score": 89.9844,
+       "slip_mm": 0.6354930386697525,
+       "peak_N": 0.2895497507101854
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.8,
+       "fundamental": 0.5086225396108793,
+       "score": 77.6278,
+       "slip_mm": 0.6354930386697525,
+       "peak_N": 0.2895497507101854
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.637084474046081,
+       "score": 91.0916,
+       "slip_mm": 0.6354930386697525,
+       "peak_N": 0.2895497507101854
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.6362595140148117,
+       "score": 89.2666,
+       "slip_mm": 0.6354930386697525,
+       "peak_N": 0.2895497507101854
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5206494676288901,
+       "score": 88.75,
+       "slip_mm": 0.6354930386697525,
+       "peak_N": 0.2895497507101854
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.2,
+       "fundamental": 0.30272960711799196,
+       "score": 53.2145,
+       "slip_mm": 0.6354930386697525,
+       "peak_N": 0.2895497507101854
+      }
+     ]
+    },
+    {
+     "note": 7,
+     "angle": -0.12,
+     "heard": [
+      200,
+      1.6901811761600039,
+      -29.10790319358448,
+      0.9752635304283941,
+      0.23128094347388936
+     ],
+     "baseline": {
+      "outcome": "fundamental",
+      "stable": 0.0,
+      "fundamental": 0.19446671166396193,
+      "score": 48.3425,
+      "slip_mm": 0.6633152090417391,
+      "peak_N": 0.23307308085969547
+     },
+     "trials": [
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.28607329532827586,
+       "score": 50.781,
+       "slip_mm": 0.6633152090417391,
+       "peak_N": 0.23307308085969547
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.49209555204948474,
+       "score": 87.3445,
+       "slip_mm": 0.6633152090417391,
+       "peak_N": 0.23307308085969547
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.6122018850440033,
+       "score": 87.6695,
+       "slip_mm": 0.6633152090417391,
+       "peak_N": 0.23307308085969547
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5011257698073032,
+       "score": 87.4331,
+       "slip_mm": 0.6633152090417391,
+       "peak_N": 0.23307308085969547
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5415979482480955,
+       "score": 87.5692,
+       "slip_mm": 0.6633152090417391,
+       "peak_N": 0.23307308085969547
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.56,
+       "fundamental": 0.39459810711187765,
+       "score": 71.6123,
+       "slip_mm": 0.6633152090417391,
+       "peak_N": 0.23307308085969547
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5590123271362999,
+       "score": 88.43,
+       "slip_mm": 0.6633152090417391,
+       "peak_N": 0.23307308085969547
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5122668763956946,
+       "score": 88.3981,
+       "slip_mm": 0.6633152090417391,
+       "peak_N": 0.23307308085969547
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.6236129496724732,
+       "score": 87.6999,
+       "slip_mm": 0.6633152090417391,
+       "peak_N": 0.23307308085969547
+      }
+     ]
+    },
+    {
+     "note": 10,
+     "angle": -0.12,
+     "heard": [
+      200,
+      5.122385406796451,
+      -27.315981843115864,
+      0.9850306075499364,
+      0.35369786206406817
+     ],
+     "baseline": {
+      "outcome": "ok",
+      "stable": 1.0,
+      "fundamental": 0.38602883464177595,
+      "score": 85.9579,
+      "slip_mm": 0.7306674184862726,
+      "peak_N": 0.18873786012391855
+     },
+     "trials": [
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5085506196910824,
+       "score": 87.7881,
+       "slip_mm": 0.7611269559424718,
+       "peak_N": 0.18638265085025618
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.535272367926741,
+       "score": 88.0621,
+       "slip_mm": 0.7611263515239816,
+       "peak_N": 0.1924593775616544
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5889810003214438,
+       "score": 90.252,
+       "slip_mm": 0.7683164658484951,
+       "peak_N": 0.1828580690674631
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.6159561017193822,
+       "score": 87.8711,
+       "slip_mm": 0.7637894712861493,
+       "peak_N": 0.19469198940750787
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5840285452162669,
+       "score": 90.3986,
+       "slip_mm": 0.7718538803690626,
+       "peak_N": 0.18392493909567373
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.4583708520676427,
+       "score": 87.8091,
+       "slip_mm": 0.7599744355282652,
+       "peak_N": 0.19103999983004094
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.6342822016562067,
+       "score": 90.5924,
+       "slip_mm": 0.7651674058521513,
+       "peak_N": 0.1837363984511531
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5661049969289449,
+       "score": 89.585,
+       "slip_mm": 0.7638060743762187,
+       "peak_N": 0.1930511279605258
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.61471015077432,
+       "score": 91.0395,
+       "slip_mm": 0.7698608493977748,
+       "peak_N": 0.18262369294381953
+      }
+     ]
+    },
+    {
+     "note": 13,
+     "angle": -0.36,
+     "heard": [
+      200,
+      -0.27798084592823546,
+      -33.92670265567623,
+      0.9520804101515995,
+      0.30634890531738646
+     ],
+     "baseline": {
+      "outcome": "fundamental",
+      "stable": 0.0,
+      "fundamental": 0.33029681753052,
+      "score": 46.1555,
+      "slip_mm": 0.8591905549861689,
+      "peak_N": 0.24752000117962963
+     },
+     "trials": [
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.33130695828045104,
+       "score": 46.3484,
+       "slip_mm": 0.8591905549861689,
+       "peak_N": 0.24752000117962963
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.4527308407808445,
+       "score": 86.9172,
+       "slip_mm": 0.8591905549861689,
+       "peak_N": 0.24752000117962963
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.16703189696096224,
+       "score": 46.8559,
+       "slip_mm": 0.8591905549861689,
+       "peak_N": 0.24752000117962963
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.527871414556348,
+       "score": 88.4382,
+       "slip_mm": 0.8591905549861689,
+       "peak_N": 0.24752000117962963
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.17269142839698495,
+       "score": 47.6266,
+       "slip_mm": 0.8591905549861689,
+       "peak_N": 0.24752000117962963
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5074267468719438,
+       "score": 86.2764,
+       "slip_mm": 0.8591905549861689,
+       "peak_N": 0.24752000117962963
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.16067136783919622,
+       "score": 46.4851,
+       "slip_mm": 0.8591905549861689,
+       "peak_N": 0.24752000117962963
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.44,
+       "fundamental": 0.3847793653088772,
+       "score": 65.9935,
+       "slip_mm": 0.8591905549861689,
+       "peak_N": 0.24752000117962963
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.15637175743527434,
+       "score": 46.7684,
+       "slip_mm": 0.8591905549861689,
+       "peak_N": 0.24752000117962963
+      }
+     ]
+    },
+    {
+     "note": 26,
+     "angle": -0.12,
+     "heard": [
+      200,
+      2.185746894361314,
+      -34.204835432843986,
+      0.9797596204541201,
+      0.273236775523337
+     ],
+     "baseline": {
+      "outcome": "tone",
+      "stable": 0.8,
+      "fundamental": 0.4520092242940132,
+      "score": 75.314,
+      "slip_mm": 1.1043020034342168,
+      "peak_N": 0.0641057693130572
+     },
+     "trials": [
+      {
+       "outcome": "tone",
+       "stable": 0.92,
+       "fundamental": 0.5436966981346548,
+       "score": 82.6445,
+       "slip_mm": 1.1043020034342168,
+       "peak_N": 0.10421214130347026
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.72,
+       "fundamental": 0.46781955550626586,
+       "score": 73.1576,
+       "slip_mm": 1.1043020034342168,
+       "peak_N": 0.11060234752073315
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.21372010717665876,
+       "score": 47.5104,
+       "slip_mm": 1.1170871955614772,
+       "peak_N": 0.11022325715389844
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.18819249902413618,
+       "score": 43.7825,
+       "slip_mm": 1.111249832096749,
+       "peak_N": 0.10577983929798306
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.23248022726392523,
+       "score": 48.2479,
+       "slip_mm": 1.1246856754236865,
+       "peak_N": 0.10385640911327342
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.8,
+       "fundamental": 0.4339080494361568,
+       "score": 76.5715,
+       "slip_mm": 1.1043020034342168,
+       "peak_N": 0.07747448971499342
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.2289723597529076,
+       "score": 46.2632,
+       "slip_mm": 1.1114474791560232,
+       "peak_N": 0.07769948515891528
+      },
+      {
+       "outcome": "ok",
+       "stable": 0.96,
+       "fundamental": 0.5315551331037855,
+       "score": 85.2187,
+       "slip_mm": 1.1093271214133427,
+       "peak_N": 0.13995443074845418
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.1861293779388676,
+       "score": 47.3561,
+       "slip_mm": 1.1199263999259663,
+       "peak_N": 0.13878536800882454
+      }
+     ]
+    },
+    {
+     "note": 35,
+     "angle": -0.12,
+     "heard": [
+      200,
+      1.8714166295923562,
+      -30.79334621228314,
+      0.9928974417737201,
+      0.25818706049124474
+     ],
+     "baseline": {
+      "outcome": "fundamental",
+      "stable": 0.0,
+      "fundamental": 0.34870937999877577,
+      "score": 50.8257,
+      "slip_mm": 1.1021968373542674,
+      "peak_N": 0.09249513055490578
+     },
+     "trials": [
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.34494901535203676,
+       "score": 51.1271,
+       "slip_mm": 1.1175000161976938,
+       "peak_N": 0.10369611259900291
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5654085741243638,
+       "score": 87.938,
+       "slip_mm": 1.1228625506092713,
+       "peak_N": 0.10657101861226234
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5646208612234982,
+       "score": 89.4111,
+       "slip_mm": 1.1186287387701779,
+       "peak_N": 0.1040125753514125
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.6116777396618179,
+       "score": 89.3404,
+       "slip_mm": 1.1065900323155229,
+       "peak_N": 0.0995953482621053
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5643146405532993,
+       "score": 88.6272,
+       "slip_mm": 1.1127170916368425,
+       "peak_N": 0.09639919801958607
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5714842642318277,
+       "score": 87.8853,
+       "slip_mm": 1.0984205821520903,
+       "peak_N": 0.09314108863696631
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.84,
+       "fundamental": 0.5135707254894404,
+       "score": 81.5312,
+       "slip_mm": 1.086333514480865,
+       "peak_N": 0.09243149414297662
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5975615668200382,
+       "score": 91.2723,
+       "slip_mm": 1.121549444734068,
+       "peak_N": 0.13838853199927625
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.84,
+       "fundamental": 0.5007324673934697,
+       "score": 82.381,
+       "slip_mm": 1.1164990554706569,
+       "peak_N": 0.1382131553407872
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": 55004,
+   "samples": [
+    {
+     "note": 4,
+     "angle": -0.12,
+     "heard": [
+      200,
+      -0.7104679919172621,
+      -30.920789552407072,
+      0.9809584753366469,
+      0.10037254714386706
+     ],
+     "baseline": {
+      "outcome": "fundamental",
+      "stable": 0.0,
+      "fundamental": 0.11225989353986403,
+      "score": 46.5985,
+      "slip_mm": 0.7088343513809345,
+      "peak_N": 0.08443468066826727
+     },
+     "trials": [
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.10264329106885561,
+       "score": 46.5857,
+       "slip_mm": 0.7088343513809345,
+       "peak_N": 0.10537613794296563
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.84,
+       "fundamental": 0.5882892252674394,
+       "score": 80.9142,
+       "slip_mm": 0.7088343513809345,
+       "peak_N": 0.11023968894066771
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.3567361412422548,
+       "score": 49.7865,
+       "slip_mm": 0.7088343513809345,
+       "peak_N": 0.10872747327010122
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.68,
+       "fundamental": 0.4807011936236335,
+       "score": 72.8913,
+       "slip_mm": 0.7088343513809345,
+       "peak_N": 0.10456700931539735
+      },
+      {
+       "outcome": "pitch",
+       "stable": 0.0,
+       "fundamental": 0.051516612090583516,
+       "score": 40.7139,
+       "slip_mm": 0.7218069666931072,
+       "peak_N": 0.10288703751951622
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.64,
+       "fundamental": 0.42293110600217465,
+       "score": 71.6402,
+       "slip_mm": 0.7088343513809345,
+       "peak_N": 0.08443468066826727
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.68,
+       "fundamental": 0.40866479710130044,
+       "score": 75.5785,
+       "slip_mm": 0.7088343513809345,
+       "peak_N": 0.08443468066826727
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.6066063693997703,
+       "score": 88.6694,
+       "slip_mm": 0.7088343513809345,
+       "peak_N": 0.13952885737326698
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.300817136023937,
+       "score": 49.7175,
+       "slip_mm": 0.7088343513809345,
+       "peak_N": 0.1395623386673657
+      }
+     ]
+    },
+    {
+     "note": 19,
+     "angle": -0.12,
+     "heard": [
+      200,
+      -1.7133179442767592,
+      -31.718777652361865,
+      0.9240027487738797,
+      0.2870017609899402
+     ],
+     "baseline": {
+      "outcome": "fundamental",
+      "stable": 0.0,
+      "fundamental": 0.25710142355742577,
+      "score": 48.6064,
+      "slip_mm": 0.9697401382102205,
+      "peak_N": 0.13567959832480184
+     },
+     "trials": [
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.2092320835974058,
+       "score": 48.0786,
+       "slip_mm": 0.9969165933806015,
+       "peak_N": 0.13567959832480184
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.7112442590709427,
+       "score": 92.8271,
+       "slip_mm": 1.0060837896720265,
+       "peak_N": 0.13567959832480184
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5926863846651859,
+       "score": 89.7985,
+       "slip_mm": 1.0020910260897766,
+       "peak_N": 0.13567959832480184
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.7276320410235424,
+       "score": 92.9341,
+       "slip_mm": 0.9986397553525908,
+       "peak_N": 0.13567959832480184
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.6476344313584903,
+       "score": 90.9113,
+       "slip_mm": 0.9960740129649696,
+       "peak_N": 0.13567959832480184
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.2757327703484668,
+       "score": 49.4634,
+       "slip_mm": 0.9697401382102205,
+       "peak_N": 0.13567959832480184
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.6138365968380066,
+       "score": 89.3286,
+       "slip_mm": 0.9697401382102205,
+       "peak_N": 0.13567959832480184
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.7128101929827046,
+       "score": 93.5359,
+       "slip_mm": 0.9750905388123524,
+       "peak_N": 0.15426954190113962
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.2,
+       "fundamental": 0.37328120472569076,
+       "score": 58.4784,
+       "slip_mm": 0.9743557910495391,
+       "peak_N": 0.14853672881983604
+      }
+     ]
+    },
+    {
+     "note": 25,
+     "angle": -0.12,
+     "heard": [
+      200,
+      -3.403939327191379,
+      -32.15772688847139,
+      0.9652277434650219,
+      0.16796687578486563
+     ],
+     "baseline": {
+      "outcome": "fundamental",
+      "stable": 0.0,
+      "fundamental": 0.24321995527041784,
+      "score": 48.2723,
+      "slip_mm": 1.0784310927980214,
+      "peak_N": 0.18218132463740858
+     },
+     "trials": [
+      {
+       "outcome": "tone",
+       "stable": 0.6,
+       "fundamental": 0.3822931797352515,
+       "score": 69.1874,
+       "slip_mm": 1.0779681023500158,
+       "peak_N": 0.18218132463740858
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.68,
+       "fundamental": 0.41889842910082004,
+       "score": 73.7389,
+       "slip_mm": 1.0865071937187283,
+       "peak_N": 0.18218132463740858
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.2722093008368757,
+       "score": 49.9839,
+       "slip_mm": 1.0997425929427813,
+       "peak_N": 0.18218132463740858
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5291988419774967,
+       "score": 87.6417,
+       "slip_mm": 1.092494621705094,
+       "peak_N": 0.18218132463740858
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.23249549205705194,
+       "score": 49.2359,
+       "slip_mm": 1.1088189539129945,
+       "peak_N": 0.18218132463740858
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.64,
+       "fundamental": 0.38812434268473006,
+       "score": 72.2911,
+       "slip_mm": 1.0823788414635558,
+       "peak_N": 0.18218132463740858
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.20588212603741,
+       "score": 48.3907,
+       "slip_mm": 1.0937100375391884,
+       "peak_N": 0.18218132463740858
+      },
+      {
+       "outcome": "tone",
+       "stable": 1.0,
+       "fundamental": 0.5362351710323217,
+       "score": 84.7231,
+       "slip_mm": 1.0890811653895291,
+       "peak_N": 0.18218132463740858
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.17763872827860966,
+       "score": 48.6825,
+       "slip_mm": 1.102764403515337,
+       "peak_N": 0.18218132463740858
+      }
+     ]
+    },
+    {
+     "note": 35,
+     "angle": -0.12,
+     "heard": [
+      200,
+      1.981267781590278,
+      -30.068674363560767,
+      0.9932490658868639,
+      0.11828564172666374
+     ],
+     "baseline": {
+      "outcome": "fundamental",
+      "stable": 0.0,
+      "fundamental": 0.18492552255867878,
+      "score": 48.6782,
+      "slip_mm": 1.1009849101425482,
+      "peak_N": 0.09265912604785764
+     },
+     "trials": [
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.17190506604018632,
+       "score": 48.4319,
+       "slip_mm": 1.1153274633292145,
+       "peak_N": 0.10376961846334952
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.6,
+       "fundamental": 0.4406266199947849,
+       "score": 70.088,
+       "slip_mm": 1.1133095824472388,
+       "peak_N": 0.1065348077718309
+      },
+      {
+       "outcome": "ok",
+       "stable": 0.96,
+       "fundamental": 0.5566937289897599,
+       "score": 87.6135,
+       "slip_mm": 1.1159254944021268,
+       "peak_N": 0.1040040315896669
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.48,
+       "fundamental": 0.3991101769562295,
+       "score": 63.0466,
+       "slip_mm": 1.1030072095093308,
+       "peak_N": 0.09965346920740124
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5768784804776979,
+       "score": 89.0583,
+       "slip_mm": 1.10374787195396,
+       "peak_N": 0.09666557122882015
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.2751224531859538,
+       "score": 48.1434,
+       "slip_mm": 1.0917769644845006,
+       "peak_N": 0.09339096053550333
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.52,
+       "fundamental": 0.3952142809506156,
+       "score": 68.041,
+       "slip_mm": 1.0812583921242278,
+       "peak_N": 0.09220634791574958
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.92,
+       "fundamental": 0.5472993302367012,
+       "score": 84.5876,
+       "slip_mm": 1.1126782835360876,
+       "peak_N": 0.13840654141916336
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5529216376405212,
+       "score": 88.8884,
+       "slip_mm": 1.1140058103229398,
+       "peak_N": 0.1382871303512012
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": 55005,
+   "samples": [
+    {
+     "note": 3,
+     "angle": -0.36,
+     "heard": [
+      200,
+      0.2920659758697432,
+      -32.01614614297138,
+      0.9773752246767415,
+      0.16305692377493855
+     ],
+     "baseline": {
+      "outcome": "fundamental",
+      "stable": 0.0,
+      "fundamental": 0.12258845052149794,
+      "score": 46.0774,
+      "slip_mm": 0.7763764762712507,
+      "peak_N": 0.1798912623561347
+     },
+     "trials": [
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.09531531168262605,
+       "score": 45.7794,
+       "slip_mm": 0.7763764762712507,
+       "peak_N": 0.1798912623561347
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.1833927715755083,
+       "score": 46.1701,
+       "slip_mm": 0.7763764762712507,
+       "peak_N": 0.1798912623561347
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.14778861843041396,
+       "score": 46.0858,
+       "slip_mm": 0.7763764762712507,
+       "peak_N": 0.1798912623561347
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.8,
+       "fundamental": 0.4738698475901107,
+       "score": 76.2933,
+       "slip_mm": 0.7763764762712507,
+       "peak_N": 0.1798912623561347
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.17889897536586208,
+       "score": 45.66,
+       "slip_mm": 0.8018637935208389,
+       "peak_N": 0.1798912623561347
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.14902658907072647,
+       "score": 46.0075,
+       "slip_mm": 0.7763764762712507,
+       "peak_N": 0.1798912623561347
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.0840859805408201,
+       "score": 45.1537,
+       "slip_mm": 0.7763764762712507,
+       "peak_N": 0.1798912623561347
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.2940361767843969,
+       "score": 46.9545,
+       "slip_mm": 0.7763764762712507,
+       "peak_N": 0.1798912623561347
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.12283571535567024,
+       "score": 47.255,
+       "slip_mm": 0.7763764762712507,
+       "peak_N": 0.1798912623561347
+      }
+     ]
+    },
+    {
+     "note": 5,
+     "angle": -0.12,
+     "heard": [
+      200,
+      -0.6716734132076894,
+      -31.086584922428937,
+      0.9521902746067512,
+      0.28157680542727254
+     ],
+     "baseline": {
+      "outcome": "fundamental",
+      "stable": 0.0,
+      "fundamental": 0.2388494882356481,
+      "score": 49.1285,
+      "slip_mm": 0.7696786037137158,
+      "peak_N": 0.1648031875944481
+     },
+     "trials": [
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.2522759143178147,
+       "score": 48.3121,
+       "slip_mm": 0.7914197783974354,
+       "peak_N": 0.16312953022194063
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.6784594917750834,
+       "score": 90.927,
+       "slip_mm": 0.7969349022314217,
+       "peak_N": 0.1612193575017869
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5520946479267895,
+       "score": 89.4651,
+       "slip_mm": 0.7979042354915408,
+       "peak_N": 0.1640375033298433
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.7356435402380683,
+       "score": 93.3543,
+       "slip_mm": 0.8072208292822851,
+       "peak_N": 0.16088933167281486
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.6813385751362355,
+       "score": 91.6405,
+       "slip_mm": 0.803663862652821,
+       "peak_N": 0.16369436396666578
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.7070534146944041,
+       "score": 91.7997,
+       "slip_mm": 0.7941282623341129,
+       "peak_N": 0.1642195855403192
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5714792764583448,
+       "score": 88.4229,
+       "slip_mm": 0.795612895329364,
+       "peak_N": 0.16450849482375438
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.6988456198607159,
+       "score": 93.4974,
+       "slip_mm": 0.7823195834935952,
+       "peak_N": 0.16226548057979379
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.2,
+       "fundamental": 0.34899694784571555,
+       "score": 56.5959,
+       "slip_mm": 0.8063583220723165,
+       "peak_N": 0.16447836063438268
+      }
+     ]
+    },
+    {
+     "note": 7,
+     "angle": -0.12,
+     "heard": [
+      200,
+      1.9254192241149382,
+      -28.757607502028655,
+      0.9760768515022437,
+      0.2542051696426571
+     ],
+     "baseline": {
+      "outcome": "fundamental",
+      "stable": 0.08,
+      "fundamental": 0.3538723175564587,
+      "score": 54.5966,
+      "slip_mm": 0.7912925627999554,
+      "peak_N": 0.16371307906160132
+     },
+     "trials": [
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.3559852951723139,
+       "score": 51.7532,
+       "slip_mm": 0.7912925627999554,
+       "peak_N": 0.16371307906160132
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.76,
+       "fundamental": 0.41925521706512436,
+       "score": 79.4015,
+       "slip_mm": 0.7912925627999554,
+       "peak_N": 0.16371307906160132
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.84,
+       "fundamental": 0.39621050027224414,
+       "score": 78.9362,
+       "slip_mm": 0.7912925627999554,
+       "peak_N": 0.16371307906160132
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.16,
+       "fundamental": 0.3582356347311789,
+       "score": 58.1766,
+       "slip_mm": 0.7912925627999554,
+       "peak_N": 0.16371307906160132
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.34119246575377127,
+       "score": 49.9983,
+       "slip_mm": 0.7912925627999554,
+       "peak_N": 0.16371307906160132
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.72,
+       "fundamental": 0.38676433208299527,
+       "score": 77.2506,
+       "slip_mm": 0.7912925627999554,
+       "peak_N": 0.16371307906160132
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.12,
+       "fundamental": 0.363072892102803,
+       "score": 54.8484,
+       "slip_mm": 0.7912925627999554,
+       "peak_N": 0.16371307906160132
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.6,
+       "fundamental": 0.38833938792202943,
+       "score": 73.4528,
+       "slip_mm": 0.7912925627999554,
+       "peak_N": 0.16371307906160132
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.88,
+       "fundamental": 0.4031128220725716,
+       "score": 80.2514,
+       "slip_mm": 0.7912925627999554,
+       "peak_N": 0.16371307906160132
+      }
+     ]
+    },
+    {
+     "note": 13,
+     "angle": -0.36,
+     "heard": [
+      200,
+      -0.28897201072692785,
+      -33.860568328659994,
+      0.9708586066523044,
+      0.2559658891450184
+     ],
+     "baseline": {
+      "outcome": "fundamental",
+      "stable": 0.0,
+      "fundamental": 0.24060526227105966,
+      "score": 46.1307,
+      "slip_mm": 0.9367410661896329,
+      "peak_N": 0.13767323518525973
+     },
+     "trials": [
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.2491601753437319,
+       "score": 46.998,
+       "slip_mm": 0.9367410661896329,
+       "peak_N": 0.13767323518525973
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.4396135542223775,
+       "score": 86.3938,
+       "slip_mm": 0.9367410661896329,
+       "peak_N": 0.13767323518525973
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.24093614283585796,
+       "score": 46.0694,
+       "slip_mm": 0.9367410661896329,
+       "peak_N": 0.13767323518525973
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5275893401257821,
+       "score": 88.4297,
+       "slip_mm": 0.9367410661896329,
+       "peak_N": 0.13767323518525973
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.08266835942287304,
+       "score": 40.8771,
+       "slip_mm": 0.9367410661896329,
+       "peak_N": 0.13767323518525973
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5199014175317055,
+       "score": 86.8897,
+       "slip_mm": 0.9367410661896329,
+       "peak_N": 0.13767323518525973
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.38,
+       "fundamental": 0.39046219135580534,
+       "score": 60.3197,
+       "slip_mm": 0.9367410661896329,
+       "peak_N": 0.13767323518525973
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.28,
+       "fundamental": 0.35833291134394835,
+       "score": 58.9026,
+       "slip_mm": 0.9367410661896329,
+       "peak_N": 0.14380625591835974
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.21534704604507848,
+       "score": 46.9938,
+       "slip_mm": 0.9367410661896329,
+       "peak_N": 0.14396570868716155
+      }
+     ]
+    },
+    {
+     "note": 20,
+     "angle": -0.12,
+     "heard": [
+      200,
+      2.5598464622960955,
+      -30.942327185647805,
+      0.9813941049789675,
+      0.17615679303088616
+     ],
+     "baseline": {
+      "outcome": "fundamental",
+      "stable": 0.0,
+      "fundamental": 0.3253558170571018,
+      "score": 50.4134,
+      "slip_mm": 0.9556341986362632,
+      "peak_N": 0.07329496444904851
+     },
+     "trials": [
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.3504744153886365,
+       "score": 51.3688,
+       "slip_mm": 0.9413982678204283,
+       "peak_N": 0.10450219723217292
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.6379865689974432,
+       "score": 88.6751,
+       "slip_mm": 0.9444536993647292,
+       "peak_N": 0.10963736259033859
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.12,
+       "fundamental": 0.36024931733327187,
+       "score": 53.0056,
+       "slip_mm": 0.9477275512714215,
+       "peak_N": 0.10796096284144276
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5571874736240948,
+       "score": 88.0968,
+       "slip_mm": 0.9497857298163663,
+       "peak_N": 0.1061677635806515
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.06756817979630803,
+       "score": 44.3095,
+       "slip_mm": 0.955971204146746,
+       "peak_N": 0.1029487118167425
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.29153398127063496,
+       "score": 46.5622,
+       "slip_mm": 0.9531463234196967,
+       "peak_N": 0.07789045864421164
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.6262693762951698,
+       "score": 89.6462,
+       "slip_mm": 0.9576823746487736,
+       "peak_N": 0.08108730621429586
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.6460120754181292,
+       "score": 89.3445,
+       "slip_mm": 0.9604296158349417,
+       "peak_N": 0.13934244125269588
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.2,
+       "fundamental": 0.35381036292822093,
+       "score": 55.3008,
+       "slip_mm": 0.9669897887705143,
+       "peak_N": 0.13931807277032518
+      }
+     ]
+    },
+    {
+     "note": 25,
+     "angle": -0.12,
+     "heard": [
+      200,
+      2.1406784762652356,
+      -32.05703091829744,
+      0.9860196451251594,
+      0.09230690859837058
+     ],
+     "baseline": {
+      "outcome": "fundamental",
+      "stable": 0.0,
+      "fundamental": 0.07070724351438634,
+      "score": 45.2734,
+      "slip_mm": 1.0812338765881504,
+      "peak_N": 0.1874808425441056
+     },
+     "trials": [
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.04894659971554931,
+       "score": 44.044,
+       "slip_mm": 1.0812350273736664,
+       "peak_N": 0.1874808425441056
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.36,
+       "fundamental": 0.32825903929485906,
+       "score": 60.2716,
+       "slip_mm": 1.0848270793753363,
+       "peak_N": 0.1874808425441056
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.07848302888745652,
+       "score": 44.4634,
+       "slip_mm": 1.087080684543606,
+       "peak_N": 0.1874808425441056
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.21377217879426966,
+       "score": 47.9648,
+       "slip_mm": 1.0908172394703357,
+       "peak_N": 0.1874808425441056
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.0758177650182862,
+       "score": 42.7702,
+       "slip_mm": 1.091126349433025,
+       "peak_N": 0.1874808425441056
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.23126389820402277,
+       "score": 47.0494,
+       "slip_mm": 1.0816576184634699,
+       "peak_N": 0.1874808425441056
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.10597841842482944,
+       "score": 44.2038,
+       "slip_mm": 1.085201093238774,
+       "peak_N": 0.1874808425441056
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.68,
+       "fundamental": 0.500508516074612,
+       "score": 71.6123,
+       "slip_mm": 1.0895597422369512,
+       "peak_N": 0.1874808425441056
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.1936512075903652,
+       "score": 47.6941,
+       "slip_mm": 1.09050864291218,
+       "peak_N": 0.1874808425441056
+      }
+     ]
+    },
+    {
+     "note": 26,
+     "angle": -0.12,
+     "heard": [
+      200,
+      2.5862312775801217,
+      -33.78470196218879,
+      0.9817464666451173,
+      0.16251024441147924
+     ],
+     "baseline": {
+      "outcome": "fundamental",
+      "stable": 0.0,
+      "fundamental": 0.1739726452994577,
+      "score": 44.496,
+      "slip_mm": 1.081226521481914,
+      "peak_N": 0.06308439124801253
+     },
+     "trials": [
+      {
+       "outcome": "tone",
+       "stable": 0.52,
+       "fundamental": 0.3919560102292514,
+       "score": 67.116,
+       "slip_mm": 1.081226521481914,
+       "peak_N": 0.10406244136421036
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.8,
+       "fundamental": 0.4986766168202748,
+       "score": 78.3476,
+       "slip_mm": 1.081226521481914,
+       "peak_N": 0.11089398551133657
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.13906785953702244,
+       "score": 46.1719,
+       "slip_mm": 1.0918637514575724,
+       "peak_N": 0.11016484668976308
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.64,
+       "fundamental": 0.44088828027799015,
+       "score": 70.3586,
+       "slip_mm": 1.0856506667962746,
+       "peak_N": 0.1061745103111678
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.08923724355436059,
+       "score": 45.9763,
+       "slip_mm": 1.0999719768356002,
+       "peak_N": 0.10374615885721669
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.6,
+       "fundamental": 0.4273903644716795,
+       "score": 68.7016,
+       "slip_mm": 1.081226521481914,
+       "peak_N": 0.0775158739554604
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.12579759644584226,
+       "score": 44.9566,
+       "slip_mm": 1.0863997264679224,
+       "peak_N": 0.07747294551198229
+      },
+      {
+       "outcome": "ok",
+       "stable": 0.96,
+       "fundamental": 0.5523730143671476,
+       "score": 86.2307,
+       "slip_mm": 1.0832326157093164,
+       "peak_N": 0.14038965779231952
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.09351857690996543,
+       "score": 45.665,
+       "slip_mm": 1.0946116843004117,
+       "peak_N": 0.13878360047311367
+      }
+     ]
+    },
+    {
+     "note": 33,
+     "angle": -0.12,
+     "heard": [
+      200,
+      0.7070882302311212,
+      -28.484146671139857,
+      0.9849127439063727,
+      0.15747476652758008
+     ],
+     "baseline": {
+      "outcome": "fundamental",
+      "stable": 0.0,
+      "fundamental": 0.298528976982517,
+      "score": 51.0265,
+      "slip_mm": 1.0797299060009486,
+      "peak_N": 0.2655347317902294
+     },
+     "trials": [
+      {
+       "outcome": "fundamental",
+       "stable": 0.24,
+       "fundamental": 0.35294933577148624,
+       "score": 60.3851,
+       "slip_mm": 1.0782472233064102,
+       "peak_N": 0.2655347317902294
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5152814648297631,
+       "score": 87.7934,
+       "slip_mm": 1.082454566862114,
+       "peak_N": 0.2655347317902294
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.27095399095079825,
+       "score": 48.7839,
+       "slip_mm": 1.0945987401682769,
+       "peak_N": 0.2655347317902294
+      },
+      {
+       "outcome": "tone",
+       "stable": 0.88,
+       "fundamental": 0.4695137636742403,
+       "score": 81.7959,
+       "slip_mm": 1.0869385197214705,
+       "peak_N": 0.2655347317902294
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.0,
+       "fundamental": 0.17748687698539914,
+       "score": 46.7985,
+       "slip_mm": 1.1022871249934572,
+       "peak_N": 0.2655347317902294
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.46768209694629675,
+       "score": 87.8857,
+       "slip_mm": 1.079410286254517,
+       "peak_N": 0.2655347317902294
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.24,
+       "fundamental": 0.3282898207479343,
+       "score": 57.4018,
+       "slip_mm": 1.0893219103767309,
+       "peak_N": 0.2655347317902294
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5331402043172006,
+       "score": 89.7097,
+       "slip_mm": 1.0851494483300037,
+       "peak_N": 0.2655347317902294
+      },
+      {
+       "outcome": "fundamental",
+       "stable": 0.12,
+       "fundamental": 0.349584350809897,
+       "score": 54.083,
+       "slip_mm": 1.0973772504942139,
+       "peak_N": 0.2655347317902294
+      }
+     ]
+    },
+    {
+     "note": 35,
+     "angle": -0.12,
+     "heard": [
+      200,
+      2.13715985248831,
+      -30.306373640351683,
+      0.994184012801693,
+      0.2696707850600823
+     ],
+     "baseline": {
+      "outcome": "fundamental",
+      "stable": 0.0,
+      "fundamental": 0.23776807280898254,
+      "score": 49.6764,
+      "slip_mm": 1.0514425649928076,
+      "peak_N": 0.09279764596551103
+     },
+     "trials": [
+      {
+       "outcome": "fundamental",
+       "stable": 0.72,
+       "fundamental": 0.37565571838372114,
+       "score": 76.6718,
+       "slip_mm": 1.0557997255375697,
+       "peak_N": 0.10393398710806583
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5820193734860244,
+       "score": 88.4863,
+       "slip_mm": 1.0467103053344442,
+       "peak_N": 0.1066273726475839
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5721177774545988,
+       "score": 89.4709,
+       "slip_mm": 1.0650269729726172,
+       "peak_N": 0.10407123495381618
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5876228312976052,
+       "score": 87.4644,
+       "slip_mm": 1.0440803715760816,
+       "peak_N": 0.09986739359295399
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5871232918967657,
+       "score": 89.2169,
+       "slip_mm": 1.0522055310278868,
+       "peak_N": 0.09681304372253581
+      },
+      {
+       "outcome": "ok",
+       "stable": 0.96,
+       "fundamental": 0.4703628341248008,
+       "score": 84.9974,
+       "slip_mm": 1.031274625678063,
+       "peak_N": 0.09415928648256094
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5883987578360462,
+       "score": 89.6437,
+       "slip_mm": 1.0185625214225464,
+       "peak_N": 0.09209897555266544
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5944544586013301,
+       "score": 90.6142,
+       "slip_mm": 1.055369279723935,
+       "peak_N": 0.13851507867733834
+      },
+      {
+       "outcome": "ok",
+       "stable": 1.0,
+       "fundamental": 0.5590132127783739,
+       "score": 89.4166,
+       "slip_mm": 1.0518697416754887,
+       "peak_N": 0.1384478647667344
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

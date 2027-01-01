@@ -18,6 +18,62 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 
 </div>
 
+### 第八阶段 · 能在一弓之内救回一个音吗？
+
+[逐音对照](evidence/resonance.json) · [分支试验](evidence/resonance-training.json) · [冻结策略](evidence/resonance-policy.json) · [实时纠音](monobow/resonance.py) · [揉弦纠偏](monobow/intonation.py)
+
+**40 次实时纠音，直接救回 13 音，误伤 1 音。** 每次触发后，从本音开始前的同一仿真状态再拉一次，只关闭这次纠音。两次的前 200 ms 录音和运动记录必须一致，原有音高和音量反馈照常运行。其余 4 音两次都通过，22 音两次都失败。对照结果只用于分析。
+
+机器人在 55000–55005 的前 35 音中找到 33 次基频偏弱的机会，每次用 MuJoCo 试 9 种动作。只有至少两个场景受益、没有破坏原本合格的音且未出现机械失误的方案才能入选。最终只学到了 G、D 两弦的方案。长度至少一秒的音拉到 200 ms 时，若最近 40 ms 的音量、音高和相干性可靠，且基频占比分别低于 33% 或 35%，机器人就短暂减压，移动触弦点并成对调速，保持本音总行程。验收的基频门槛仍为 38%。
+
+**冻结后在 56000–56005 测试。** 同一场景共用相同的随机弓架、材料条件和四次试弓读数。下表全部按 6 × 94 音计，未进入正式演奏的场景也计入分母。
+
+| 策略 | 首演通过音数 | 首演整曲 | 复练后通过音数 | 复练后整曲 |
+| --- | ---: | ---: | ---: | ---: |
+| 第七阶段 | 504/564 | 0/6 | 376/564 | 4/6 |
+| 弓内实时纠音 | 510/564 | 0/6 | 376/564 | 4/6 |
+
+整曲首演的对应位置有 37 音恢复通过，31 音新增失误，净增 6 音。前序动作会改变下一音开始时的手和弦状态，因此这个差值与单音对照不同。两种策略都通过验收的 4 组中，复练试奏共 468 → 446 次，包含每音第一次试奏。每音最多试 32 次，复练成功后重新取弓，连续演奏 96 秒。
+
+**另做的补充实验使用了这批失误，单独统计。**
+
+- 首演增加防滑保护。当 200 ms 内弓根滑移达到 1.5 mm，取消本次纠音。共取消 6 次，通过 513/564 音，握弓失误由 4 音变为 2 音。滑移达到 2 mm 或任何指腹卸力仍判失败。
+- 复练时从测得的音偏中扣除预期揉弦。场景 56005 的第 30 音在补充复练后，音偏 P95 由首演的 19.67 降到 10.51 音分，仍有 5.75 Hz 揉弦。场景 56003 的第 54 音曾在换弦后 2.5 ms 卸力。机器人把握力调整提前到第 53 音收弓前 74 ms，两个音连起来重新验证，随后通过整曲。
+- 揉弦纠偏加收弓准备共通过 6/6 组，计 658 次试奏。通过的整曲共核验 2,355,800 步，44 个关节最小限位余量 0.512°，最大弓根滑移 1.8868 mm，允许接触处最大重叠 0.0264 mm。检查覆盖 MuJoCo 碰撞几何，网页网格未逐帧验证。
+
+从仓库记录生成无声对照页。点「救回」或「误干预」对比两条基频曲线，点「复练中断」查看失败候选。
+
+```bash
+python -m tools.resonance_report evidence/resonance.json --html MonoBow-Resonance.html
+```
+
+<details>
+<summary>重新拟合策略、运行完整对照并生成带声音的交互页</summary>
+
+在 Bash 中使用新的输出目录。首行读取已存的 297 次候选试验。要用 MuJoCo 重跑开发集，将首行的 `--training evidence/resonance-training.json` 换为 `--simulate run_training --jobs 4`。嵌入整曲试听需要支持 libmp3lame 的 FFmpeg。单音试听使用原始 WAV。
+
+```bash
+python -m tools.resonance_fit --training evidence/resonance-training.json --out chosen.json
+base=(--profile evidence/adaptation-profile.json --policy evidence/selection-policy.json)
+batch=(--first 56000 --count 6 --jobs 4)
+for mode in selective selective-refine; do
+  python -m tools.field_audit --mode "$mode" "${base[@]}" "${batch[@]}" --out "run_tone/$mode"
+done
+for mode in resonant resonant-refine; do
+  python -m tools.field_audit --mode "$mode" "${base[@]}" "${batch[@]}" --tone chosen.json --out "run_tone/$mode"
+done
+python -m tools.field_audit --mode resonant "${base[@]}" "${batch[@]}" --tone chosen.json --guard-tone --out run_tone/guard
+for seed in 56003 56005; do
+  python -m tools.field_audit --mode resonant-refine "${base[@]}" --tone chosen.json --track-vibrato --first "$seed" --count 1 --out "run_tone/phase-$seed"
+done
+mkdir run_tone/supplement
+cp run_tone/phase-*/* run_tone/supplement/
+python -m tools.field_audit --mode resonant-refine "${base[@]}" "${batch[@]}" --tone chosen.json --track-vibrato --prepare-release --out run_tone/release
+python -m tools.resonance_report run_tone --tone chosen.json --followup --supplement run_tone/supplement --out run_tone/report.json --html MonoBow-Resonance.html --sound run_tone
+```
+
+</details>
+
 ### 第七阶段 · 换了琴弓，哪些动作值得沿用？
 
 [逐音对照](evidence/selection.json) · [冻结策略](evidence/selection-policy.json) · [动作选择](monobow/selective.py) · [独立重载](evidence/selection-reloaded.json)

@@ -98,6 +98,32 @@ dialog::backdrop{background:#040811ab}
 .runs button[aria-pressed=true]{outline:1px solid var(--ink);outline-offset:1px}
 #attempt{margin-top:10px;font-size:13px}
 @media(max-width:570px){.runs{grid-template-columns:1fr;gap:6px}.runs button{width:31px}}
+#followup p,#tonePanel p{font-size:13px;line-height:1.75;margin-top:7px}
+.toneBody{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:center}
+#conclusion{font-size:15px;font-weight:600;color:var(--mint)}
+#curves{width:100%;height:155px}
+#opening a{display:inline-block;margin-left:12px;text-decoration:none}
+#opening a:hover{text-decoration:underline}
+@media(max-width:720px){#opening a{display:block;margin:6px 0}}
+#extras button{padding:4px 10px}
+#followup table{min-width:560px}
+#followup .scroll{margin-top:10px}
+@media(max-width:660px){
+ #followup table{min-width:0}
+ #followup td:last-child,#followup th:last-child{display:none}
+ #extras button{padding:5px 7px}
+}
+@media(max-width:370px){
+ #followup td:nth-child(3),#followup th:nth-child(3){display:none}
+}
+#audition{margin-top:14px}
+#final{max-width:100%}
+#tonePanel nav{font-size:13px}
+#tonePanel .legend{gap:11px}
+#ab{margin-top:12px}
+#ab button{padding:6px 11px}
+#listening{margin-left:6px}
+@media(max-width:800px){.toneBody{grid-template-columns:minmax(0,1fr);gap:10px}}
 </style>
 <main>
 <header>
@@ -121,6 +147,21 @@ dialog::backdrop{background:#040811ab}
 </div>
 <p id="msg"></p>
 </section>
+<section id="tonePanel" hidden>
+<div class="row"><h2>单音对照 · 从实时纠音首演的同一起点重拉</h2><nav aria-label="定位实时纠音"><button id="helpful">救回</button><button id="harmful">误干预</button><button id="another">下次纠音</button></nav></div>
+<p id="counts"></p>
+<div class="toneBody">
+<div>
+<div class="legend"><span class="amber">━ 关闭纠音</span><span class="mint">━ 开启纠音</span><span>基频能量占比 · 每 20 ms 测量</span></div>
+<canvas id="curves" role="img" aria-label="开关实时纠音时的基频能量占比"></canvas>
+<p id="emptyCurve" hidden></p>
+</div>
+<div id="physics">
+<div id="conclusion"></div><p id="sensor"></p><p id="move"></p>
+<div id="ab" hidden><button id="off">听原动作</button> <button id="on">听纠音后</button> <small id="listening" aria-live="polite"></small></div>
+</div>
+</div>
+</section>
 <div class="readout">
 <section>
 <div class="row"><h2>同一音符的四次判定</h2><small id="place"></small></div>
@@ -142,6 +183,16 @@ dialog::backdrop{background:#040811ab}
 <p id="attempt" aria-live="polite"></p>
 <small id="candidate"></small>
 </section>
+<section id="followup" hidden>
+<div class="row"><h2>补充实验 · 收弓与揉弦</h2><small>根据本批失误改进，单独统计</small></div>
+<p id="followStats"></p>
+<div class="scroll">
+<table><thead><tr><th>场景</th><th>防滑首演</th><th>取消纠音</th><th>复练试奏</th><th>整曲验收</th><th>最小关节余量</th></tr></thead><tbody id="extras"></tbody></table>
+</div>
+<div class="row" id="audition"><strong id="recap" class="mint"></strong><audio controls id="final" preload="metadata" hidden></audio></div>
+<p id="focus"></p>
+<p id="evidence"></p>
+</section>
 <footer id="foot"></footer>
 <dialog id="rules"><div class="row"><h2>判定规则</h2><button id="close">关闭</button></div>
 <p id="protocol">四次演奏使用相同的弓架布局、材料参数、测距噪声及短时张力扰动。第一行直接使用原动作。第二行采用跨场景学习的动作与在线反馈。第三行再加入四次空弦试弓。第四行允许当前场景复练，之后重新取弓并连续演奏。</p>
@@ -155,9 +206,10 @@ dialog::backdrop{background:#040811ab}
 const report=__TRIALS__;
 const clips=__MUSIC__;
 const $=id=>document.getElementById(id),audio=$("audio"),grid=$("grid");
-const selective=report.format==="monobow.selection-trials/1";
-const modes=selective?["adapt","selective","refine","selective-refine"]:["direct","uncalibrated","adapt","refine"];
-const names=selective?["原策略首演","选择性首演","原策略复练","选择性复练"]:["直接复用","共享动作库","试弓后首演","复练后验收"];
+const toneView=report.format==="monobow.resonance-evaluation/1";
+const selective=toneView||report.format==="monobow.selection-trials/1";
+const modes=toneView?["selective","resonant","selective-refine","resonant-refine"]:selective?["adapt","selective","refine","selective-refine"]:["direct","uncalibrated","adapt","refine"];
+const names=toneView?["原策略首演","实时纠音首演","原策略复练","实时纠音复练"]:selective?["原策略首演","选择性首演","原策略复练","选择性复练"]:["直接复用","共享动作库","试弓后首演","复练后验收"];
 const meanings={ok:"通过",tone:"音色或电平",timing:"节奏",pitch:"音偏",grip:"握弓",fundamental:"基频",vibrato:"揉弦",skip:"未测"};
 const strategies={"roll":"调整转腕时间","timing":"校正节奏","attack":"改变起弓力度","center measured pitch":"根据音偏调整指位","original":"复用参考动作","earlier grip":"提前握紧","sustain grip":"维持握力","recenter vibrato":"调整揉弦幅度","rebalance grip":"调整五指分力","correct timing":"修正起收音时间","hold bridge during roll":"换弦时保持弓桥距离","slower supported roll":"增加支撑并放慢转腕","shorter supported roll":"增加支撑并缩短转腕时间","reserve after pregrip":"保留握法并借用历史动作","retune after pregrip":"保留握法并调整发音","match grip across notes":"衔接前后握力","transfer repair":"借用相似环境的备选动作",ensemble:"沿用共享动作",pressure:"调整弓压",recall:"调用已验证动作",grip:"增强手指支撑",bridge:"改变触弦点","change attack contact":"改变起弓接触","prepare grip before crossing":"换弦前预先调整握力","cross after pregrip":"调整握力后换弦","reduce roll acceleration":"放慢转腕并调整支撑"};
 const {notes,cases,totals}=report,N=notes.length,total=cases.length*N;
@@ -186,6 +238,11 @@ if(selective){
    :"没有两种策略都通过整曲验收的场景，复练次数无法比较。";
  $("protocol").textContent="前两行比较原策略和选择性迁移的首次演奏，两次使用相同的四次试弓读数。后两行各自复练，通过后重新取弓并连续演奏。首演使用事先冻结的策略。复练结合本批观察到的握弓失误改进了跨音纠错，不能作为独立盲测结果。";
  ["两次首演","原策略复练前后","选择性复练前后"].forEach((s,i)=>$("pair").options[i].text=s);
+}
+if(toneView){
+ document.title="MonoBow · 实时纠音";
+ document.querySelector(".brand span").textContent="实时纠音";
+ document.querySelector("h1").textContent="《欢乐颂》 · 这一弓还能救回来吗？";
 }
 modes.forEach((m,k)=>{
  const r=totals[m],btn=make($("cards"),"",names[k],()=>choose(scene,k));
@@ -244,6 +301,125 @@ function review(c,i){
  const chosen=last[mode%2+2]||last[3]||last[2];
  if(chosen)chosen.click();
 }
+const snippet=new Audio();
+let snippetRequest=0;
+const sweep=toneView?cases.flatMap((c,j)=>Object.entries(c.effects).map(([key,q])=>({j,i:Number(key)-1,q}))):[];
+const saved=sweep.filter(({q})=>!q.error&&q.before.outcome!=="ok"&&q.after.outcome==="ok");
+const harmed=sweep.filter(({q})=>!q.error&&q.before.outcome==="ok"&&q.after.outcome!=="ok");
+const initial=saved[0]||sweep[0]||{j:0,i:0};
+const chart=$("curves");
+function drawEffect(){
+ if(!toneView||chart.hidden)return;
+ const effect=cases[scene].effects[index+1];
+ if(!effect||effect.error)return;
+ const w=chart.clientWidth,h=chart.clientHeight,dpr=window.devicePixelRatio||1;
+ chart.width=Math.round(w*dpr);chart.height=Math.round(h*dpr);
+ const g=chart.getContext("2d"),ms=notes[index].duration*1000;
+ const x=t=>37+(w-55)*t/ms,y=v=>h-23-(h-46)*v/100;
+ g.scale(dpr,dpr);g.font="11px system-ui";g.lineWidth=1;
+ function line(a,b,c,d,color){g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.strokeStyle=color;g.stroke()}
+ g.fillStyle="#132c34";g.fillRect(x(300),y(100),x(ms-200)-x(300),y(0)-y(100));
+ g.fillStyle="#a1b2c2";g.textAlign="right";
+ for(const t of [0,38,75,100]){
+  g.fillText(t+"%",32,y(t)+4);
+  if(t===38)g.setLineDash([5,4]);
+  line(x(0),y(t),x(ms),y(t),t===38?"#8599a8":"#293745");g.setLineDash([]);
+ }
+ g.textAlign="center";
+ for(let t=0;t<=ms;t+=w<440?500:250)g.fillText((t/1000)+"s",x(t),h-5);
+ line(x(200),y(0),x(200),y(100),"#eaf2f9");
+ g.fillText("决策 200 ms",Math.max(60,x(200)),13);
+ for(const [key,col] of [["before","#ffc383"],["after","#72e4c7"]]){
+  g.strokeStyle=col;g.lineWidth=2;g.beginPath();
+  effect[key].curve.forEach((v,j)=>g.lineTo(x(30+20*j),y(v)));g.stroke();
+ }
+ if(!snippet.paused)line(x(snippet.currentTime*1000),y(0),x(snippet.currentTime*1000),y(100),"#fff");
+}
+function stopSnippet(){
+ snippetRequest++;snippet.pause();$("listening").textContent="";
+ for(const id of ["on","off"])$(id).setAttribute("aria-pressed",false);
+}
+function audition(k){
+ audio.pause();stopSnippet();
+ const token=snippetRequest;
+ const r=cases[scene].effects[index+1];
+ snippet.src="data:audio/wav;base64,"+r.clips[k];
+ $(k?"on":"off").setAttribute("aria-pressed",true);
+ $("listening").textContent=k?"纠音开启":"纠音关闭";
+ snippet.play().catch(()=>{if(token!==snippetRequest)return;stopSnippet();$("listening").textContent="未能播放，请重试";});
+}
+function showEffect(c,i){
+ stopSnippet();
+ const e=c.effects[i+1];
+ const ok=e&&!e.error;
+ chart.hidden=!ok;$("physics").hidden=!ok;$("emptyCurve").hidden=!!ok;
+ $("ab").hidden=!e?.clips;
+ if(!ok){
+   $("emptyCurve").textContent=e?"此音未取得有效的单音对照。":"当前音没有触发实时纠音。点击「下次纠音」查看实际触发的音。";
+   return;
+ }
+ const m=c.resonant.commands.find(a=>a.note===i+1&&a.kind==="tone");
+ const status=q=>meanings[q.outcome]+(q.outcome==="ok"?"":"未过")+" · "+q.stable+"/"+q.windows+" 窗";
+ $("conclusion").textContent=notes[i].name+"　"+status(e.before)+" → "+status(e.after);
+ $("sensor").textContent="第 200 ms 听到的基频占比为 "+fmt(m.fundamental*100)+"%。稳定段平均占比从 "+fmt(100*e.before.fundamental)+"% 变为 "+fmt(100*e.after.fundamental)+"%。";
+ $("move").textContent="目标弓压 "+fmt(m.pressure_N,3)+" N，触弦点相对原动作实测偏移 "+signed(e.shift_mm)+" mm，弓速最大差值 "+fmt(e.speed_delta_mm_s)+" mm/s。";
+ drawEffect();
+}
+if(toneView){
+ $("tonePanel").hidden=false;
+ $("counts").textContent="共触发 "+sweep.length+" 次。橙线只关闭当前音的纠音，保留前序动作，前 200 ms 录音一致。阴影是持续发声评分段，虚线是 38% 门槛。";
+ $("ticks").textContent="白顶表示本音触发了实时纠音";
+ $("pair").options[2].text="实时纠音复练前后";
+ $("protocol").textContent="两次首演使用相同起始动作和试弓读数。新策略在每个至少一秒的音开始后 200 ms，只用已听到的声音决定是否调整。单音对照从同一状态关闭本次纠音，保留原有音高和音量反馈。单音结果不参与控制和学习。后两行分别复练，重新取弓后连续验收。";
+ for(const [id,list] of [["helpful",saved],["harmful",harmed],["another",sweep]]){
+   const b=$(id);b.disabled=!list.length;
+   if(id!=="another") b.textContent+=" · "+list.length;
+   b.onclick=()=>{
+     const a=list.find(q=>q.j>scene||q.j===scene&&q.i>index)||list[0];
+     $("pair").value="0";choose(a.j,1,a.i);
+   };
+ }
+ $("off").onclick=()=>audition(0);$("on").onclick=()=>audition(1);
+ audio.addEventListener("play",stopSnippet);
+ snippet.onended=()=>{stopSnippet();drawEffect()};
+ snippet.ontimeupdate=drawEffect;
+ new ResizeObserver(drawEffect).observe(chart);
+}
+const recap=$("final");
+if(toneView&&report.followup.release){
+ const f=report.followup;
+ $("followup").hidden=false;
+ const more=el($("opening"),"a","mint","补充复练通过 "+f.release.passed+"/"+cases.length+" 组 · "+(Object.keys(clips).length?"听完整演奏":"查看结果")+" ↓");
+ more.href="#followup";
+ $("followStats").textContent="防滑首演在前 200 ms 的弓根滑移达到 1.5 mm 时取消纠音。另一组复练独立测试按揉弦相位纠偏和提前调整握力，重新取弓后整曲通过 "+f.release.passed+"/"+cases.length+" 组。点场景编号查看详情。";
+ function inspectExtra(j){
+   const c=cases[j],seed=c.world.seed,r=c.release;
+   const vetoes=c.guard.commands.filter(a=>a.kind==="veto");
+   const actions=Object.entries(r.release_actions);
+   const key=seed+"/release";
+   const matched=Object.entries(r.phase_notes).map(([i,q])=>[+i,q,c.resonant.signals[i-1]?.[2]]).filter(([i,q,p])=>p!=null&&p>report.gate.pitch_p95_max);
+   for(const [k,button] of [...$("extras").querySelectorAll("button")].entries())button.setAttribute("aria-pressed",j===k);
+   recap.pause();recap.hidden=!clips[key];
+   if(clips[key])recap.src="data:audio/mpeg;base64,"+clips[key];
+   else recap.removeAttribute("src");
+   $("recap").textContent="场景 "+seed+"　"+(r.passed?"已通过整曲验收":r.completed?"未通过整曲验收":"复练中断于第 "+r.tries.length+" 音");
+   const lines=[];
+   if(vetoes.length)lines.push("防滑首演取消纠音的音符为 "+vetoes.map(e=>"第 "+e.note+" 音（"+fmt(e.slip_mm,2)+" mm）").join("、")+"。");
+   if(c.supplement?.error)lines.push("单独测试揉弦纠偏时，第 "+c.supplement.tries.length+" 音用尽试奏次数。");
+   for(const [i,[force]] of actions)lines.push("第 "+i+" 音收弓前 74 ms 开始调整握力，目标 "+fmt(force,2)+" N，提前准备第 "+(+i+1)+" 音。");
+   for(const [i,q,p] of matched)lines.push("第 "+i+" 音的音偏 P95 从实时纠音首演的 "+fmt(p,2)+" 变为 "+fmt(q.p95,2)+" 音分，实测揉弦 "+fmt(q.rate,2)+" Hz。");
+   $("focus").textContent=lines.join(" ")||"当前场景没有额外的防滑取消记录或收弓握力调整。";
+   $("evidence").textContent=r.completed?"独立验收共 "+r.joints.steps.toLocaleString("zh-CN")+" 步，最小关节限位余量 "+fmt(r.joints.min_limit_margin_deg,3)+"°，指腹卸力 "+r.unloaded+" 步，最大滑移 "+fmt(r.peak_slip_mm,3)+" mm，允许接触处最大重叠 "+fmt(r.peak_overlap_mm,4)+" mm。":"此场景没有可供验收的整曲录音。";
+ }
+ cases.forEach((c,j)=>{
+   const tr=el($("extras"),"tr","",""),r=c.release;
+   make(el(tr,"td","",""),"",String(c.world.seed),()=>inspectExtra(j));
+   for(const v of [c.guard.accepted+"/"+N,(c.guard.events.veto||0)+" 次",r.tries.reduce((x,y)=>x+y,0)+" 次",r.passed?"通过":r.completed?"未通过":"中断",r.joints?fmt(r.joints.min_limit_margin_deg,3)+"°":"—"])el(tr,"td",v==="通过"?"mint":"",v);
+ });
+ recap.onplay=()=>{audio.pause();stopSnippet()};
+ for(const track of [audio,snippet])track.addEventListener("play",()=>recap.pause());
+ inspectExtra(Math.max(0,cases.findIndex(c=>Object.keys(c.release.release_actions).length||c.supplement?.error)));
+}
 function highlight(i){
  const c=cases[scene],n=notes[i],trial=c[modes[mode]];
  if(old){old.classList.remove("on");old.tabIndex=-1}
@@ -262,15 +438,16 @@ function highlight(i){
    el(tr,"td",s==="ok"?"mint":s==="grip"?"pink":"amber",meanings[s]);
  });
  const v=trial.signals[i],cmd=trial.commands.filter(e=>e.note===i+1);
- $("msg").textContent=v?"起音 "+v[4]+" ms　收音 "+v[5]+" ms　弓压峰值 "+fmt(v[6],3)+" N　指腹卸力 "+v[8]+" 步　"+(cmd.length?cmd.map(e=>e.ms+" ms "+(e.kind==="pitch"?"调指 "+fmt(e.mm,2)+" mm":"调速")).join("，"):"未触发实时调整"):"本音未完成";
- const a=trial.motions[i],from=(selective?c.adapt:c.uncalibrated).motions[i],to=(selective?c.selective:c.adapt).motions[i];
+ $("msg").textContent=v?"起音 "+v[4]+" ms　收音 "+v[5]+" ms　弓压峰值 "+fmt(v[6],3)+" N　指腹卸力 "+v[8]+" 步　"+(cmd.length?cmd.map(e=>e.ms+" ms "+(e.kind==="pitch"?"调指 "+fmt(e.mm,2)+" mm":e.kind==="tone"?"纠音 · 触弦点 "+signed(e.offset_mm)+" mm":"调速")).join("，"):"未触发实时调整"):"本音未完成";
+ const a=trial.motions[i],from=(selective?c[modes[0]]:c.uncalibrated).motions[i],to=(selective?c[modes[1]]:c.adapt).motions[i];
  $("motion").textContent=a?("GDAE"[a[4]]+" 弦　"+(a[5]?"第 "+a[5]+" 指":"空弦")+"　目标弓压 "+fmt(a[1],3)+" N　弓速 "+fmt(a[2])+" mm/s　距琴桥 "+fmt(a[3])+" mm"):"";
  if(!selective&&from&&to&&from[5])$("motion").textContent+=from[0]===to[0]?"。试弓前后目标落点保持在 "+fmt(from[0],3)+" mm。":"。试弓后目标落点从 "+fmt(from[0],3)+" 调至 "+fmt(to[0],3)+" mm。";
- const practice=selective&&mode%2===1?c["selective-refine"]:c.refine;
+ const practice=selective&&mode%2===1?c[modes[3]]:c[modes[selective?2:3]];
  const tries=practice.tries||[];
  const strategy=practice.responses[i]?.at(-1)==="ok"?strategies[practice.strategies[i]]:null;
  if(selective){
    review(c,i);
+   if(toneView)showEffect(c,i);
    const d=c.decisions[i];
    const pitch={open:"空弦",retain:"保留原指位",apply:"校准指位",rejected:"舍弃试弓读数",unseen:"缺少历史记录"};
    const stroke={shared:"沿用运弓",pressure:"调整弓压",crossing:"加强换弦支撑"};
@@ -280,11 +457,11 @@ function highlight(i){
      from[1]!==to[1]?"弓压 "+fmt(from[1],3)+" → "+fmt(to[1],3)+" N":"",
      from[3]!==to[3]?"距琴桥 "+fmt(from[3])+" → "+fmt(to[3])+" mm":""
    ].filter(Boolean):[];
-   const state=c.modified.includes(i+1)?"首演动作有调整。":from&&to?"本音首演指令相同，前序动作可能不同。":"";
+   const state=toneView?(c.modified.includes(i+1)?"实时首演在第 200 ms 调整了动作。":"首演未触发实时纠音。"):c.modified.includes(i+1)?"首演动作有调整。":from&&to?"本音首演指令相同，前序动作可能不同。":"";
    const text=d?.support?"按试弓相似度加权，过去 "+d.support+" 组环境的失误率为 "+fmt(d.risk*100)+"%。"+(d.grip?"其中 "+d.grip+" 组曾出现握弓失误。":""):"";
    $("reason").textContent=state+text+(delta.length?delta.join("，")+"。":"");
-   const before=c.refine.tries[i],after=c["selective-refine"].tries[i];
-   $("other").textContent="本音复练次数　原策略 "+(before??"—")+"　/　选择性迁移 "+(after??"—");
+   const before=c[modes[2]].tries[i],after=c[modes[3]].tries[i];
+   $("other").textContent="本音复练次数　原策略 "+(before??"—")+"　/　"+(toneView?"实时纠音":"选择性迁移")+" "+(after??"—");
  }
 
  $("trial").textContent=(selective?names[mode%2+2]+"共试奏 ":"针对这把琴弓的复练共试奏 ")+tries.reduce((a,b)=>a+b,0)+" 次，本音 "+(tries[i]||0)+" 次。"+(strategy?"最终动作采用的策略为「"+strategy+"」。":"");
@@ -377,7 +554,7 @@ $("back").onclick=()=>choose(scene,mode,diffs.findLast(q=>q<index)??diffs.at(-1)
 $("next").onclick=()=>choose(scene,mode,diffs.find(q=>q>index)??diffs[0]);
 if(selective){
  $("review").hidden=false;
- const changed=cases.flatMap((c,j)=>c["selective-refine"].rules.flatMap((rules,i)=>
+ const changed=cases.flatMap((c,j)=>c[modes[3]].rules.flatMap((rules,i)=>
     rules.some(s=>s.includes("pregrip")||s.includes("during roll")||s.includes("supported roll"))?[{j,i}]:[]));
  if(changed.length){
    let cursor=0;
@@ -402,7 +579,7 @@ if(selective){
  }
  for(const [id,field] of [["example","recovered"],["loss","regressed"]]){
   const list=cases.flatMap((c,j)=>c.change[field].map(n=>({j,i:n-1,d:c.decisions[n-1]})));
-  const rank=x=>x.d.stroke==="crossing"?3:x.d.stroke==="pressure"?2:x.d.pitch==="retain"?1:0;
+  const rank=x=>toneView?Number(cases[x.j].modified.includes(x.i+1)):x.d.stroke==="crossing"?3:x.d.stroke==="pressure"?2:x.d.pitch==="retain"?1:0;
   list.sort((a,b)=>rank(b)-rank(a));
   if(!list.length)continue;
   let cursor=0;
@@ -429,6 +606,6 @@ grid.onkeydown=e=>{
  old.focus({preventScroll:true});
 };
 $("foot").textContent="每一列的四次判定来自相同环境下的独立演奏，前序动作也会影响后续音符。青色表示逐音通过，整曲还需同时通过全程机械检查。"+(Object.keys(clips).length?"试听使用压缩音频，原始判定来自 24 kHz PCM。":"当前为数据版，未嵌入试听录音。");
-choose(0,selective?1:2,0);
+choose(initial.j,selective?1:2,initial.i);
 </script>
 </html>

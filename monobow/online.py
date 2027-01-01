@@ -48,6 +48,31 @@ class Monitor:
         if not self.enabled:
             return
         b = self.b
+        self.center_pitch(cents, rho)
+        # Low fundamental power at an otherwise audible pitch indicates
+        # extra slipping within each cycle. Briefly unload and re-catch.
+        self.weak = self.weak + 1 if fund < 0.36 and db > -40 else 0
+        if self.recatch and self.weak >= 2 and self.end == 200 and self.flare is None:
+            self.flare = self.end
+            self.weak = 0
+            self.events.append(dict(kind="slip", ms=self.end, fundamental=fund))
+        if self.end >= 300 and self.volume == 1 and (db < -30 or db > -19):
+            self.volume = 1.09 if db < -30 else 0.92
+            self.volume_ms = self.end
+            if self.balanced:
+                # An antisymmetric pulse on the full-speed plateau has
+                # zero integral, even on the discrete millisecond clock.
+                self.volume_ms = max(self.end, ceil(1000 * (b.onset + b.stroke.attack)))
+                self.span = int(1000 * (b.duration - b.cutoff - 0.106)) - self.volume_ms
+                room = min(0.27 / b.stroke.speed - 1, 1 - 0.08 / b.stroke.speed)
+                if self.span < 100 or room <= 0:
+                    self.volume = 1
+                    return
+                self.volume = 1 + max(-room, min(room, self.volume - 1))
+            self.events.append(dict(kind="level", ms=self.end, db=db, gain=self.volume))
+
+    def center_pitch(self, cents, rho):
+        b = self.b
         # Estimate the centre over a whole modulation cycle so the control
         # does not flatten deliberate vibrato.
         if b.finger and cents is not None and rho > 0.88 and abs(cents) < 45:
@@ -78,27 +103,6 @@ class Monitor:
                         self.events.append(
                             dict(kind="pitch", ms=self.end, cents=error, mm=1000 * goal)
                         )
-        # Low fundamental power at an otherwise audible pitch indicates
-        # extra slipping within each cycle. Briefly unload and re-catch.
-        self.weak = self.weak + 1 if fund < 0.36 and db > -40 else 0
-        if self.recatch and self.weak >= 2 and self.end == 200 and self.flare is None:
-            self.flare = self.end
-            self.weak = 0
-            self.events.append(dict(kind="slip", ms=self.end, fundamental=fund))
-        if self.end >= 300 and self.volume == 1 and (db < -30 or db > -19):
-            self.volume = 1.09 if db < -30 else 0.92
-            self.volume_ms = self.end
-            if self.balanced:
-                # An antisymmetric pulse on the full-speed plateau has
-                # zero integral, even on the discrete millisecond clock.
-                self.volume_ms = max(self.end, ceil(1000 * (b.onset + b.stroke.attack)))
-                self.span = int(1000 * (b.duration - b.cutoff - 0.106)) - self.volume_ms
-                room = min(0.27 / b.stroke.speed - 1, 1 - 0.08 / b.stroke.speed)
-                if self.span < 100 or room <= 0:
-                    self.volume = 1
-                    return
-                self.volume = 1 + max(-room, min(room, self.volume - 1))
-            self.events.append(dict(kind="level", ms=self.end, db=db, gain=self.volume))
 
     def control(self, k, load, speed):
         tail = self.b.duration * 1000 - k

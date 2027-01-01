@@ -52,7 +52,7 @@ def verify_plan(data, expected, tuning, bank):
         b = gesture(r["bow"])
         if abs(r["x_end"]) > 0.1790001:
             raise ValueError("Over-travel")
-        if data["mode"] in ("refine", "selective-refine"):
+        if data["mode"] in ("refine", "selective-refine", "resonant-refine"):
             attempts = data["practice"][i]
             if (
                 not 1 <= len(attempts) <= 32

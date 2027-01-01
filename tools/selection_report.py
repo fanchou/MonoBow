@@ -39,7 +39,7 @@ def differences(old, new):
     return result
 
 
-def breakdown(cases):
+def breakdown(cases, modes=MODES):
     """Describe outcomes by changed command. This is not a causal isolation:
     even unchanged commands can inherit a different arm or string state."""
     delta = [
@@ -52,7 +52,7 @@ def breakdown(cases):
         n = positive = negative = 0
         for c in cases:
             common = set(
-                range(1, 1 + min(c["adapt"]["played"], c["selective"]["played"]))
+                range(1, 1 + min(c[modes[0]]["played"], c[modes[1]]["played"]))
             )
             group = (
                 common.intersection(c["modified"])
@@ -70,7 +70,7 @@ def breakdown(cases):
 
 def stats(cases, mode):
     summary = combined(cases, mode)
-    if mode in MODES[2:]:
+    if mode in (*MODES[2:], "resonant-refine"):
         trials = [n for c in cases for n in c[mode]["tries"]]
         summary.update(
             attempts=sum(trials),
@@ -129,7 +129,7 @@ def verify_take(data, path, expected, probes, bank):
     t = digest(data)
     rows = data["rows"]
     t["motions"] = [motion(r["bow"]) for r in rows]
-    if data["mode"] in MODES[2:]:
+    if data["mode"] in (*MODES[2:], "resonant-refine"):
         trials = data.get("practice", [])
         if len(trials) > len(NOTES) or any(len(group) > 32 for group in trials):
             raise ValueError("Practice budget exceeded")
