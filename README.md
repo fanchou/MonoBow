@@ -18,6 +18,43 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 
 </div>
 
+### 第十四阶段 · 调压后的短时基频衰减
+
+[同起点训练](evidence/decay-training.json) · [初版策略](evidence/decay-policy.json) · [64 组对照](evidence/decay-evaluation.json) · [延迟确认策略](evidence/decay-confirm.json) · [24 组新场景](evidence/decay-confirmation.json)
+
+**零复练 94/94。** 初版整曲通过 2/64，同场景第十三阶段通过 3/64。初版达标场景为 74001、75020，其中 2 场与旧策略的原始录音完全一致。延迟确认版另测 24 场，通过 1 场，同场景旧策略通过 1 场。两次实验分开报告。每次独立取弓，试四根空弦各 0.5 秒，随后连续演奏 96 秒。没有复练、分支或回退。取弓失败计入整曲分母，逐音只统计两组均拉完的场景。
+
+下表从第十三阶段修订版指向新控制器。前两行是初版，第三行是观察到 74008 退步后设计的延迟确认版。前段取原计分持续段的前 200 毫秒，短音截到持续段末尾。低基频按低于 38% 的窗口计，跌破按从合格水平降至门槛下的音符计。稳定窗比例仍须至少 95%。分散失误和连锁起点沿用前一阶段定义。新增分散失误仅计旧策略通过的谱位。
+
+| 场景 | 拉完 | 整曲通过 | 通过音数 | 前段低基频窗 | 前段跌破 | 分散失误 | 连锁起点 | 机械通过 | 新增分散失误 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 74000–74031 | 32 | 2 → 1 | 2879 → 2896 | 789 → 673 | 25 → 18 | 102 → 93 | 14 → 10 | 31 → 31 | 7 |
+| 75000–75031 | 31 | 1 → 1 | 2797 → 2804 | 634 → 600 | 19 → 13 | 103 → 90 | 8 → 11 | 29 → 29 | 13 |
+| 76000–76023 | 24 | 1 → 1 | 2176 → 2182 | 488 → 466 | 8 → 7 | 62 → 56 | 10 → 10 | 22 → 22 | 2 |
+
+**对照与风险。** 初版在 21 场触发 23 次，改善 50 音，退步 26 音。74008 第 27 音调压后，第 30 音未过，旧策略该场为 94/94。延迟确认版在 5 场触发 5 次，7 次暂缓中取消 4 次，改善 8 音，退步 2 音。弓、手和弦的状态连续继承，后续谱位的差别不能单独归因于当前音。两个策略都保留为可选项。
+
+**延迟确认版的边界。** 76009 达标，录音与旧策略完全相同。24 场中 4 场通过音数增加，20 场持平。5 个实际调压音有 3 个由失败变为通过，其余 2 个继续通过。新增分散失误在 76000 的第 36 音、76023 的第 43 音。按实际历史分别去掉声音相似度、手部相似度，或只保留上一音，各改变 1 次候选选择。此项诊断只比较决策，不代表整曲因果效果。
+
+**动作与学习。** 用第十三阶段的 40 个场景开发，37 场原始录音逐样本复现，另 3 场复现取弓拒绝。471 个相同起点各比较 12 个压力和触弦点方案，历史与握弓检查后保留 465 个样本。按场景留一选择干预阈值。在线比较最近三个音的基频、稳定窗、音偏、滑移、指腹力和弓压，并检查本音已听到的声音。至少两次匹配的救回记录、附近样本无稳定音退步且接触安全，才考虑调压。短音在 180 毫秒检查，长音在 200 毫秒检查弱起音，300 毫秒检查持续衰减。延迟确认版对 300 毫秒时仍有 43% 以上基频能量的候选再听 100 毫秒。只在周期性、滑移和下降趋势均支持时执行。43% 用于选动作，不参与验收。
+
+**复现。** Windows 全量 295 项，新增 23 项通过，16 条既有失败记录与第十三阶段相同。完整回归依赖仓库旧媒体。请在完整仓库副本和新目录中运行，使用锁定依赖、Python 3.12、Bash、LF 换行，生成试听页另需 FFmpeg。Windows 与其他平台的浮点复演可能不同。
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+root=run_xiv
+python -m tools.decay_train --root "$root/train"
+python -m tools.decay_fit --root "$root/train"
+for mode in control decay; do
+    python -m tools.decay_trial --root "$root/trial" --mode "$mode"
+    python -m tools.decay_trial --root "$root/confirmed" --mode "$mode" --confirm
+done
+python -m tools.decay_report --root "$root/trial"
+python -m tools.decay_report --root "$root/confirmed" --confirm
+python -m tools.decay_view --root "$root/trial" --confirm "$root/confirmed" --html decay.html
+python -m unittest discover -s tests -v
+```
+
 ### 第十三阶段 · 调压后能把基频稳定下来吗？
 
 [训练](evidence/fundamental-training.json) · [初版策略](evidence/fundamental-policy.json) · [首轮](evidence/fundamental.json) · [握弓复演](evidence/fundamental-support.json) · [弓内复演](evidence/fundamental-recovery.json) · [修订版](evidence/fundamental-revised.json) · [验证](evidence/fundamental-second.json) · [复核](evidence/fundamental-validation.json) · [追加对照](evidence/fundamental-extended.json) · [单组测试](evidence/fundamental-qualification.json)

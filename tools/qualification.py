@@ -30,7 +30,7 @@ SEEDS = tuple(range(73000, 73016))
 REPORT = BASE / "fundamental-qualification.json"
 
 
-def examine(seed, root):
+def examine(seed, root, *, review=None):
     path = root / f"{seed}.json"
     data = json.loads(path.read_bytes())
     check = Check(REVISED)
@@ -38,7 +38,7 @@ def examine(seed, root):
     hashes.update(
         phrase_sha256=sha(POLICY),
         traction_sha256=sha(FROZEN),
-        coordination_sha256=check.digest,
+        coordination_sha256=review.digest if review else check.digest,
     )
     if (
         data["world"] != json.loads(json.dumps(asdict(World.draw(seed))))
@@ -104,9 +104,9 @@ def examine(seed, root):
     rules = load_rules(files["tone"])
     policy = Policy(json.loads(FROZEN.read_bytes()), conservative=True)
     pos = 0
-    for n, r in zip(NOTES, data["rows"], strict=True):
+    for i, (n, r) in enumerate(zip(NOTES, data["rows"], strict=True)):
         end = pos + round(n.duration * SR)
-        command_check(
+        checks = command_check(
             wave[pos:end],
             r,
             n,
@@ -114,10 +114,16 @@ def examine(seed, root):
             rules,
             policy,
             recovery_rules=check.recovery_rules,
+            decay=review.bind(i, data["rows"]) if review else None,
+            confirm=review.confirm if review else False,
         )
+        if review:
+            review.record(i, r, checks, wave[pos:end])
         pos = end
     if pos != len(wave):
         raise ValueError("Extra samples")
+    if review:
+        review.finish(result, history)
     result.update(
         seed=seed,
         links=history["links"],

@@ -18,6 +18,43 @@ MonoBow is a violin robot that learns by ear in MuJoCo. It starts with one open 
 
 </div>
 
+### Stage XIV · Does a fading fundamental need immediate pressure correction?
+
+[Matched trials](evidence/decay-training.json) · [Initial policy](evidence/decay-policy.json) · [64 pairs](evidence/decay-evaluation.json) · [Delayed confirmation](evidence/decay-confirm.json) · [24 new pairs](evidence/decay-confirmation.json)
+
+**94/94 on a first take.** The initial policy passed 2/64 full performances versus 3/64 for the stage XIII revision. Successful scenes were 74001, 75020. In 2 of them the PCM was identical to the control. Delayed confirmation passed 1/24 in a separate study versus 1/24 for its controls. Each independent pickup was followed by four 0.5 s open-string probes and one continuous 96 s performance without practice, branching or rollback. Rejected pickups count as failed performances. Note comparisons require both takes to finish.
+
+Rows compare the stage XIII revision to the initial policy in the first two blocks and to delayed confirmation in the last block. The latter was designed after the regression on 74008. The early interval covers the first 200 ms of scored sustain, capped at its end. Low frames fall below 38% fundamental energy. Drops count notes with a downward crossing. The stable-frame requirement remains 95%. Isolated errors and cascade starts retain their stage XIII definitions. New isolated errors were passing positions in the control.
+
+| Scenes | Finished | Full passes | Accepted notes | Early low frames | Early drops | Isolated | Cascades | Mechanical passes | New isolated |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 74000–74031 | 32 | 2 → 1 | 2879 → 2896 | 789 → 673 | 25 → 18 | 102 → 93 | 14 → 10 | 31 → 31 | 7 |
+| 75000–75031 | 31 | 1 → 1 | 2797 → 2804 | 634 → 600 | 19 → 13 | 103 → 90 | 8 → 11 | 29 → 29 | 13 |
+| 76000–76023 | 24 | 1 → 1 | 2176 → 2182 | 488 → 466 | 8 → 7 | 62 → 56 | 10 → 10 | 22 → 22 | 2 |
+
+**Effects.** The initial policy intervened 23 times in 21 scenes. It recovered 50 positions and lost 26. In 74008 the control passed 94/94. After changing pressure on note 27, the experimental arm missed note 30. Delayed confirmation intervened 5 times in 5 scenes, canceling 4 of 7 pending corrections. It recovered 8 positions and lost 2. Continuous grip and string state mean that differences later in the score may be carryover effects. Both policies remain opt-in.
+
+**Delayed confirmation limits.** Scene 76009 passed with identical PCM to the control. Of 24 scenes, 4 improved in accepted notes and 20 tied. Of the 5 notes with new interventions, 3 recovered and 2 stayed good. Newly isolated misses occurred on note 36 of 76000 and note 43 of 76023. Removing sound similarity, removing hand similarity or limiting history to one preceding note each changed 1 candidate selection on the observed histories. This diagnostic measures decision sensitivity only.
+
+**Controller.** On 40 development scenes from stage XIII the original player reproduced 37 PCM recordings exactly and the same 3 pickup rejections. Each of 471 matched prefixes had 12 pressure and contact alternatives. History and grip checks retained 465 examples. Threshold selection left out whole scenes. Live comparison uses the last three notes of fundamental strength, stability, pitch, grip drift, pad force and bow pressure alongside the current microphone prefix. An intervention needs at least two matched recoveries with no losses of stable notes or unsafe contacts among local examples. Short notes are checked at 180 ms, weak long attacks at 200 ms and sustained decay at 300 ms. Delayed confirmation waits another 100 ms when a 300 ms candidate still has at least 43% fundamental energy. Continued decline, coherence and safe grip are required to proceed. The 43% threshold affects control only.
+
+**Reproduction.** The Windows suite ran 295 tests. All 23 additions passed. The same 16 historical failures as in stage XIII remain. Use a fresh copy of the full repository including historical media, pinned dependencies, Python 3.12, Bash and LF files. FFmpeg is needed for the viewer. Floating point replays may differ across platforms.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+root=run_xiv
+python -m tools.decay_train --root "$root/train"
+python -m tools.decay_fit --root "$root/train"
+for mode in control decay; do
+    python -m tools.decay_trial --root "$root/trial" --mode "$mode"
+    python -m tools.decay_trial --root "$root/confirmed" --mode "$mode" --confirm
+done
+python -m tools.decay_report --root "$root/trial"
+python -m tools.decay_report --root "$root/confirmed" --confirm
+python -m tools.decay_view --root "$root/trial" --confirm "$root/confirmed" --html decay.html
+python -m unittest discover -s tests -v
+```
+
 ### Stage XIII · Does the fundamental hold after a pressure change?
 
 [Training](evidence/fundamental-training.json) · [Initial policy](evidence/fundamental-policy.json) · [First trial](evidence/fundamental.json) · [Grip replays](evidence/fundamental-support.json) · [Sustain replays](evidence/fundamental-recovery.json) · [Revision](evidence/fundamental-revised.json) · [Test](evidence/fundamental-second.json) · [Replication](evidence/fundamental-validation.json) · [Extension](evidence/fundamental-extended.json) · [Single-arm qualification](evidence/fundamental-qualification.json)

@@ -314,6 +314,14 @@ def run(
 
                         player = Secured(learned, policy_data)
                         capture.recovery = partial(recovery, player.rules)
+                        if "decay" in policy_data:
+                            from monobow.decay import Decay
+
+                            assessor = Decay(policy_data["decay"])
+                            capture.confirm = policy_data.get("confirmation", False)
+                            capture.decay = lambda cue: assessor.choose(
+                                cue, player.history
+                            )
                     else:
                         player = Fundamental(learned, policy_data)
                 else:

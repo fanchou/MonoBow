@@ -41,6 +41,10 @@ def measure(rig, action, note, bank=None, *, recatch=False, balanced=False):
                     from .sustain import SustainMonitor
 
                     monitor = partial(SustainMonitor, policy=rig.traction)
+                    if hasattr(rig.traction, "decay"):
+                        from .sustain import DecayMonitor
+
+                        monitor = partial(DecayMonitor, policy=rig.traction)
             rig.monitor = monitor(
                 note.hz,
                 station["slope"],
@@ -69,6 +73,8 @@ def measure(rig, action, note, bank=None, *, recatch=False, balanced=False):
     )
     if rig.monitor:
         row.update(events=rig.monitor.events)
+        if hasattr(rig.monitor, "checks"):
+            row["decay_drift_mm"] = [c["drift"] for c in rig.monitor.checks]
         if getattr(rig.monitor, "profile", None) is not None:
             row["capture_slip_mm"] = rig.monitor.grip_trace
         if getattr(rig.monitor, "guard", False):

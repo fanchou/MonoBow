@@ -34,7 +34,34 @@ MODES = ("control", "traction")
 FORMAT = "monobow.traction-evaluation/1"
 
 
-def command_check(wave, row, note, bank, rules, policy, *, recovery_rules=None):
+def decay_slip(row, duration, *, confirm=False):
+    readings = row.get("decay_drift_mm")
+    if not isinstance(readings, list) or len(readings) > (2 if confirm else 1):
+        raise ValueError("Missing or duplicate pressure observation")
+    if not readings:
+        return None
+    value = readings[0]
+    if len(readings) == 2 and not value <= readings[1] <= row["slip_mm"]:
+        raise ValueError("Impossible confirmation displacement")
+    prefix = row["prefix_slip_mm"]
+    lo, hi = (0, prefix) if duration < 1 else (prefix, row["slip_mm"])
+    if not lo <= value <= hi:
+        raise ValueError("Impossible peak grip displacement")
+    return value
+
+
+def command_check(
+    wave,
+    row,
+    note,
+    bank,
+    rules,
+    policy,
+    *,
+    recovery_rules=None,
+    decay=None,
+    confirm=False,
+):
     """Rebuild events from microphone blocks and the measured peak drift trace."""
     b = gesture(row["bow"])
     station = min(bank.data["stations"], key=lambda s: abs(s["angle"] - b.angle))
@@ -54,6 +81,15 @@ def command_check(wave, row, note, bank, rules, policy, *, recovery_rules=None):
         policy = copy(policy)
         policy.recovery = partial(recovery, recovery_rules)
         ear = SustainMonitor(*args, guard=True, policy=policy)
+    if decay is not None:
+        from monobow.sustain import DecayMonitor
+
+        if recovery_rules is None:
+            raise ValueError("Missing parent pressure policy")
+        policy.decay = decay
+        policy.confirm = confirm
+        reading = decay_slip(row, b.duration, confirm=confirm)
+        ear = DecayMonitor(*args, guard=True, policy=policy)
     ear.start(b)
     prefix = row["prefix_slip_mm"]
     drift = row.get("capture_slip_mm", [])
@@ -73,13 +109,23 @@ def command_check(wave, row, note, bank, rules, policy, *, recovery_rules=None):
             ear.control(k, b.stroke.load, b.stroke.speed)
         if j == 10:
             ear.slip_mm = prefix
+        if decay is not None and j in (9, 10, 15):
+            ear.drift = prefix if j == 10 else reading
+        if confirm and j == 20 and ear.pending:
+            if len(row["decay_drift_mm"]) != 2:
+                raise ValueError("Missing second grip reading")
+            ear.drift = row["decay_drift_mm"][1]
         if 14 <= j <= 22 and policy and ear.profile is not None:
             if len(drift) != 9:
                 raise ValueError("Missing recapture grip trace")
             ear.drift = drift[j - 14]
         ear.observe(chunk)
+    if decay is not None and [q["drift"] for q in ear.checks] != row["decay_drift_mm"]:
+        raise ValueError("Unmatched decay measurement")
     if row["events"] != ear.events or drift != getattr(ear, "grip_trace", []):
         raise ValueError("Recorded events do not follow the observed history")
+    if decay is not None:
+        return ear.checks
 
 
 def check_pair(paths, takes):

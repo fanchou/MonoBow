@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MonoBow · 调压后的 200 毫秒</title>
+<style>
+:root{color-scheme:dark;--bg:#101419;--line:#303943;--sub:#a5b1bf;--a:#a5c9ff;--b:#80e0b7;--red:#ffa28c;--hi:#f4c278}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#edf1f5;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header,main,footer{width:min(1160px,94%);margin:auto}header,.row,.options{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,.row{justify-content:space-between}header{height:65px;border-bottom:1px solid var(--line);color:var(--sub);font-size:13px}
+header b{display:flex;gap:12px;align-items:center;color:#fff;font-size:20px;letter-spacing:-.5px}
+section,footer{padding:21px 0;border-top:1px solid var(--line)}footer{padding-bottom:50px}main>section:first-child{border:0}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,38px);letter-spacing:-1px}h2{font-size:19px;font-weight:600}
+small,.dim,footer{color:var(--sub);font-size:13px}.a{color:var(--a)}.b{color:var(--b)}.bad{color:var(--red)}
+button,select{font:inherit;color:inherit;border:1px solid #3a4652;border-radius:6px;padding:5px 12px;background:#1c232c;cursor:pointer}
+button:disabled{opacity:.38;cursor:default}button:hover:enabled,select:hover{border-color:#dfe5ed}button[aria-pressed=true]{border-color:currentColor}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);margin:20px 0 12px;gap:10px}
+.metrics div{border-left:2px solid #36424e;padding-left:15px}.metrics b{display:block;font-size:clamp(18px,2vw,25px);font-weight:600}
+#grid{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:5px;margin:16px 0 10px}
+#grid button{font:14px/1.2 ui-monospace,monospace;position:relative;padding:10px 0;color:#ccd6df;border:1px solid #303945;background:#1c232b;border-radius:4px}
+#grid .win{background:#1d483c;color:#a5f4d1}#grid .loss{background:#67382f;color:#ffe4d9}#grid .both{color:#f4c278;background:#433729}
+#grid .moved:after{content:"";background:currentColor;position:absolute;height:2px;bottom:3px;left:28%;width:44%}
+#grid .playing{border-color:var(--b)}#grid button[aria-pressed=true]{outline:2px solid white;outline-offset:1px}
+#case,#which{font-weight:600}#case{margin:11px 0 2px}.cols{display:grid;grid-template-columns:1.65fr 1fr;gap:32px;margin-top:8px}
+svg{display:block;width:100%}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:right;border-bottom:1px solid var(--line);padding:5px 2px}td:first-child,th:first-child{text-align:left;color:var(--sub);font-weight:400}
+#explain{color:#ced9df;font-size:14px;margin-top:6px}#play{background:var(--b);color:#14231c;min-width:86px;border-color:var(--b);font-weight:bold}
+#seek{flex:1;accent-color:var(--b);min-width:90px}#clock{font:14px monospace}.timeline{display:flex;gap:10px;margin:15px 0 0;align-items:center}
+#note{min-height:30px}#summary{margin-top:4px}#message{color:var(--hi)}[hidden]{display:none!important}
+@media(max-width:870px){.metrics{grid-template-columns:repeat(3,1fr)}#grid{grid-template-columns:repeat(12,1fr)}.cols{grid-template-columns:1fr;gap:6px}}
+@media(max-width:550px){.metrics{grid-template-columns:repeat(2,1fr)}#grid{grid-template-columns:repeat(8,1fr)}header small{display:none}button,select{font-size:14px;padding:6px 9px}}
+</style></head>
+<body>
+<header><b><svg viewBox="0 0 42 26" style="width:42px" fill="none" stroke="#80e0b7" stroke-width="2.6" stroke-linecap="round"><path d="M2 12v2m6-7v11m6-15v20m6-20v20m6-14v8m6-11v15m6-11v5"/></svg>MonoBow</b><small>MuJoCo　/　4 kHz 机械检查　·　24 kHz 录音复核</small><span>实验 XIV</span></header>
+<main>
+<section>
+<div class="row"><h1>《欢乐颂》调压后的基频变化</h1><select aria-label="试验批次" id="batch"><option value="0">初版 · 64 组</option><option value="1">初版 · 74000–74031</option><option value="2">初版 · 75000–75031</option></select></div>
+<p class="dim" id="summary"></p>
+<div class="metrics" id="metrics"></div>
+<p id="more" class="dim"></p>
+</section>
+<section>
+<div class="row"><div class="options"><h2>同场景对照</h2><select id="scene" aria-label="选择场景"></select></div><div class="options"><button id="perfect">整曲达标</button><button id="active">有调压的场次</button><button id="pulse">调压动作</button><button id="won">改善</button><button id="lost">退步</button><button id="iso">新增分散失误</button></div></div>
+<p id="case"></p><p id="safety" class="dim"></p>
+<div id="detail">
+<div id="grid" aria-label="94 音逐音对照"></div>
+<div class="row dim"><span><b class="b">绿色　改善</b>　<b class="bad">红色　退步</b>　<span style="color:var(--hi)">黄色　两组未过</span>　灰色　两组通过</span><span>下划线表示本次新增的调压动作</span></div>
+</div></section>
+<div id="inspect">
+<section><div class="row"><h2 id="note"></h2><span id="which"></span></div>
+<div class="cols"><div><svg role="img" aria-label="基频能量占比随时间变化" viewBox="0 0 650 234" id="plot"></svg>
+<div class="row dim"><span>基频能量占比 · 时间单位 ms</span><span><b class="a">━ 第十三阶段</b>　<b class="b">━ 新策略</b></span></div></div>
+<div><table><thead><tr><th>逐音指标</th><th class="a">原策略</th><th class="b">新策略</th></tr></thead><tbody id="stats"></tbody></table></div></div>
+<p id="explain"></p></section>
+<section><div class="row"><div class="options"><button id="play">播放</button><button id="stop">停止</button>
+<select id="span" aria-label="试听范围"><option value="1">当前音</option><option value="3" selected>当前音及后两音</option><option value="94">整曲</option></select></div>
+<div class="options"><button id="a" class="a">A　原策略</button><button id="b" class="b">B　新策略</button></div></div>
+<div class="timeline"><input id="seek" type="range" aria-label="播放位置" min="0" max="96" step=".01"><span id="clock"></span></div><p id="message"></p></section>
+</div>
+</main>
+<footer>每场独立取弓，试四根空弦各半秒，再连续演奏 96 秒。取弓失败计入整曲分母。基频能量占比门槛为 38%，稳定窗比例至少 95%，并检查音准、音量、周期性、时值、揉弦与机械安全。浅色带标出计分持续段的前 200 毫秒，短音以持续段结束为界。试听使用压缩副本，判分使用原始 PCM。<br>连锁起点指后两音内再次失误的失败音，分散失误指前后各两音无其他失误。新增分散失误只统计旧策略通过的谱位。同一谱位的差异也可能来自前一弓的延续影响。只要从相邻上一窗的达标水平降到 38% 以下，该音计一次前段跌破。</footer>
+<script>
+const report=__TRIALS__,music=__MUSIC__;
+const $=id=>document.getElementById(id),text=(id,s)=>$(id).textContent=s,notes=report.notes,at=[0];
+for(let n of notes)at.push(at.at(-1)+n.duration);
+let group,pair,index=0,player=null,side=1,start=0,end=0,time=0,playing=false,frame=0;
+const keys=['control','decay'], fmt=(x,n=1)=>x==null?'—':x.toFixed(n);
+const reasons={grip:'握弓',timing:'起收音',tone:'音色',fundamental:'基频偏弱',pitch:'音偏',vibrato:'揉弦'};
+function selectBatch(){
+ const id=+$('batch').value;
+ group=id===3?report.confirmation.cases:id?report.cases.slice((id-1)*32,id*32):report.cases;
+ const t=id===3?report.confirmation.totals:id?report.blocks[id-1]:report.totals,a=t.control,b=t.decay;
+ const row=(label,key,caption)=>'<div><small>'+label+'</small><b><span class="a">'+key(a)+'</span> → <span class="b">'+key(b)+'</span></b><small>'+caption+'</small></div>';
+ text('summary','第十三阶段 → '+(id===3?'延迟确认版':'初版')+'　·　'+group.length+' 场独立配对，'+b.completed+' 场完成演奏。整曲通过须 94 音和机械检查全部达标。');
+ $('metrics').innerHTML=[row('整曲通过',x=>x.passed,'共 '+group.length+' 场'),row('音符通过率',x=>fmt(100*x.accepted/x.played)+'%','各 '+b.played+' 音'),row('前段基频不足',x=>x.early_low,'共 '+b.early_count+' 个窗口'),row('分散失误',x=>x.isolated,'新增 '+t.change.new_isolated+' 音'),row('连锁起点',x=>x.cascades,'后两音内再失误')].join('');
+ text('more','基频偏弱 '+(a.failures.fundamental||0)+' → '+(b.failures.fundamental||0)+' 音　·　前段跌破门槛 '+a.early_drops+' → '+b.early_drops+' 音　·　机械达标 '+a.mechanical+' → '+b.mechanical+' 场　·　同谱位改善 '+t.change.recovered+' 音，退步 '+t.change.regressed+' 音');
+ $('scene').replaceChildren(...group.map((q,i)=>new Option(q.seed+'　'+(q.decay.completed?q.control.accepted+' → '+q.decay.accepted+(q.decay.passed?'　✓':'')+(q.decay.applied.length?'　调压':''):'取弓失败'),i)));
+ $('perfect').disabled=!b.perfect.length;
+ const changed=group.filter(x=>x.decay.applied?.length);
+ $('active').disabled=!changed.length;text('active','调压场次 · '+changed.length);
+ $('active').onclick=()=>{const next=changed.find(c=>c.seed>pair.seed)||changed[0];scene(group.indexOf(next))};
+ let first=group.findIndex(q=>q.decay.passed&&q.change.recovered.length);
+ if(first<0)first=group.findIndex(q=>q.decay.passed);
+ if(first<0)first=group.findIndex(q=>q.decay.accepted===b.best);
+ scene(Math.max(0,first));
+}
+function jump(id,arr){
+ $(id).disabled=!arr?.length;
+ $(id).onclick=()=>note((arr.find(i=>i>index+1)||arr[0])-1);
+}
+function scene(i){
+ stop();pair=group[i];$('scene').value=i;
+ let a=pair.control,b=pair.decay,z=pair.change;
+ $('inspect').hidden=$('detail').hidden=!b.completed;
+ jump('pulse',b.applied);jump('won',z?.recovered);jump('lost',z?.regressed);jump('iso',z?.new_isolated);
+ if(!b.completed){text('case','取弓终止，整曲未通过。');text('safety',b.error+' · 该场没有录音。');return}
+ text('case',(b.passed?'整曲达标':b.error?'机械检查未过':'整曲未达标')+'　'+a.accepted+' → '+b.accepted+' / 94　·　改善 '+z.recovered.length+' 音，退步 '+z.regressed.length+' 音，新调压 '+b.applied.length+' 次');
+ text('safety','弓根最大滑移 '+fmt(b.peak_slip_mm,3)+' mm　·　指腹卸力 '+b.unloaded+' 步　·　连续衔接 '+b.links+' / 93　·　'+(pair.first?'首次调压在第 '+pair.first+' 音 '+pair.ms+' ms，之前录音一致':'两次演奏录音完全一致'));
+ $('grid').replaceChildren(...notes.map((n,j)=>{
+   let v=j+1,btn=document.createElement('button');btn.textContent=v;btn.title='第 '+v+' 音 · '+n.name;
+   btn.onclick=()=>note(j);btn.className=(z.recovered.includes(v)?'win':z.regressed.includes(v)?'loss':a.failed[v]?'both':'')+(b.applied.includes(v)?' moved':'');return btn;
+ }));
+ note((z.recovered.find(v=>b.applied.includes(v))||z.new_isolated[0]||b.applied[0]||z.recovered[0]||Number(Object.keys(b.failed)[0])||1)-1);
+}
+function note(j){
+ stop();index=j;let v=j+1,n=notes[j],q=pair.decay,check=q.checks.find(c=>c.note===v),p=check?.code?report.pulses[check.code-1]:null;
+ [...$('grid').children].forEach((b,h)=>b.setAttribute('aria-pressed',j===h));
+ text('note','第 '+v+' 音　'+n.name+'　·　第 '+n.bar+' 小节');
+ text('which',keys.map(k=>reasons[pair[k].failed[v]]||'通过').join(' → '));
+ let rows=[['稳定窗',(s)=>s[0]+' / '+s[1]],['前段基频不足',(_,t)=>t.early[j].low+' / '+t.early[j].windows],['平均基频占比',s=>fmt(s[3])+'%'],['音偏 P95',s=>fmt(s[2],2)+' 音分'],['峰值弓压',s=>fmt(s[6],3)+' N'],['最低指腹力',(_,t)=>fmt(t.pads[j],3)+' N'],['弓根滑移',s=>fmt(s[7],3)+' mm']];
+ $('stats').innerHTML=rows.map(([name,f])=>'<tr><td>'+name+'</td>'+keys.map(k=>'<td>'+f(pair[k].signals[j],pair[k])+'</td>').join('')+'</tr>').join('');
+ let desc=check?'在 '+check.cue.ms+' ms，最近一窗的基频占比为 '+fmt(check.cue.frames.at(-1)[4]*100)+'%，弓根滑移 '+fmt(check.cue.drift,3)+' mm。':'本音沿用原有反馈控制。';
+ if(check?.request)desc='300 ms 时基频占比为 '+fmt(check.request.frames.at(-1)[4]*100)+'%，先维持动作 100 ms。'+desc;
+ if(check)desc+=p?'选择方案 '+check.code+'，目标弓压 '+fmt(p[1],3)+' N，触弦点偏移 '+p[0]+' mm，卸压 '+p[2]+' ms。':'本次观测未触发额外调压。';
+ if(j)desc+=' 上一音最低指腹力 '+fmt(q.pads[j-1],3)+' N。';
+ text('explain',desc);
+ let x=s=>42+586*s/n.duration,y=f=>198-1.76*f,lo=n.duration===.5?.22:.30,hi=n.duration===.5?.38:.50;
+ let svg='<g font-size="13" fill="#a6b5c6"><rect x="'+x(lo)+'" y="22" width="'+(x(hi)-x(lo))+'" height="176" fill="#27343f"/>';
+ for(let f of [0,38,70,100])svg+='<text y="'+(y(f)+4)+'" x="1">'+f+'%</text><path stroke="'+(f===38?'#ecbd71':'#364350')+'" stroke-dasharray="4 4" d="M42 '+y(f)+'H628"/>';
+ for(let h=0;h<5;h++)svg+='<text x="'+x(n.duration*h/4)+'" y="220" text-anchor="middle">'+n.duration*h*250+'</text>';
+ keys.forEach((k,i)=>{svg+='<polyline fill="none" stroke="'+(i?'#80e0b7':'#a5c9ff')+'" stroke-width="'+(i?2.5:4)+'" points="'+pair[k].fundamentals[j].map((f,h)=>x(.03+.02*h)+','+y(f)).join(' ')+'"/>'});
+ if(p)svg+='<path d="M'+x(check.cue.ms/1000)+' 20V198" stroke="#ffa28c"/><text x="'+x(check.cue.ms/1000)+'" y="14" fill="#ffa28c">'+check.cue.ms+' ms</text>';
+ $('plot').innerHTML=svg+'</g>';limits();attach();
+}
+function clock(){
+ const stamp=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')+'.'+Math.floor(s*10)%10;
+ $('seek').value=time;text('clock',stamp(time)+' / '+stamp(at.at(-1)));
+ let h=at.findIndex(t=>t>time)-1;
+ [...$('grid').children].forEach((b,j)=>b.classList.toggle('playing',playing&&j===h));
+}
+function limits(){
+ const count=+$('span').value;
+ start=count===94?0:at[index];end=at[Math.min(94,index+count)];time=start;clock();
+}
+function pause(){playing=false;cancelAnimationFrame(frame);player?.pause();text('play','播放');clock()}
+function stop(){pause();time=start;clock()}
+function attach(){
+ pause();text('message','');
+ let url=music[report.lookup[pair.seed+'/'+keys[side]]];
+ player=url?new Audio('data:audio/mpeg;base64,'+url):null;
+ $('play').disabled=!player;
+ ['a','b'].forEach((id,i)=>$(id).setAttribute('aria-pressed',i===side));
+}
+function tick(){
+ if(!playing)return;
+ time=player.currentTime;if(time>=end||player.ended){stop();return}
+ clock();frame=requestAnimationFrame(tick);
+}
+async function play(){
+ if(playing)return pause();
+ const instance=player;
+ try{
+   if(time>=end)time=start;
+   instance.currentTime=time;playing=true;text('play','暂停');await instance.play();
+   if(player===instance&&playing)tick();
+ }catch(e){if(player===instance&&playing){pause();text('message','浏览器未能播放录音，请下载后在桌面浏览器中打开。')}}
+}
+$('play').onclick=play;$('stop').onclick=stop;
+$('span').onchange=()=>{stop();limits()};
+$('seek').oninput=()=>{let pos=+$('seek').value;if(pos<start||pos>=end){$('span').value='94';limits()}time=pos;if(player)player.currentTime=pos;clock()};
+['a','b'].forEach((id,i)=>$(id).onclick=()=>{if(i===side)return;let resume=playing;side=i;attach();if(resume)play()});
+$('scene').onchange=()=>scene(+$('scene').value);
+$('batch').onchange=selectBatch;
+$('perfect').onclick=()=>{let i=+$('scene').value;for(let j=1;j<=group.length;j++){let k=(i+j)%group.length;if(group[k].decay.passed){scene(k);return}}};
+if(report.confirmation)$('batch').add(new Option('延迟确认版 · 24 组',3));
+selectBatch();
+</script>
+</body>
+</html>
