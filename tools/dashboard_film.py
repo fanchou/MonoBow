@@ -18,12 +18,7 @@ from contextlib import ExitStack
 from pathlib import Path
 
 import numpy as np
-from playwright.sync_api import sync_playwright
 from scipy.io import wavfile
-
-from tools.studio_film import Film
-
-os.environ["LP_NUM_THREADS"] = "1"
 
 
 def pack(data):
@@ -41,9 +36,8 @@ def draw(p, buf):
     )
 
 
-def film(source, dest, exe, full=False, fps=15, samples=4):
-    dest.mkdir(parents=True, exist_ok=False)
-    lesson = json.loads((source.parent / "lesson.json").read_text())
+def shots(lesson, fps, full=False):
+    """Choose practice and matching recital shots directly from trial events."""
     if (
         not lesson.get("free_safety")
         or not lesson["passed"]
@@ -52,27 +46,49 @@ def film(source, dest, exe, full=False, fps=15, samples=4):
         raise ValueError("Requires a certified free-bow Ode")
     rows = lesson["rows"]
     final = next(r["start"] for r in rows if r["run"]) / 60
-    i = next(
-        j
-        for j, r in enumerate(rows[:-1])
-        if "impact" in r["event"]
-        and r["event"]["impact"] is not None
-        and rows[j + 1].get("selected")
-        and r["index"] == rows[j + 1]["index"]
-        and r["bow"]["duration"] == 1
-    )
-    start = rows[i]["start"] / 60
-    duration = rows[i + 1]["start"] / 60 - start + rows[i + 1]["bow"]["duration"]
-    sequence = [
-        (start, duration, 1),
-        (final, 4, 2),
-        (final + 4, 3, 7),
-        (final + 7, 4, 3),
-        (final + 11, 2, 4),
-        (final + 13, 3, 2),
-    ]
+    if lesson.get("pad_safety") and not full:
+        # Show a musical error and a mechanical retry in one continuous
+        # practice excerpt, then the same passage from the certified take.
+        retries = [
+            j
+            for j, row in enumerate(rows[2:-2], 2)
+            if row.get("unloaded_steps")
+            and row["audio"]["passed"]
+            and rows[j + 1].get("selected")
+            and rows[j + 1]["index"] == row["index"]
+            and rows[j - 1].get("selected")
+            and rows[j - 2]["event"].get("impact") is not None
+        ]
+        if retries:
+            j = max(retries, key=lambda i: rows[i]["unloaded_steps"])
+            crossing = rows[j]["start"] / 60
+            lead = int((crossing - rows[j - 2]["start"] / 60) * fps + 1e-8) / fps
+            replay = next(
+                r["start"] / 60
+                for r in rows
+                if r["run"] and r["index"] == rows[j - 1]["index"]
+            )
+            return [
+                (crossing - lead, lead, 1),
+                (crossing, rows[j + 2]["start"] / 60 - crossing, 7),
+                (replay, min(4, final + 96 - replay), 2),
+            ]
+
+    lead_in = []
+    for j, row in enumerate(rows[:-1]):
+        retry = rows[j + 1]
+        if (
+            row["event"].get("impact") is not None
+            and retry.get("selected")
+            and retry["index"] == row["index"]
+            and row["bow"]["duration"] == 1
+        ):
+            start = row["start"] / 60
+            duration = retry["start"] / 60 - start + retry["bow"]["duration"]
+            lead_in.append((start, duration, 1))
+            break
     if full:
-        sequence = [(start, duration, 1)] + [
+        return lead_in + [
             (final + t, min(4, 96 - t), c)
             for t, c in zip(
                 range(0, 96, 4),
@@ -105,6 +121,25 @@ def film(source, dest, exe, full=False, fps=15, samples=4):
                 strict=True,
             )
         ]
+    return lead_in + [
+        (final, 4, 2),
+        (final + 4, 3, 7),
+        (final + 7, 4, 3),
+        (final + 11, 2, 4),
+        (final + 13, 3, 2),
+    ]
+
+
+def film(source, dest, exe, full=False, fps=15, samples=4):
+    from playwright.sync_api import sync_playwright
+
+    from tools.studio_film import Film
+
+    os.environ["LP_NUM_THREADS"] = "1"
+    dest.mkdir(parents=True, exist_ok=False)
+    lesson = json.loads((source.parent / "lesson.json").read_text())
+    sequence = shots(lesson, fps, full)
+    final = next(r["start"] for r in lesson["rows"] if r["run"]) / 60
     sr, audio = wavfile.read(source.parent / "lesson.wav")
     if sr % fps:
         raise ValueError("Choose a frame rate dividing the sampling rate")
@@ -245,7 +280,7 @@ def film(source, dest, exe, full=False, fps=15, samples=4):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument(
-        "source", type=Path, help="MonoBow-Free.html next to the lesson outputs"
+        "source", type=Path, help="Free or Steady HTML next to the lesson outputs"
     )
     cli.add_argument(
         "dest", type=Path, help="Fresh frame directory; includes movie.mp4"

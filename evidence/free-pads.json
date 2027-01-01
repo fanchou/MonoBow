@@ -1,0 +1,183 @@
+{
+ "hz": 4000,
+ "steps": 384000,
+ "matched_pcm": 2304000,
+ "min_digit_N": [
+  0.3364748874331395,
+  0.4343837673699258,
+  0.0,
+  0.0,
+  3.0777699709704818
+ ],
+ "unloaded_steps": 24,
+ "events": [
+  {
+   "note": 27,
+   "step_in_note": 88,
+   "unloaded_digits": [
+    4
+   ]
+  },
+  {
+   "note": 33,
+   "step_in_note": 109,
+   "unloaded_digits": [
+    4
+   ]
+  },
+  {
+   "note": 59,
+   "step_in_note": 86,
+   "unloaded_digits": [
+    4
+   ]
+  },
+  {
+   "note": 59,
+   "step_in_note": 112,
+   "unloaded_digits": [
+    4
+   ]
+  },
+  {
+   "note": 62,
+   "step_in_note": 240,
+   "unloaded_digits": [
+    4
+   ]
+  },
+  {
+   "note": 62,
+   "step_in_note": 309,
+   "unloaded_digits": [
+    4
+   ]
+  },
+  {
+   "note": 63,
+   "step_in_note": 73,
+   "unloaded_digits": [
+    4
+   ]
+  },
+  {
+   "note": 63,
+   "step_in_note": 90,
+   "unloaded_digits": [
+    4
+   ]
+  },
+  {
+   "note": 63,
+   "step_in_note": 103,
+   "unloaded_digits": [
+    3
+   ]
+  },
+  {
+   "note": 63,
+   "step_in_note": 104,
+   "unloaded_digits": [
+    4
+   ]
+  },
+  {
+   "note": 63,
+   "step_in_note": 119,
+   "unloaded_digits": [
+    4
+   ]
+  },
+  {
+   "note": 63,
+   "step_in_note": 128,
+   "unloaded_digits": [
+    3
+   ]
+  },
+  {
+   "note": 63,
+   "step_in_note": 134,
+   "unloaded_digits": [
+    4
+   ]
+  },
+  {
+   "note": 63,
+   "step_in_note": 151,
+   "unloaded_digits": [
+    4
+   ]
+  },
+  {
+   "note": 63,
+   "step_in_note": 154,
+   "unloaded_digits": [
+    3
+   ]
+  },
+  {
+   "note": 63,
+   "step_in_note": 174,
+   "unloaded_digits": [
+    4
+   ]
+  },
+  {
+   "note": 80,
+   "step_in_note": 75,
+   "unloaded_digits": [
+    4
+   ]
+  },
+  {
+   "note": 80,
+   "step_in_note": 96,
+   "unloaded_digits": [
+    4
+   ]
+  },
+  {
+   "note": 80,
+   "step_in_note": 111,
+   "unloaded_digits": [
+    3
+   ]
+  },
+  {
+   "note": 80,
+   "step_in_note": 113,
+   "unloaded_digits": [
+    4
+   ]
+  },
+  {
+   "note": 80,
+   "step_in_note": 129,
+   "unloaded_digits": [
+    4
+   ]
+  },
+  {
+   "note": 80,
+   "step_in_note": 145,
+   "unloaded_digits": [
+    3
+   ]
+  },
+  {
+   "note": 80,
+   "step_in_note": 148,
+   "unloaded_digits": [
+    4
+   ]
+  },
+  {
+   "note": 80,
+   "step_in_note": 173,
+   "unloaded_digits": [
+    4
+   ]
+  }
+ ]
+}

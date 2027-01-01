@@ -38,3 +38,4 @@ node_modules/
 
 # Free-bow dashboard preview.
 !docs/media/free.mp4
+!docs/media/steady.mp4

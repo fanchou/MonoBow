@@ -16,11 +16,13 @@ from .ode import recorder, vibrato_passed
 from .physics import Stroke
 from .recoil import attach
 from .solo import listen_trial, train
+from .steady import SteadyBow, SupportedStroke, recover
 from .train import write
 
 
 def gesture(d):
-    return GripGesture(**{**d, "stroke": Stroke(**d["stroke"])})
+    kind = SupportedStroke if "brace" in d else GripGesture
+    return kind(**{**d, "stroke": Stroke(**d["stroke"])})
 
 
 def skills(lesson):
@@ -78,6 +80,8 @@ class Apprentice(Player):
             b = gesture(example["bow"])
             self.memory.setdefault((example["hz"], b.duration), []).append(b)
 
+    require_pads = False
+
     def select(self, n, attempt, limit):
         key = n.hz, n.duration
         heard = []
@@ -95,6 +99,10 @@ class Apprentice(Player):
             except UnreachableTarget:
                 return False
             heard.append((b, a, ok, len(heard)))
+            if self.require_pads and not ok and not getattr(b, "brace", 0):
+                for retry in recover(b, self.last):
+                    if probe(retry, "调整换弦握力和落弓位置"):
+                        return True
             return ok and a["passed"] and a["stable"] == 1
 
         def merit(x):
@@ -199,6 +207,7 @@ def practice(notes, seed, limit, expression, *, factory, library):
     stations = calibrate(hear)
     player = Apprentice(stations, seed, expression, library)
     player.travel = factory.travel_limit
+    player.require_pads = getattr(factory, "require_pads", False)
     rows, media, record = recorder(notes, seed, feedback)
     plan = []
     for i, note in enumerate(notes):
@@ -219,6 +228,12 @@ def practice(notes, seed, limit, expression, *, factory, library):
                 opposition_N=float(candidate.min_opposition),
                 drift_mm=float(candidate.max_drift * 1000),
             )
+            if player.require_pads:
+                rows[-1].update(
+                    unloaded_steps=candidate.unloaded,
+                    min_pad_N=float(min(candidate.lowest)),
+                    peak_slip_mm=candidate.drift_peak * 1000,
+                )
             states.append((candidate, g))
             return a, ok
 
@@ -247,6 +262,15 @@ def practice(notes, seed, limit, expression, *, factory, library):
 
 
 def study(out, sheet, library, seed=17, limit=32, *, factory=GripViolin):
+    # Old plants have no transient grip command. Transfer the basic stroke
+    # without advertising a grip adjustment the receiving hand cannot execute.
+    if not getattr(factory, "require_pads", False):
+        library = [
+            {**entry, "bow": {k: v for k, v in entry["bow"].items() if k != "brace"}}
+            if "brace" in entry["bow"]
+            else entry
+            for entry in library
+        ]
     result, media = train(
         out,
         seed,
@@ -282,6 +306,11 @@ def main():
         action="store_true",
         help="Play a free rigid bow with no guide or drive on it",
     )
+    cli.add_argument(
+        "--steady",
+        action="store_true",
+        help="Use a free bow and require all five pads to stay loaded at 4 kHz",
+    )
     args = cli.parse_args()
     library = []
     if args.memory:
@@ -296,7 +325,7 @@ def main():
         library,
         args.seed,
         args.limit,
-        factory=FreeBow if args.free else GripViolin,
+        factory=SteadyBow if args.steady else FreeBow if args.free else GripViolin,
     )
     if not result["passed"]:
         raise SystemExit("Uncertified take. Review lesson.json.")

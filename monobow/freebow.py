@@ -108,6 +108,7 @@ class FreeBow(GripViolin):
     grip_control = slice(35, 45)
     columns = S + 7
 
+    reserve = 0.00180
     pad_shift = 0.0
     pad_delta = 0.0
 
@@ -214,7 +215,7 @@ class FreeBow(GripViolin):
         dz = relative[2]
         # When lateral slip uses up the remaining clearance, reduce
         # vertical drift proactively. Keep the 2 mm rejection gate separate.
-        near_limit = np.linalg.norm(relative) > 0.00180
+        near_limit = np.linalg.norm(relative) > self.reserve
         change = (
             np.clip(dz, -0.00024, 0.00024)
             if abs(dz) > (0.00035 if near_limit else 0.00105)

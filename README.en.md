@@ -14,9 +14,36 @@ MonoBow is a violin robot that learns by ear in MuJoCo. It starts with one open 
 
 [Earlier Ode to Joy demo · 02:19.90](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.mp4) · [Compare two bowings · 01:45.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.mp4) · [Score-only performance · 01:37.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4) · [Ode to Joy on four strings · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [Twinkle, Twinkle, Little Star · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [Learning a melody · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 open-string rounds · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [Audio only](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [Quick start](#quick-start) · [Results](#results-and-limits) · [Inspiration](#inspiration)
 
-[![Ode to Joy with live grip forces, joint angles and score](docs/media/free-stage.jpg)](docs/media/free-stage.jpg)
+[![Ode to Joy with live grip forces, joint angles and score](docs/media/steady-stage.jpg)](docs/media/steady-stage.jpg)
 
 </div>
+
+### Stage IV · Can all five fingers stay in contact through a string crossing?
+
+[Watch notes 79 and 80 · 00:12.15](docs/media/steady.mp4) · [Full Ode · 01:36](docs/media/steady.wav) · [Grip close-up](docs/media/steady-brace.jpg) · [Every trial](evidence/steady.json) · [Previous take at 4 kHz](evidence/free-pads.json) · [Mesh audit](evidence/steady-geometry.json)
+
+**Watch note 80.** The first attempt passed the listening test, but at least one finger lost pressure for 5 simulation steps. The robot retried without a whip strike. It kept the same fourth finger on the A string and briefly tightened its right hand during the crossing. All five fingers stayed loaded on the second attempt and all 25 audio windows passed.
+
+The [grip controller](monobow/steady.py) checks each finger every 0.25 ms. A single unloaded finger or 2 mm of drift at the frog disqualifies a motion. The learner can shift more load to the little finger, adjust where the bow meets the string or use spare time before the attack to extend a crossing by up to 12%. The extra squeeze fades within 160 ms. The final take used it on 31 notes.
+
+| Same score, seed 17 | Trials | Audio failures | Crossings | Unloaded steps (4 kHz) | Max drift (1 kHz) | Peak bow force | Continuous take | Windows |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Free bow](docs/media/free-stage.jpg) | 201 | 104 | 36 | 24 | 1.9765 mm | 0.967 N | 94/94 | 2546/2546 |
+| All fingers loaded | 228 | 130 | 26 | 0 | 1.3806 mm | 0.704 N | 94/94 | 2546/2546 |
+
+Both runs started with the same 60 transferred gestures, 22 listening probes and a limit of 32 trials per note. The new run took 27 more trials and reduced peak drift by about 30%. Over the 384,000 physics steps in the continuous 96-second take, the lowest individual finger force was 0.283 N and peak drift at 4 kHz was 1.3807 mm. The earlier take was simulated again at the same rate and matched its recording sample for sample.
+
+The audit found no unintended intersections or reversed joints in the parts checked across 35,871 practice and recital frames. Peak contact penetration was 0.0304 mm against the unchanged 0.06 mm limit. The 31 g bow starts between the fingers. Inverse kinematics still drives the shoulder, elbow and wrist targets, and a mechanism assists left-hand shifts.
+
+Open the generated `MonoBow-Steady.html` in a browser. Select 学习过程 (practice), choose note 80 on the score and click 握弓 (grip) for a close-up. Compare the two attempts in the list below. The last command requires the recording dependencies. Add `--full` to include the entire recital.
+
+```bash
+python -m monobow.transfer --steady --memory evidence/grip.json --seed 17 --out run_steady
+python -m tools.pad_audit evidence/free.json docs/media/free.wav --out run_steady/baseline.json
+npm ci --prefix tools
+node tools/arm_audit.cjs run_steady/MonoBow-Steady.html
+python -m tools.dashboard_film run_steady/MonoBow-Steady.html run_steady/frames --fps 20
+```
 
 ### Stage IV · Can the hand hold a free bow?
 

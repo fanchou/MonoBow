@@ -14,9 +14,36 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 
 [早期版《欢乐颂》演示 · 02:19.90](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.mp4) · [听分弓与连弓的差别 · 01:45.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.mp4) · [自主选奏 · 01:37.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4) · [四弦《欢乐颂》 · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [双手学琴《小星星》 · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [按谱学琴 · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 轮长弓训练 · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [试听音轨](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [运行演示](#快速开始) · [实验结果](#结果与边界) · [参考来源](#参考来源)
 
-[![四弦演奏《欢乐颂》，同步显示五指握弓力、双臂和琴谱](docs/media/free-stage.jpg)](docs/media/free-stage.jpg)
+[![四弦演奏《欢乐颂》，同步显示五指握弓力、双臂和琴谱](docs/media/steady-stage.jpg)](docs/media/steady-stage.jpg)
 
 </div>
+
+### 第四阶段 · 换弦时，五指都能稳住琴弓吗？
+
+[看第 79、80 音的失误和重试 · 00:12.15](docs/media/steady.mp4) · [听完整《欢乐颂》 · 01:36](docs/media/steady.wav) · [换弦增握特写](docs/media/steady-brace.jpg) · [逐次试奏](evidence/steady.json) · [上版 4 kHz 复核](evidence/free-pads.json) · [网格检查](evidence/steady-geometry.json)
+
+**看第 80 音。** 第一次试奏听音合格，但有 5 个仿真步出现手指失压。机器人没有挨鞭，仍然重试了一次。它保留了 A 弦和左手 4 指的指法，换弦时短暂加强右手握力。第二次五指始终受力，25 个稳定窗全部通过。
+
+[握弓控制器](monobow/steady.py)每 0.25 毫秒检查一次五指。只要有一指失压，或弓根偏移达到 2 毫米，这次动作就不能入选。学习器可以让小指分担更多负荷、调整弓弦接触点，或利用起弓前的余量将换弦时间延长最多 12%。额外握力在 160 毫秒内撤去。最终有 31 个音用到了短时增握。
+
+| 同一琴谱、种子 17 | 试奏次数 | 听音失误 | 换弦次数 | 失压步数（4 kHz） | 最大偏移（1 kHz） | 峰值弓压 | 连续复演 | 稳定窗 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [自由弓](docs/media/free-stage.jpg) | 201 | 104 | 36 | 24 | 1.9765 mm | 0.967 N | 94/94 | 2546/2546 |
+| 五指持续受力 | 228 | 130 | 26 | 0 | 1.3806 mm | 0.704 N | 94/94 | 2546/2546 |
+
+两次训练都从相同的 60 个迁移动作出发，耳测标定 22 次，每音最多试奏 32 次。新版多试了 27 次，最大偏移减少约 30%。在 96 秒连续复演的 384,000 个仿真步中，单指最低受力为 0.283 N，按 4 kHz 记录的最大偏移为 1.3807 毫米。上版按同样频率重新仿真，录音逐采样一致。
+
+训练与复演共检查 35,871 帧，受检网格未发现意外相交或关节反弯。物理接触允许微量压入，实测最大为 0.0304 毫米，限值仍为 0.06 毫米。仿真从预置在右手指间的 31 克琴弓开始，肩肘腕仍采用逆运动学控制，左手仍有移把机构。
+
+用浏览器打开生成的 `MonoBow-Steady.html`，切到「学习过程」，在琴谱中选择第 80 音，点「握弓」查看五指特写。在下方的试奏列表中对比两次握弓。最后一条命令需要录制依赖，可加 `--full` 录制完整演奏。
+
+```bash
+python -m monobow.transfer --steady --memory evidence/grip.json --seed 17 --out run_steady
+python -m tools.pad_audit evidence/free.json docs/media/free.wav --out run_steady/baseline.json
+npm ci --prefix tools
+node tools/arm_audit.cjs run_steady/MonoBow-Steady.html
+python -m tools.dashboard_film run_steady/MonoBow-Steady.html run_steady/frames --fps 20
+```
 
 ### 第四阶段 · 撤掉导轨，右手能握住琴弓吗？
 

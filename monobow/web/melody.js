@@ -262,6 +262,7 @@ function overloaded(r) {
   return r.grip_ok === false || r.review_peak_N > DATA.arm_safety?.peak_limit_N;
 }
 function decision(r) {
+  if (r.unloaded_steps > 0) return "指腹卸力";
   if (r.grip_ok === false) return "握弓失稳";
   return overloaded(r) ? "弓压超限" : r.reason;
 }
@@ -397,11 +398,20 @@ function recordState(r) {
     } else if (DATA.autonomous) {
       cell(fingerLabel(x), "", b, "small");
       if (x.bow.squeeze != null)
-        cell("目标握力 " + fmt(x.bow.squeeze, 2) + " N　食指分配 " +
+        cell((DATA.pad_safety ? "基础握力 " : "目标握力 ") +
+          fmt(x.bow.squeeze, 2) + " N　食指分配 " +
           fmt(100 * (0.28 + x.bow.balance), 1) + "%", "", b, "small");
+      if (x.bow.brace)
+        cell("换弦增握 +" + fmt(x.bow.brace, 1) + " N　上限 6 N", "", b, "small");
       if (x.review_peak_N != null && seen(x)) {
         const over = overloaded(x);
-        if (x.opposition_N != null)
+        if (x.unloaded_steps != null) {
+          const contact = x.unloaded_steps
+            ? "卸力 " + x.unloaded_steps + " 步"
+            : "五指最低 " + fmt(x.min_pad_N, 3) + " N";
+          cell(contact + "　最大偏移 " + fmt(x.peak_slip_mm, 3) + " mm",
+            x.unloaded_steps ? "overload" : "", b, "small");
+        } else if (x.opposition_N != null)
           cell("最低对握 " + fmt(x.opposition_N, 2) + " N　最大偏移 " +
             fmt(x.drift_mm, 2) + " mm", "", b, "small");
         cell(
@@ -529,6 +539,9 @@ function recordState(r) {
   if (done && a.passed && overloaded(r)) {
     txt("note", "声音通过，弓压峰值 " + fmt(r.review_peak_N, 3) + " N 超限，重试");
     if (r.grip_ok === false) txt("note", "手指对握或弓根相对位移超限，重试");
+    if (r.unloaded_steps > 0)
+      txt("note", "声音通过，指腹卸力 " + r.unloaded_steps +
+        " 步（共 " + fmt(r.unloaded_steps / 4, 2) + " ms），重新握弓");
     txt("verdict", decision(r));
     $("verdict").className = "badge";
   }
@@ -931,7 +944,10 @@ function drawFrame() {
     if (DATA.hand_geometry?.grip) {
       const off = DATA.hand_geometry.grip.start + 10;
       for (let j = 0; j < 5; j++) txt("grip"+j, fmt(h[off+j], 2) + " N");
-      txt("gripState", "目标 " + fmt(r.bow.squeeze, 2) + " N");
+      const preloading = r.bow.brace && time < 0.160;
+      txt("gripState", preloading
+        ? "换弦增握中"
+        : (DATA.pad_safety ? "基础 " : "目标 ") + fmt(r.bow.squeeze, 2) + " N");
       if (DATA.free_safety) {
         const delta = h.slice(off + 5, off + 8);
         txt("gripSlip", fmt(Math.hypot(...delta) * 1000, 3) + " mm");
@@ -1418,6 +1434,14 @@ if (DATA.hand_geometry?.grip) {
     slip.append(value);
     $("gripPanel").insertBefore(slip, $("waistRoll").parentElement);
     $("gripPanel").classList.add("freeBow");
+    if (DATA.pad_safety) {
+      const a = DATA.pad_safety;
+      $("policy").append(" 每秒检查 4,000 次五指受力。任一指腹卸力都要重试，听音合格时不挥鞭。换弦时短暂增握并放缓手腕转动，目标握力不超过 6 N。");
+      $("model").append(" 连奏共 " + a.steps.toLocaleString("zh-CN") +
+        " 个物理步，单指最低受力 " + fmt(Math.min(...a.min_digit_N), 3) +
+        " N，最大偏移 " + fmt(a.max_drift_m * 1000, 3) +
+        " mm。五指读数按 100 Hz 回放，单次试奏结果列出 4 kHz 复核值。");
+    }
     $("model").append(" 琴弓重 " + fmt(DATA.free_safety.bow_mass_kg * 1000, 0) +
       " g，具有六个自由度，无导轨、焊接或弓上电机。右手从弓根两侧合拢，10 个指关节靠接触与摩擦持弓。弓根偏移为手腕与握持参考点的实测距离。");
   } else {

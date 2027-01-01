@@ -183,6 +183,47 @@ function bounds(box,t) {
 const callbacks = {
   intersectsTriangles: (a,b) => bounds(triA,a).intersectsBox(bounds(triB,b)) && a.intersectsTriangle(b),
 };
+// Reject a long, thin part if no triangle on the other object can reach
+// even its bounding box. Transform the hierarchy into the narrow frame.
+// Expand the query slightly to preserve borderline contacts.
+const testBox = new T.Box3(), tmpBox = new T.Box3(), tmpTri = new T.Triangle();
+const castBox = {
+  intersectsBounds: box => tmpBox.copy(box).applyMatrix4(M).intersectsBox(testBox),
+  intersectsTriangle: tri => {
+    tmpTri.copy(tri);
+    tmpTri.a.applyMatrix4(M);
+    tmpTri.b.applyMatrix4(M);
+    tmpTri.c.applyMatrix4(M);
+    return testBox.intersectsTriangle(tmpTri);
+  },
+};
+// For near-rigid pairs, certify separation over a neighbourhood of poses.
+// In B's local frame, motion of every point of A is bounded by the largest
+// displacement of a corner of its local box (affine motion, convex norm).
+const exhaustive = process.argv.includes("--exhaustive");
+const lastClear = new Map(), oldPoint = new T.Vector3(), newPoint = new T.Vector3();
+function stillClear(key, A, B, transform) {
+  const cache = lastClear.get(key);
+  const { min, max } = A.geo.boundingBox;
+  if (cache) {
+    let clear = true;
+    for (let j = 0; j < 8; j++) {
+      oldPoint.set(j & 1 ? min.x : max.x, j & 2 ? min.y : max.y, j & 4 ? min.z : max.z);
+      newPoint.copy(oldPoint).applyMatrix4(transform);
+      if (oldPoint.applyMatrix4(cache.pose).distanceTo(newPoint) >= cache.radius) {
+        clear = false;
+        break;
+      }
+    }
+    if (clear) return true;
+  }
+  A.geo.boundsTree = A.bvh;
+  const hit = B.bvh.closestPointToGeometry(A.geo, transform, {}, null, 0, 1);
+  const radius = Math.min(hit?.distance ?? 1, 1) - 1e-4;
+  if (!(radius > 0)) return false;
+  lastClear.set(key, { pose: transform.clone(), radius });
+  return true;
+}
 const feedback = { contacts: 0, recoils: 0, rebounds: 0, resets: 0 };
 let checks = 0,
   frames = 0,
@@ -332,6 +373,14 @@ for (let i = 0; i < DATA.frames; i++) {
     inverse.copy(M).invert();
     if (!localBox.copy(A.geo.boundingBox).applyMatrix4(inverse).intersectsBox(B.geo.boundingBox))
       continue;
+    if (!exhaustive && a === "hair" && b === "violin") {
+      testBox.copy(A.geo.boundingBox).expandByScalar(1e-5);
+      if (!B.bvh.shapecast(castBox)) continue;
+    }
+    if (!exhaustive &&
+        ((a.startsWith("gripBase") && b === "bow") ||
+         (a === "neckWrist" && b === "proximal4")) &&
+        stillClear(key, A, B, inverse)) continue;
     if (A.bvh.bvhcast(B.bvh, M, callbacks)) {
       const hit = (result[key] ??= { frames: 0, first: i, last: i });
       hit.frames++;

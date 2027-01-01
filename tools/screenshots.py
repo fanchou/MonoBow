@@ -19,6 +19,10 @@ def capture_grip(p, out):
     if slug == "free":
         assert p.evaluate("""Number.isFinite(parseFloat($('gripSlip').textContent))
           && $('stageLabel').textContent.includes('自由运弓')""")
+    if p.evaluate("!!DATA.pad_safety"):
+        slug = "steady"
+        assert p.evaluate("""$('policy').textContent.includes('任一指腹卸力') &&
+            $('model').textContent.includes('单指最低受力')""")
     p.screenshot(path=out / f"{slug}-stage.jpg", quality=95)
     p.click("#views button:nth-child(6)")
     p.mouse.move(0, 0)
@@ -41,6 +45,27 @@ def capture_grip(p, out):
     assert p.evaluate(
         "parseFloat($('waistRoll').textContent)===0 && document.querySelector('#views .on').textContent === '握弓'"
     )
+
+    if slug == "steady":
+        # Compare a failed mechanical trial with the next, audible attempt.
+        verdict = p.evaluate("""() => {
+            const r = takes.find(x => x.unloaded_steps > 0 && x.audio.passed);
+            if (!r) return true;
+            seek(r.stop + 0.001);
+            return !r.event.impact && decision(r) === '指腹卸力' &&
+              $('alternatives').textContent.includes('卸力 ' + r.unloaded_steps + ' 步');
+        }""")
+        assert verdict
+        p.evaluate("""() => {
+            recital=true;
+            const r=takes.find(x=>x.run && x.bow.brace);
+            if (r) seek(r.start + 0.06);
+        }""")
+        assert p.evaluate(
+            "!current.bow.brace || $('gripState').textContent==='换弦增握中'"
+        )
+        if p.evaluate("!!current.bow.brace"):
+            p.screenshot(path=out / "steady-brace.jpg", quality=95)
 
 
 def capture(lab, out, exe=None):

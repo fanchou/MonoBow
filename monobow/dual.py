@@ -41,6 +41,8 @@ def export(out, result, media):
     name = "MonoBow-Grip.html" if result.get("grip_safety") else "MonoBow-Dual.html"
     if result.get("free_safety"):
         name = "MonoBow-Free.html"
+    if result.get("pad_safety"):
+        name = "MonoBow-Steady.html"
     (out / name).write_text(page(data, melody=True), encoding="utf8")
 
 
