@@ -31,6 +31,12 @@ def measure(rig, action, note, bank=None, *, recatch=False, balanced=False):
             monitor = (
                 VibratoMonitor if getattr(rig, "track_vibrato", False) else ToneMonitor
             )
+            if getattr(rig, "traction", None) is not None:
+                from functools import partial
+
+                from .traction import TractionMonitor
+
+                monitor = partial(TractionMonitor, policy=rig.traction)
             rig.monitor = monitor(
                 note.hz,
                 station["slope"],
@@ -59,6 +65,8 @@ def measure(rig, action, note, bank=None, *, recatch=False, balanced=False):
     )
     if rig.monitor:
         row.update(events=rig.monitor.events)
+        if getattr(rig.monitor, "profile", None) is not None:
+            row["capture_slip_mm"] = rig.monitor.grip_trace
         if getattr(rig.monitor, "guard", False):
             row["prefix_slip_mm"] = rig.monitor.slip_mm
     return row, audio, trace

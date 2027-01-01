@@ -144,6 +144,7 @@ def run(
     clear_rack=False,
     swivel_limit=0.24,
     phrase=None,
+    traction=None,
 ):
     source = json.loads(lesson.read_text())
     sheet = score()[0]
@@ -238,6 +239,9 @@ def run(
             raise ValueError("Wrong debut partition or policy")
         report["debut_sha256"] = hashlib.sha256(raw).hexdigest()
     player = None
+    capture = None
+    if traction is not None and phrase is None:
+        raise ValueError("Traction requires continuous phrase feedback")
     if phrase is not None:
         if not clear_rack or mode != "debut":
             raise ValueError(
@@ -253,6 +257,19 @@ def run(
             raise ValueError("Wrong phrase policy or development leakage")
         player = Phrase(learned)
         report["phrase_sha256"] = hashlib.sha256(contents).hexdigest()
+        if traction is not None:
+            from monobow.traction import Policy
+
+            raw = traction.read_bytes()
+            model = json.loads(raw)
+            if (
+                model["phrase_sha256"] != report["phrase_sha256"]
+                or seed in model["development"]
+                or not set(learned["development"]) <= set(model["development"])
+            ):
+                raise ValueError("Wrong traction policy or development leakage")
+            capture = Policy(model)
+            report["traction_sha256"] = hashlib.sha256(raw).hexdigest()
     if mode == "direct":
         plan = [gesture(r["bow"]) for r in source["rows"] if r["run"]]
     else:
@@ -309,6 +326,7 @@ def run(
                 )
                 rig.score_swivel = report["postures"][-1]["swivel"]
         if resonant:
+            rig.traction = capture
             rig.tone_rules = load_rules(controller)
             rig.guard_tone = guard_tone
             rig.prepare_release = prepare_release
@@ -505,6 +523,7 @@ def main():
         help="Use a frozen multi-stroke policy with debut and --clear-rack",
     )
     p.add_argument("--tone", type=Path, help="Frozen within-note recovery policy")
+    p.add_argument("--traction", type=Path, help="Frozen traction policy for --phrase")
     p.add_argument(
         "--track-vibrato",
         action="store_true",
@@ -537,6 +556,8 @@ def main():
         p.error("Use --swivel-limit in [0, .24] with --clear-rack")
     if a.phrase and not a.clear_rack:
         p.error("Use --phrase only with --clear-rack")
+    if a.traction and not a.phrase:
+        p.error("Use --traction only with --phrase")
     if a.clear_rack and a.mode != "debut":
         p.error("Use --clear-rack only with debut")
     if a.prepare_release and not a.track_vibrato:
@@ -585,6 +606,7 @@ def main():
                 tone=a.tone,
                 debut=a.debut,
                 phrase=a.phrase,
+                traction=a.traction,
                 clear_rack=a.clear_rack,
                 swivel_limit=a.swivel_limit if a.swivel_limit is not None else 0.24,
                 track_vibrato=a.track_vibrato,
