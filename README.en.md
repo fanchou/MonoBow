@@ -14,9 +14,40 @@ MonoBow is a violin robot that learns by ear in MuJoCo. It starts with one open 
 
 [Earlier Ode to Joy demo · 02:19.90](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.mp4) · [Compare two bowings · 01:45.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.mp4) · [Score-only performance · 01:37.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4) · [Ode to Joy on four strings · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [Twinkle, Twinkle, Little Star · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [Learning a melody · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 open-string rounds · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [Audio only](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [Quick start](#quick-start) · [Results](#results-and-limits) · [Inspiration](#inspiration)
 
-[![Dual-arm Ode to Joy replay with the score, joint angles, string contact and per-note feedback](docs/media/dual-v2-stage.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dual-v2.mp4)
+[![Ode to Joy with live grip forces, joint angles and score](docs/media/grip-stage.jpg)](docs/media/grip-stage.jpg)
 
 </div>
+
+### Stage IV · How much practice carries over to a new score?
+
+[Listen to the new Ode · 01:36](docs/media/grip.wav) · [Bow grip](docs/media/grip-close.jpg) · [Shoulder response](docs/media/grip-reaction.jpg) · [Every audition](evidence/grip.json) · [Mesh audit](evidence/grip-geometry.json)
+
+**Listen to the first note.** The robot brought 58 individual bow strokes from the previous Ode. With the new contact grip, the first attempt missed every stable window. It left the fingering, bow speed and timing commands unchanged, raised target grip force from 4.80 N to 5.55 N and reduced the index finger’s share from 28% to 24.5%. All 25 windows passed on the second attempt. Select 握弓 to follow the frog and read each finger’s normal force.
+
+**Try a new score.** The new continuous take produced 60 distinct actions. Each stores the target frequency, listening score and gesture parameters. Shuffling the recital rows produces the same library. The player looks up pitch and duration, then auditions each suggestion from the current physical state of the new piece. The [original four-bar interval study](monobow/intervals.json) includes two B4 notes of different lengths. That pitch never occurs in the Ode. Both notes required adjustments by ear.
+
+| Same acceptance gates | Auditions | Audio failures | Continuous take | Stable windows | Peak bow force |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Relearning the Ode | 209 | 110 | 94/94 | 2546/2546 | 0.883 N |
+| [New score, cold start](evidence/intervals-cold.json) · [Audio](docs/media/intervals-cold.wav) | 108 | 91 | 16/16 | 416/416 | 0.498 N |
+| [New score, with memory](evidence/intervals-warm.json) · [Audio](docs/media/intervals-warm.wav) | 44 | 28 | 16/16 | 416/416 | 0.749 N |
+
+Both new-score runs used seed 17 and a budget of 32 proposals per note. Counts exclude the same 26 calibration probes, infeasible inverse-kinematics proposals and the final take. The player selected a transferred action directly for 6 notes and needed 64 fewer auditions (59.3%). Peak bow force increased but stayed below 1 N. This result covers one short study and one seed. Each recording is a continuous performance from reset with frozen actions, checked note by note from the exported WAV.
+
+**Physical scope.** The [right hand](monobow/grip.py) replaces the wrist-to-frog weld with two actuated hinges per finger. A guide still assists the bow and the left wrist remains attached to its shifting carriage. The simulator checks fingertip contact, peak digit force and bow force at 4 kHz, and relative wrist-to-frog displacement at 1 kHz. The Ode used all four strings with 29 crossings and passed vibrato on all 6 long notes. Over 384,000 steps the minimum opposing force was 1.264 N and peak digit force was 9.084 N. Maximum relative displacement was 0.678 mm. The largest allowed-contact overlap in the playing model measured 0.0251 mm against a 0.060 mm limit.
+
+**Impact and recovery.** Each failed listening verdict triggers one strike. A [separate two-axis waist model](monobow/recoil.py) runs in the silent interval after the stroke. A 72 g effective tip mass hits the shoulder at a speed derived from the wind-up time. The instrument, arms and torso share a lumped inertia. The response is excluded from audio grading. The model omits full flexible-whip dynamics and whole-body balance during playing. Across 31,275 frames of Ode practice and performance, the audit found no unexpected intersections in the tested pairs or floor crossings. All 110 audio failures produced a shoulder contact, recoil, rebound and reset. Minimum bow clearance during recoil was 19.0 mm. The [audit script](tools/arm_audit.cjs) lists the tested pairs.
+
+Install the dependencies in Quick start, then run the following commands. Each output directory contains a standalone `MonoBow-Grip.html` for practice and recital playback. Use fresh directories on subsequent runs.
+
+```bash
+python -m monobow.transfer --out run_grip --memory evidence/dual-v2.json --seed 17
+python -m monobow.transfer --out run_cold --score monobow/intervals.json --seed 17
+python -m monobow.transfer --out run_warm --score monobow/intervals.json --memory run_grip/skills.json --seed 17
+npm ci --prefix tools
+node tools/arm_audit.cjs run_grip/MonoBow-Grip.html
+python -m tools.screenshots run_grip/MonoBow-Grip.html
+```
 
 ### Stage III · A lighter bow landing
 

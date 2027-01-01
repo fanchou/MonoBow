@@ -1,0 +1,7190 @@
+{
+ "score": {
+  "title": "跳进练习",
+  "key": "D",
+  "source": "MonoBow, original interval exercise",
+  "bpm": 60,
+  "bars": [
+   [
+    [
+     "D4",
+     1
+    ],
+    [
+     "A4",
+     1
+    ],
+    [
+     "E4",
+     1
+    ],
+    [
+     "G4",
+     1
+    ]
+   ],
+   [
+    [
+     "F#4",
+     1
+    ],
+    [
+     "B4",
+     1
+    ],
+    [
+     "G4",
+     1
+    ],
+    [
+     "E4",
+     1
+    ]
+   ],
+   [
+    [
+     "A4",
+     1
+    ],
+    [
+     "F#4",
+     1
+    ],
+    [
+     "D5",
+     1
+    ],
+    [
+     "A4",
+     1
+    ]
+   ],
+   [
+    [
+     "B4",
+     0.5
+    ],
+    [
+     "A4",
+     0.5
+    ],
+    [
+     "G4",
+     1
+    ],
+    [
+     "D4",
+     2
+    ]
+   ]
+  ]
+ },
+ "notes": [
+  {
+   "name": "D4",
+   "beats": 1.0,
+   "bar": 1,
+   "beat": 0.0,
+   "duration": 1.0,
+   "hz": 293.6647679174076
+  },
+  {
+   "name": "A4",
+   "beats": 1.0,
+   "bar": 1,
+   "beat": 1.0,
+   "duration": 1.0,
+   "hz": 440.0
+  },
+  {
+   "name": "E4",
+   "beats": 1.0,
+   "bar": 1,
+   "beat": 2.0,
+   "duration": 1.0,
+   "hz": 329.6275569128699
+  },
+  {
+   "name": "G4",
+   "beats": 1.0,
+   "bar": 1,
+   "beat": 3.0,
+   "duration": 1.0,
+   "hz": 391.99543598174927
+  },
+  {
+   "name": "F#4",
+   "beats": 1.0,
+   "bar": 2,
+   "beat": 0.0,
+   "duration": 1.0,
+   "hz": 369.9944227116344
+  },
+  {
+   "name": "B4",
+   "beats": 1.0,
+   "bar": 2,
+   "beat": 1.0,
+   "duration": 1.0,
+   "hz": 493.8833012561241
+  },
+  {
+   "name": "G4",
+   "beats": 1.0,
+   "bar": 2,
+   "beat": 2.0,
+   "duration": 1.0,
+   "hz": 391.99543598174927
+  },
+  {
+   "name": "E4",
+   "beats": 1.0,
+   "bar": 2,
+   "beat": 3.0,
+   "duration": 1.0,
+   "hz": 329.6275569128699
+  },
+  {
+   "name": "A4",
+   "beats": 1.0,
+   "bar": 3,
+   "beat": 0.0,
+   "duration": 1.0,
+   "hz": 440.0
+  },
+  {
+   "name": "F#4",
+   "beats": 1.0,
+   "bar": 3,
+   "beat": 1.0,
+   "duration": 1.0,
+   "hz": 369.9944227116344
+  },
+  {
+   "name": "D5",
+   "beats": 1.0,
+   "bar": 3,
+   "beat": 2.0,
+   "duration": 1.0,
+   "hz": 587.3295358348151
+  },
+  {
+   "name": "A4",
+   "beats": 1.0,
+   "bar": 3,
+   "beat": 3.0,
+   "duration": 1.0,
+   "hz": 440.0
+  },
+  {
+   "name": "B4",
+   "beats": 0.5,
+   "bar": 4,
+   "beat": 0.0,
+   "duration": 0.5,
+   "hz": 493.8833012561241
+  },
+  {
+   "name": "A4",
+   "beats": 0.5,
+   "bar": 4,
+   "beat": 0.5,
+   "duration": 0.5,
+   "hz": 440.0
+  },
+  {
+   "name": "G4",
+   "beats": 1.0,
+   "bar": 4,
+   "beat": 1.0,
+   "duration": 1.0,
+   "hz": 391.99543598174927
+  },
+  {
+   "name": "D4",
+   "beats": 2.0,
+   "bar": 4,
+   "beat": 2.0,
+   "duration": 2.0,
+   "hz": 293.6647679174076
+  }
+ ],
+ "violin": true,
+ "autonomous": true,
+ "physical": true,
+ "hand_fields": [
+  "contact_position",
+  "normal_force",
+  "pad_compression",
+  "string_travel",
+  "board_force",
+  "reflection",
+  "tension",
+  "max_overlap",
+  "rail_1",
+  "rail_2",
+  "rail_3",
+  "rail_4",
+  "plunge_1",
+  "plunge_2",
+  "plunge_3",
+  "plunge_4",
+  "pad_1",
+  "pad_2",
+  "pad_3",
+  "pad_4",
+  "string_1",
+  "string_2",
+  "string_3",
+  "string_4",
+  "tilt_rad",
+  "shift_m",
+  "load_G",
+  "load_D",
+  "load_A",
+  "load_E",
+  "hand_x",
+  "bow_overlap",
+  "stop_wire",
+  "support_N",
+  "wrist_z",
+  "index_base_x",
+  "index_base_y",
+  "index_base_z",
+  "index_middle_x",
+  "index_middle_y",
+  "index_middle_z",
+  "index_end_x",
+  "index_end_y",
+  "index_end_z",
+  "index_pad_x",
+  "index_pad_y",
+  "index_pad_z",
+  "middle_base_x",
+  "middle_base_y",
+  "middle_base_z",
+  "middle_middle_x",
+  "middle_middle_y",
+  "middle_middle_z",
+  "middle_end_x",
+  "middle_end_y",
+  "middle_end_z",
+  "middle_pad_x",
+  "middle_pad_y",
+  "middle_pad_z",
+  "ring_base_x",
+  "ring_base_y",
+  "ring_base_z",
+  "ring_middle_x",
+  "ring_middle_y",
+  "ring_middle_z",
+  "ring_end_x",
+  "ring_end_y",
+  "ring_end_z",
+  "ring_pad_x",
+  "ring_pad_y",
+  "ring_pad_z",
+  "little_base_x",
+  "little_base_y",
+  "little_base_z",
+  "little_middle_x",
+  "little_middle_y",
+  "little_middle_z",
+  "little_end_x",
+  "little_end_y",
+  "little_end_z",
+  "little_pad_x",
+  "little_pad_y",
+  "little_pad_z",
+  "thumb_base_x",
+  "thumb_base_y",
+  "thumb_base_z",
+  "thumb_middle_x",
+  "thumb_middle_y",
+  "thumb_middle_z",
+  "thumb_end_x",
+  "thumb_end_y",
+  "thumb_end_z",
+  "thumb_pad_x",
+  "thumb_pad_y",
+  "thumb_pad_z",
+  "index_yaw_rad",
+  "index_base_rad",
+  "index_middle_rad",
+  "index_end_rad",
+  "middle_yaw_rad",
+  "middle_base_rad",
+  "middle_middle_rad",
+  "middle_end_rad",
+  "ring_yaw_rad",
+  "ring_base_rad",
+  "ring_middle_rad",
+  "ring_end_rad",
+  "little_yaw_rad",
+  "little_base_rad",
+  "little_middle_rad",
+  "little_end_rad",
+  "thumb_yaw_rad",
+  "thumb_base_rad",
+  "thumb_middle_rad",
+  "thumb_end_rad",
+  "thumb_compression",
+  "digit",
+  "support_min",
+  "support_max",
+  "bow_shoulder_yaw_rad",
+  "bow_shoulder_lift_rad",
+  "bow_shoulder_twist_rad",
+  "bow_elbow_rad",
+  "bow_wrist_flex_rad",
+  "bow_wrist_deviation_rad",
+  "bow_wrist_roll_rad",
+  "neck_shoulder_yaw_rad",
+  "neck_shoulder_lift_rad",
+  "neck_shoulder_twist_rad",
+  "neck_elbow_rad",
+  "neck_wrist_flex_rad",
+  "neck_wrist_deviation_rad",
+  "neck_wrist_roll_rad",
+  "bow_elbow_x",
+  "bow_elbow_y",
+  "bow_elbow_z",
+  "bow_wrist_x",
+  "bow_wrist_y",
+  "bow_wrist_z",
+  "neck_elbow_x",
+  "neck_elbow_y",
+  "neck_elbow_z",
+  "neck_wrist_x",
+  "neck_wrist_y",
+  "neck_wrist_z",
+  "bow_N_0",
+  "bow_N_1",
+  "bow_N_2",
+  "bow_N_3",
+  "grip_index_base_rad",
+  "grip_index_curl_rad",
+  "grip_middle_base_rad",
+  "grip_middle_curl_rad",
+  "grip_ring_base_rad",
+  "grip_ring_curl_rad",
+  "grip_little_base_rad",
+  "grip_little_curl_rad",
+  "grip_thumb_base_rad",
+  "grip_thumb_curl_rad",
+  "grip_index_N",
+  "grip_middle_N",
+  "grip_ring_N",
+  "grip_little_N",
+  "grip_thumb_N",
+  "grip_dx",
+  "grip_dy",
+  "grip_dz",
+  "grip_rx",
+  "grip_ry",
+  "grip_rz"
+ ],
+ "physics_hz": 4000,
+ "seed": 17,
+ "limit": 32,
+ "expression": 1.0,
+ "gate": {
+  "stable_min": 0.95,
+  "pitch_p95_max": 15.0,
+  "level_std_max": 1.2,
+  "level_min": -30.0,
+  "level_max": -19.0,
+  "fundamental_min": 0.38,
+  "coherence_min": 0.9,
+  "peak_max": 0.99
+ },
+ "rig": {
+  "height": 0.0
+ },
+ "passed": true,
+ "frames": 6654,
+ "rows": [
+  {
+   "index": 0,
+   "run": 0,
+   "rule": "迁移已验证的握弓动作",
+   "hand": {
+    "contact_position": 0.10962031577411298,
+    "normal_force": 2.644547317286774,
+    "pad_compression": 0.0007345964399364062,
+    "string_travel": 0.0008505570058108026,
+    "board_force": 2.0984841630978117,
+    "reflection": 0.9971489450454367,
+    "tension": 47.06438397773762,
+    "max_overlap": 2.1293587928067044e-05,
+    "bow_overlap": 3.7056657401792446e-07,
+    "max_compression": 0.0007345967487489407,
+    "peak_force": 2.644548396027162,
+    "loads": [
+     0.0779965742516725,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shift": -2.318673821990606e-06,
+    "tilt": -0.3599143312442415,
+    "wire": "G"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.078,
+     "speed": 0.135391404110649,
+     "distance": 0.06086106320073673,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.10962235459119328,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.36,
+    "lateral": -0.015,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.066,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "audio": {
+    "score": 41.7551,
+    "passed": false,
+    "stable": 0.0,
+    "level": -27.684194309291975,
+    "sigma": 1.2143999443043976,
+    "p95": 0.4624639082802888,
+    "pitch": 293.6021874250218,
+    "fundamental": 0.12849964205419528,
+    "coherence": 0.9978771234211865,
+    "peak": 0.11816766869106113,
+    "frames": 25,
+    "hits": 0,
+    "cents": -0.3689684176851397,
+    "attack_ms": 0,
+    "release_ms": 20,
+    "timing": true,
+    "tone_passed": false,
+    "rate": 3.85,
+    "depth": 0.122220775807927,
+    "fit": 0.5062841169724834
+   },
+   "reason": "音量不稳",
+   "start": 0,
+   "frames": 171,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "wind": 75,
+    "impact": 108,
+    "ready": 168
+   },
+   "selected": false,
+   "review_peak_N": 0.4304035582008555,
+   "grip_ok": true,
+   "opposition_N": 2.5411104707588708,
+   "drift_mm": 0.3133884373128712
+  },
+  {
+   "index": 0,
+   "run": 0,
+   "rule": "比较握力与指间分配",
+   "hand": {
+    "contact_position": 0.10962031577411296,
+    "normal_force": 2.644547317286877,
+    "pad_compression": 0.0007345964399363988,
+    "string_travel": 0.0008505570058108026,
+    "board_force": 2.0984841630979143,
+    "reflection": 0.9971489450454369,
+    "tension": 47.06438397773762,
+    "max_overlap": 2.129358792806184e-05,
+    "bow_overlap": 2.863683140016428e-07,
+    "max_compression": 0.0007345967487512753,
+    "peak_force": 2.6445483959439824,
+    "loads": [
+     0.07799558637254465,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shift": -2.318673822000336e-06,
+    "tilt": -0.3599658612497474,
+    "wire": "G"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.078,
+     "speed": 0.135391404110649,
+     "distance": 0.06086106320073673,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.10962235459119328,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.36,
+    "lateral": -0.015,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.066,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.35,
+    "balance": 0.035
+   },
+   "audio": {
+    "score": 59.0681,
+    "passed": false,
+    "stable": 0.28,
+    "level": -24.927694320284296,
+    "sigma": 0.7614068358954034,
+    "p95": 0.25291976736862826,
+    "pitch": 293.64182237019116,
+    "fundamental": 0.321732893618455,
+    "coherence": 0.9991654740571214,
+    "peak": 0.12112796411023286,
+    "frames": 25,
+    "hits": 7,
+    "cents": -0.13527555553653595,
+    "attack_ms": 20,
+    "release_ms": -20,
+    "timing": true,
+    "tone_passed": false,
+    "rate": 3.4,
+    "depth": 0.05095767917630344,
+    "fit": 0.5068959758493433
+   },
+   "reason": "基频不足",
+   "start": 171,
+   "frames": 177,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "wind": 81,
+    "impact": 114,
+    "ready": 174
+   },
+   "selected": false,
+   "review_peak_N": 0.38905076460258836,
+   "grip_ok": true,
+   "opposition_N": 1.3726990202796194,
+   "drift_mm": 0.35463547787105154
+  },
+  {
+   "index": 0,
+   "run": 0,
+   "rule": "迁移已验证的握弓动作",
+   "hand": {
+    "contact_position": 0.10962031577411296,
+    "normal_force": 2.644547317286877,
+    "pad_compression": 0.0007345964399363988,
+    "string_travel": 0.0008505570058108026,
+    "board_force": 2.0984841630979143,
+    "reflection": 0.9971489450454369,
+    "tension": 47.06438397773762,
+    "max_overlap": 2.129358792806184e-05,
+    "bow_overlap": 3.9579196507298804e-07,
+    "max_compression": 0.0007345967487512753,
+    "peak_force": 2.6445483959439824,
+    "loads": [
+     0.10561535690580731,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shift": -2.318673822000336e-06,
+    "tilt": -0.35991861416254955,
+    "wire": "G"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.10564895290361487,
+     "speed": 0.135,
+     "distance": 0.06520323991240863,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.10962235459119328,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.36,
+    "lateral": -0.015,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1104,
+    "cutoff": 0.044399999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 45.8641,
+    "passed": false,
+    "stable": 0.0,
+    "level": -22.940837301963825,
+    "sigma": 1.0346392114943415,
+    "p95": 0.3944242228288207,
+    "pitch": 293.63775750596324,
+    "fundamental": 0.18118000459787761,
+    "coherence": 0.9990712466563282,
+    "peak": 0.15515610217596973,
+    "frames": 25,
+    "hits": 0,
+    "cents": -0.159241079275172,
+    "attack_ms": 0,
+    "release_ms": 30,
+    "timing": true,
+    "tone_passed": false,
+    "rate": 2.0,
+    "depth": 0.1385297457509044,
+    "fit": 0.6241816725849202
+   },
+   "reason": "基频不足",
+   "start": 348,
+   "frames": 171,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "wind": 75,
+    "impact": 108,
+    "ready": 168
+   },
+   "selected": false,
+   "review_peak_N": 0.41314824301231634,
+   "grip_ok": true,
+   "opposition_N": 1.80154512382225,
+   "drift_mm": 0.33384960006784936
+  },
+  {
+   "index": 0,
+   "run": 0,
+   "rule": "比较握力与指间分配",
+   "hand": {
+    "contact_position": 0.10962031577411298,
+    "normal_force": 2.644547317286774,
+    "pad_compression": 0.0007345964399364062,
+    "string_travel": 0.0008505570058108026,
+    "board_force": 2.0984841630978117,
+    "reflection": 0.9971489450454367,
+    "tension": 47.06438397773762,
+    "max_overlap": 2.1293587928067044e-05,
+    "bow_overlap": 5.491346819969708e-07,
+    "max_compression": 0.0007345967487489407,
+    "peak_force": 2.644548396027162,
+    "loads": [
+     0.1056016256455174,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shift": -2.318673821990606e-06,
+    "tilt": -0.35988967000414124,
+    "wire": "G"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.10564895290361487,
+     "speed": 0.135,
+     "distance": 0.06520323991240863,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.10962235459119328,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.36,
+    "lateral": -0.015,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1104,
+    "cutoff": 0.044399999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "audio": {
+    "score": 25.6923,
+    "passed": false,
+    "stable": 0.0,
+    "level": -22.71906209740137,
+    "sigma": 0.6174508240706982,
+    "p95": 1200.3662594927082,
+    "pitch": 587.2933969217696,
+    "fundamental": 0.008925612809316325,
+    "coherence": 0.9583288473349342,
+    "peak": 0.13190099795525986,
+    "frames": 25,
+    "hits": 0,
+    "cents": 1199.8934723390194,
+    "attack_ms": 10,
+    "release_ms": 10,
+    "timing": true,
+    "tone_passed": false,
+    "rate": 2.0,
+    "depth": 369.0155891596028,
+    "fit": 0.35171903423514295
+   },
+   "reason": "偏高",
+   "start": 519,
+   "frames": 171,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "wind": 75,
+    "impact": 108,
+    "ready": 168
+   },
+   "selected": false,
+   "review_peak_N": 0.452547540567013,
+   "grip_ok": true,
+   "opposition_N": 2.531569991938827,
+   "drift_mm": 0.31130738782913486
+  },
+  {
+   "index": 0,
+   "run": 0,
+   "rule": "比较握力与指间分配",
+   "hand": {
+    "contact_position": 0.10962031577411296,
+    "normal_force": 2.644547317286877,
+    "pad_compression": 0.0007345964399363988,
+    "string_travel": 0.0008505570058108026,
+    "board_force": 2.0984841630979143,
+    "reflection": 0.9971489450454369,
+    "tension": 47.06438397773762,
+    "max_overlap": 2.129358792806184e-05,
+    "bow_overlap": 4.2701870825077003e-07,
+    "max_compression": 0.0007345967487512753,
+    "peak_force": 2.6445483959439824,
+    "loads": [
+     0.10563793406656638,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shift": -2.318673822000336e-06,
+    "tilt": -0.3599410210409145,
+    "wire": "G"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.10564895290361487,
+     "speed": 0.135,
+     "distance": 0.06520323991240863,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.10962235459119328,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.36,
+    "lateral": -0.015,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1104,
+    "cutoff": 0.044399999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.35,
+    "balance": 0.035
+   },
+   "audio": {
+    "score": 46.9317,
+    "passed": false,
+    "stable": 0.0,
+    "level": -22.167457205400773,
+    "sigma": 1.4652592410858565,
+    "p95": 0.29747357043421707,
+    "pitch": 293.6455377031942,
+    "fundamental": 0.3163539244656503,
+    "coherence": 0.9993045219772441,
+    "peak": 0.18649861140781884,
+    "frames": 25,
+    "hits": 0,
+    "cents": -0.11337107934387018,
+    "attack_ms": 10,
+    "release_ms": 30,
+    "timing": true,
+    "tone_passed": false,
+    "rate": 2.0,
+    "depth": 0.13929112282878867,
+    "fit": 0.6882928290667174
+   },
+   "reason": "音量不稳",
+   "start": 690,
+   "frames": 171,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "wind": 75,
+    "impact": 108,
+    "ready": 168
+   },
+   "selected": false,
+   "review_peak_N": 0.40663220332305866,
+   "grip_ok": true,
+   "opposition_N": 1.3678131719445314,
+   "drift_mm": 0.35281063463338347
+  },
+  {
+   "index": 0,
+   "run": 0,
+   "rule": "按耳测音域试奏",
+   "hand": {
+    "contact_position": 0.1096405919636458,
+    "normal_force": 2.6445462015369516,
+    "pad_compression": 0.0007345961300125575,
+    "string_travel": 0.000850557018959943,
+    "board_force": 2.098533783316898,
+    "reflection": 0.9971490122669624,
+    "tension": 47.06437799640279,
+    "max_overlap": 2.1302832676872935e-05,
+    "bow_overlap": 3.269804650389476e-07,
+    "max_compression": 0.0007345964388156765,
+    "peak_force": 2.6445472804992063,
+    "loads": [
+     0.13600842212451442,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shift": -2.318679882716273e-06,
+    "tilt": -0.2998408044407174,
+    "wire": "G"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.10964263052023913,
+    "direction": 1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.3,
+    "lateral": -0.015,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.088,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 49.0236,
+    "passed": false,
+    "stable": 0.0,
+    "level": -21.852084329103263,
+    "sigma": 0.047491863578693394,
+    "p95": 0.06318635231254355,
+    "pitch": 293.6608431757326,
+    "fundamental": 0.21617587284207374,
+    "coherence": 0.9980371627932584,
+    "peak": 0.18759727774895474,
+    "frames": 25,
+    "hits": 0,
+    "cents": -0.02313757920041165,
+    "attack_ms": 0,
+    "release_ms": -80,
+    "timing": false,
+    "tone_passed": false,
+    "rate": 3.15,
+    "depth": 0.02446260094980714,
+    "fit": 0.43858923410375383
+   },
+   "reason": "起收弓偏拍",
+   "start": 861,
+   "frames": 171,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "wind": 75,
+    "impact": 108,
+    "ready": 168
+   },
+   "selected": false,
+   "review_peak_N": 0.36956383793949965,
+   "grip_ok": true,
+   "opposition_N": 2.2756022598564485,
+   "drift_mm": 0.31783982702521096
+  },
+  {
+   "index": 0,
+   "run": 0,
+   "rule": "比较握力与指间分配",
+   "hand": {
+    "contact_position": 0.10964059196364578,
+    "normal_force": 2.6445462015369516,
+    "pad_compression": 0.0007345961300125559,
+    "string_travel": 0.0008505570189599431,
+    "board_force": 2.0985337833168987,
+    "reflection": 0.9971490122669624,
+    "tension": 47.06437799640279,
+    "max_overlap": 2.1302832676873803e-05,
+    "bow_overlap": 4.1420923125017745e-07,
+    "max_compression": 0.0007345964388164423,
+    "peak_force": 2.64454728027309,
+    "loads": [
+     0.1359231257264904,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shift": -2.318679882719547e-06,
+    "tilt": -0.29979713029895355,
+    "wire": "G"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.10964263052023913,
+    "direction": 1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.3,
+    "lateral": -0.015,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.088,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "audio": {
+    "score": 43.9585,
+    "passed": false,
+    "stable": 0.0,
+    "level": -22.310080317778812,
+    "sigma": 0.4600958158375933,
+    "p95": 0.12032146835734948,
+    "pitch": 293.6570853304373,
+    "fundamental": 0.016946327899682086,
+    "coherence": 0.9988889454131854,
+    "peak": 0.18497268593401897,
+    "frames": 25,
+    "hits": 0,
+    "cents": -0.045291541852341015,
+    "attack_ms": 0,
+    "release_ms": -80,
+    "timing": false,
+    "tone_passed": false,
+    "rate": 2.0,
+    "depth": 0.04541061929525052,
+    "fit": 0.7048078990944258
+   },
+   "reason": "起收弓偏拍",
+   "start": 1032,
+   "frames": 171,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "wind": 75,
+    "impact": 108,
+    "ready": 168
+   },
+   "selected": false,
+   "review_peak_N": 0.3960670035650054,
+   "grip_ok": true,
+   "opposition_N": 3.006449750488821,
+   "drift_mm": 0.2955086796626308
+  },
+  {
+   "index": 0,
+   "run": 0,
+   "rule": "按耳测音域试奏",
+   "hand": {
+    "contact_position": 0.10964098610373502,
+    "normal_force": 2.64394523524297,
+    "pad_compression": 0.0007344292016201692,
+    "string_travel": 0.0008505568599871788,
+    "board_force": 2.097933898345146,
+    "reflection": 0.9971481993779752,
+    "tension": 47.06437785606358,
+    "max_overlap": 1.74277730699932e-05,
+    "bow_overlap": 3.269804650523917e-07,
+    "max_compression": 0.0007349247312972268,
+    "peak_force": 2.6443831194708456,
+    "loads": [
+     0.13601510142332446,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shift": 0.026640796105081417,
+    "tilt": -0.29984083642252635,
+    "wire": "G"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.083,
+    "direction": 1,
+    "finger": 3,
+    "force": 2.6,
+    "angle": -0.3,
+    "lateral": -0.015,
+    "shift": 0.02664263052023913,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.088,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 48.965,
+    "passed": false,
+    "stable": 0.0,
+    "level": -21.858934414263267,
+    "sigma": 0.04627355930343571,
+    "p95": 0.06641362609204943,
+    "pitch": 293.6620412714753,
+    "fundamental": 0.21267805175535826,
+    "coherence": 0.9980375944632773,
+    "peak": 0.18765831476790673,
+    "frames": 25,
+    "hits": 0,
+    "cents": -0.01607439743555329,
+    "attack_ms": 0,
+    "release_ms": -80,
+    "timing": false,
+    "tone_passed": false,
+    "rate": 3.55,
+    "depth": 0.026192743853451043,
+    "fit": 0.44981052515049924
+   },
+   "reason": "起收弓偏拍",
+   "start": 1203,
+   "frames": 171,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "wind": 75,
+    "impact": 108,
+    "ready": 168
+   },
+   "selected": false,
+   "review_peak_N": 0.3695638379389019,
+   "grip_ok": true,
+   "opposition_N": 2.275602259854602,
+   "drift_mm": 0.3178398270253563
+  },
+  {
+   "index": 0,
+   "run": 0,
+   "rule": "比较握力与指间分配",
+   "hand": {
+    "contact_position": 0.10964098610373502,
+    "normal_force": 2.64394523524297,
+    "pad_compression": 0.0007344292016201692,
+    "string_travel": 0.0008505568599871788,
+    "board_force": 2.097933898345146,
+    "reflection": 0.9971481993779752,
+    "tension": 47.06437785606358,
+    "max_overlap": 1.74277730699932e-05,
+    "bow_overlap": 4.142092312102788e-07,
+    "max_compression": 0.0007349247312972268,
+    "peak_force": 2.6443831194708456,
+    "loads": [
+     0.1359016108436461,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shift": 0.026640796105081417,
+    "tilt": -0.29979713950216713,
+    "wire": "G"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.083,
+    "direction": 1,
+    "finger": 3,
+    "force": 2.6,
+    "angle": -0.3,
+    "lateral": -0.015,
+    "shift": 0.02664263052023913,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.088,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "audio": {
+    "score": 43.9667,
+    "passed": false,
+    "stable": 0.0,
+    "level": -22.302452711559287,
+    "sigma": 0.4575008290159076,
+    "p95": 0.1118728374407301,
+    "pitch": 293.6564894710721,
+    "fundamental": 0.017254994895445,
+    "coherence": 0.9988591912162719,
+    "peak": 0.18597979674672688,
+    "frames": 25,
+    "hits": 0,
+    "cents": -0.04880439108908458,
+    "attack_ms": 0,
+    "release_ms": -80,
+    "timing": false,
+    "tone_passed": false,
+    "rate": 2.0,
+    "depth": 0.03897060285567069,
+    "fit": 0.6751820033618351
+   },
+   "reason": "起收弓偏拍",
+   "start": 1374,
+   "frames": 171,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "wind": 75,
+    "impact": 108,
+    "ready": 168
+   },
+   "selected": false,
+   "review_peak_N": 0.3960670035628929,
+   "grip_ok": true,
+   "opposition_N": 3.0064497504903587,
+   "drift_mm": 0.2955086796628835
+  },
+  {
+   "index": 0,
+   "run": 0,
+   "rule": "按耳测音域试奏",
+   "hand": {
+    "contact_position": 0.0,
+    "normal_force": 0.0,
+    "pad_compression": 0.0,
+    "string_travel": 0.0,
+    "board_force": 0.0,
+    "reflection": 0.0,
+    "tension": 0.0,
+    "max_overlap": 7.932754683239937e-06,
+    "bow_overlap": 3.698742295924276e-07,
+    "max_compression": 1.361938564682366e-06,
+    "peak_force": 0.0,
+    "loads": [
+     0.0,
+     0.13589267954906192,
+     0.0,
+     0.0
+    ],
+    "shift": -1.6681878793754277e-05,
+    "tilt": -0.11992187310405249,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.0,
+    "direction": 1,
+    "finger": 0,
+    "force": 0.0,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.088,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 89.5951,
+    "passed": false,
+    "stable": 1.0,
+    "level": -21.38182719028904,
+    "sigma": 0.15875046783932803,
+    "p95": 0.40453509652027214,
+    "pitch": 293.60135786811327,
+    "fundamental": 0.5886749295381563,
+    "coherence": 0.9994443749632598,
+    "peak": 0.1781975768303476,
+    "frames": 25,
+    "hits": 25,
+    "cents": -0.3738599316318301,
+    "attack_ms": 0,
+    "release_ms": -70,
+    "timing": false,
+    "tone_passed": false,
+    "rate": 2.95,
+    "depth": 0.02872726462331617,
+    "fit": 0.2980796304059645
+   },
+   "reason": "起收弓偏拍",
+   "start": 1545,
+   "frames": 189,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "wind": 90,
+    "impact": 126,
+    "ready": 186
+   },
+   "selected": false,
+   "review_peak_N": 0.31912996739575245,
+   "grip_ok": true,
+   "opposition_N": 3.681470478406169,
+   "drift_mm": 0.21711748152330912
+  },
+  {
+   "index": 0,
+   "run": 0,
+   "rule": "比较握力与指间分配",
+   "hand": {
+    "contact_position": 0.0,
+    "normal_force": 0.0,
+    "pad_compression": 0.0,
+    "string_travel": 0.0,
+    "board_force": 0.0,
+    "reflection": 0.0,
+    "tension": 0.0,
+    "max_overlap": 7.936303587242205e-06,
+    "bow_overlap": 2.5322543358626687e-07,
+    "max_compression": 1.361938564682366e-06,
+    "peak_force": 0.0,
+    "loads": [
+     0.0,
+     0.1358868646941468,
+     0.0,
+     0.0
+    ],
+    "shift": -1.6681878793754277e-05,
+    "tilt": -0.11988013714594514,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.0,
+    "direction": 1,
+    "finger": 0,
+    "force": 0.0,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.088,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "audio": {
+    "score": 91.8215,
+    "passed": false,
+    "stable": 1.0,
+    "level": -21.098706564566022,
+    "sigma": 0.05031034944622543,
+    "p95": 0.6725754686027617,
+    "pitch": 293.55626977208954,
+    "fundamental": 0.695859135898541,
+    "coherence": 0.9996561056834389,
+    "peak": 0.18079165013580736,
+    "frames": 25,
+    "hits": 25,
+    "cents": -0.6397444012283043,
+    "attack_ms": 0,
+    "release_ms": -80,
+    "timing": false,
+    "tone_passed": false,
+    "rate": 2.0,
+    "depth": 0.0908663287904483,
+    "fit": 0.5682564670334593
+   },
+   "reason": "起收弓偏拍",
+   "start": 1734,
+   "frames": 189,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "wind": 90,
+    "impact": 126,
+    "ready": 186
+   },
+   "selected": false,
+   "review_peak_N": 0.30948674153987105,
+   "grip_ok": true,
+   "opposition_N": 4.414888233716645,
+   "drift_mm": 0.19499940532858626
+  },
+  {
+   "index": 0,
+   "run": 0,
+   "rule": "按耳测偏差调整节奏",
+   "hand": {
+    "contact_position": 0.0,
+    "normal_force": 0.0,
+    "pad_compression": 0.0,
+    "string_travel": 0.0,
+    "board_force": 0.0,
+    "reflection": 0.0,
+    "tension": 0.0,
+    "max_overlap": 7.936303587242205e-06,
+    "bow_overlap": 2.5322543358626687e-07,
+    "max_compression": 1.361938564682366e-06,
+    "peak_force": 0.0,
+    "loads": [
+     0.0,
+     0.1358868646941468,
+     0.0,
+     0.0
+    ],
+    "shift": -1.6681878793754277e-05,
+    "tilt": -0.11988013714594514,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.0,
+    "direction": 1,
+    "finger": 0,
+    "force": 0.0,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "audio": {
+    "score": 91.8197,
+    "passed": true,
+    "stable": 1.0,
+    "level": -21.09812169064935,
+    "sigma": 0.05060088970026068,
+    "p95": 0.6725754686027617,
+    "pitch": 293.5572182384454,
+    "fundamental": 0.6958590155689828,
+    "coherence": 0.9996563120825832,
+    "peak": 0.18079165013580736,
+    "frames": 25,
+    "hits": 25,
+    "cents": -0.6341508753318463,
+    "attack_ms": 0,
+    "release_ms": 50,
+    "timing": true,
+    "tone_passed": true,
+    "rate": 2.0,
+    "depth": 0.09104297710118066,
+    "fit": 0.5715601468531887
+   },
+   "reason": "通过",
+   "start": 1923,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   },
+   "selected": true,
+   "review_peak_N": 0.30948674153987105,
+   "grip_ok": true,
+   "opposition_N": 4.414888233716645,
+   "drift_mm": 0.19499940532858626
+  },
+  {
+   "index": 1,
+   "run": 0,
+   "rule": "迁移已验证的握弓动作",
+   "hand": {
+    "contact_position": 0.10965080512438899,
+    "normal_force": 2.645961791482433,
+    "pad_compression": 0.0007349893537973315,
+    "string_travel": 0.0008505512449647302,
+    "board_force": 2.0767453197975643,
+    "reflection": 0.9971191869005938,
+    "tension": 49.0643741098356,
+    "max_overlap": 1.6640029200816952e-05,
+    "bow_overlap": 1.2611517618090796e-07,
+    "max_compression": 0.0007349897003286926,
+    "peak_force": 2.645963002674469,
+    "loads": [
+     0.0,
+     0.18778024894122597,
+     0.0,
+     0.0
+    ],
+    "shift": -2.3109864399822135e-06,
+    "tilt": -0.119911404974062,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.18778478982032476,
+     "speed": 0.1639150809163487,
+     "distance": 0.03392322006885577,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.10965280483087467,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.0448,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 87.3398,
+    "passed": true,
+    "stable": 1.0,
+    "level": -25.742085874493572,
+    "sigma": 0.02585494054878948,
+    "p95": 0.17063772643366334,
+    "pitch": 440.02690071389617,
+    "fundamental": 0.43515388797478294,
+    "coherence": 0.9806770583517027,
+    "peak": 0.14224677266762292,
+    "frames": 25,
+    "hits": 25,
+    "cents": 0.10584092785806423,
+    "attack_ms": -10,
+    "release_ms": -20,
+    "timing": true,
+    "tone_passed": true,
+    "rate": 3.1,
+    "depth": 0.021110799562344806,
+    "fit": 0.0956412907301486
+   },
+   "reason": "通过",
+   "start": 1983,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   },
+   "selected": true,
+   "review_peak_N": 0.23448038764513615,
+   "grip_ok": true,
+   "opposition_N": 4.5949338166241915,
+   "drift_mm": 0.11671300783759808
+  },
+  {
+   "index": 2,
+   "run": 0,
+   "rule": "迁移已验证的握弓动作",
+   "hand": {
+    "contact_position": 0.13362062228645605,
+    "normal_force": 2.6437268611092675,
+    "pad_compression": 0.0007343685479105864,
+    "string_travel": 0.0008505682678709776,
+    "board_force": 2.140985300490187,
+    "reflection": 0.9972053837543136,
+    "tension": 47.0592766976322,
+    "max_overlap": 1.718645595297154e-05,
+    "bow_overlap": 3.01027753167463e-07,
+    "max_compression": 0.0007408626188530479,
+    "peak_force": 2.660237283680515,
+    "loads": [
+     0.09677522585028694,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shift": 0.05062043323130124,
+    "tilt": -0.3600090974517288,
+    "wire": "G"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.09689414386100156,
+     "speed": 0.21848399010840155,
+     "distance": 0.0501711538411648,
+     "attack": 0.09349229086896076,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.083,
+    "direction": -1,
+    "finger": 3,
+    "force": 2.6,
+    "angle": -0.36,
+    "lateral": -0.015,
+    "shift": 0.05062182662170424,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1104,
+    "cutoff": 0.0588,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.35,
+    "balance": 0.035
+   },
+   "audio": {
+    "score": 92.1881,
+    "passed": true,
+    "stable": 1.0,
+    "level": -22.76993480282866,
+    "sigma": 0.03516662089266257,
+    "p95": 0.6386349135020546,
+    "pitch": 329.51981849059376,
+    "fundamental": 0.6352946906038943,
+    "coherence": 0.9994803107870112,
+    "peak": 0.1585741752372814,
+    "frames": 25,
+    "hits": 25,
+    "cents": -0.5659445327657473,
+    "attack_ms": -10,
+    "release_ms": -50,
+    "timing": true,
+    "tone_passed": true,
+    "rate": 2.0,
+    "depth": 0.018725977916806816,
+    "fit": 0.15036472399300405
+   },
+   "reason": "通过",
+   "start": 2043,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   },
+   "selected": true,
+   "review_peak_N": 0.26881591237849856,
+   "grip_ok": true,
+   "opposition_N": 2.1817804708723423,
+   "drift_mm": 0.3094329406206096
+  },
+  {
+   "index": 3,
+   "run": 0,
+   "rule": "迁移已验证的握弓动作",
+   "hand": {
+    "contact_position": 0.08272354733571201,
+    "normal_force": 2.6457386191972567,
+    "pad_compression": 0.000734927342156103,
+    "string_travel": 0.0008505238629799988,
+    "board_force": 1.9734328909467993,
+    "reflection": 0.9969688287855366,
+    "tension": 49.07603098778324,
+    "max_overlap": 2.637640463972325e-05,
+    "bow_overlap": 6.983955445378099e-07,
+    "max_compression": 0.0007349282649484246,
+    "peak_force": 2.6457418429835524,
+    "loads": [
+     0.0,
+     0.0826701745770952,
+     0.0,
+     0.0
+    ],
+    "shift": -2.3121100585673885e-06,
+    "tilt": -0.11996090471833201,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.08268274378919996,
+     "speed": 0.17742757031712297,
+     "distance": 0.041086050869280855,
+     "attack": 0.10020033291265355,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.0827256547985096,
+    "direction": 1,
+    "finger": 3,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.052,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 45.1652,
+    "passed": false,
+    "stable": 0.0,
+    "level": -27.97673567313809,
+    "sigma": 0.06724757084971437,
+    "p95": 1.129389596722697,
+    "pitch": 392.2008202262576,
+    "fundamental": 0.15747963945839616,
+    "coherence": 0.9880968963360793,
+    "peak": 0.08890041810357982,
+    "frames": 25,
+    "hits": 0,
+    "cents": 0.9068347433433769,
+    "attack_ms": -30,
+    "release_ms": 10,
+    "timing": true,
+    "tone_passed": false,
+    "rate": 3.95,
+    "depth": 0.09726816048802792,
+    "fit": 0.5303824574446975
+   },
+   "reason": "基频不足",
+   "start": 2103,
+   "frames": 171,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "wind": 75,
+    "impact": 108,
+    "ready": 168
+   },
+   "selected": false,
+   "review_peak_N": 0.5984139231684779,
+   "grip_ok": true,
+   "opposition_N": 2.2575864777928505,
+   "drift_mm": 0.2132401299593274
+  },
+  {
+   "index": 3,
+   "run": 0,
+   "rule": "比较握力与指间分配",
+   "hand": {
+    "contact_position": 0.08272354733571201,
+    "normal_force": 2.6457386191972567,
+    "pad_compression": 0.000734927342156103,
+    "string_travel": 0.0008505238629799988,
+    "board_force": 1.9734328909467993,
+    "reflection": 0.9969688287855366,
+    "tension": 49.07603098778324,
+    "max_overlap": 2.637640463972325e-05,
+    "bow_overlap": 7.018278045103563e-07,
+    "max_compression": 0.0007349282649484246,
+    "peak_force": 2.6457418429835524,
+    "loads": [
+     0.0,
+     0.08266508802125103,
+     0.0,
+     0.0
+    ],
+    "shift": -2.3121100585673885e-06,
+    "tilt": -0.11993607554436768,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.08268274378919996,
+     "speed": 0.17742757031712297,
+     "distance": 0.041086050869280855,
+     "attack": 0.10020033291265355,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.0827256547985096,
+    "direction": 1,
+    "finger": 3,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.052,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "audio": {
+    "score": 46.0165,
+    "passed": false,
+    "stable": 0.0,
+    "level": -27.970899250967406,
+    "sigma": 0.039316651900373055,
+    "p95": 1.2395469970578032,
+    "pitch": 392.199696714077,
+    "fundamental": 0.19349290770850885,
+    "coherence": 0.9886664904993294,
+    "peak": 0.09640797143467512,
+    "frames": 25,
+    "hits": 0,
+    "cents": 0.9018753826605601,
+    "attack_ms": -30,
+    "release_ms": 10,
+    "timing": true,
+    "tone_passed": false,
+    "rate": 2.0,
+    "depth": 0.12943741365831787,
+    "fit": 0.4174222739733975
+   },
+   "reason": "基频不足",
+   "start": 2274,
+   "frames": 171,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "wind": 75,
+    "impact": 108,
+    "ready": 168
+   },
+   "selected": false,
+   "review_peak_N": 0.6108170586927738,
+   "grip_ok": true,
+   "opposition_N": 2.2578494889235317,
+   "drift_mm": 0.2102324516689861
+  },
+  {
+   "index": 3,
+   "run": 0,
+   "rule": "迁移已验证的握弓动作",
+   "hand": {
+    "contact_position": 0.08272394212694836,
+    "normal_force": 2.6453731336084765,
+    "pad_compression": 0.0007348258246797991,
+    "string_travel": 0.0008505237666907304,
+    "board_force": 1.9730696065589894,
+    "reflection": 0.9969682723739908,
+    "tension": 49.07603072912218,
+    "max_overlap": 2.549783108336096e-05,
+    "bow_overlap": 6.369141788671942e-07,
+    "max_compression": 0.0007348264304742156,
+    "peak_force": 2.645375249751494,
+    "loads": [
+     0.0,
+     0.08267662744267905,
+     0.0,
+     0.0
+    ],
+    "shift": 0.023723773469159132,
+    "tilt": -0.11996101098432857,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.08268274378919996,
+     "speed": 0.17742757031712297,
+     "distance": 0.041086050869280855,
+     "attack": 0.10204250312637599,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.059,
+    "direction": 1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.023725654798509604,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.052,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 88.7812,
+    "passed": true,
+    "stable": 1.0,
+    "level": -24.38226258903027,
+    "sigma": 0.7427744322183334,
+    "p95": 1.2086846296782765,
+    "pitch": 392.2241094396635,
+    "fundamental": 0.5800292832922019,
+    "coherence": 0.9944918623275449,
+    "peak": 0.17139194921720025,
+    "frames": 25,
+    "hits": 25,
+    "cents": 1.009633819994913,
+    "attack_ms": 10,
+    "release_ms": -30,
+    "timing": true,
+    "tone_passed": true,
+    "rate": 3.9,
+    "depth": 0.11429300249930248,
+    "fit": 0.7048085438693386
+   },
+   "reason": "通过",
+   "start": 2445,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   },
+   "selected": true,
+   "review_peak_N": 0.5869436489423104,
+   "grip_ok": true,
+   "opposition_N": 2.2575864777928505,
+   "drift_mm": 0.2132401299593274
+  },
+  {
+   "index": 4,
+   "run": 0,
+   "rule": "迁移已验证的握弓动作",
+   "hand": {
+    "contact_position": 0.06804766520300795,
+    "normal_force": 2.6455673734139777,
+    "pad_compression": 0.0007348797827620406,
+    "string_travel": 0.0008504975285991388,
+    "board_force": 1.8740952800925836,
+    "reflection": 0.996808672377655,
+    "tension": 49.087243960213115,
+    "max_overlap": 1.6989813272059095e-05,
+    "bow_overlap": 3.082274671094634e-07,
+    "max_compression": 0.0007348802939148227,
+    "peak_force": 2.6455691594386206,
+    "loads": [
+     0.0,
+     0.10198214113809762,
+     0.0,
+     0.0
+    ],
+    "shift": 0.009047495823311977,
+    "tilt": -0.11999415065519937,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.10199917921536189,
+     "speed": 0.14768666339895606,
+     "distance": 0.04638981938441645,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.059,
+    "direction": -1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.009049643335500027,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.144,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.35,
+    "balance": 0.035
+   },
+   "audio": {
+    "score": 89.538,
+    "passed": true,
+    "stable": 1.0,
+    "level": -26.177052878517944,
+    "sigma": 0.04697127369657598,
+    "p95": 1.2773613463804652,
+    "pitch": 370.2609188565105,
+    "fundamental": 0.5430368465378289,
+    "coherence": 0.999695621621065,
+    "peak": 0.1295815912350841,
+    "frames": 25,
+    "hits": 25,
+    "cents": 1.2465083167354147,
+    "attack_ms": 10,
+    "release_ms": 10,
+    "timing": true,
+    "tone_passed": true,
+    "rate": 2.0,
+    "depth": 0.019368470357358156,
+    "fit": 0.20176841008404
+   },
+   "reason": "通过",
+   "start": 2505,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   },
+   "selected": true,
+   "review_peak_N": 0.27787430849989503,
+   "grip_ok": true,
+   "opposition_N": 3.333910587613401,
+   "drift_mm": 0.17739515102623538
+  },
+  {
+   "index": 5,
+   "run": 0,
+   "rule": "按耳测音域试奏",
+   "hand": {
+    "contact_position": 0.13368375716863082,
+    "normal_force": 2.645440044858022,
+    "pad_compression": 0.0007348444296552789,
+    "string_travel": 0.0008505630749332535,
+    "board_force": 2.1213875000222306,
+    "reflection": 0.997179639346411,
+    "tension": 49.05926703390229,
+    "max_overlap": 2.2358230401145528e-05,
+    "bow_overlap": 5.36079533913509e-07,
+    "max_compression": 0.0007348446420314312,
+    "peak_force": 2.6454407872479613,
+    "loads": [
+     0.0,
+     0.13595218567291695,
+     0.0,
+     0.0
+    ],
+    "shift": 0.01868337248091516,
+    "tilt": -0.11994264069121946,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.115,
+    "direction": 1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.01868534525551431,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.088,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 45.1655,
+    "passed": false,
+    "stable": 0.0,
+    "level": -23.602079438488545,
+    "sigma": 0.9730149713037904,
+    "p95": 0.29521537765112793,
+    "pitch": 493.85498676076975,
+    "fundamental": 0.13114450068728192,
+    "coherence": 0.9954902468281703,
+    "peak": 0.14865565965758232,
+    "frames": 25,
+    "hits": 0,
+    "cents": -0.09925507403686014,
+    "attack_ms": 10,
+    "release_ms": -80,
+    "timing": false,
+    "tone_passed": false,
+    "rate": 3.8,
+    "depth": 0.0841540249784084,
+    "fit": 0.43736254232976035
+   },
+   "reason": "起收弓偏拍",
+   "start": 2565,
+   "frames": 171,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "wind": 75,
+    "impact": 108,
+    "ready": 168
+   },
+   "selected": false,
+   "review_peak_N": 0.4955589315530502,
+   "grip_ok": true,
+   "opposition_N": 2.523247971978941,
+   "drift_mm": 0.2141391824357503
+  },
+  {
+   "index": 5,
+   "run": 0,
+   "rule": "比较握力与指间分配",
+   "hand": {
+    "contact_position": 0.13368375716863082,
+    "normal_force": 2.645440044858022,
+    "pad_compression": 0.0007348444296552789,
+    "string_travel": 0.0008505630749332535,
+    "board_force": 2.1213875000222306,
+    "reflection": 0.997179639346411,
+    "tension": 49.05926703390229,
+    "max_overlap": 2.2358230401145528e-05,
+    "bow_overlap": 6.345694398420757e-07,
+    "max_compression": 0.0007348446420314312,
+    "peak_force": 2.6454407872479613,
+    "loads": [
+     0.0,
+     0.13597968371960448,
+     0.0,
+     0.0
+    ],
+    "shift": 0.01868337248091516,
+    "tilt": -0.119914628226866,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.115,
+    "direction": 1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.01868534525551431,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.088,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "audio": {
+    "score": 51.7825,
+    "passed": false,
+    "stable": 0.0,
+    "level": -22.204071332399124,
+    "sigma": 0.1656996123035939,
+    "p95": 0.36812426141966437,
+    "pitch": 493.91709441411126,
+    "fundamental": 0.36148816229157577,
+    "coherence": 0.9978931358297268,
+    "peak": 0.16345713675344095,
+    "frames": 25,
+    "hits": 0,
+    "cents": 0.11845280891161587,
+    "attack_ms": 0,
+    "release_ms": -80,
+    "timing": false,
+    "tone_passed": false,
+    "rate": 2.0,
+    "depth": 0.1145821116695761,
+    "fit": 0.40830642590458577
+   },
+   "reason": "起收弓偏拍",
+   "start": 2736,
+   "frames": 171,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "wind": 75,
+    "impact": 108,
+    "ready": 168
+   },
+   "selected": false,
+   "review_peak_N": 0.5169810069085138,
+   "grip_ok": true,
+   "opposition_N": 2.5235475801740965,
+   "drift_mm": 0.19844552932429213
+  },
+  {
+   "index": 5,
+   "run": 0,
+   "rule": "按耳测音域试奏",
+   "hand": {
+    "contact_position": 0.13368416442482184,
+    "normal_force": 2.6452130463525725,
+    "pad_compression": 0.0007347813798655971,
+    "string_travel": 0.0008505630149315043,
+    "board_force": 2.12116103857066,
+    "reflection": 0.9971793390856616,
+    "tension": 49.05926696793992,
+    "max_overlap": 1.3387150119076362e-05,
+    "bow_overlap": 5.36079533913509e-07,
+    "max_compression": 0.0007378247459372131,
+    "peak_force": 2.65031665678107,
+    "loads": [
+     0.0,
+     0.13594065236642472,
+     0.0,
+     0.0
+    ],
+    "shift": 0.05068395789598424,
+    "tilt": -0.11994249763382203,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.083,
+    "direction": 1,
+    "finger": 3,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.05068534525551431,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.088,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 24.8668,
+    "passed": false,
+    "stable": 0.0,
+    "level": -24.055361620115708,
+    "sigma": 0.009175940289296981,
+    "p95": 1201.0753779168012,
+    "pitch": 988.2913899208916,
+    "fundamental": 0.00461763141560013,
+    "coherence": 0.9763662976707324,
+    "peak": 0.13882869960631122,
+    "frames": 25,
+    "hits": 0,
+    "cents": 1200.9195376402947,
+    "attack_ms": 0,
+    "release_ms": -80,
+    "timing": false,
+    "tone_passed": false,
+    "rate": 6.3,
+    "depth": 0.03941878231444655,
+    "fit": 0.10685232037681336
+   },
+   "reason": "偏高",
+   "start": 2907,
+   "frames": 171,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "wind": 75,
+    "impact": 108,
+    "ready": 168
+   },
+   "selected": false,
+   "review_peak_N": 0.49555893155304886,
+   "grip_ok": true,
+   "opposition_N": 2.523247971978941,
+   "drift_mm": 0.2141391824357503
+  },
+  {
+   "index": 5,
+   "run": 0,
+   "rule": "比较握力与指间分配",
+   "hand": {
+    "contact_position": 0.13368416442482184,
+    "normal_force": 2.6452130463525725,
+    "pad_compression": 0.0007347813798655971,
+    "string_travel": 0.0008505630149315043,
+    "board_force": 2.12116103857066,
+    "reflection": 0.9971793390856616,
+    "tension": 49.05926696793992,
+    "max_overlap": 1.3387150119076362e-05,
+    "bow_overlap": 6.345694398351368e-07,
+    "max_compression": 0.0007378247459372131,
+    "peak_force": 2.65031665678107,
+    "loads": [
+     0.0,
+     0.1359658655565661,
+     0.0,
+     0.0
+    ],
+    "shift": 0.05068395789598424,
+    "tilt": -0.1199149706802758,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.083,
+    "direction": 1,
+    "finger": 3,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.05068534525551431,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.088,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "audio": {
+    "score": 51.7239,
+    "passed": false,
+    "stable": 0.0,
+    "level": -22.221838003112342,
+    "sigma": 0.18095886151688548,
+    "p95": 0.36213608667710834,
+    "pitch": 493.9132729362995,
+    "fundamental": 0.360805289456211,
+    "coherence": 0.9978070880537208,
+    "peak": 0.16321298867763298,
+    "frames": 25,
+    "hits": 0,
+    "cents": 0.10505805466196524,
+    "attack_ms": 0,
+    "release_ms": -80,
+    "timing": false,
+    "tone_passed": false,
+    "rate": 2.0,
+    "depth": 0.11607169328105217,
+    "fit": 0.4060569812078927
+   },
+   "reason": "起收弓偏拍",
+   "start": 3078,
+   "frames": 171,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "wind": 75,
+    "impact": 108,
+    "ready": 168
+   },
+   "selected": false,
+   "review_peak_N": 0.5169810069083819,
+   "grip_ok": true,
+   "opposition_N": 2.5235475801740965,
+   "drift_mm": 0.19844552932429213
+  },
+  {
+   "index": 5,
+   "run": 0,
+   "rule": "按耳测音域试奏",
+   "hand": {
+    "contact_position": 0.03594970727719936,
+    "normal_force": 2.6480814181098498,
+    "pad_compression": 0.00073557814056697,
+    "string_travel": 0.0008503110001436456,
+    "board_force": 1.1710090923442231,
+    "reflection": 0.9949023333472726,
+    "tension": 55.80603572529765,
+    "max_overlap": 8.999817295617238e-06,
+    "bow_overlap": 7.144435443895512e-07,
+    "max_compression": 0.0007355785737631625,
+    "peak_force": 2.6480829320609685,
+    "loads": [
+     0.0,
+     0.0,
+     0.1359316589594219,
+     0.0
+    ],
+    "shift": 0.002949613862653826,
+    "tilt": 0.12001727159495376,
+    "wire": "A"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.002951859478358125,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.088,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 71.3935,
+    "passed": false,
+    "stable": 0.56,
+    "level": -26.23289558611438,
+    "sigma": 0.2517773428538551,
+    "p95": 2.135373350682801,
+    "pitch": 494.44941056121155,
+    "fundamental": 0.44367658094668516,
+    "coherence": 0.9889455507878389,
+    "peak": 0.11102633747367778,
+    "frames": 25,
+    "hits": 14,
+    "cents": 1.9832750650183009,
+    "attack_ms": 0,
+    "release_ms": -80,
+    "timing": false,
+    "tone_passed": false,
+    "rate": 2.9,
+    "depth": 0.08601436908008495,
+    "fit": 0.6039859579798103
+   },
+   "reason": "起收弓偏拍",
+   "start": 3249,
+   "frames": 183,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "wind": 84,
+    "impact": 120,
+    "ready": 180
+   },
+   "selected": false,
+   "review_peak_N": 0.7514167777840458,
+   "grip_ok": true,
+   "opposition_N": 2.004768983316624,
+   "drift_mm": 0.1951048221401746
+  },
+  {
+   "index": 5,
+   "run": 0,
+   "rule": "比较握力与指间分配",
+   "hand": {
+    "contact_position": 0.03594970727719936,
+    "normal_force": 2.6480814181098498,
+    "pad_compression": 0.00073557814056697,
+    "string_travel": 0.0008503110001436456,
+    "board_force": 1.1710090923442231,
+    "reflection": 0.9949023333472726,
+    "tension": 55.80603572529765,
+    "max_overlap": 8.999817295617238e-06,
+    "bow_overlap": 8.593256802331885e-07,
+    "max_compression": 0.0007355785737631625,
+    "peak_force": 2.6480829320609685,
+    "loads": [
+     0.0,
+     0.0,
+     0.13594654468590828,
+     0.0
+    ],
+    "shift": 0.002949613862653826,
+    "tilt": 0.12004015395752127,
+    "wire": "A"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.002951859478358125,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.088,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "audio": {
+    "score": 71.383,
+    "passed": false,
+    "stable": 0.56,
+    "level": -26.233470278012863,
+    "sigma": 0.25184759609521895,
+    "p95": 2.1352265010835323,
+    "pitch": 494.448561012283,
+    "fundamental": 0.443166042125044,
+    "coherence": 0.9889677923563288,
+    "peak": 0.11102633747367778,
+    "frames": 25,
+    "hits": 14,
+    "cents": 1.9803005053088452,
+    "attack_ms": 0,
+    "release_ms": -80,
+    "timing": false,
+    "tone_passed": false,
+    "rate": 2.95,
+    "depth": 0.09167211201908758,
+    "fit": 0.6384081266976879
+   },
+   "reason": "起收弓偏拍",
+   "start": 3432,
+   "frames": 183,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "wind": 84,
+    "impact": 120,
+    "ready": 180
+   },
+   "selected": false,
+   "review_peak_N": 0.7761120108043741,
+   "grip_ok": true,
+   "opposition_N": 2.005017519819673,
+   "drift_mm": 0.18875395107351492
+  },
+  {
+   "index": 5,
+   "run": 0,
+   "rule": "按声音调整弓压和弓速",
+   "hand": {
+    "contact_position": 0.03594970727719936,
+    "normal_force": 2.6480814181098498,
+    "pad_compression": 0.00073557814056697,
+    "string_travel": 0.0008503110001436456,
+    "board_force": 1.1710090923442231,
+    "reflection": 0.9949023333472726,
+    "tension": 55.80603572529765,
+    "max_overlap": 8.999817295617238e-06,
+    "bow_overlap": 6.798607767096333e-07,
+    "max_compression": 0.0007355785737631625,
+    "peak_force": 2.6480829320609685,
+    "loads": [
+     0.0,
+     0.0,
+     0.1474341645607796,
+     0.0
+    ],
+    "shift": 0.002949613862653826,
+    "tilt": 0.12002177575920213,
+    "wire": "A"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.14750666340597005,
+     "speed": 0.1686605981796764,
+     "distance": 0.05891136208155263,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.002951859478358125,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 89.2743,
+    "passed": true,
+    "stable": 1.0,
+    "level": -27.090600251628427,
+    "sigma": 0.03705873391350815,
+    "p95": 1.8671438611657258,
+    "pitch": 494.3881352076481,
+    "fundamental": 0.5947659530061378,
+    "coherence": 0.9905276677041117,
+    "peak": 0.09906308175908689,
+    "frames": 25,
+    "hits": 25,
+    "cents": 1.7687161032407448,
+    "attack_ms": 0,
+    "release_ms": 0,
+    "timing": true,
+    "tone_passed": true,
+    "rate": 3.2,
+    "depth": 0.09437561376294183,
+    "fit": 0.6001832268337606
+   },
+   "reason": "通过",
+   "start": 3615,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   },
+   "selected": true,
+   "review_peak_N": 0.748815435276829,
+   "grip_ok": true,
+   "opposition_N": 2.005292423228791,
+   "drift_mm": 0.1946143502760506
+  },
+  {
+   "index": 6,
+   "run": 0,
+   "rule": "复用本轮动作",
+   "hand": {
+    "contact_position": 0.08272394207662948,
+    "normal_force": 2.645374968323001,
+    "pad_compression": 0.0007348263499425971,
+    "string_travel": 0.0008505237671885463,
+    "board_force": 1.973071440637185,
+    "reflection": 0.9969682751836042,
+    "tension": 49.076030729242255,
+    "max_overlap": 1.1786156893720196e-05,
+    "bow_overlap": 5.44246711769612e-07,
+    "max_compression": 0.0007348264305299273,
+    "peak_force": 2.6453752504746224,
+    "loads": [
+     0.0,
+     0.08274157008769602,
+     0.0,
+     0.0
+    ],
+    "shift": 0.023723773411661896,
+    "tilt": -0.11993774857081071,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.08268274378919996,
+     "speed": 0.17742757031712297,
+     "distance": 0.041086050869280855,
+     "attack": 0.10204250312637599,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.059,
+    "direction": 1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.023725654798509604,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.052,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 91.7571,
+    "passed": true,
+    "stable": 1.0,
+    "level": -23.845970840018463,
+    "sigma": 0.14585545045300854,
+    "p95": 1.057642271092335,
+    "pitch": 392.22603371857116,
+    "fundamental": 0.6183423036446073,
+    "coherence": 0.999760376236079,
+    "peak": 0.1693166905728324,
+    "frames": 25,
+    "hits": 25,
+    "cents": 1.0181273544634943,
+    "attack_ms": 10,
+    "release_ms": -30,
+    "timing": true,
+    "tone_passed": true,
+    "rate": 5.75,
+    "depth": 0.023378486617910244,
+    "fit": 0.20053959199166993
+   },
+   "reason": "通过",
+   "start": 3675,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   },
+   "selected": true,
+   "review_peak_N": 0.3726064642640309,
+   "grip_ok": true,
+   "opposition_N": 2.809791060626614,
+   "drift_mm": 0.3394826893669646
+  },
+  {
+   "index": 7,
+   "run": 0,
+   "rule": "复用本轮动作",
+   "hand": {
+    "contact_position": 0.1336206223036796,
+    "normal_force": 2.643725974278211,
+    "pad_compression": 0.0007343682939601687,
+    "string_travel": 0.0008505682676303564,
+    "board_force": 2.140984413803766,
+    "reflection": 0.9972053826001607,
+    "tension": 47.059276697596395,
+    "max_overlap": 2.0655774602030804e-05,
+    "bow_overlap": 3.218222234247208e-07,
+    "max_compression": 0.0007343683713651693,
+    "peak_force": 2.6437262449106864,
+    "loads": [
+     0.09665597553580924,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shift": 0.05062043325255633,
+    "tilt": -0.36000848881154024,
+    "wire": "G"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.09689414386100156,
+     "speed": 0.21848399010840155,
+     "distance": 0.0501711538411648,
+     "attack": 0.09349229086896076,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.083,
+    "direction": -1,
+    "finger": 3,
+    "force": 2.6,
+    "angle": -0.36,
+    "lateral": -0.015,
+    "shift": 0.05062182662170424,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1104,
+    "cutoff": 0.0588,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.35,
+    "balance": 0.035
+   },
+   "audio": {
+    "score": 92.1874,
+    "passed": true,
+    "stable": 1.0,
+    "level": -22.766260405983502,
+    "sigma": 0.033244692311950784,
+    "p95": 0.649065347355051,
+    "pitch": 329.5210057896852,
+    "fundamental": 0.6348185469691056,
+    "coherence": 0.9995829654721378,
+    "peak": 0.16013061922055727,
+    "frames": 25,
+    "hits": 25,
+    "cents": -0.5597067018521374,
+    "attack_ms": -20,
+    "release_ms": -50,
+    "timing": true,
+    "tone_passed": true,
+    "rate": 2.0,
+    "depth": 0.032108027674936944,
+    "fit": 0.2894982222040614
+   },
+   "reason": "通过",
+   "start": 3735,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   },
+   "selected": true,
+   "review_peak_N": 0.2755220902040559,
+   "grip_ok": true,
+   "opposition_N": 1.5060380568499934,
+   "drift_mm": 0.4560177160336823
+  },
+  {
+   "index": 8,
+   "run": 0,
+   "rule": "复用本轮动作",
+   "hand": {
+    "contact_position": 0.10965080518653414,
+    "normal_force": 2.6459598094692884,
+    "pad_compression": 0.0007349887863895874,
+    "string_travel": 0.0008505512444270429,
+    "board_force": 2.0767433382687175,
+    "reflection": 0.9971191841597787,
+    "tension": 49.06437410973578,
+    "max_overlap": 2.653468520969252e-05,
+    "bow_overlap": 5.913939797911553e-07,
+    "max_compression": 0.0007349897002630006,
+    "peak_force": 2.6459630018659093,
+    "loads": [
+     0.0,
+     0.18768761563815156,
+     0.0,
+     0.0
+    ],
+    "shift": -2.3109101823719915e-06,
+    "tilt": -0.11991466530103953,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.18778478982032476,
+     "speed": 0.1639150809163487,
+     "distance": 0.03392322006885577,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.10965280483087467,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.0448,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 92.0282,
+    "passed": true,
+    "stable": 1.0,
+    "level": -21.283748079401036,
+    "sigma": 0.06594352107021567,
+    "p95": 0.8688015067947018,
+    "pitch": 440.2010641407756,
+    "fundamental": 0.7021167767303517,
+    "coherence": 0.9971923100685264,
+    "peak": 0.21790215765861995,
+    "frames": 25,
+    "hits": 25,
+    "cents": 0.7909308606693548,
+    "attack_ms": 0,
+    "release_ms": -10,
+    "timing": true,
+    "tone_passed": true,
+    "rate": 6.7,
+    "depth": 0.0444766219963773,
+    "fit": 0.16275369209489043
+   },
+   "reason": "通过",
+   "start": 3795,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   },
+   "selected": true,
+   "review_peak_N": 0.3387846045369233,
+   "grip_ok": true,
+   "opposition_N": 2.032386923767676,
+   "drift_mm": 0.2762912018889698
+  },
+  {
+   "index": 9,
+   "run": 0,
+   "rule": "复用本轮动作",
+   "hand": {
+    "contact_position": 0.06804766516890423,
+    "normal_force": 2.645568443048492,
+    "pad_compression": 0.0007348800889855481,
+    "string_travel": 0.0008504975288893802,
+    "board_force": 1.8740963491908877,
+    "reflection": 0.9968086741923721,
+    "tension": 49.087243960304974,
+    "max_overlap": 1.5881742158746276e-05,
+    "bow_overlap": 3.418373248863498e-07,
+    "max_compression": 0.0007348802939475764,
+    "peak_force": 2.6455691596789888,
+    "loads": [
+     0.0,
+     0.10204014727704594,
+     0.0,
+     0.0
+    ],
+    "shift": 0.00904749578502271,
+    "tilt": -0.11998392248327884,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.10199917921536189,
+     "speed": 0.14768666339895606,
+     "distance": 0.04638981938441645,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.059,
+    "direction": 1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.009049643335500027,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.144,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.35,
+    "balance": 0.035
+   },
+   "audio": {
+    "score": 89.5458,
+    "passed": true,
+    "stable": 1.0,
+    "level": -26.17815067832797,
+    "sigma": 0.04368953137236018,
+    "p95": 1.2798108023369357,
+    "pitch": 370.2617367827079,
+    "fundamental": 0.5429096440740806,
+    "coherence": 0.9996506021885224,
+    "peak": 0.13400677510910367,
+    "frames": 25,
+    "hits": 25,
+    "cents": 1.2503327012337944,
+    "attack_ms": 10,
+    "release_ms": 10,
+    "timing": true,
+    "tone_passed": true,
+    "rate": 7.8,
+    "depth": 0.024028355836084644,
+    "fit": 0.26734902891598533
+   },
+   "reason": "通过",
+   "start": 3855,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   },
+   "selected": true,
+   "review_peak_N": 0.46755369919373274,
+   "grip_ok": true,
+   "opposition_N": 3.282983954871954,
+   "drift_mm": 0.25046920415812096
+  },
+  {
+   "index": 10,
+   "run": 0,
+   "rule": "迁移已验证的握弓动作",
+   "hand": {
+    "contact_position": 0.08261577692156476,
+    "normal_force": 2.6471776433314824,
+    "pad_compression": 0.0007353270911801002,
+    "string_travel": 0.0008504998538251236,
+    "board_force": 1.8828655573704822,
+    "reflection": 0.9968234901755778,
+    "tension": 55.73509270260266,
+    "max_overlap": 2.2814900178108393e-05,
+    "bow_overlap": 6.873221437570659e-07,
+    "max_compression": 0.0007353275629146401,
+    "peak_force": 2.6471792922437323,
+    "loads": [
+     0.0,
+     0.0,
+     0.09480709417461614,
+     0.0
+    ],
+    "shift": -2.304365016606391e-06,
+    "tilt": 0.12004617849400151,
+    "wire": "A"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.09479483008240634,
+     "speed": 0.181687080074529,
+     "distance": 0.039059209347911905,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.08261786029140146,
+    "direction": 1,
+    "finger": 3,
+    "force": 2.6,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.12059999999999998,
+    "cutoff": 0.03,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "audio": {
+    "score": 91.4209,
+    "passed": true,
+    "stable": 1.0,
+    "level": -23.650668006382617,
+    "sigma": 0.4965329589405674,
+    "p95": 0.5981919734068245,
+    "pitch": 587.1886645269683,
+    "fundamental": 0.6662093553317474,
+    "coherence": 0.9980897627525104,
+    "peak": 0.12213507492294076,
+    "frames": 25,
+    "hits": 25,
+    "cents": -0.41528723143727203,
+    "attack_ms": 20,
+    "release_ms": 10,
+    "timing": true,
+    "tone_passed": true,
+    "rate": 2.0,
+    "depth": 0.047563197172246025,
+    "fit": 0.19732974098242428
+   },
+   "reason": "通过",
+   "start": 3915,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   },
+   "selected": true,
+   "review_peak_N": 0.5444745549677924,
+   "grip_ok": true,
+   "opposition_N": 1.6736581401947457,
+   "drift_mm": 0.2562815828226284
+  },
+  {
+   "index": 11,
+   "run": 0,
+   "rule": "复用本轮动作",
+   "hand": {
+    "contact_position": 0.10965080512334657,
+    "normal_force": 2.6459618247285777,
+    "pad_compression": 0.0007349893633149334,
+    "string_travel": 0.0008505512449737491,
+    "board_force": 2.07674535303558,
+    "reflection": 0.997119186946568,
+    "tension": 49.06437410983741,
+    "max_overlap": 1.7421477303854313e-05,
+    "bow_overlap": 5.233161860342724e-07,
+    "max_compression": 0.000734989700326692,
+    "peak_force": 2.645963002110076,
+    "loads": [
+     0.0,
+     0.18766254330481663,
+     0.0,
+     0.0
+    ],
+    "shift": -2.310987719124566e-06,
+    "tilt": -0.11988261001058828,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.18778478982032476,
+     "speed": 0.1639150809163487,
+     "distance": 0.03392322006885577,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.10965280483087467,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.0448,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 92.4193,
+    "passed": true,
+    "stable": 1.0,
+    "level": -21.311225701001504,
+    "sigma": 0.0405245668434244,
+    "p95": 0.8590458908502117,
+    "pitch": 440.1867798631249,
+    "fundamental": 0.7121199801965241,
+    "coherence": 0.999225319499966,
+    "peak": 0.20679342020935698,
+    "frames": 25,
+    "hits": 25,
+    "cents": 0.734752375230763,
+    "attack_ms": -10,
+    "release_ms": -10,
+    "timing": true,
+    "tone_passed": true,
+    "rate": 6.4,
+    "depth": 0.02926751385735253,
+    "fit": 0.12916691446981576
+   },
+   "reason": "通过",
+   "start": 3975,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   },
+   "selected": true,
+   "review_peak_N": 0.42650009271480704,
+   "grip_ok": true,
+   "opposition_N": 2.322355945625245,
+   "drift_mm": 0.4255710089222497
+  },
+  {
+   "index": 12,
+   "run": 0,
+   "rule": "按耳测音域试奏",
+   "hand": {
+    "contact_position": 0.13368376030589682,
+    "normal_force": 2.6453103531050077,
+    "pad_compression": 0.0007348072991325233,
+    "string_travel": 0.0008505630397493744,
+    "board_force": 2.1212578311560986,
+    "reflection": 0.9971794674288532,
+    "tension": 49.05926702855545,
+    "max_overlap": 2.1489754474553766e-05,
+    "bow_overlap": 6.211838743347235e-07,
+    "max_compression": 0.0007348432824888389,
+    "peak_force": 2.6454360379638175,
+    "loads": [
+     0.0,
+     0.13934056163333564,
+     0.0,
+     0.0
+    ],
+    "shift": 0.01868337677212601,
+    "tilt": -0.11990604264917898,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.115,
+    "direction": 1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.01868534525551431,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.088,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 45.2766,
+    "passed": false,
+    "stable": 0.0,
+    "level": -24.444701567766614,
+    "sigma": 1.8865081112938147,
+    "p95": 0.28727201663708835,
+    "pitch": 493.8728181666422,
+    "fundamental": 0.25106982392670546,
+    "coherence": 0.9966651322911556,
+    "peak": 0.15350810266426587,
+    "frames": 8,
+    "hits": 0,
+    "cents": -0.0367472923616569,
+    "attack_ms": 0,
+    "release_ms": -70,
+    "timing": false,
+    "tone_passed": false,
+    "rate": 0.0,
+    "depth": 0.0,
+    "fit": 0.0
+   },
+   "reason": "起收弓偏拍",
+   "start": 4035,
+   "frames": 141,
+   "event": {
+    "verdict": 30,
+    "look": 36,
+    "wind": 45,
+    "impact": 78,
+    "ready": 138
+   },
+   "selected": false,
+   "review_peak_N": 0.3654602405882367,
+   "grip_ok": true,
+   "opposition_N": 3.1727021409421456,
+   "drift_mm": 0.19602118193761234
+  },
+  {
+   "index": 12,
+   "run": 0,
+   "rule": "比较握力与指间分配",
+   "hand": {
+    "contact_position": 0.13368376030589682,
+    "normal_force": 2.6453103531050077,
+    "pad_compression": 0.0007348072991325233,
+    "string_travel": 0.0008505630397493744,
+    "board_force": 2.1212578311560986,
+    "reflection": 0.9971794674288532,
+    "tension": 49.05926702855545,
+    "max_overlap": 2.1489754474553766e-05,
+    "bow_overlap": 4.1960300675562313e-07,
+    "max_compression": 0.0007348432824888389,
+    "peak_force": 2.6454360379638175,
+    "loads": [
+     0.0,
+     0.13950735682409848,
+     0.0,
+     0.0
+    ],
+    "shift": 0.01868337677212601,
+    "tilt": -0.11987144158667604,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.115,
+    "direction": 1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.01868534525551431,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.088,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "audio": {
+    "score": 46.4881,
+    "passed": false,
+    "stable": 0.0,
+    "level": -23.614597185940134,
+    "sigma": 2.2264289844775784,
+    "p95": 0.1119593221061701,
+    "pitch": 493.88761990722924,
+    "fundamental": 0.35056699737363045,
+    "coherence": 0.9977087213929869,
+    "peak": 0.1608935819574572,
+    "frames": 8,
+    "hits": 0,
+    "cents": 0.015138319379545214,
+    "attack_ms": 0,
+    "release_ms": -70,
+    "timing": false,
+    "tone_passed": false,
+    "rate": 0.0,
+    "depth": 0.0,
+    "fit": 0.0
+   },
+   "reason": "起收弓偏拍",
+   "start": 4176,
+   "frames": 141,
+   "event": {
+    "verdict": 30,
+    "look": 36,
+    "wind": 45,
+    "impact": 78,
+    "ready": 138
+   },
+   "selected": false,
+   "review_peak_N": 0.3529742177346633,
+   "grip_ok": true,
+   "opposition_N": 3.1730023218766905,
+   "drift_mm": 0.18802115261778493
+  },
+  {
+   "index": 12,
+   "run": 0,
+   "rule": "按耳测音域试奏",
+   "hand": {
+    "contact_position": 0.1336841603758162,
+    "normal_force": 2.6454350279899614,
+    "pad_compression": 0.0007348449320895773,
+    "string_travel": 0.0008505630751523933,
+    "board_force": 2.121382982605094,
+    "reflection": 0.9971796333574778,
+    "tension": 49.05926697690484,
+    "max_overlap": 1.239453408993633e-05,
+    "bow_overlap": 6.211838743277846e-07,
+    "max_compression": 0.0007409844027931547,
+    "peak_force": 2.6609710655105485,
+    "loads": [
+     0.0,
+     0.13940640298653387,
+     0.0,
+     0.0
+    ],
+    "shift": 0.05068395278052031,
+    "tilt": -0.11990635896143625,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.083,
+    "direction": 1,
+    "finger": 3,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.05068534525551431,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.088,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 18.3235,
+    "passed": false,
+    "stable": 0.0,
+    "level": -24.35540902797542,
+    "sigma": 2.368854825445266,
+    "p95": 1904.210903271221,
+    "pitch": 1482.7776405709924,
+    "fundamental": 0.0031254244924848826,
+    "coherence": 0.9802346582452475,
+    "peak": 0.14163640247810297,
+    "frames": 8,
+    "hits": 0,
+    "cents": 1903.2722038774787,
+    "attack_ms": 0,
+    "release_ms": -80,
+    "timing": false,
+    "tone_passed": false,
+    "rate": 0.0,
+    "depth": 0.0,
+    "fit": 0.0
+   },
+   "reason": "偏高",
+   "start": 4317,
+   "frames": 141,
+   "event": {
+    "verdict": 30,
+    "look": 36,
+    "wind": 45,
+    "impact": 78,
+    "ready": 138
+   },
+   "selected": false,
+   "review_peak_N": 0.3654602405866342,
+   "grip_ok": true,
+   "opposition_N": 3.1727021409421456,
+   "drift_mm": 0.19602118193761234
+  },
+  {
+   "index": 12,
+   "run": 0,
+   "rule": "比较握力与指间分配",
+   "hand": {
+    "contact_position": 0.1336841603758162,
+    "normal_force": 2.6454350279899614,
+    "pad_compression": 0.0007348449320895773,
+    "string_travel": 0.0008505630751523933,
+    "board_force": 2.121382982605094,
+    "reflection": 0.9971796333574778,
+    "tension": 49.05926697690484,
+    "max_overlap": 1.239453408993633e-05,
+    "bow_overlap": 4.1960409379753795e-07,
+    "max_compression": 0.0007409844027931547,
+    "peak_force": 2.6609710655105485,
+    "loads": [
+     0.0,
+     0.13946301913704606,
+     0.0,
+     0.0
+    ],
+    "shift": 0.05068395278052031,
+    "tilt": -0.11987172062589707,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.083,
+    "direction": 1,
+    "finger": 3,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.05068534525551431,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.088,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "audio": {
+    "score": 46.5987,
+    "passed": false,
+    "stable": 0.0,
+    "level": -24.396068921024423,
+    "sigma": 2.006915570637412,
+    "p95": 0.1688783789661695,
+    "pitch": 493.89066166247005,
+    "fundamental": 0.3300844546011511,
+    "coherence": 0.9968690678586648,
+    "peak": 0.1586046937467574,
+    "frames": 8,
+    "hits": 0,
+    "cents": 0.025800611394124616,
+    "attack_ms": -10,
+    "release_ms": -70,
+    "timing": false,
+    "tone_passed": false,
+    "rate": 0.0,
+    "depth": 0.0,
+    "fit": 0.0
+   },
+   "reason": "起收弓偏拍",
+   "start": 4458,
+   "frames": 141,
+   "event": {
+    "verdict": 30,
+    "look": 36,
+    "wind": 45,
+    "impact": 78,
+    "ready": 138
+   },
+   "selected": false,
+   "review_peak_N": 0.3529742177350947,
+   "grip_ok": true,
+   "opposition_N": 3.1730023218766905,
+   "drift_mm": 0.18802115261778493
+  },
+  {
+   "index": 12,
+   "run": 0,
+   "rule": "按耳测音域试奏",
+   "hand": {
+    "contact_position": 0.03594972005060247,
+    "normal_force": 2.6477059640845924,
+    "pad_compression": 0.0007354706827494612,
+    "string_travel": 0.0008503108982878164,
+    "board_force": 1.1706342813290818,
+    "reflection": 0.9949007095107685,
+    "tension": 55.80603564423329,
+    "max_overlap": 7.583041067227986e-06,
+    "bow_overlap": 5.397340241697097e-07,
+    "max_compression": 0.0007355746292624965,
+    "peak_force": 2.6480691497241384,
+    "loads": [
+     0.0,
+     0.0,
+     0.14768174404225354,
+     0.0
+    ],
+    "shift": 0.0029496274042505946,
+    "tilt": 0.12005392265462872,
+    "wire": "A"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.14750666340597005,
+     "speed": 0.1686605981796764,
+     "distance": 0.05891136208155263,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.002951859478358125,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.088,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 81.1728,
+    "passed": false,
+    "stable": 0.875,
+    "level": -27.58988786538577,
+    "sigma": 2.3567679633550735,
+    "p95": 3.836491905408965,
+    "pitch": 494.8722711466593,
+    "fundamental": 0.7494254775978971,
+    "coherence": 0.9762987201910287,
+    "peak": 0.09942930387279886,
+    "frames": 8,
+    "hits": 7,
+    "cents": 3.4632197617782854,
+    "attack_ms": 10,
+    "release_ms": -80,
+    "timing": false,
+    "tone_passed": false,
+    "rate": 0.0,
+    "depth": 0.0,
+    "fit": 0.0
+   },
+   "reason": "起收弓偏拍",
+   "start": 4599,
+   "frames": 141,
+   "event": {
+    "verdict": 30,
+    "look": 36,
+    "wind": 45,
+    "impact": 78,
+    "ready": 138
+   },
+   "selected": false,
+   "review_peak_N": 0.4865900270831121,
+   "grip_ok": true,
+   "opposition_N": 2.3397303306489707,
+   "drift_mm": 0.2720870783475563
+  },
+  {
+   "index": 12,
+   "run": 0,
+   "rule": "比较握力与指间分配",
+   "hand": {
+    "contact_position": 0.03594972005060247,
+    "normal_force": 2.6477059640845924,
+    "pad_compression": 0.0007354706827494612,
+    "string_travel": 0.0008503108982878164,
+    "board_force": 1.1706342813290818,
+    "reflection": 0.9949007095107685,
+    "tension": 55.80603564423329,
+    "max_overlap": 8.011722746267824e-06,
+    "bow_overlap": 7.281703645030738e-07,
+    "max_compression": 0.0007355746292624965,
+    "peak_force": 2.6480691497241384,
+    "loads": [
+     0.0,
+     0.0,
+     0.14763171922816104,
+     0.0
+    ],
+    "shift": 0.0029496274042505946,
+    "tilt": 0.12008391450503256,
+    "wire": "A"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.14750666340597005,
+     "speed": 0.1686605981796764,
+     "distance": 0.05891136208155263,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.002951859478358125,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.088,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "audio": {
+    "score": 68.465,
+    "passed": false,
+    "stable": 0.75,
+    "level": -29.386450775679585,
+    "sigma": 2.3654897915170263,
+    "p95": 2.9057130331793255,
+    "pitch": 494.54772790545917,
+    "fundamental": 0.446655573643281,
+    "coherence": 0.9701771047791544,
+    "peak": 0.0814844203009125,
+    "frames": 8,
+    "hits": 6,
+    "cents": 2.3274830064083374,
+    "attack_ms": -20,
+    "release_ms": -80,
+    "timing": false,
+    "tone_passed": false,
+    "rate": 0.0,
+    "depth": 0.0,
+    "fit": 0.0
+   },
+   "reason": "琴声偏弱",
+   "start": 4740,
+   "frames": 141,
+   "event": {
+    "verdict": 30,
+    "look": 36,
+    "wind": 45,
+    "impact": 78,
+    "ready": 138
+   },
+   "selected": false,
+   "review_peak_N": 0.5131885537980367,
+   "grip_ok": true,
+   "opposition_N": 2.3400292207466324,
+   "drift_mm": 0.27144080089614137
+  },
+  {
+   "index": 12,
+   "run": 0,
+   "rule": "按声音调整弓压和弓速",
+   "hand": {
+    "contact_position": 0.03536268899205025,
+    "normal_force": 2.647712714937552,
+    "pad_compression": 0.0007354724337681796,
+    "string_travel": 0.000850305191534203,
+    "board_force": 1.1491362631685074,
+    "reflection": 0.9948058075991507,
+    "tension": 55.808176002633886,
+    "max_overlap": 1.993826334227458e-05,
+    "bow_overlap": 4.35859949857436e-07,
+    "max_compression": 0.0007355804447128473,
+    "peak_force": 2.6480901017713467,
+    "loads": [
+     0.0,
+     0.0,
+     0.1488492665209083,
+     0.0
+    ],
+    "shift": 0.0023625963341122333,
+    "tilt": 0.12004852662386545,
+    "wire": "A"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.14750666340597005,
+     "speed": 0.1686605981796764,
+     "distance": 0.05891136208155263,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.0023648383894961673,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 91.2212,
+    "passed": true,
+    "stable": 1.0,
+    "level": -26.841103625168845,
+    "sigma": 0.15164495459052077,
+    "p95": 1.590068291504712,
+    "pitch": 493.4478703818332,
+    "fundamental": 0.7049273941195392,
+    "coherence": 0.9851214660316412,
+    "peak": 0.1044038209173864,
+    "frames": 8,
+    "hits": 8,
+    "cents": -1.527011049817291,
+    "attack_ms": -20,
+    "release_ms": 0,
+    "timing": true,
+    "tone_passed": true,
+    "rate": 0.0,
+    "depth": 0.0,
+    "fit": 0.0
+   },
+   "reason": "通过",
+   "start": 4881,
+   "frames": 30,
+   "event": {
+    "verdict": 30,
+    "look": 36,
+    "confirm": 60,
+    "ready": 135
+   },
+   "selected": true,
+   "review_peak_N": 0.4678579434324763,
+   "grip_ok": true,
+   "opposition_N": 2.3397303306489707,
+   "drift_mm": 0.2720870783475563
+  },
+  {
+   "index": 13,
+   "run": 0,
+   "rule": "按耳测音域试奏",
+   "hand": {
+    "contact_position": 0.0,
+    "normal_force": 0.0,
+    "pad_compression": 0.0,
+    "string_travel": 0.0,
+    "board_force": 0.0,
+    "reflection": 0.0,
+    "tension": 0.0,
+    "max_overlap": 7.375002300849184e-06,
+    "bow_overlap": 3.23558938189342e-07,
+    "max_compression": 6.9128552810457764e-06,
+    "peak_force": 0.0,
+    "loads": [
+     0.0,
+     0.0,
+     0.1385059697323111,
+     0.0
+    ],
+    "shift": -1.668076369133975e-05,
+    "tilt": 0.12003489549605677,
+    "wire": "A"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.0,
+    "direction": -1,
+    "finger": 0,
+    "force": 0.0,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.088,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 40.2264,
+    "passed": false,
+    "stable": 0.0,
+    "level": -27.085625865455782,
+    "sigma": 1.9995699857217486,
+    "p95": 0.32854247815439236,
+    "pitch": 439.96854462384044,
+    "fundamental": 0.09777486336335754,
+    "coherence": 0.992876048008685,
+    "peak": 0.1044343394268624,
+    "frames": 8,
+    "hits": 0,
+    "cents": -0.12376946560075616,
+    "attack_ms": 0,
+    "release_ms": -70,
+    "timing": false,
+    "tone_passed": false,
+    "rate": 0.0,
+    "depth": 0.0,
+    "fit": 0.0
+   },
+   "reason": "起收弓偏拍",
+   "start": 4911,
+   "frames": 141,
+   "event": {
+    "verdict": 30,
+    "look": 36,
+    "wind": 45,
+    "impact": 78,
+    "ready": 138
+   },
+   "selected": false,
+   "review_peak_N": 0.32423300613588224,
+   "grip_ok": true,
+   "opposition_N": 3.5842711410859347,
+   "drift_mm": 0.21724644819848637
+  },
+  {
+   "index": 13,
+   "run": 0,
+   "rule": "比较握力与指间分配",
+   "hand": {
+    "contact_position": 0.0,
+    "normal_force": 0.0,
+    "pad_compression": 0.0,
+    "string_travel": 0.0,
+    "board_force": 0.0,
+    "reflection": 0.0,
+    "tension": 0.0,
+    "max_overlap": 7.870583804848313e-06,
+    "bow_overlap": 5.021563886321769e-07,
+    "max_compression": 6.9128552810457764e-06,
+    "peak_force": 0.0,
+    "loads": [
+     0.0,
+     0.0,
+     0.13869832346897065,
+     0.0
+    ],
+    "shift": -1.668076369133975e-05,
+    "tilt": 0.12006301741029664,
+    "wire": "A"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.0,
+    "direction": -1,
+    "finger": 0,
+    "force": 0.0,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.088,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "audio": {
+    "score": 86.0676,
+    "passed": false,
+    "stable": 1.0,
+    "level": -25.933420115050083,
+    "sigma": 1.6878220628224683,
+    "p95": 0.4820635467234433,
+    "pitch": 439.9416822521715,
+    "fundamental": 0.6021206522445816,
+    "coherence": 0.9962681243941744,
+    "peak": 0.12570574053163244,
+    "frames": 8,
+    "hits": 8,
+    "cents": -0.2294735500993833,
+    "attack_ms": 0,
+    "release_ms": -60,
+    "timing": false,
+    "tone_passed": false,
+    "rate": 0.0,
+    "depth": 0.0,
+    "fit": 0.0
+   },
+   "reason": "起收弓偏拍",
+   "start": 5052,
+   "frames": 153,
+   "event": {
+    "verdict": 30,
+    "look": 36,
+    "wind": 54,
+    "impact": 90,
+    "ready": 150
+   },
+   "selected": false,
+   "review_peak_N": 0.35040086885762334,
+   "grip_ok": true,
+   "opposition_N": 3.58457158427225,
+   "drift_mm": 0.21475443613543238
+  },
+  {
+   "index": 13,
+   "run": 0,
+   "rule": "按耳测偏差调整节奏",
+   "hand": {
+    "contact_position": 0.0,
+    "normal_force": 0.0,
+    "pad_compression": 0.0,
+    "string_travel": 0.0,
+    "board_force": 0.0,
+    "reflection": 0.0,
+    "tension": 0.0,
+    "max_overlap": 7.870036742671505e-06,
+    "bow_overlap": 5.021563886321769e-07,
+    "max_compression": 6.9128552810457764e-06,
+    "peak_force": 0.0,
+    "loads": [
+     0.0,
+     0.0,
+     0.13678187792266996,
+     0.0
+    ],
+    "shift": -1.668076369133975e-05,
+    "tilt": 0.12007048964207613,
+    "wire": "A"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.0,
+    "direction": -1,
+    "finger": 0,
+    "force": 0.0,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.04479999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "audio": {
+    "score": 90.6917,
+    "passed": true,
+    "stable": 1.0,
+    "level": -24.74870641812913,
+    "sigma": 0.5248066055444583,
+    "p95": 0.4130671267995478,
+    "pitch": 439.9949363347545,
+    "fundamental": 0.6404115602003325,
+    "coherence": 0.9972829194734569,
+    "peak": 0.1327249977111118,
+    "frames": 8,
+    "hits": 8,
+    "cents": -0.019923727567416352,
+    "attack_ms": 0,
+    "release_ms": 20,
+    "timing": true,
+    "tone_passed": true,
+    "rate": 0.0,
+    "depth": 0.0,
+    "fit": 0.0
+   },
+   "reason": "通过",
+   "start": 5205,
+   "frames": 30,
+   "event": {
+    "verdict": 30,
+    "look": 36,
+    "confirm": 60,
+    "ready": 135
+   },
+   "selected": true,
+   "review_peak_N": 0.35040086885762334,
+   "grip_ok": true,
+   "opposition_N": 3.58457158427225,
+   "drift_mm": 0.21475443613543238
+  },
+  {
+   "index": 14,
+   "run": 0,
+   "rule": "复用本轮动作",
+   "hand": {
+    "contact_position": 0.08272394207404493,
+    "normal_force": 2.6453750625587835,
+    "pad_compression": 0.0007348263769215397,
+    "string_travel": 0.0008505237672141155,
+    "board_force": 1.9730715348402978,
+    "reflection": 0.9969682753279132,
+    "tension": 49.0760307292484,
+    "max_overlap": 1.1281634445355982e-05,
+    "bow_overlap": 2.403012463068552e-07,
+    "max_compression": 0.0007348264305345709,
+    "peak_force": 2.645375250501889,
+    "loads": [
+     0.0,
+     0.08278544202745143,
+     0.0,
+     0.0
+    ],
+    "shift": 0.02372377340870866,
+    "tilt": -0.11991843460813886,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.08268274378919996,
+     "speed": 0.17742757031712297,
+     "distance": 0.041086050869280855,
+     "attack": 0.10204250312637599,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.059,
+    "direction": 1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.023725654798509604,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.052,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 36.2918,
+    "passed": false,
+    "stable": 0.0,
+    "level": -30.25492731510702,
+    "sigma": 0.4592572650733582,
+    "p95": 1200.1665342180636,
+    "pitch": 392.2309769499152,
+    "fundamental": 0.08430156490013006,
+    "coherence": 0.991237990105759,
+    "peak": 0.08664204840235602,
+    "frames": 25,
+    "hits": 0,
+    "cents": 1.0399459890065945,
+    "attack_ms": 0,
+    "release_ms": -40,
+    "timing": true,
+    "tone_passed": false,
+    "rate": 2.0,
+    "depth": 281.79183797773607,
+    "fit": 0.2614701994187637
+   },
+   "reason": "琴声偏弱",
+   "start": 5235,
+   "frames": 171,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "wind": 75,
+    "impact": 108,
+    "ready": 168
+   },
+   "selected": false,
+   "review_peak_N": 0.3098115844628954,
+   "grip_ok": true,
+   "opposition_N": 2.990308442354019,
+   "drift_mm": 0.33630680178857325
+  },
+  {
+   "index": 14,
+   "run": 0,
+   "rule": "比较握力与指间分配",
+   "hand": {
+    "contact_position": 0.08272394207404493,
+    "normal_force": 2.6453750625587835,
+    "pad_compression": 0.0007348263769215397,
+    "string_travel": 0.0008505237672141155,
+    "board_force": 1.9730715348402978,
+    "reflection": 0.9969682753279132,
+    "tension": 49.0760307292484,
+    "max_overlap": 1.1281634445355982e-05,
+    "bow_overlap": 5.1684177480903e-07,
+    "max_compression": 0.0007348264305345709,
+    "peak_force": 2.645375250501889,
+    "loads": [
+     0.0,
+     0.08278509120748345,
+     0.0,
+     0.0
+    ],
+    "shift": 0.02372377340870866,
+    "tilt": -0.11988071994170765,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.08268274378919996,
+     "speed": 0.17742757031712297,
+     "distance": 0.041086050869280855,
+     "attack": 0.10204250312637599,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.059,
+    "direction": 1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.023725654798509604,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.052,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "audio": {
+    "score": 91.1159,
+    "passed": true,
+    "stable": 1.0,
+    "level": -23.939723131753436,
+    "sigma": 0.2826318346925335,
+    "p95": 1.2132670466516113,
+    "pitch": 392.233002781076,
+    "fundamental": 0.6117637747345163,
+    "coherence": 0.9995668632781026,
+    "peak": 0.16916409802545243,
+    "frames": 25,
+    "hits": 25,
+    "cents": 1.0488876051262708,
+    "attack_ms": 20,
+    "release_ms": -30,
+    "timing": true,
+    "tone_passed": true,
+    "rate": 2.0,
+    "depth": 0.067651606156208,
+    "fit": 0.3853656361077493
+   },
+   "reason": "通过",
+   "start": 5406,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   },
+   "selected": true,
+   "review_peak_N": 0.3519008059981251,
+   "grip_ok": true,
+   "opposition_N": 3.7226288915803956,
+   "drift_mm": 0.325934352160818
+  },
+  {
+   "index": 15,
+   "run": 0,
+   "rule": "迁移已验证的握弓动作",
+   "hand": {
+    "contact_position": 0.10961554826768584,
+    "normal_force": 2.644518339753351,
+    "pad_compression": 0.0007345914454744324,
+    "string_travel": 0.0008505569107327502,
+    "board_force": 2.0980369127606195,
+    "reflection": 0.997148339003163,
+    "tension": 47.064385378630575,
+    "max_overlap": 1.2034493962153258e-05,
+    "bow_overlap": 2.610002295681986e-07,
+    "max_compression": 0.000737141757577388,
+    "peak_force": 2.658840901989542,
+    "loads": [
+     0.11388006168096966,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shift": -2.310768739474342e-06,
+    "tilt": -0.3599383753103027,
+    "wire": "G"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.11415126057862837,
+     "speed": 0.15761511708659234,
+     "distance": 0.04501472773469074,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 2.0,
+    "stop": 0.10962235459119328,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.36,
+    "lateral": -0.015,
+    "shift": 0.0,
+    "depth": 0.0013818899782669133,
+    "rate": 5.341988403002067,
+    "onset": 0.1104,
+    "cutoff": 0.051599999999999986,
+    "vibrato_in": 0.17447826264358585,
+    "vibrato_out": 0.10434794523333432,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 90.0189,
+    "passed": true,
+    "stable": 1.0,
+    "level": -20.656736536791506,
+    "sigma": 0.10065231880025122,
+    "p95": 9.409132445716375,
+    "pitch": 293.6370033094995,
+    "fundamental": 0.7046267865995646,
+    "coherence": 0.9992156660781927,
+    "peak": 0.18457594531083102,
+    "frames": 75,
+    "hits": 75,
+    "cents": -0.1636876882043208,
+    "attack_ms": -20,
+    "release_ms": -10,
+    "timing": true,
+    "tone_passed": true,
+    "rate": 5.35,
+    "depth": 9.339778605158976,
+    "fit": 0.9989084912632726,
+    "vibrato": true
+   },
+   "reason": "通过",
+   "start": 5466,
+   "frames": 120,
+   "event": {
+    "verdict": 120,
+    "look": 126,
+    "confirm": 150,
+    "ready": 225
+   },
+   "selected": true,
+   "review_peak_N": 0.33572813892593195,
+   "grip_ok": true,
+   "opposition_N": 2.1475263420083226,
+   "drift_mm": 0.3976920276103872
+  },
+  {
+   "index": 0,
+   "run": 1,
+   "rule": "冻结动作复演",
+   "hand": {
+    "contact_position": 0.0,
+    "normal_force": 0.0,
+    "pad_compression": 0.0,
+    "string_travel": 0.0,
+    "board_force": 0.0,
+    "reflection": 0.0,
+    "tension": 0.0,
+    "max_overlap": 7.936303587242205e-06,
+    "bow_overlap": 2.5322543358626687e-07,
+    "max_compression": 1.361938564682366e-06,
+    "peak_force": 0.0,
+    "loads": [
+     0.0,
+     0.1358868646941468,
+     0.0,
+     0.0
+    ],
+    "shift": -1.6681878793754277e-05,
+    "tilt": -0.11988013714594514,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.0,
+    "direction": 1,
+    "finger": 0,
+    "force": 0.0,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "audio": {
+    "score": 91.8197,
+    "passed": true,
+    "stable": 1.0,
+    "level": -21.09812169064935,
+    "sigma": 0.05060088970026068,
+    "p95": 0.6725754686027617,
+    "pitch": 293.5572182384454,
+    "fundamental": 0.6958590155689828,
+    "coherence": 0.9996563120825832,
+    "peak": 0.18079165013580736,
+    "frames": 25,
+    "hits": 25,
+    "cents": -0.6341508753318463,
+    "attack_ms": 0,
+    "release_ms": 50,
+    "timing": true,
+    "tone_passed": true
+   },
+   "reason": "通过",
+   "start": 5586,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 1,
+   "run": 1,
+   "rule": "冻结动作复演",
+   "hand": {
+    "contact_position": 0.10965080512438899,
+    "normal_force": 2.645961791482433,
+    "pad_compression": 0.0007349893537973315,
+    "string_travel": 0.0008505512449647302,
+    "board_force": 2.0767453197975643,
+    "reflection": 0.9971191869005938,
+    "tension": 49.0643741098356,
+    "max_overlap": 1.6640029200816952e-05,
+    "bow_overlap": 1.2611517618090796e-07,
+    "max_compression": 0.0007349897003286926,
+    "peak_force": 2.645963002674469,
+    "loads": [
+     0.0,
+     0.18778024894122597,
+     0.0,
+     0.0
+    ],
+    "shift": -2.3109864399822135e-06,
+    "tilt": -0.119911404974062,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.18778478982032476,
+     "speed": 0.1639150809163487,
+     "distance": 0.03392322006885577,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.10965280483087467,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.0448,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 87.3398,
+    "passed": true,
+    "stable": 1.0,
+    "level": -25.742085874493572,
+    "sigma": 0.02585494054878948,
+    "p95": 0.17063772643366334,
+    "pitch": 440.02690071389617,
+    "fundamental": 0.43515388797478294,
+    "coherence": 0.9806770583517027,
+    "peak": 0.14224677266762292,
+    "frames": 25,
+    "hits": 25,
+    "cents": 0.10584092785806423,
+    "attack_ms": -10,
+    "release_ms": -20,
+    "timing": true,
+    "tone_passed": true
+   },
+   "reason": "通过",
+   "start": 5646,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 2,
+   "run": 1,
+   "rule": "冻结动作复演",
+   "hand": {
+    "contact_position": 0.13362062228645605,
+    "normal_force": 2.6437268611092675,
+    "pad_compression": 0.0007343685479105864,
+    "string_travel": 0.0008505682678709776,
+    "board_force": 2.140985300490187,
+    "reflection": 0.9972053837543136,
+    "tension": 47.0592766976322,
+    "max_overlap": 1.718645595297154e-05,
+    "bow_overlap": 3.01027753167463e-07,
+    "max_compression": 0.0007408626188530479,
+    "peak_force": 2.660237283680515,
+    "loads": [
+     0.09677522585028694,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shift": 0.05062043323130124,
+    "tilt": -0.3600090974517288,
+    "wire": "G"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.09689414386100156,
+     "speed": 0.21848399010840155,
+     "distance": 0.0501711538411648,
+     "attack": 0.09349229086896076,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.083,
+    "direction": -1,
+    "finger": 3,
+    "force": 2.6,
+    "angle": -0.36,
+    "lateral": -0.015,
+    "shift": 0.05062182662170424,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1104,
+    "cutoff": 0.0588,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.35,
+    "balance": 0.035
+   },
+   "audio": {
+    "score": 92.1881,
+    "passed": true,
+    "stable": 1.0,
+    "level": -22.76993480282866,
+    "sigma": 0.03516662089266257,
+    "p95": 0.6386349135020546,
+    "pitch": 329.51981849059376,
+    "fundamental": 0.6352946906038943,
+    "coherence": 0.9994803107870112,
+    "peak": 0.1585741752372814,
+    "frames": 25,
+    "hits": 25,
+    "cents": -0.5659445327657473,
+    "attack_ms": -10,
+    "release_ms": -50,
+    "timing": true,
+    "tone_passed": true
+   },
+   "reason": "通过",
+   "start": 5706,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 3,
+   "run": 1,
+   "rule": "冻结动作复演",
+   "hand": {
+    "contact_position": 0.08272394212694836,
+    "normal_force": 2.6453731336084765,
+    "pad_compression": 0.0007348258246797991,
+    "string_travel": 0.0008505237666907304,
+    "board_force": 1.9730696065589894,
+    "reflection": 0.9969682723739908,
+    "tension": 49.07603072912218,
+    "max_overlap": 2.549783108336096e-05,
+    "bow_overlap": 6.369141788671942e-07,
+    "max_compression": 0.0007348264304742156,
+    "peak_force": 2.645375249751494,
+    "loads": [
+     0.0,
+     0.08267662744267905,
+     0.0,
+     0.0
+    ],
+    "shift": 0.023723773469159132,
+    "tilt": -0.11996101098432857,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.08268274378919996,
+     "speed": 0.17742757031712297,
+     "distance": 0.041086050869280855,
+     "attack": 0.10204250312637599,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.059,
+    "direction": 1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.023725654798509604,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.052,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 88.7812,
+    "passed": true,
+    "stable": 1.0,
+    "level": -24.38226258903027,
+    "sigma": 0.7427744322183334,
+    "p95": 1.2086846296782765,
+    "pitch": 392.2241094396635,
+    "fundamental": 0.5800292832922019,
+    "coherence": 0.9944918623275449,
+    "peak": 0.17139194921720025,
+    "frames": 25,
+    "hits": 25,
+    "cents": 1.009633819994913,
+    "attack_ms": 10,
+    "release_ms": -30,
+    "timing": true,
+    "tone_passed": true
+   },
+   "reason": "通过",
+   "start": 5766,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 4,
+   "run": 1,
+   "rule": "冻结动作复演",
+   "hand": {
+    "contact_position": 0.06804766520300795,
+    "normal_force": 2.6455673734139777,
+    "pad_compression": 0.0007348797827620406,
+    "string_travel": 0.0008504975285991388,
+    "board_force": 1.8740952800925836,
+    "reflection": 0.996808672377655,
+    "tension": 49.087243960213115,
+    "max_overlap": 1.6989813272059095e-05,
+    "bow_overlap": 3.082274671094634e-07,
+    "max_compression": 0.0007348802939148227,
+    "peak_force": 2.6455691594386206,
+    "loads": [
+     0.0,
+     0.10198214113809762,
+     0.0,
+     0.0
+    ],
+    "shift": 0.009047495823311977,
+    "tilt": -0.11999415065519937,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.10199917921536189,
+     "speed": 0.14768666339895606,
+     "distance": 0.04638981938441645,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.059,
+    "direction": -1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.009049643335500027,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.144,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.35,
+    "balance": 0.035
+   },
+   "audio": {
+    "score": 89.538,
+    "passed": true,
+    "stable": 1.0,
+    "level": -26.177052878517944,
+    "sigma": 0.04697127369657598,
+    "p95": 1.2773613463804652,
+    "pitch": 370.2609188565105,
+    "fundamental": 0.5430368465378289,
+    "coherence": 0.999695621621065,
+    "peak": 0.1295815912350841,
+    "frames": 25,
+    "hits": 25,
+    "cents": 1.2465083167354147,
+    "attack_ms": 10,
+    "release_ms": 10,
+    "timing": true,
+    "tone_passed": true
+   },
+   "reason": "通过",
+   "start": 5826,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 5,
+   "run": 1,
+   "rule": "冻结动作复演",
+   "hand": {
+    "contact_position": 0.03594970727719936,
+    "normal_force": 2.6480814181098498,
+    "pad_compression": 0.00073557814056697,
+    "string_travel": 0.0008503110001436456,
+    "board_force": 1.1710090923442231,
+    "reflection": 0.9949023333472726,
+    "tension": 55.80603572529765,
+    "max_overlap": 8.999817295617238e-06,
+    "bow_overlap": 6.798607767096333e-07,
+    "max_compression": 0.0007355785737631625,
+    "peak_force": 2.6480829320609685,
+    "loads": [
+     0.0,
+     0.0,
+     0.1474341645607796,
+     0.0
+    ],
+    "shift": 0.002949613862653826,
+    "tilt": 0.12002177575920213,
+    "wire": "A"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.14750666340597005,
+     "speed": 0.1686605981796764,
+     "distance": 0.05891136208155263,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.002951859478358125,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 89.2743,
+    "passed": true,
+    "stable": 1.0,
+    "level": -27.090600251628427,
+    "sigma": 0.03705873391350815,
+    "p95": 1.8671438611657258,
+    "pitch": 494.3881352076481,
+    "fundamental": 0.5947659530061378,
+    "coherence": 0.9905276677041117,
+    "peak": 0.09906308175908689,
+    "frames": 25,
+    "hits": 25,
+    "cents": 1.7687161032407448,
+    "attack_ms": 0,
+    "release_ms": 0,
+    "timing": true,
+    "tone_passed": true
+   },
+   "reason": "通过",
+   "start": 5886,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 6,
+   "run": 1,
+   "rule": "冻结动作复演",
+   "hand": {
+    "contact_position": 0.08272394207662948,
+    "normal_force": 2.645374968323001,
+    "pad_compression": 0.0007348263499425971,
+    "string_travel": 0.0008505237671885463,
+    "board_force": 1.973071440637185,
+    "reflection": 0.9969682751836042,
+    "tension": 49.076030729242255,
+    "max_overlap": 1.1786156893720196e-05,
+    "bow_overlap": 5.44246711769612e-07,
+    "max_compression": 0.0007348264305299273,
+    "peak_force": 2.6453752504746224,
+    "loads": [
+     0.0,
+     0.08274157008769602,
+     0.0,
+     0.0
+    ],
+    "shift": 0.023723773411661896,
+    "tilt": -0.11993774857081071,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.08268274378919996,
+     "speed": 0.17742757031712297,
+     "distance": 0.041086050869280855,
+     "attack": 0.10204250312637599,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.059,
+    "direction": 1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.023725654798509604,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.052,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 91.7571,
+    "passed": true,
+    "stable": 1.0,
+    "level": -23.845970840018463,
+    "sigma": 0.14585545045300854,
+    "p95": 1.057642271092335,
+    "pitch": 392.22603371857116,
+    "fundamental": 0.6183423036446073,
+    "coherence": 0.999760376236079,
+    "peak": 0.1693166905728324,
+    "frames": 25,
+    "hits": 25,
+    "cents": 1.0181273544634943,
+    "attack_ms": 10,
+    "release_ms": -30,
+    "timing": true,
+    "tone_passed": true
+   },
+   "reason": "通过",
+   "start": 5946,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 7,
+   "run": 1,
+   "rule": "冻结动作复演",
+   "hand": {
+    "contact_position": 0.1336206223036796,
+    "normal_force": 2.643725974278211,
+    "pad_compression": 0.0007343682939601687,
+    "string_travel": 0.0008505682676303564,
+    "board_force": 2.140984413803766,
+    "reflection": 0.9972053826001607,
+    "tension": 47.059276697596395,
+    "max_overlap": 2.0655774602030804e-05,
+    "bow_overlap": 3.218222234247208e-07,
+    "max_compression": 0.0007343683713651693,
+    "peak_force": 2.6437262449106864,
+    "loads": [
+     0.09665597553580924,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shift": 0.05062043325255633,
+    "tilt": -0.36000848881154024,
+    "wire": "G"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.09689414386100156,
+     "speed": 0.21848399010840155,
+     "distance": 0.0501711538411648,
+     "attack": 0.09349229086896076,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.083,
+    "direction": -1,
+    "finger": 3,
+    "force": 2.6,
+    "angle": -0.36,
+    "lateral": -0.015,
+    "shift": 0.05062182662170424,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1104,
+    "cutoff": 0.0588,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.35,
+    "balance": 0.035
+   },
+   "audio": {
+    "score": 92.1874,
+    "passed": true,
+    "stable": 1.0,
+    "level": -22.766260405983502,
+    "sigma": 0.033244692311950784,
+    "p95": 0.649065347355051,
+    "pitch": 329.5210057896852,
+    "fundamental": 0.6348185469691056,
+    "coherence": 0.9995829654721378,
+    "peak": 0.16013061922055727,
+    "frames": 25,
+    "hits": 25,
+    "cents": -0.5597067018521374,
+    "attack_ms": -20,
+    "release_ms": -50,
+    "timing": true,
+    "tone_passed": true
+   },
+   "reason": "通过",
+   "start": 6006,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 8,
+   "run": 1,
+   "rule": "冻结动作复演",
+   "hand": {
+    "contact_position": 0.10965080518653414,
+    "normal_force": 2.6459598094692884,
+    "pad_compression": 0.0007349887863895874,
+    "string_travel": 0.0008505512444270429,
+    "board_force": 2.0767433382687175,
+    "reflection": 0.9971191841597787,
+    "tension": 49.06437410973578,
+    "max_overlap": 2.653468520969252e-05,
+    "bow_overlap": 5.913939797911553e-07,
+    "max_compression": 0.0007349897002630006,
+    "peak_force": 2.6459630018659093,
+    "loads": [
+     0.0,
+     0.18768761563815156,
+     0.0,
+     0.0
+    ],
+    "shift": -2.3109101823719915e-06,
+    "tilt": -0.11991466530103953,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.18778478982032476,
+     "speed": 0.1639150809163487,
+     "distance": 0.03392322006885577,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.10965280483087467,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.0448,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 92.0282,
+    "passed": true,
+    "stable": 1.0,
+    "level": -21.283748079401036,
+    "sigma": 0.06594352107021567,
+    "p95": 0.8688015067947018,
+    "pitch": 440.2010641407756,
+    "fundamental": 0.7021167767303517,
+    "coherence": 0.9971923100685264,
+    "peak": 0.21790215765861995,
+    "frames": 25,
+    "hits": 25,
+    "cents": 0.7909308606693548,
+    "attack_ms": 0,
+    "release_ms": -10,
+    "timing": true,
+    "tone_passed": true
+   },
+   "reason": "通过",
+   "start": 6066,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 9,
+   "run": 1,
+   "rule": "冻结动作复演",
+   "hand": {
+    "contact_position": 0.06804766516890423,
+    "normal_force": 2.645568443048492,
+    "pad_compression": 0.0007348800889855481,
+    "string_travel": 0.0008504975288893802,
+    "board_force": 1.8740963491908877,
+    "reflection": 0.9968086741923721,
+    "tension": 49.087243960304974,
+    "max_overlap": 1.5881742158746276e-05,
+    "bow_overlap": 3.418373248863498e-07,
+    "max_compression": 0.0007348802939475764,
+    "peak_force": 2.6455691596789888,
+    "loads": [
+     0.0,
+     0.10204014727704594,
+     0.0,
+     0.0
+    ],
+    "shift": 0.00904749578502271,
+    "tilt": -0.11998392248327884,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.10199917921536189,
+     "speed": 0.14768666339895606,
+     "distance": 0.04638981938441645,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.059,
+    "direction": 1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.009049643335500027,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.144,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.35,
+    "balance": 0.035
+   },
+   "audio": {
+    "score": 89.5458,
+    "passed": true,
+    "stable": 1.0,
+    "level": -26.17815067832797,
+    "sigma": 0.04368953137236018,
+    "p95": 1.2798108023369357,
+    "pitch": 370.2617367827079,
+    "fundamental": 0.5429096440740806,
+    "coherence": 0.9996506021885224,
+    "peak": 0.13400677510910367,
+    "frames": 25,
+    "hits": 25,
+    "cents": 1.2503327012337944,
+    "attack_ms": 10,
+    "release_ms": 10,
+    "timing": true,
+    "tone_passed": true
+   },
+   "reason": "通过",
+   "start": 6126,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 10,
+   "run": 1,
+   "rule": "冻结动作复演",
+   "hand": {
+    "contact_position": 0.08261577692156476,
+    "normal_force": 2.6471776433314824,
+    "pad_compression": 0.0007353270911801002,
+    "string_travel": 0.0008504998538251236,
+    "board_force": 1.8828655573704822,
+    "reflection": 0.9968234901755778,
+    "tension": 55.73509270260266,
+    "max_overlap": 2.2814900178108393e-05,
+    "bow_overlap": 6.873221437570659e-07,
+    "max_compression": 0.0007353275629146401,
+    "peak_force": 2.6471792922437323,
+    "loads": [
+     0.0,
+     0.0,
+     0.09480709417461614,
+     0.0
+    ],
+    "shift": -2.304365016606391e-06,
+    "tilt": 0.12004617849400151,
+    "wire": "A"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.09479483008240634,
+     "speed": 0.181687080074529,
+     "distance": 0.039059209347911905,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.08261786029140146,
+    "direction": 1,
+    "finger": 3,
+    "force": 2.6,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.12059999999999998,
+    "cutoff": 0.03,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "audio": {
+    "score": 91.4209,
+    "passed": true,
+    "stable": 1.0,
+    "level": -23.650668006382617,
+    "sigma": 0.4965329589405674,
+    "p95": 0.5981919734068245,
+    "pitch": 587.1886645269683,
+    "fundamental": 0.6662093553317474,
+    "coherence": 0.9980897627525104,
+    "peak": 0.12213507492294076,
+    "frames": 25,
+    "hits": 25,
+    "cents": -0.41528723143727203,
+    "attack_ms": 20,
+    "release_ms": 10,
+    "timing": true,
+    "tone_passed": true
+   },
+   "reason": "通过",
+   "start": 6186,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 11,
+   "run": 1,
+   "rule": "冻结动作复演",
+   "hand": {
+    "contact_position": 0.10965080512334657,
+    "normal_force": 2.6459618247285777,
+    "pad_compression": 0.0007349893633149334,
+    "string_travel": 0.0008505512449737491,
+    "board_force": 2.07674535303558,
+    "reflection": 0.997119186946568,
+    "tension": 49.06437410983741,
+    "max_overlap": 1.7421477303854313e-05,
+    "bow_overlap": 5.233161860342724e-07,
+    "max_compression": 0.000734989700326692,
+    "peak_force": 2.645963002110076,
+    "loads": [
+     0.0,
+     0.18766254330481663,
+     0.0,
+     0.0
+    ],
+    "shift": -2.310987719124566e-06,
+    "tilt": -0.11988261001058828,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.18778478982032476,
+     "speed": 0.1639150809163487,
+     "distance": 0.03392322006885577,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.10965280483087467,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.0448,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 92.4193,
+    "passed": true,
+    "stable": 1.0,
+    "level": -21.311225701001504,
+    "sigma": 0.0405245668434244,
+    "p95": 0.8590458908502117,
+    "pitch": 440.1867798631249,
+    "fundamental": 0.7121199801965241,
+    "coherence": 0.999225319499966,
+    "peak": 0.20679342020935698,
+    "frames": 25,
+    "hits": 25,
+    "cents": 0.734752375230763,
+    "attack_ms": -10,
+    "release_ms": -10,
+    "timing": true,
+    "tone_passed": true
+   },
+   "reason": "通过",
+   "start": 6246,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 12,
+   "run": 1,
+   "rule": "冻结动作复演",
+   "hand": {
+    "contact_position": 0.03536268899205025,
+    "normal_force": 2.647712714937552,
+    "pad_compression": 0.0007354724337681796,
+    "string_travel": 0.000850305191534203,
+    "board_force": 1.1491362631685074,
+    "reflection": 0.9948058075991507,
+    "tension": 55.808176002633886,
+    "max_overlap": 1.993826334227458e-05,
+    "bow_overlap": 4.35859949857436e-07,
+    "max_compression": 0.0007355804447128473,
+    "peak_force": 2.6480901017713467,
+    "loads": [
+     0.0,
+     0.0,
+     0.1488492665209083,
+     0.0
+    ],
+    "shift": 0.0023625963341122333,
+    "tilt": 0.12004852662386545,
+    "wire": "A"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.14750666340597005,
+     "speed": 0.1686605981796764,
+     "distance": 0.05891136208155263,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.0023648383894961673,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 91.2212,
+    "passed": true,
+    "stable": 1.0,
+    "level": -26.841103625168845,
+    "sigma": 0.15164495459052077,
+    "p95": 1.590068291504712,
+    "pitch": 493.4478703818332,
+    "fundamental": 0.7049273941195392,
+    "coherence": 0.9851214660316412,
+    "peak": 0.1044038209173864,
+    "frames": 8,
+    "hits": 8,
+    "cents": -1.527011049817291,
+    "attack_ms": -20,
+    "release_ms": 0,
+    "timing": true,
+    "tone_passed": true
+   },
+   "reason": "通过",
+   "start": 6306,
+   "frames": 30,
+   "event": {
+    "verdict": 30,
+    "look": 36,
+    "confirm": 60,
+    "ready": 135
+   }
+  },
+  {
+   "index": 13,
+   "run": 1,
+   "rule": "冻结动作复演",
+   "hand": {
+    "contact_position": 0.0,
+    "normal_force": 0.0,
+    "pad_compression": 0.0,
+    "string_travel": 0.0,
+    "board_force": 0.0,
+    "reflection": 0.0,
+    "tension": 0.0,
+    "max_overlap": 7.870036742671505e-06,
+    "bow_overlap": 5.021563886321769e-07,
+    "max_compression": 6.9128552810457764e-06,
+    "peak_force": 0.0,
+    "loads": [
+     0.0,
+     0.0,
+     0.13678187792266996,
+     0.0
+    ],
+    "shift": -1.668076369133975e-05,
+    "tilt": 0.12007048964207613,
+    "wire": "A"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.0,
+    "direction": -1,
+    "finger": 0,
+    "force": 0.0,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.04479999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "audio": {
+    "score": 90.6917,
+    "passed": true,
+    "stable": 1.0,
+    "level": -24.74870641812913,
+    "sigma": 0.5248066055444583,
+    "p95": 0.4130671267995478,
+    "pitch": 439.9949363347545,
+    "fundamental": 0.6404115602003325,
+    "coherence": 0.9972829194734569,
+    "peak": 0.1327249977111118,
+    "frames": 8,
+    "hits": 8,
+    "cents": -0.019923727567416352,
+    "attack_ms": 0,
+    "release_ms": 20,
+    "timing": true,
+    "tone_passed": true
+   },
+   "reason": "通过",
+   "start": 6336,
+   "frames": 30,
+   "event": {
+    "verdict": 30,
+    "look": 36,
+    "confirm": 60,
+    "ready": 135
+   }
+  },
+  {
+   "index": 14,
+   "run": 1,
+   "rule": "冻结动作复演",
+   "hand": {
+    "contact_position": 0.08272394207404493,
+    "normal_force": 2.6453750625587835,
+    "pad_compression": 0.0007348263769215397,
+    "string_travel": 0.0008505237672141155,
+    "board_force": 1.9730715348402978,
+    "reflection": 0.9969682753279132,
+    "tension": 49.0760307292484,
+    "max_overlap": 1.1281634445355982e-05,
+    "bow_overlap": 5.1684177480903e-07,
+    "max_compression": 0.0007348264305345709,
+    "peak_force": 2.645375250501889,
+    "loads": [
+     0.0,
+     0.08278509120748345,
+     0.0,
+     0.0
+    ],
+    "shift": 0.02372377340870866,
+    "tilt": -0.11988071994170765,
+    "wire": "D"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.08268274378919996,
+     "speed": 0.17742757031712297,
+     "distance": 0.041086050869280855,
+     "attack": 0.10204250312637599,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.059,
+    "direction": 1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.023725654798509604,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.052,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "audio": {
+    "score": 91.1159,
+    "passed": true,
+    "stable": 1.0,
+    "level": -23.939723131753436,
+    "sigma": 0.2826318346925335,
+    "p95": 1.2132670466516113,
+    "pitch": 392.233002781076,
+    "fundamental": 0.6117637747345163,
+    "coherence": 0.9995668632781026,
+    "peak": 0.16916409802545243,
+    "frames": 25,
+    "hits": 25,
+    "cents": 1.0488876051262708,
+    "attack_ms": 20,
+    "release_ms": -30,
+    "timing": true,
+    "tone_passed": true
+   },
+   "reason": "通过",
+   "start": 6366,
+   "frames": 60,
+   "event": {
+    "verdict": 60,
+    "look": 66,
+    "confirm": 90,
+    "ready": 165
+   }
+  },
+  {
+   "index": 15,
+   "run": 1,
+   "rule": "冻结动作复演",
+   "hand": {
+    "contact_position": 0.10961554826768584,
+    "normal_force": 2.644518339753351,
+    "pad_compression": 0.0007345914454744324,
+    "string_travel": 0.0008505569107327502,
+    "board_force": 2.0980369127606195,
+    "reflection": 0.997148339003163,
+    "tension": 47.064385378630575,
+    "max_overlap": 1.2034493962153258e-05,
+    "bow_overlap": 2.610002295681986e-07,
+    "max_compression": 0.000737141757577388,
+    "peak_force": 2.658840901989542,
+    "loads": [
+     0.11388006168096966,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shift": -2.310768739474342e-06,
+    "tilt": -0.3599383753103027,
+    "wire": "G"
+   },
+   "bow": {
+    "stroke": {
+     "load": 0.11415126057862837,
+     "speed": 0.15761511708659234,
+     "distance": 0.04501472773469074,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 2.0,
+    "stop": 0.10962235459119328,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.36,
+    "lateral": -0.015,
+    "shift": 0.0,
+    "depth": 0.0013818899782669133,
+    "rate": 5.341988403002067,
+    "onset": 0.1104,
+    "cutoff": 0.051599999999999986,
+    "vibrato_in": 0.17447826264358585,
+    "vibrato_out": 0.10434794523333432,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "audio": {
+    "score": 90.0189,
+    "passed": true,
+    "stable": 1.0,
+    "level": -20.656736536791506,
+    "sigma": 0.10065231880025122,
+    "p95": 9.409132445716375,
+    "pitch": 293.6370033094995,
+    "fundamental": 0.7046267865995646,
+    "coherence": 0.9992156660781927,
+    "peak": 0.18457594531083102,
+    "frames": 75,
+    "hits": 75,
+    "cents": -0.1636876882043208,
+    "attack_ms": -20,
+    "release_ms": -10,
+    "timing": true,
+    "tone_passed": true,
+    "rate": 5.35,
+    "depth": 9.339778605158976,
+    "fit": 0.9989084912632726,
+    "vibrato": true
+   },
+   "reason": "通过",
+   "start": 6426,
+   "frames": 228,
+   "event": {
+    "verdict": 120,
+    "look": 126,
+    "confirm": 150,
+    "ready": 225
+   }
+  }
+ ],
+ "probes": [
+  {
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.0,
+    "direction": 1,
+    "finger": 0,
+    "force": 0.0,
+    "angle": -0.42,
+    "lateral": 0.0,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.095,
+    "cutoff": 0.056,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09
+   },
+   "pitch": 391.87801562014084
+  },
+  {
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.0,
+    "direction": 1,
+    "finger": 0,
+    "force": 0.0,
+    "angle": -0.3,
+    "lateral": 0.0,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.095,
+    "cutoff": 0.056,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09
+   },
+   "pitch": 195.97861817660356
+  },
+  {
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.0,
+    "direction": 1,
+    "finger": 0,
+    "force": 0.0,
+    "angle": -0.18,
+    "lateral": 0.0,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.095,
+    "cutoff": 0.056,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09
+   },
+   "pitch": 293.5759923530449
+  },
+  {
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.0,
+    "direction": 1,
+    "finger": 0,
+    "force": 0.0,
+    "angle": -0.06,
+    "lateral": 0.0,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.095,
+    "cutoff": 0.056,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09
+   },
+   "pitch": 293.5396092878589
+  },
+  {
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.0,
+    "direction": 1,
+    "finger": 0,
+    "force": 0.0,
+    "angle": 0.06,
+    "lateral": 0.0,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.095,
+    "cutoff": 0.056,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09
+   },
+   "pitch": 440.00597412398696
+  },
+  {
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.0,
+    "direction": 1,
+    "finger": 0,
+    "force": 0.0,
+    "angle": 0.18,
+    "lateral": 0.0,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.095,
+    "cutoff": 0.056,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09
+   },
+   "pitch": 440.04793627036133
+  },
+  {
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.0,
+    "direction": 1,
+    "finger": 0,
+    "force": 0.0,
+    "angle": 0.3,
+    "lateral": 0.0,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.095,
+    "cutoff": 0.056,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09
+   },
+   "pitch": 659.3818538856726
+  },
+  {
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.0,
+    "direction": 1,
+    "finger": 0,
+    "force": 0.0,
+    "angle": 0.42,
+    "lateral": 0.0,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.095,
+    "cutoff": 0.056,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09
+   },
+   "pitch": 659.3654479072293
+  },
+  {
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": -0.42,
+    "lateral": -0.015,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.095,
+    "cutoff": 0.056,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09
+   },
+   "pitch": 218.17633719555226
+  },
+  {
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": -0.42,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.095,
+    "cutoff": 0.056,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09
+   },
+   "pitch": 391.87801562014084
+  },
+  {
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": -0.42,
+    "lateral": 0.005000000000000001,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.095,
+    "cutoff": 0.056,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09
+   },
+   "pitch": 391.87801562014084
+  },
+  {
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": -0.42,
+    "lateral": 0.015,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.095,
+    "cutoff": 0.056,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09
+   },
+   "pitch": 391.87801562014084
+  },
+  {
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": -0.3,
+    "lateral": -0.015,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.095,
+    "cutoff": 0.056,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09
+   },
+   "pitch": 218.17970533919845
+  },
+  {
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.115,
+    "direction": 1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.3,
+    "lateral": -0.015,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.095,
+    "cutoff": 0.056,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09
+   },
+   "pitch": 300.9956575996094
+  },
+  {
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.015,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.095,
+    "cutoff": 0.056,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09
+   },
+   "pitch": 293.4998959995898
+  },
+  {
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.095,
+    "cutoff": 0.056,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09
+   },
+   "pitch": 326.8514645245542
+  },
+  {
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.115,
+    "direction": 1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.095,
+    "cutoff": 0.056,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09
+   },
+   "pitch": 450.8782724337447
+  },
+  {
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": 0.12,
+    "lateral": -0.015,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.095,
+    "cutoff": 0.056,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09
+   },
+   "pitch": 439.9625334712614
+  },
+  {
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": 0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.095,
+    "cutoff": 0.056,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09
+   },
+   "pitch": 439.9625334712614
+  },
+  {
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.095,
+    "cutoff": 0.056,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09
+   },
+   "pitch": 489.7820931009138
+  },
+  {
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.115,
+    "direction": 1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.095,
+    "cutoff": 0.056,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09
+   },
+   "pitch": 675.7275271592378
+  },
+  {
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": 0.36,
+    "lateral": -0.015,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.095,
+    "cutoff": 0.056,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09
+   },
+   "pitch": 659.4297307002905
+  },
+  {
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": 0.36,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.095,
+    "cutoff": 0.056,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09
+   },
+   "pitch": 659.4297307002905
+  },
+  {
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": 0.36,
+    "lateral": 0.005000000000000001,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.095,
+    "cutoff": 0.056,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09
+   },
+   "pitch": 659.4297307002905
+  },
+  {
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": 0.36,
+    "lateral": 0.015,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.095,
+    "cutoff": 0.056,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09
+   },
+   "pitch": 732.5774787271089
+  },
+  {
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.115,
+    "direction": 1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": 0.36,
+    "lateral": 0.015,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.095,
+    "cutoff": 0.056,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09
+   },
+   "pitch": 1011.5217481882032
+  }
+ ],
+ "stations": [
+  {
+   "angle": -0.3,
+   "lateral": -0.015,
+   "hz": 195.97861817660356,
+   "slope": 0.015480786067122583
+  },
+  {
+   "angle": -0.12,
+   "lateral": -0.004999999999999999,
+   "hz": 293.5578008204519,
+   "slope": 0.010335570801568666
+  },
+  {
+   "angle": 0.12,
+   "lateral": 0.005000000000000001,
+   "hz": 440.0269551971742,
+   "slope": 0.00689305753600359
+  },
+  {
+   "angle": 0.36,
+   "lateral": 0.015,
+   "hz": 659.373650896451,
+   "slope": 0.0045911416550082264
+  }
+ ],
+ "transfer_size": 60,
+ "dexterous": true,
+ "hand_geometry": {
+  "palm": [
+   0.051,
+   0.043,
+   -0.032
+  ],
+  "wrist": [
+   0.054,
+   0.049,
+   -0.066
+  ],
+  "knuckles": [
+   [
+    0.042,
+    0.028,
+    0.013
+   ],
+   [
+    0.045,
+    0.049,
+    0.015
+   ],
+   [
+    0.044,
+    0.07,
+    0.014
+   ],
+   [
+    0.04,
+    0.091,
+    0.014
+   ]
+  ],
+  "roots": [
+   [
+    0.052,
+    0.024,
+    -0.043
+   ],
+   [
+    0.054,
+    0.036,
+    -0.043
+   ],
+   [
+    0.048,
+    0.056,
+    -0.055
+   ],
+   [
+    0.04,
+    0.069,
+    -0.065
+   ]
+  ],
+  "links": [
+   [
+    0.039,
+    0.031,
+    0.019
+   ],
+   [
+    0.042,
+    0.032,
+    0.02
+   ],
+   [
+    0.04,
+    0.031,
+    0.019
+   ],
+   [
+    0.036,
+    0.032,
+    0.017
+   ],
+   [
+    0.024,
+    0.02,
+    0.012
+   ]
+  ],
+  "arms": {
+   "bases": [
+    [
+     [
+      0.6112458286048345,
+      0.7905641622789559,
+      0.03724033207910781
+     ],
+     [
+      -0.3086691165256281,
+      0.19479968724794475,
+      0.9310083019776952
+     ],
+     [
+      0.72876739328573,
+      -0.5805698813823154,
+      0.36309323777130115
+     ]
+    ],
+    [
+     [
+      0.039748168766510994,
+      -0.9921981272447767,
+      -0.11816496676962603
+     ],
+     [
+      -0.9914706054765566,
+      -0.02447354108764684,
+      -0.12801204733376154
+     ],
+     [
+      0.12412139845997104,
+      0.12224533561076731,
+      -0.9847080564135503
+     ]
+    ]
+   ],
+   "offsets": [
+    -1.1516937555542568,
+    -1.3713509345363597
+   ],
+   "lengths": [
+    [
+     0.383,
+     0.4
+    ],
+    [
+     0.2528571428571429,
+     0.24857142857142858
+    ]
+   ],
+   "shoulders": [
+    [
+     0.03150411481800416,
+     0.6744044747590845,
+     -0.2876149206643632
+    ],
+    [
+     0.018071020132289874,
+     0.3192991221019418,
+     -0.3035018214215061
+    ]
+   ],
+   "frog": [
+    0.33,
+    0.07500000000000001,
+    0.004285714285714286
+   ],
+   "scale": 466.66666666666663,
+   "stage": [
+    [
+     -0.03776372,
+     -0.91780319,
+     0.39523564
+    ],
+    [
+     -0.99828814,
+     0.01697253,
+     -0.05597074
+    ],
+    [
+     -0.04466197,
+     0.39667271,
+     0.91687298
+    ]
+   ],
+   "origin": [
+    225.7439834935,
+    221.3933678995,
+    142.867467921
+   ],
+   "lift": 65,
+   "start": 119,
+   "travel": 0.179
+  },
+  "grip": {
+   "points": [
+    [
+     [
+      -0.027,
+      0.038,
+      0.021
+     ],
+     [
+      -0.027,
+      0.004,
+      0.035
+     ],
+     [
+      -0.027,
+      -0.012,
+      0.028
+     ],
+     [
+      -0.027,
+      -0.012,
+      0.011
+     ]
+    ],
+    [
+     [
+      -0.009,
+      0.038,
+      0.021
+     ],
+     [
+      -0.009,
+      0.004,
+      0.035
+     ],
+     [
+      -0.009,
+      -0.012,
+      0.028
+     ],
+     [
+      -0.009,
+      -0.012,
+      0.011
+     ]
+    ],
+    [
+     [
+      0.009,
+      0.038,
+      0.021
+     ],
+     [
+      0.009,
+      0.004,
+      0.035
+     ],
+     [
+      0.009,
+      -0.012,
+      0.028
+     ],
+     [
+      0.009,
+      -0.012,
+      0.011
+     ]
+    ],
+    [
+     [
+      0.027,
+      0.038,
+      0.021
+     ],
+     [
+      0.027,
+      0.004,
+      0.035
+     ],
+     [
+      0.027,
+      -0.012,
+      0.028
+     ],
+     [
+      0.027,
+      -0.012,
+      0.011
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.042,
+      -0.003
+     ],
+     [
+      0.0,
+      0.029,
+      -0.009
+     ],
+     [
+      0.0,
+      0.017,
+      -0.005
+     ],
+     [
+      0.0,
+      0.012,
+      0.011
+     ]
+    ]
+   ],
+   "start": 149
+  }
+ },
+ "safety": {
+  "substeps": 64000,
+  "peak_overlap_m": {
+   "support": 2.414876713072861e-06,
+   "grip": 9.792255901464736e-06,
+   "bow": 6.873221437570659e-07,
+   "pad": 2.653468520969252e-05,
+   "seat": 2.0655774602030804e-05
+  },
+  "limit_m": 6e-05,
+  "thumb_min_N": 1.25741410992678,
+  "thumb_max_N": 3.1475846418603806,
+  "active_hinges": 20,
+  "digit_notes": [
+   2,
+   2,
+   5,
+   3,
+   4
+  ]
+ },
+ "arm_safety": {
+  "max_gap_m": 1.0262085228599513e-06,
+  "weld_sine_half": 0.003980219413905382,
+  "peak_bow_N": 0.748815435276829,
+  "peak_torque_Nm": [
+   10.387784002942851,
+   6.410763044603797,
+   4.214687489287115,
+   4.978434046129877,
+   0.3472114016753319,
+   0.07018634336405682,
+   0.10664430154662397,
+   0.07670330345496107,
+   0.7163897384141453,
+   0.030405669168621613,
+   2.22888517944061,
+   0.28190509942984954,
+   0.0029680752390640296,
+   0.0015435662299900944
+  ],
+  "ranges_deg": [
+   [
+    -23.056401167809433,
+    19.859102739367806,
+    -0.034267082542416005,
+    57.69967462722795,
+    -12.57892017213953,
+    -11.253615857111354,
+    -20.660761536118844,
+    -0.28710851745209065,
+    8.7781310304203,
+    -0.025115063002237228,
+    87.70189056488005,
+    -11.701407650628772,
+    -0.00022612897192212668,
+    -0.010870559786483908
+   ],
+   [
+    11.255985837485177,
+    35.09212115527902,
+    0.048871059799254886,
+    108.39253420521553,
+    27.910210453606908,
+    23.071903672015424,
+    6.956235540878551,
+    0.0005186982363567745,
+    9.39708631345959,
+    0.022054857725964338,
+    99.07995619653117,
+    0.006639327378216404,
+    0.2862197305810775,
+    0.008265251275476136
+   ]
+  ],
+  "peak_limit_N": 1.0,
+  "peak_bow_1khz_N": 0.46755369919373274,
+  "peak_step": 20516,
+  "above_1N": 0,
+  "loaded_median_N": 0.1078663360376842
+ },
+ "grip_safety": {
+  "hinges": 10,
+  "right_weld": false,
+  "min_opposition_N": 1.5060380568499934,
+  "peak_digit_N": [
+   1.891323897148961,
+   2.0149974320777333,
+   1.9824901218001239,
+   2.142934656766092,
+   7.9908818099138355
+  ],
+  "max_mount_drift_m": 0.0004560177160336823
+ },
+ "waist": {
+  "33": {
+   "speed_m_s": 9.272727272727273,
+   "impulse_Ns": 0.6861978448185878,
+   "compression_m": 0.0018194008101084392,
+   "angles": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     -0.035989866,
+     -0.045575668
+    ],
+    [
+     -0.061230983,
+     -0.080132339
+    ],
+    [
+     -0.07663881,
+     -0.103710281
+    ],
+    [
+     -0.083924777,
+     -0.117491066
+    ],
+    [
+     -0.084791317,
+     -0.122872703
+    ],
+    [
+     -0.080838245,
+     -0.121357183
+    ],
+    [
+     -0.073508644,
+     -0.114457546
+    ],
+    [
+     -0.064058037,
+     -0.103624448
+    ],
+    [
+     -0.053537862,
+     -0.090189329
+    ],
+    [
+     -0.042792297,
+     -0.075327038
+    ],
+    [
+     -0.03246477,
+     -0.060033742
+    ],
+    [
+     -0.023012808,
+     -0.045117373
+    ],
+    [
+     -0.014729484,
+     -0.031199473
+    ],
+    [
+     -0.007768417,
+     -0.018724787
+    ],
+    [
+     -0.002171011,
+     -0.007977506
+    ],
+    [
+     0.002106948,
+     0.000898442
+    ],
+    [
+     0.005170948,
+     0.007877295
+    ],
+    [
+     0.007165769,
+     0.013027647
+    ],
+    [
+     0.008257337,
+     0.01648953
+    ],
+    [
+     0.008618312,
+     0.01845326
+    ],
+    [
+     0.008416732,
+     0.019139657
+    ],
+    [
+     0.007808081,
+     0.018783342
+    ],
+    [
+     0.006930126,
+     0.017619033
+    ],
+    [
+     0.005899894,
+     0.015870278
+    ],
+    [
+     0.004812657,
+     0.013741352
+    ],
+    [
+     0.003742336,
+     0.011411748
+    ],
+    [
+     0.002742939,
+     0.009032844
+    ],
+    [
+     0.001850747,
+     0.006726714
+    ],
+    [
+     0.00108686,
+     0.00458649
+    ],
+    [
+     0.000459967,
+     0.002678047
+    ],
+    [
+     -3.0938e-05,
+     0.001042628
+    ],
+    [
+     -0.000394034,
+     -0.000300006
+    ],
+    [
+     -0.000642361,
+     -0.001347965
+    ],
+    [
+     -0.000791859,
+     -0.002113576
+    ],
+    [
+     -0.000859776,
+     -0.002619893
+    ],
+    [
+     -0.000863368,
+     -0.002897314
+    ],
+    [
+     -0.000818962,
+     -0.002980629
+    ],
+    [
+     -0.000741315,
+     -0.0029065
+    ],
+    [
+     -0.000643199,
+     -0.002711311
+    ],
+    [
+     -0.000535223,
+     -0.002429526
+    ],
+    [
+     -0.000425807,
+     -0.002092487
+    ],
+    [
+     -0.000321286,
+     -0.001727574
+    ],
+    [
+     -0.000226102,
+     -0.001357757
+    ],
+    [
+     -0.000143046,
+     -0.001001434
+    ],
+    [
+     -7.3529e-05,
+     -0.000672527
+    ],
+    [
+     -1.7864e-05,
+     -0.00038076
+    ],
+    [
+     2.4473e-05,
+     -0.000132078
+    ],
+    [
+     5.4599e-05,
+     7.084e-05
+    ],
+    [
+     7.4008e-05,
+     0.000228021
+    ],
+    [
+     8.4395e-05,
+     0.000341642
+    ],
+    [
+     8.7512e-05,
+     0.000415469
+    ],
+    [
+     8.5057e-05,
+     0.000454345
+    ],
+    [
+     7.8595e-05,
+     0.000463752
+    ],
+    [
+     6.9508e-05,
+     0.000449405
+    ],
+    [
+     5.8966e-05,
+     0.000416942
+    ],
+    [
+     4.7918e-05,
+     0.000371674
+    ],
+    [
+     3.7095e-05,
+     0.000318405
+    ],
+    [
+     2.7031e-05,
+     0.000261308
+    ],
+    [
+     1.8079e-05,
+     0.000203867
+    ],
+    [
+     1.0441e-05,
+     0.000148852
+    ]
+   ]
+  },
+  "36": {
+   "speed_m_s": 8.5,
+   "impulse_Ns": 0.6290874623900838,
+   "compression_m": 0.00166784948890354,
+   "angles": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     -0.032984922,
+     -0.04176809
+    ],
+    [
+     -0.05612258,
+     -0.073436237
+    ],
+    [
+     -0.07024817,
+     -0.095042149
+    ],
+    [
+     -0.076926209,
+     -0.107669576
+    ],
+    [
+     -0.077716134,
+     -0.112600172
+    ],
+    [
+     -0.074085933,
+     -0.111210439
+    ],
+    [
+     -0.067360859,
+     -0.104886806
+    ],
+    [
+     -0.058693797,
+     -0.094958529
+    ],
+    [
+     -0.049049475,
+     -0.082645705
+    ],
+    [
+     -0.039201571,
+     -0.069025024
+    ],
+    [
+     -0.02973906,
+     -0.055009477
+    ],
+    [
+     -0.021080267,
+     -0.041339552
+    ],
+    [
+     -0.013492874,
+     -0.028584896
+    ],
+    [
+     -0.007117014,
+     -0.017153093
+    ],
+    [
+     -0.00199026,
+     -0.007304552
+    ],
+    [
+     0.001928037,
+     0.000828879
+    ],
+    [
+     0.004734533,
+     0.007223653
+    ],
+    [
+     0.006561814,
+     0.011942692
+    ],
+    [
+     0.007561821,
+     0.015114378
+    ],
+    [
+     0.007892667,
+     0.016913161
+    ],
+    [
+     0.007708247,
+     0.017541437
+    ],
+    [
+     0.007150964,
+     0.017214239
+    ],
+    [
+     0.006347001,
+     0.016146679
+    ],
+    [
+     0.005403543,
+     0.014543628
+    ],
+    [
+     0.004407852,
+     0.012592284
+    ],
+    [
+     0.003427634,
+     0.010457135
+    ],
+    [
+     0.002512355,
+     0.008276898
+    ],
+    [
+     0.001695244,
+     0.006163432
+    ],
+    [
+     0.000995629,
+     0.004202072
+    ],
+    [
+     0.000421471,
+     0.002453175
+    ],
+    [
+     -2.8149e-05,
+     0.000954524
+    ],
+    [
+     -0.000360719,
+     -0.000275786
+    ],
+    [
+     -0.000588178,
+     -0.001236031
+    ],
+    [
+     -0.000725126,
+     -0.001937518
+    ],
+    [
+     -0.000787354,
+     -0.002401383
+    ],
+    [
+     -0.000790668,
+     -0.002655491
+    ],
+    [
+     -0.000750019,
+     -0.002731726
+    ],
+    [
+     -0.000678922,
+     -0.00266369
+    ],
+    [
+     -0.000589076,
+     -0.002484729
+    ],
+    [
+     -0.000490195,
+     -0.002226426
+    ],
+    [
+     -0.000389993,
+     -0.001917504
+    ],
+    [
+     -0.000294272,
+     -0.001583052
+    ],
+    [
+     -0.000207099,
+     -0.00124412
+    ],
+    [
+     -0.000131032,
+     -0.000917568
+    ],
+    [
+     -6.7364e-05,
+     -0.000616149
+    ],
+    [
+     -1.6381e-05,
+     -0.000348776
+    ],
+    [
+     2.2397e-05,
+     -0.000120892
+    ],
+    [
+     4.999e-05,
+     6.5049e-05
+    ],
+    [
+     6.7768e-05,
+     0.000209074
+    ],
+    [
+     7.7284e-05,
+     0.000313178
+    ],
+    [
+     8.0142e-05,
+     0.000380813
+    ],
+    [
+     7.7895e-05,
+     0.000416421
+    ],
+    [
+     7.1979e-05,
+     0.000425023
+    ],
+    [
+     6.3659e-05,
+     0.00041186
+    ],
+    [
+     5.4005e-05,
+     0.000382097
+    ],
+    [
+     4.3887e-05,
+     0.000340602
+    ],
+    [
+     3.3976e-05,
+     0.000291777
+    ],
+    [
+     2.4759e-05,
+     0.000239447
+    ],
+    [
+     1.656e-05,
+     0.000186804
+    ],
+    [
+     9.564e-06,
+     0.000136385
+    ]
+   ]
+  }
+ }
+}

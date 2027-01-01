@@ -47,6 +47,7 @@ const takes = rows.map((row, k) => {
     start = row.start / fps;
   return {
     ...row,
+    waist: DATA.waist?.[row.event.impact - row.event.wind],
     get left() {
       if (row.left?.i32)
         row.left = poseFrames(row.left, row.motion.length, DATA.hand_fields.length);
@@ -258,9 +259,10 @@ function beat(n) {
   return (n.bar - 1) * 4 + n.beat;
 }
 function overloaded(r) {
-  return r.review_peak_N > DATA.arm_safety?.peak_limit_N;
+  return r.grip_ok === false || r.review_peak_N > DATA.arm_safety?.peak_limit_N;
 }
 function decision(r) {
+  if (r.grip_ok === false) return "握弓失稳";
   return overloaded(r) ? "弓压超限" : r.reason;
 }
 function state(r) {
@@ -386,7 +388,7 @@ function recordState(r) {
             ? "全句 " +
                 (x.errors ? "失误 " + x.errors + " 音" : "通过") +
                 "　评分 " +
-                fmt(x.utility)
+                fmt(x.utility ?? x.audio.score)
             : "等待全句评估",
           "",
           b,
@@ -394,11 +396,17 @@ function recordState(r) {
         );
     } else if (DATA.autonomous) {
       cell(fingerLabel(x), "", b, "small");
+      if (x.bow.squeeze != null)
+        cell("目标握力 " + fmt(x.bow.squeeze, 2) + " N　食指分配 " +
+          fmt(100 * (0.28 + x.bow.balance), 1) + "%", "", b, "small");
       if (x.review_peak_N != null && seen(x)) {
         const over = overloaded(x);
+        if (x.opposition_N != null)
+          cell("最低对握 " + fmt(x.opposition_N, 2) + " N　最大偏移 " +
+            fmt(x.drift_mm, 2) + " mm", "", b, "small");
         cell(
           "4 kHz 复核峰值 " + fmt(x.review_peak_N, 3) + " N" +
-            (over ? "　超限，未选用" : "　合格"),
+            (over ? "　" + decision(x) + "，未选用" : "　合格"),
           over ? "overload" : "",
           b,
           "small",
@@ -422,7 +430,7 @@ function recordState(r) {
             " / " +
             signed(x.audio.release_ms) +
             " ms" +
-            (x.run ? "" : "　得分 " + fmt(x.utility)),
+            (x.run ? "" : "　得分 " + fmt(x.utility ?? x.audio.score)),
           "",
           b,
           "small",
@@ -518,9 +526,10 @@ function recordState(r) {
   );
   txt("verdict", done ? (a.passed ? "通过" : "未通过") : "听音中");
   $("verdict").className = "badge" + (done && a.passed ? " good" : "");
-  if (done && overloaded(r)) {
+  if (done && a.passed && overloaded(r)) {
     txt("note", "声音通过，弓压峰值 " + fmt(r.review_peak_N, 3) + " N 超限，重试");
-    txt("verdict", "弓压超限");
+    if (r.grip_ok === false) txt("note", "手指对握或弓根相对位移超限，重试");
+    txt("verdict", decision(r));
     $("verdict").className = "badge";
   }
   txt("score", tag(r) + " · " + r.n.name + "　" + r.rule);
@@ -535,7 +544,7 @@ function recordState(r) {
       " mm　" +
       (done
         ? a.passed
-          ? overloaded(r) ? "弓压超限，未选用" : "通过"
+          ? overloaded(r) ? decision(r) + "，未选用" : "通过"
           : r.reason + (DATA.phrasing ? "，句末反馈" : "，挥鞭一次")
         : "等待本音结束"),
   );
@@ -840,10 +849,10 @@ function drawFrame() {
     a = r.audio;
   // A finger camera moves with the hand and hides the whole recoil.
   // Cut only after the verdict. A manual camera choice always takes priority.
-  const responding = r.event.impact != null && at + 1e-6 >= r.event.verdict && at < r.event.ready;
+  const responding = r.event.impact != null && at + 1e-6 >= r.event.verdict && at + 1e-6 < r.event.ready;
   if (current !== r || !responding) manualShot = null;
   const wide = responding && manualShot !== r &&
-    (preview?.reaction || camera === 3 || camera === 4 || camera === 6);
+    (preview?.reaction || camera === 3 || camera === 4 || camera === 6 || camera === 7);
   const shot = wide ? 1 : camera;
   if (current !== r) {
     current = r;
@@ -918,6 +927,12 @@ function drawFrame() {
         ["neckBend", 11],
       ])
         txt(name, fmt((h[start + index] * 180) / Math.PI) + "°");
+    }
+    if (DATA.hand_geometry?.grip) {
+      const off = DATA.hand_geometry.grip.start + 10;
+      for (let j = 0; j < 5; j++) txt("grip"+j, fmt(h[off+j], 2) + " N");
+      txt("gripState", "目标 " + fmt(r.bow.squeeze, 2) + " N");
+      txt("waistRoll", fmt(waistAngle(r,at,1)*180/Math.PI) + "°");
     }
     if (DATA.dexterous) txt("support", fmt(h[33], 2) + " N");
     if (DATA.violin) {
@@ -1161,6 +1176,12 @@ if (DATA.dexterous && stage) {
   button.textContent = "拇指";
   $("views").insertBefore(button, $("views").lastElementChild);
 }
+if (DATA.hand_geometry?.grip && stage) {
+  cameraIds.splice(-1, 0, 7);
+  const button = document.createElement("button");
+  button.textContent = "握弓";
+  $("views").insertBefore(button, $("views").lastElementChild);
+}
 function view(j) {
   manualShot = current;
   camera = cameraIds[j];
@@ -1373,6 +1394,16 @@ if (DATA.dexterous) {
   $("model").append(
     " 「指尖」视角下，青色亮环表示指腹压缩和弦下沉均超过 0.05 mm。指节由指腹轨迹反推，关节本身未做动力学仿真。",
   );
+}
+if (DATA.hand_geometry?.grip) {
+  $("gripPanel").hidden = false;
+  const memory = DATA.transfer_size
+    ? "从过往演奏带入 " + DATA.transfer_size + " 个独立动作，按音高和时值检索，每个动作都重新试奏。"
+    : "从零开始，未使用过往演奏动作。";
+  txt("policy", memory + "先用 " + DATA.probes.length +
+    " 次耳测标定四弦。逐音比较握力、指间分配、指法、弓速和节奏，两拍长音要求听出稳定揉弦。听音失败才挥鞭。对握力消失、单指受力达到 12 N、弓根相对位移达到 2 mm 或弓压超过 1 N 均淘汰。★ 标记入选动作。整曲复演从初始状态连续执行，最后重新读取录音验收。");
+  txt("stageLabel", "04　握弓与技能迁移");
+  $("model").append(" 右手 10 个主动关节通过指腹接触握弓，运弓导轨辅助定位。握弓栏显示五指实测法向力。失误后，单独的 MuJoCo 模型求解鞭梢等效质量碰撞与腰部双轴回弹，弦音评分不包含鞭声。");
 }
 records();
 seek(0);

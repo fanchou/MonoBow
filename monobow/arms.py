@@ -299,12 +299,19 @@ class DualViolin(HandViolin):
     roll_rate = 6.8
     coupled_drives = True
 
+    assembly = staticmethod(assembly)
+    arm_q = slice(JOINT_START, JOINT_START + 14)
+    drives = slice(ACT_START, ACT_START + 14)
+    joints = 49
+    actuators = 39
+    welds = 2
+
     def __init__(self):
-        super().__init__(model(assembly))
+        super().__init__(model(self.assembly))
 
     def setup(self):
         m, d = self.m, self.d
-        if (m.nq, m.nu) != (JOINT_START + 14, ACT_START + 14) or m.joint(
+        if (m.nq, m.nu, m.neq) != (self.joints, self.actuators, self.welds) or m.joint(
             "bow_shoulder_yaw"
         ).id != JOINT_START:
             raise ValueError("Unexpected arm model layout")
@@ -312,8 +319,8 @@ class DualViolin(HandViolin):
             m.site(a.side + post).id for a in ARMS for post in ("_end", "_mount")
         ]
         self.elbows = [m.body(a.side + "_fore").id for a in ARMS]
-        d.qpos[JOINT_START:] = d.ctrl[ACT_START:] = command(*d.qpos[:6])
-        self.ref = d.ctrl[ACT_START:].copy()
+        d.qpos[self.arm_q] = d.ctrl[self.drives] = command(*d.qpos[:6])
+        self.ref = d.ctrl[self.drives].copy()
         self.vel = np.zeros(14)
         self.acc = np.zeros(m.nv)
         self.effort = np.zeros(m.nv)
@@ -323,19 +330,20 @@ class DualViolin(HandViolin):
         self.angle_min = np.full(14, np.inf)
         self.angle_max = np.full(14, -np.inf)
         self.peak_effort = np.zeros(14)
-        self.kp = m.actuator_gainprm[ACT_START:, 0].copy()
-        self.kv = -m.actuator_biasprm[ACT_START:, 2].copy()
+        self.kp = m.actuator_gainprm[self.drives, 0].copy()
+        self.kv = -m.actuator_biasprm[self.drives, 2].copy()
         super().setup()
 
     def inspect(self, row, wrench):
         # Each weld contributes three displacement and three scaled
         # quaternion residuals before limits and unilateral contacts.
-        if self.d.ne != 12:
+        if self.d.ne != self.welds * 6:
             raise RuntimeError("Missing wrist coupling")
         residual = self.d.efc_pos
-        a, b, c, x, y, z, e, f, g, u, v, w = residual[:12].tolist()
+        a, b, c, x, y, z = residual[:6].tolist()
+        e, f, g, u, v, w = residual[6:12].tolist() if self.welds == 2 else (0,) * 6
         self.peak_effort = np.maximum(
-            self.peak_effort, np.abs(self.d.actuator_force[ACT_START:])
+            self.peak_effort, np.abs(self.d.actuator_force[self.drives])
         )
         self.max_gap = max(self.max_gap, hypot(a, b, c), hypot(e, f, g))
         self.max_rot = max(self.max_rot, hypot(x, y, z), hypot(u, v, w))
@@ -348,6 +356,9 @@ class DualViolin(HandViolin):
             )
         return super().inspect(row, wrench)
 
+    def guide(self):
+        """Optional guide feedforward for contact-driven grips."""
+
     def trim_height(self, t):
         """Optional fine correction after computing the arm reference."""
 
@@ -355,23 +366,24 @@ class DualViolin(HandViolin):
         d = self.d
         ref = np.array(command(*d.ctrl[:5], 0.0))
         vel = (ref - self.ref) * HZ
-        self.acc[JOINT_START:] = (vel - self.vel) * HZ
+        self.acc[self.arm_q] = (vel - self.vel) * HZ
         # Acceleration feedforward and damping compensation. The position
         # actuators still saturate at their configured torque limits.
         mj.mj_mulM(self.m, d, self.effort, self.acc)
-        d.ctrl[ACT_START:] = ref + (vel * self.kv + self.effort[JOINT_START:]) / self.kp
+        d.ctrl[self.drives] = ref + (vel * self.kv + self.effort[self.arm_q]) / self.kp
         self.vel = vel
         self.ref = ref
+        self.guide()
         self.trim_height(k / HZ - self.landing_delay)
         result = super().step_hand(row, limits, wrench, k, *args)
         # The transforms in mjData are those entering the last integration
         # substep. Use that same instant for angles, just as for the fingers.
-        row[NATIVE : NATIVE + 14] = limits[(k + 1) * SUBSTEPS - 2, JOINT_START:]
+        row[NATIVE : NATIVE + 14] = limits[(k + 1) * SUBSTEPS - 2, self.arm_q]
         for j in range(2):
             idx = NATIVE + 14 + 6 * j
             row[idx : idx + 3] = d.xpos[self.elbows[j]]
             row[idx + 3 : idx + 6] = d.site_xpos[self.arm_sites[2 * j]]
-        joints = limits[k * SUBSTEPS : (k + 1) * SUBSTEPS, JOINT_START:]
+        joints = limits[k * SUBSTEPS : (k + 1) * SUBSTEPS, self.arm_q]
         self.angle_min = np.minimum(self.angle_min, joints.min(axis=0))
         self.angle_max = np.maximum(self.angle_max, joints.max(axis=0))
         self.peak_bow = max(self.peak_bow, sum(result[-1]))
@@ -434,7 +446,9 @@ class SoftViolin(DualViolin):
 
     def play(self, b, *, previous=None, following=None):
         wave, trace = super().play(b, previous=previous, following=following)
-        self.stroke_peak = float(trace[:, self.bow_samples :].max())
+        self.stroke_peak = float(
+            trace[:, self.bow_samples : self.bow_samples + SUBSTEPS].max()
+        )
         return wave, trace
 
     def approach_delay(self, transition_time):
@@ -483,7 +497,7 @@ class SoftViolin(DualViolin):
     def audit_hand(self, trace, plan):
         report = super().audit_hand(trace, plan)
         report["hand_fields"] += tuple(f"bow_N_{j}" for j in range(SUBSTEPS))
-        forces = trace[:, self.bow_samples :]
+        forces = trace[:, self.bow_samples : self.bow_samples + SUBSTEPS]
         if not np.array_equal(forces[:, -1], trace[:, 4]):
             raise RuntimeError("Bow force samples out of phase")
         report["arm_safety"].update(

@@ -6,6 +6,39 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 
+def capture_grip(p, out):
+    """Both the recital and a new score must have a usable right-hand view."""
+    p.set_viewport_size({"width": 1536, "height": 1404})
+    p.evaluate(
+        "recital=true;seek(firstFinal.start + (notes.length === 94 ? 79.25 : 0.5));view(0)"
+    )
+    assert p.evaluate("""current.run && current.bowForce && !$('gripPanel').hidden &&
+        $('armPanel').getBoundingClientRect().bottom <= innerHeight &&
+        Array.from({length:5}, (_,i)=>parseFloat($('grip'+i).textContent)).every(Number.isFinite)""")
+    p.screenshot(path=out / "grip-stage.jpg", quality=95)
+    p.click("#views button:nth-child(6)")
+    p.mouse.move(0, 0)
+    assert p.evaluate(
+        "camera === 7 && document.querySelector('#views .on').textContent === '握弓'"
+    )
+    p.locator("#space").screenshot(path=out / "grip-close.jpg", quality=95)
+    failed = p.evaluate("takes.find(r=>r.event.impact!=null)?.event.impact")
+    if failed is None:
+        return
+    p.evaluate("frame=>{recital=false;seek(frame/fps)}", failed + 7)
+    assert p.inner_text("#phase") == "受击"
+    assert p.evaluate(
+        "parseFloat($('waistRoll').textContent) <= -6 && document.querySelector('#views .on').textContent === '全景'"
+    )
+    p.locator("#space").screenshot(path=out / "grip-reaction.jpg", quality=95)
+    p.evaluate("frame=>seek(frame/fps)", failed + 25)
+    assert p.evaluate("parseFloat($('waistRoll').textContent)>0")
+    p.evaluate("seek(current.event.ready/fps)")
+    assert p.evaluate(
+        "parseFloat($('waistRoll').textContent)===0 && document.querySelector('#views .on').textContent === '握弓'"
+    )
+
+
 def capture(lab, out, exe=None):
     out.mkdir(parents=True, exist_ok=True)
     errors = []
@@ -21,6 +54,12 @@ def capture(lab, out, exe=None):
         if p.locator("#recital").count():
             p.wait_for_function("!!stage && !!firstFinal")
             p.evaluate("document.fonts.ready.then(()=>true)")
+            if p.evaluate("!!DATA.hand_geometry?.grip"):
+                capture_grip(p, out)
+                browser.close()
+                if errors:
+                    raise RuntimeError(errors)
+                return
             if p.evaluate("!!DATA.hand_geometry"):
                 dual = p.evaluate("!!DATA.hand_geometry.arms")
                 landing = p.evaluate("!!firstFinal.bowForce")

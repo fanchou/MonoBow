@@ -77,6 +77,10 @@ HAND_FIELDS = (
 )
 
 
+class UnreachableTarget(ValueError):
+    """A fingertip reference falls outside the two-link workspace."""
+
+
 def target(j, x, y, z, force=0.0, *, tilt=0.0):
     """Solve the two proximal links up to the last joint of a curled finger."""
     l1, l2, l3 = LINKS[j]
@@ -86,7 +90,7 @@ def target(j, x, y, z, force=0.0, *, tilt=0.0):
     h = z + l3 * cos(tilt) - bz
     c = (reach * reach + h * h - l1 * l1 - l2 * l2) / (2 * l1 * l2)
     if abs(c) > 1:
-        raise ValueError("Target outside finger workspace")
+        raise UnreachableTarget("Target outside finger workspace")
     pip = -acos(c)
     mcp = atan2(h, reach) - atan2(l2 * sin(pip), l1 + l2 * c)
     # Feed forward the desired pressing moment at each servo.
@@ -244,6 +248,7 @@ class HandViolin(Violin):
             for j in range(4):
                 add(f"wire{i}", f"tip{j}", "pad", i, j)
         add("neck", "tip4", "support")
+        self.setup_grip(add)
         self.points = np.array(
             [m.body(f"{n}_{i}").id for n in DIGITS for i in range(1, 5)]
         )
@@ -269,6 +274,9 @@ class HandViolin(Violin):
 
     def __init__(self, rig=None):
         super().__init__(rig or model())
+
+    def setup_grip(self, add):
+        """Optional contacts on the bow side of the instrument."""
 
     def initial_hand(self):
         return self.d.ctrl[5:21].reshape(4, 4).copy()
@@ -303,6 +311,9 @@ class HandViolin(Violin):
             if kind == "bow" and self.bow_samples is not None:
                 mj.mj_contactForce(m, d, idx, wrench)
                 row[self.bow_samples + self.count % SUBSTEPS] += max(0.0, wrench[0])
+            if kind == "grip":
+                mj.mj_contactForce(m, d, idx, wrench)
+                self.pressures[self.pairs[key][1]] += max(0.0, wrench[0])
             if kind == "support":
                 mj.mj_contactForce(m, d, idx, wrench)
                 support = wrench[0]

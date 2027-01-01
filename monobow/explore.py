@@ -239,7 +239,15 @@ class Player:
         cents = a["cents"]
         if not g.finger or cents is None or abs(cents) > 140 or abs(cents) < 2.2:
             return g
-        station = next(s for s in self.stations if s.angle == g.angle)
+        # A transferred stroke may have been calibrated at a different
+        # roll angle. The same transverse stop still identifies its string.
+        station = next((s for s in self.stations if s.angle == g.angle), None)
+        if station is None:
+            station = next(
+                (s for s in self.stations if abs(s.lateral - g.lateral) < 1e-7), None
+            )
+        if station is None:
+            return g
         change = (1 / a["pitch"] - 2 ** (cents / 1200) / a["pitch"]) / station.slope
         lo, hi = RANGES[g.finger - 1]
         if g.shift:

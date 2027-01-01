@@ -100,6 +100,10 @@ def vibrato(ear, *, minimum=40):
     )
 
 
+def vibrato_passed(speed, depth, fit):
+    return 4.5 <= speed <= 6 and 7 <= depth <= 13 and fit >= 0.8
+
+
 def grade(samples, note):
     a, ear = measure(samples.astype(float) / 32767, note)
     a["tone_passed"] = a["passed"]
@@ -109,7 +113,7 @@ def grade(samples, note):
             rate=speed,
             depth=depth,
             fit=fit,
-            vibrato=4.5 <= speed <= 6 and 7 <= depth <= 13 and fit >= 0.8,
+            vibrato=vibrato_passed(speed, depth, fit),
         )
         a["passed"] = a["passed"] and a["vibrato"]
     return a, ear

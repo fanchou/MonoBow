@@ -750,7 +750,10 @@ function sculpt(
   box(bow, 0, 296, 3, 4.1, 1, 8, 0.4, Iv);
   for (let i of [-1, 0, 1])
     rod(hairs, [i * 0.95, 13, 0], [i * 0.95, 296, 0], hairRadius, 0xf8deb2);
-  box(bow, 0, 1, 4.3, 5.6, 27, 10.9, 1.2, K);
+  if (hand?.grip) {
+    box(bow, 0, 0, 5.13, 5.6, 37.33, 9.33, 0.85, ebony);
+    for (const y of [-17.7, 17.7]) box(bow, 0, y, 5.13, 5.63, 1, 9.4, 0.3, brass);
+  } else box(bow, 0, 1, 4.3, 5.6, 27, 10.9, 1.2, K);
   for (let [y, r, l, c] of [
     [-31, 2.51, 12, S],
     [-26, 2.61, 1, K],
@@ -761,7 +764,7 @@ function sculpt(
   ])
     cyl(bow, 0, y, 8.6, r, l, c);
   // Both hands share the same black core, white dorsal plate, amber
-  // inlay and rounded digit covers. The bow grip has a fixed curl.
+  // inlay and rounded digit covers. The legacy grip has a fixed curl.
   function handCase(parent, length, width, depth) {
     box(parent, 0, 0, 0, length, width, depth, depth * 0.35, K);
     box(
@@ -801,16 +804,53 @@ function sculpt(
     );
   }
   // Grip wraps around the frog. Leave the ribbon channel open.
-  const fist = link(bow, -16, 0, 6);
-  handCase(link(fist, -3), 26, 35, 23);
-  for (let i = 0; i < 4; i++) {
-    const y = (i - 1.5) * 8.4;
-    ball(fist, 6, y, 10.4, 4.05, B);
-    fingerCase(fist, 13.7, y, 11.1, 16.2, 7.1, 7.7, true);
-    ball(fist, 21.5, y, 10.8, 3.92, K);
-    box(fist, 22.7, y, 3.7, 7, 6.93, 13, 3, W);
+  const fist = hand?.grip ? joint(bow) : link(bow, -16, 0, 6);
+  const rightHinges = [];
+  // The mirror maps violin (x,y,z) to bow (-y,-x,z). A physical X
+  // rotation therefore becomes a positive local Y rotation.
+  const frogPoint = ([x, y, z]) => V(-y, -x, z).multiplyScalar(rig.scale);
+  if (hand?.grip) {
+    handCase(link(fist, -23.3, 0, 4.67), 12.2, 34.2, 18.2);
+    for (const [j, points] of hand.grip.points.entries()) {
+      const [a, b, c, d] = points.map(frogPoint);
+      const base = joint(fist, ...a.toArray());
+      const curl = joint(base, ...b.clone().sub(a).toArray());
+      base.name = "gripBase" + j;
+      curl.name = "gripCurl" + j;
+      rightHinges.push(base, curl);
+      function shell(part, v, w, radius) {
+        const end = w.clone().lerp(v, 0.1);
+        rod(part, v.toArray(), w.toArray(), radius * 0.75, D);
+        rod(part, v.clone().lerp(w, 0.11).toArray(), end.toArray(), radius, W, radius * 0.94, 24);
+        ball(part, ...v.toArray(), radius * 1.05, B);
+        cyl(part, v.x, v.y, v.z, radius * 0.67, radius * 2.15, S);
+      }
+      shell(base, V(), b.clone().sub(a), 2.95);
+      shell(curl, V(), c.clone().sub(b), 2.72);
+      shell(curl, c.clone().sub(b), d.clone().lerp(c, 0.25).sub(b), 2.48);
+      ball(curl, ...d.clone().sub(b).toArray(), 0.006 * rig.scale, D);
+    }
+  } else {
+    handCase(link(fist, -3), 26, 35, 23);
+    for (let i = 0; i < 4; i++) {
+      const y = (i - 1.5) * 8.4;
+      ball(fist, 6, y, 10.4, 4.05, B);
+      fingerCase(fist, 13.7, y, 11.1, 16.2, 7.1, 7.7, true);
+      ball(fist, 21.5, y, 10.8, 3.92, K);
+      box(fist, 22.7, y, 3.7, 7, 6.93, 13, 3, W);
+    }
+    box(fist, 8, 3, -10.6, 18, 9, 8, 3.73, W).rotation.z = 0.41;
   }
-  box(fist, 8, 3, -10.6, 18, 9, 8, 3.73, W).rotation.z = 0.41;
+  function holdBow(h) {
+    if (!hand?.grip) return;
+    const i = hand.grip.start;
+    rightHinges.forEach((part, j) => { part.rotation.y = h[i+j]; });
+    const [x, y, z] = h.slice(i + 18, i + 21);
+    fist.quaternion.set(y, x, -z, Math.sqrt(Math.max(0, 1-x*x-y*y-z*z))).normalize();
+    const wrist = frogPoint([0, rig.frog[1], rig.frog[2]]);
+    fist.position.copy(frogPoint(h.slice(i + 15, i + 18)))
+      .add(wrist).sub(wrist.clone().applyQuaternion(fist.quaternion));
+  }
   // Project the simulator's axes onto the tilted string plane.
   const scale = 154 / 0.33;
   function project(x, y, z) {
@@ -1398,7 +1438,7 @@ function sculpt(
       0,
       0,
       0,
-      rig && sign === 1
+      rig && (sign === 1 || hand.grip)
         ? rig.scale * 0.022
         : hand && sign === 1
           ? 12
@@ -1408,7 +1448,7 @@ function sculpt(
       D,
     );
     const bearing =
-      rig && sign === 1
+      rig && (sign === 1 || hand.grip)
         ? (rig.scale * 0.022) / 17
         : hand && sign === 1
           ? 12 / 17
@@ -1515,6 +1555,7 @@ function sculpt(
     left = arm(1);
   function follow(s, measured) {
     if (rig) {
+      holdBow(measured);
       right(measured);
       left(measured);
       return;

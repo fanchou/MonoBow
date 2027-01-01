@@ -460,6 +460,14 @@ function waistResponse(event, frame) {
   const settle = smooth((event.ready - frame) / (0.4 * edit.fps));
   return 1.78 * Math.exp(-4.4 * t) * Math.sin(10.5 * t) * settle;
 }
+function waistAngle(row, frame, axis) {
+  // Converting ready / fps back to frames can land one ULP before
+  // the reset boundary. Use the same sub-frame tolerance as the cues.
+  if (!row.waist || frame < row.event.impact || frame + 1e-6 >= row.event.ready) return 0;
+  const u = frame - row.event.impact, i = Math.floor(u);
+  const angles = row.waist.angles;
+  return lerp(angles[i][axis], angles[i+1][axis], u-i);
+}
 function direct(m, lash, camera, t, cam, pan) {
   const { r, stroke, phase, dt } = cue(t),
     V = (...a) => new THREE.Vector3(...a);
@@ -477,9 +485,13 @@ function direct(m, lash, camera, t, cam, pan) {
     rise = rig?.lift || 0;
   // Rotate the shared parent of torso, instrument, arms and bow. The stand
   // and striking arm stay in world space. Playing always uses a neutral base.
-  const flinch = rig ? waistResponse(r.event, t * edit.fps) : 0;
+  const flinch = rig && !r.waist ? waistResponse(r.event, t * edit.fps) : 0;
   m.pivot.rotation.z = rig ? -0.185 * flinch : -0.217 * recoil + 0.018 * sway(3.7);
   m.pivot.rotation.y = rig ? -0.078 * flinch : -0.139 * recoil + 0.03 * sway(2.4);
+  if (r.waist) {
+    m.pivot.rotation.y = waistAngle(r, t * edit.fps, 0);
+    m.pivot.rotation.z = waistAngle(r, t * edit.fps, 1);
+  }
   m.head.rotation.order = "YXZ";
   m.head.rotation.set(
     0.036 + 0.1 * sway(3.8) + 0.175 * recoil + 0.174 * nod,
@@ -680,6 +692,18 @@ function direct(m, lash, camera, t, cam, pan) {
       : [200, 213, 119, 459, 0.039, 0.51],
     [146, 237, 76, 1070, 0.155, 0.18],
   ];
+  if (shot === 7 && edit.hand_geometry?.grip) {
+    // Follow the frog rather than aiming at a fixed point on the body.
+    const focus = m.bow.localToWorld(V(-10, 0, 5));
+    const a = 0.66 + pan.az, b = 0.39 + pan.el;
+    const ray = V(Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b));
+    ray.applyQuaternion(m.bow.getWorldQuaternion(new THREE.Quaternion()));
+    camera.up.set(0, 1, 0);
+    camera.position.copy(focus).addScaledVector(ray, 328 * pan.zoom);
+    camera.lookAt(focus);
+    camera.updateMatrixWorld();
+    return;
+  }
   let [x, y, z, dist, az, elev] = views[shot === 6 ? 4 : shot];
   if (shot === 3 && edit.hand_geometry) {
     // View across the E edge, so the arch reads against the strings.

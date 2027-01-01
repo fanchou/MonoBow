@@ -158,7 +158,9 @@ def annotate(rows, notes, recording):
         pos = end
 
 
-def train(out, seed=17, limit=32, sheet=None, expression=1.0, *, factory=Violin):
+def train(
+    out, seed=17, limit=32, sheet=None, expression=1.0, *, factory=Violin, learner=learn
+):
     if limit < 1 or not 0 <= expression <= 2:
         raise ValueError("Invalid search budget or expression weight")
     reference = score()[0]
@@ -167,7 +169,7 @@ def train(out, seed=17, limit=32, sheet=None, expression=1.0, *, factory=Violin)
     sheet = {"title": "四弦练习", "key": "D", "source": "", **sheet}
     notes = read_score(sheet)
     out.mkdir(parents=True, exist_ok=False)
-    plan, rows, media, record, mapping = learn(
+    plan, rows, media, record, mapping = learner(
         notes, seed, limit, expression, factory=factory
     )
     passed = False
@@ -209,8 +211,6 @@ def train(out, seed=17, limit=32, sheet=None, expression=1.0, *, factory=Violin)
             mapping["coverage_error"] = str(error)
             passed = False
         annotate(rows, notes, pcm(wave))
-        if passed:
-            (out / "take.wav").rename(out / "performance.wav")
         np.savez_compressed(out / "performance.npz", trace=trace, waveform=wave)
     result = dict(
         score=sheet,
@@ -232,6 +232,8 @@ def train(out, seed=17, limit=32, sheet=None, expression=1.0, *, factory=Violin)
     )
     if hasattr(factory, "audit_hand") and len(plan) == len(notes):
         result.update(fresh.audit_hand(trace, plan))
+    if passed:
+        (out / "take.wav").rename(out / "performance.wav")
     write(out / "lesson.json", result)
     wavfile.write(out / "lesson.wav", SR, np.concatenate([m[0] for m in media]))
     return result, media

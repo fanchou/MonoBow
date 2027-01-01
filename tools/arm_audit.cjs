@@ -129,6 +129,22 @@ for (const a of ["boom", "lash", "tuft"])
     pairs.push([a, b]);
 for (const b of ["violin", "bow", "hair", "fist"]) pairs.push(["head", b]);
 for (const b of ["bow", "hair", "fist"]) pairs.push(["pedestal", b]);
+// The base and distal link share a hinge. Contact of the distal pads
+// against the frog is checked at 4 kHz by the simulator.
+const grip = DATA.hand_geometry.grip;
+const digits = names.filter((n) => /^grip(Base|Curl)[0-4]$/.test(n));
+if (grip) {
+  if (digits.length !== 10) throw Error("Missing right-hand links");
+  for (const a of digits) {
+    for (const b of ["head", "body", "hair", "violin", "palm", "pedestal",
+                     "boom", "lash", "tuft", "bowShoulder", "neckShoulder"])
+      pairs.push([a, b]);
+    if (a.startsWith("gripBase")) pairs.push([a, "bow"]);
+    else pairs.push([a, "fist"]);
+    for (const b of digits)
+      if (a < b && a.at(-1) !== b.at(-1)) pairs.push([a, b]);
+  }
+}
 const clearanceMm = { practice: {}, recoil: {}, recital: {} };
 const result = {},
   M = new T.Matrix4(),
@@ -150,6 +166,9 @@ function record(name, value, frame) {
     a.high = frame;
   }
 }
+// AABB projections of several curled fingers overlap in world space. Test
+// their local bounds as well before descending both triangle trees.
+const localBox = new T.Box3(), inverse = new T.Matrix4();
 const callbacks = { intersectsTriangles: (a, b) => a.intersectsTriangle(b) };
 const feedback = { contacts: 0, recoils: 0, rebounds: 0, resets: 0 };
 let checks = 0,
@@ -203,6 +222,23 @@ for (let i = 0; i < DATA.frames; i++) {
   }
   if (impact != null && i === ready) feedback.resets++;
   record("waistDeg", roll, i);
+  if (grip) {
+    if (impact != null && !r.waist) throw Error("Missing waist response");
+    if (r.waist && i >= impact && i < ready &&
+        Math.abs(roll - r.waist.angles[i - impact][1] * 180 / Math.PI) > 1e-6)
+      throw Error("Mismatched waist pose at " + i);
+    for (let j = 0; j < 10; j++) {
+      const name = (j % 2 ? "gripCurl" : "gripBase") + Math.floor(j / 2);
+      const q = groups[name].rotation.y;
+      if (Math.abs(q - hand[grip.start + j]) > 1e-7 || Math.abs(q) > .32)
+        throw Error("Mismatched grip at " + i);
+      record("gripHingeDeg", q * 180 / Math.PI, i);
+    }
+    const f = hand.slice(grip.start + 10, grip.start + 15);
+    const opposition = Math.min(f[4], f[0] + f[1] + f[2] + f[3]);
+    record("sampledOppositionN", opposition, i);
+    if (r.run && !(opposition > 0)) throw Error("Released bow at " + i);
+  }
   for (const [side, id] of ["bow", "neck"].entries()) {
     const elbow = groups[id + "Elbow"],
       wrist = groups[id + "Wrist"];
@@ -269,6 +305,11 @@ for (let i = 0; i < DATA.frames; i++) {
     checks++;
     if (!A.box.intersectsBox(B.box)) continue;
     M.copy(A.mat).invert().multiply(B.mat);
+    if (!localBox.copy(B.geo.boundingBox).applyMatrix4(M).intersectsBox(A.geo.boundingBox))
+      continue;
+    inverse.copy(M).invert();
+    if (!localBox.copy(A.geo.boundingBox).applyMatrix4(inverse).intersectsBox(B.geo.boundingBox))
+      continue;
     if (A.bvh.bvhcast(B.bvh, M, callbacks)) {
       const hit = (result[key] ??= { frames: 0, first: i, last: i });
       hit.frames++;

@@ -14,9 +14,40 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 
 [早期版《欢乐颂》演示 · 02:19.90](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.mp4) · [听分弓与连弓的差别 · 01:45.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.mp4) · [自主选奏 · 01:37.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4) · [四弦《欢乐颂》 · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [双手学琴《小星星》 · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [按谱学琴 · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 轮长弓训练 · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [试听音轨](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [运行演示](#快速开始) · [实验结果](#结果与边界) · [参考来源](#参考来源)
 
-[![双臂版《欢乐颂》，琴谱、双臂关节、四弦接触和逐音反馈同步回放](docs/media/dual-v2-stage.jpg)](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dual-v2.mp4)
+[![四弦演奏《欢乐颂》，同步显示五指握弓力、双臂和琴谱](docs/media/grip-stage.jpg)](docs/media/grip-stage.jpg)
 
 </div>
+
+### 第四阶段 · 换一首曲子，能少练多少次？
+
+[听新版《欢乐颂》 · 01:36](docs/media/grip.wav) · [握弓特写](docs/media/grip-close.jpg) · [触肩后的侧倾](docs/media/grip-reaction.jpg) · [逐次试奏](evidence/grip.json) · [网格复核](evidence/grip-geometry.json)
+
+**先听第一音。** 机器人从上一版《欢乐颂》带来 58 个独立运弓动作。右手改成接触握弓后，沿用的第一弓没有一个稳定窗通过。保持左手、弓速和起收弓指令不变，将目标握力从 4.80 N 调到 5.55 N，食指分配从 28% 调到 24.5%，第二次就通过了全部 25 个窗。点击网页中的「握弓」可跟随弓根，逐指查看法向力。
+
+**再练一段新谱。** 从新版连续演奏中提取 60 个去重动作，只保留目标频率、听音分数和动作参数。打乱原曲的先后顺序也能得到同一个动作库。机器人按音高和时值检索，每次都从新曲当前的物理状态重新试奏。[原创四小节《跳进练习》](monobow/intervals.json)有两个不同时值的 B4，原谱里没有这个音。两次都需要靠听音调整。
+
+| 同一套验收条件 | 试奏次数 | 听音失误 | 连续复演 | 稳定窗 | 弓压峰值 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 《欢乐颂》重新练习 | 209 | 110 | 94/94 | 2546/2546 | 0.883 N |
+| [新谱从零开始](evidence/intervals-cold.json) · [录音](docs/media/intervals-cold.wav) | 108 | 91 | 16/16 | 416/416 | 0.498 N |
+| [新谱带动作库](evidence/intervals-warm.json) · [录音](docs/media/intervals-warm.wav) | 44 | 28 | 16/16 | 416/416 | 0.749 N |
+
+两组新谱实验均使用种子 17，每音最多 32 个候选。试奏次数不含相同的 26 次耳测标定、未能执行的逆运动学提案和最后一遍复演。带动作库时，6 个音直接选用了迁移动作，试奏少了 64 次（59.3%）。峰值弓压有所上升，仍低于 1 N。这是单首短谱、单个种子的结果。三个录音都由冻结动作从初始状态连续演奏，再逐音读取 WAV 验收。
+
+**物理边界。** [右手模型](monobow/grip.py)取消右腕与弓根间的焊接约束，五指各有两个主动关节。运弓仍有导轨辅助，左腕保留与移把机构的连接。按 4 kHz 检查指腹接触、单指峰值和弓压，按 1 kHz 检查弓根相对腕部的偏移。《欢乐颂》四弦共换弦 29 次，6 个长音的揉弦均通过。384,000 个物理步中最低对握力 1.264 N，单指峰值 9.084 N，最大相对偏移 0.678 mm。演奏模型允许接触处的最大重叠为 0.0251 mm，限值 0.060 mm。
+
+**触肩与回弹。** 听音失败才触发一次挥鞭。收弓后的静音段由[独立的双轴腰部模型](monobow/recoil.py)计算。鞭梢用 72 g 等效质量近似，按蓄力时长设定入射速度。琴、手臂和躯干共用一组惯量，腰部响应不进入听音评分。该模型没有求解整条软鞭或演奏时的全身平衡。《欢乐颂》练习和演奏共检查 31,275 帧，所检部件未发现意外相交或穿地。110 次听音失误都对应一次触肩、侧倾、回弹和复位，受击时琴弓最小离地间隙为 19.0 mm。检查范围见[检查脚本](tools/arm_audit.cjs)。
+
+按快速开始安装依赖后运行。各输出目录中的 `MonoBow-Grip.html` 可离线切换「学习过程」和「最终演奏」。重新运行时请使用新目录。
+
+```bash
+python -m monobow.transfer --out run_grip --memory evidence/dual-v2.json --seed 17
+python -m monobow.transfer --out run_cold --score monobow/intervals.json --seed 17
+python -m monobow.transfer --out run_warm --score monobow/intervals.json --memory run_grip/skills.json --seed 17
+npm ci --prefix tools
+node tools/arm_audit.cjs run_grip/MonoBow-Grip.html
+python -m tools.screenshots run_grip/MonoBow-Grip.html
+```
 
 ### 第三阶段 · 让弓轻一点落在弦上
 

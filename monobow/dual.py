@@ -20,7 +20,9 @@ def export(out, result, media):
     data = replay(result, media, packed="peak_step" in result["arm_safety"])
     if "peak_step" in result["arm_safety"]:
         with np.load(out / "performance.npz") as recording:
-            force = recording["trace"][:, SoftViolin.bow_samples :].reshape(-1)
+            force = recording["trace"][
+                :, SoftViolin.bow_samples : SoftViolin.bow_samples + SUBSTEPS
+            ].reshape(-1)
         safety = result["arm_safety"]
         if (
             len(force) != result["safety"]["substeps"]
@@ -36,7 +38,8 @@ def export(out, result, media):
                 offset = stop
         if offset != len(force):
             raise ValueError("Incomplete bow force recording")
-    (out / "MonoBow-Dual.html").write_text(page(data, melody=True), encoding="utf8")
+    name = "MonoBow-Grip.html" if result.get("grip_safety") else "MonoBow-Dual.html"
+    (out / name).write_text(page(data, melody=True), encoding="utf8")
 
 
 if __name__ == "__main__":
