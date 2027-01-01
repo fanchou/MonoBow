@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MonoBow · 随机环境回归</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#edf6fc;--mute:#9db0c1;--line:#263645;--good:#6bdfc6;--loss:#ff987b;--quiet:#364e62;--empty:#202831;--fail:#ab7555}
+body{margin:0;background:#0a1017;color:var(--ink);font:14px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{margin:auto;width:min(1440px,94%);padding-bottom:28px}
+header,nav,.legend,.stats,.details,.settings{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header{height:66px;border-bottom:1px solid var(--line);color:var(--mute)}
+header strong{font-size:21px;letter-spacing:-.8px;color:var(--ink)}
+header svg{stroke:var(--good);stroke-width:3.5;stroke-linecap:round}
+header small{margin-left:auto}
+section,.stats{border:1px solid var(--line);background:#111b25;border-radius:14px;padding:18px 22px;margin-top:16px}
+h1{margin:26px 0 4px;font-size:clamp(22px,2.2vw,32px);font-weight:650}
+h2{font-size:17px;margin:0}
+p,.meta,small,footer,.legend,th{color:var(--mute)}
+p{margin:4px 0 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.stats span{display:block;color:var(--mute);font-size:13px}
+.stats b{font-size:clamp(21px,2vw,30px);font-weight:600}
+b.good{color:var(--good)}b.loss{color:var(--loss)}
+nav{justify-content:space-between;margin-bottom:12px}
+button,select{font:inherit;border:1px solid var(--line);background:#182635;color:var(--ink);border-radius:7px;padding:6px 12px;cursor:pointer}
+button[aria-pressed=true]{color:var(--good);background:#183431;border-color:#356157}
+.legend{font-size:13px;gap:18px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+#chart{overflow-x:auto;margin:12px -6px 0;padding:4px 6px}
+#grid{display:grid;min-width:825px;gap:2px;line-height:1;grid-auto-rows:16px;align-items:center}
+#grid span{font-size:11px;text-align:center;color:var(--mute)}
+#grid .focused{color:var(--good);font-weight:700}
+#grid button{height:100%;border:0;border-radius:2px;padding:0;background:var(--cell)}
+#grid button:hover,#grid button.active{outline:2px solid white;outline-offset:1px;z-index:2}
+#grid button.bar{border-left:2px solid #111b25}
+#grid .name{text-align:left}
+.settings{gap:6px}
+.details{display:grid;grid-template-columns:1fr 1.6fr;align-items:start;gap:28px}
+table{width:100%;border-collapse:collapse;text-align:right}
+td,th{border-bottom:1px solid var(--line);font-weight:460;padding:5px 0}
+td:first-child,th:first-child{text-align:left;color:var(--mute)}
+#reason{color:var(--loss)}
+#rollbox{overflow-x:auto;margin:2px 0 12px}
+#roll{display:grid;gap:3px;min-width:740px;height:60px;align-items:end}
+#roll button{padding:0;border:0;height:100%;border-radius:0;background:linear-gradient(to top,var(--shade) var(--height),transparent var(--height))}
+#roll button.on,#roll button:hover{--shade:#ffbf81!important;background-color:#ffffff16}
+#study h2{font-size:15px}
+#study .details{gap:14px}
+#context{font-size:12px;margin-top:10px}
+audio{width:min(305px,78vw);height:34px}
+#events{padding-left:18px;color:var(--good)}
+#info{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+footer{font-size:12px;line-height:1.9;padding:18px 2px}
+@media(max-width:780px){header small{display:none}.details{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr;gap:12px}section,.stats{padding:14px}#grid{grid-auto-rows:21px}.legend{gap:9px}}
+</style>
+<main>
+<header><svg width="28" height="35" viewBox="0 0 30 35" aria-hidden="true"><path d="M3 15v6M9 9v18M15 3v29M21 11v13M27 15v6" fill="none"/></svg><strong>MonoBow</strong> 随机环境回归 <small>MuJoCo · 4 kHz　|　听音周期 20 ms</small></header>
+<h1>《欢乐颂》 · 随机环境下的逐音纠错</h1>
+<p id="summary"></p>
+<section id="study" hidden>
+<nav><h2 id="cert"></h2><div class="settings"><button id="jump">定位纠偏音</button><audio id="wav" preload="metadata" controls data-source="__AUDIO__"></audio></div></nav>
+<div id="rollbox"><div id="roll" aria-label="练习次数与音符"></div></div>
+<div class="details">
+<div><h2 id="key"></h2><p id="history"></p></div>
+<div><h2 id="ab"></h2><p id="measure"></p></div>
+</div>
+<p id="context"></p>
+</section>
+
+<div class="stats" id="stats"></div>
+<p id="limits"></p>
+<section>
+<nav><h2>逐音对照</h2><div class="settings" id="modes"><button>变化</button><button>直接复用</button><button>实时纠错</button></div></nav>
+<div class="legend" id="legend"></div>
+<div id="chart"><div id="grid" aria-label="整曲逐音结果"></div></div>
+<p>行是随机种子，列是音符。右侧为本行通过音数，变化视图显示净增减。选择格子，或使用方向键查看读数。</p>
+</section>
+<section>
+<nav><h2 id="title"></h2><div class="settings"><button id="prev">上个变化</button><button id="next">下个变化</button></div></nav>
+<div class="details">
+<div>
+<h2 id="verdict"></h2>
+<p id="params"></p>
+<p id="reason"></p>
+<p id="followup"></p>
+<p id="info"></p>
+<ul id="events"></ul>
+</div>
+<table><thead><tr><th>传感器与判定</th><th>直接复用</th><th>实时纠错</th></tr></thead><tbody id="values"></tbody></table>
+</div>
+</section>
+<footer>上方两列统计均以计划音数为分母。实时纠错列包含试验性的减速卸压，安全复测结果单列。两个策略使用相同的随机布局、材料参数、测距噪声和短时张力扰动。整曲必须在同一次连续演奏中通过全部音符及机械检查。颜色变化按同一谱面位置比较，之前的动作也会影响后续音符。灰色空格表示未测。弓毛松紧用接触刚度近似。</footer>
+</main>
+<script>
+const data=__PAIRED__;
+const $=id=>document.getElementById(id),N=data.notes.length,fmt=(x,d=1)=>x==null?"—":x.toFixed(d);
+const num=n=>n.toLocaleString("zh-CN"),signed=x=>(x>0?"+":"")+x;
+const a=data.direct,b=data.feedback,count=N*data.scheduled;
+$("summary").textContent=data.scheduled+" 组配对试验 · "+N+" 音 · 取弓成功 "+data.pickups+" 组 · 整曲通过 "+a.passed+" 组 → "+b.passed+" 组";
+const stats=[["直接复用通过音数",num(a.accepted)+" / "+num(count),""],["实时纠错通过音数",num(b.accepted)+" / "+num(count),""],["未通过 → 通过",num(data.recovered),"good"],["通过 → 未通过",num(data.regressed),"loss"]];
+$("stats").innerHTML=stats.map(([k,v,c])=>'<div><span>'+k+'</span><b class="'+c+'">'+v+'</b></div>').join("");
+const stops=data.cases.filter(c=>!c.feedback.completed);
+const checks=stops.filter(c=>c.guarded?.completed);
+const recheck=checks.length?" 其中 "+checks.length+" 组限制弓程后均拉完整曲，整曲通过 "+checks.filter(c=>c.guarded.passed).length+" 组。":"";
+$("limits").textContent="减速卸压试验实际演奏 "+num(b.played)+" 音，提前停止 "+stops.length+" 组。"+recheck;
+const meaning={ok:"通过",grip:"机械未通过",vibrato:"揉弦",timing:"节奏",pitch:"音偏",tone:"音色或电平",fundamental:"基频能量",skip:"未测"};
+const verdict=(q,i)=>i>=q.played?"skip":q.failed[i+1]||"ok";
+function reveal(el,box){
+ const w=box.getBoundingClientRect(),r=el.getBoundingClientRect();
+ if(r.left<w.left||r.right>w.right)box.scrollLeft+=r.left-w.left-w.width/2;
+}
+const changes=[],cells=[],heads=[],tails=[];
+let active=0,mode=0;
+const grid=$("grid");
+grid.style.gridTemplateColumns="54px repeat("+N+",minmax(5px,1fr)) 38px";
+function text(s,name=""){const el=document.createElement("span");el.textContent=s;el.className=name;grid.appendChild(el);return el}
+text("种子","name");
+data.notes.forEach((n,i)=>text(i===0||n.bar!==data.notes[i-1].bar?n.bar:""));
+text("合计");
+data.cases.forEach((c,j)=>{
+ heads.push(text(c.world.seed,"name"));
+ data.notes.forEach((n,i)=>{
+  const q=j*N+i,x=verdict(c.direct,i),y=verdict(c.feedback,i);
+  if(c.recovered.includes(i+1)||c.regressed.includes(i+1))changes.push(q);
+  const el=document.createElement("button");
+  if(i&&n.bar!==data.notes[i-1].bar)el.classList.add("bar");
+  el.title=c.world.seed+" · 第 "+(i+1)+" 音 "+n.name+" · "+meaning[x]+" → "+meaning[y];
+  el.setAttribute("aria-label",el.title);
+  el.tabIndex=-1;el.onclick=()=>select(q);grid.appendChild(el);cells.push(el);
+ });
+ tails.push(text(""));
+});
+function paint(m){
+ mode=m;
+ Array.from($("modes").children).forEach((el,i)=>el.setAttribute("aria-pressed",m===i));
+ const key=m?[["good","通过"],["loss","未通过"]]:[["quiet","均通过"],["good","恢复通过"],["loss","新增失误"],["fail","均未通过"]];
+ if(a.played<count||b.played<count)key.push(["empty","未测"]);
+ $("legend").innerHTML=key.map(([color,label])=>'<span><i style="background:var(--'+color+')"></i>'+label+'</span>').join("");
+ data.cases.forEach((c,j)=>{
+  tails[j].textContent=m? (m===1?c.direct:c.feedback).accepted:signed(c.feedback.accepted-c.direct.accepted);
+  for(let i=0;i<N;i++){
+   const x=verdict(c.direct,i),y=verdict(c.feedback,i),v=m===1?x:y;
+   const color=m?(v==="ok"?"good":"loss"):(x==="ok"?(y==="ok"?"quiet":"loss"):(y==="ok"?"good":"fail"));
+   cells[j*N+i].style.setProperty("--cell",(m?v==="skip":x==="skip"||y==="skip")?"#202831":"var(--"+color+")");
+  }
+ });
+}
+function select(q,focus=false){
+ if(q<0||q>=cells.length)return;
+ const j=Math.floor(q/N),i=q%N,c=data.cases[j],w=c.world,n=data.notes[i];
+ heads[Math.floor(active/N)].classList.remove("focused");
+ heads[j].classList.add("focused");
+ cells[active].classList.remove("active");cells[active].tabIndex=-1;
+ active=q;cells[q].classList.add("active");cells[q].tabIndex=0;
+ if(focus) cells[q].focus({preventScroll:true});
+ reveal(cells[q],$("chart"));
+ $("title").textContent="场景 "+w.seed+"　·　第 "+n.bar+" 小节　/　第 "+(i+1)+" 音　"+n.name;
+ const x=verdict(c.direct,i),y=verdict(c.feedback,i);
+ $("verdict").textContent=meaning[x]+" → "+meaning[y];
+ $("params").textContent="弓架偏移 "+c.xyz_mm.map(z=>fmt(z)).join(" / ")+" mm，转角 "+fmt(c.yaw_deg)+"°。测距噪声上界 "+fmt(w.noise_m*1e6)+" μm。第 "+fmt(w.disturbance_s,2)+" 秒加入 "+signed(w.disturbance_cents)+" 音分的张力扰动。";
+ const errors=[];
+ for(const [policy,t] of [["直接复用",c.direct],["实时纠错",c.feedback]]){
+  if(t.error&&!t.completed){
+   const match=t.error.match(/^Collision (\S+) (\S+) at (\S+)$/);
+   const why=match?"第 "+fmt(Number(match[3]),3)+" 秒发生碰撞，"+match[1]+" 重叠 "+fmt(Number(match[2])*1000,4)+" mm。":t.error;
+   errors.push(policy+"在第 "+(t.played+1)+" 音停止。"+why);
+  }
+ }
+ $("reason").textContent=errors.join("　");
+ const g=c.guarded;
+ $("followup").textContent=g?"限制弓程后单独复测，演奏 "+g.played+" 音，通过 "+g.accepted+" 音。"+(g.joints?"已检查 "+g.joints.hinges+" 个关节，限位最小余量 "+fmt(g.joints.min_limit_margin_deg,3)+"°。":""):"";
+ if(g&&g.error) $("followup").textContent+=g.completed?"整曲机械检查未通过。":"复测中止。"+g.error;
+ const cmd=c.feedback.commands.filter(e=>e.note===i+1);
+ $("info").textContent=cmd.length?"本音的在线调整":y==="skip"?"此音未执行":"本音未触发在线调整";
+ $("events").replaceChildren();
+ cmd.forEach(e=>{const el=document.createElement("li");el.textContent=e.ms+" ms　"+(e.kind==="pitch"?"音偏 "+fmt(e.cents)+" 音分，落点补偿 "+fmt(e.mm,2)+" mm":e.kind==="level"?"电平 "+fmt(e.db)+" dBFS，弓速系数 "+e.gain:"基频占比 "+fmt(e.fundamental*100)+"%，短时减速卸压后恢复");$("events").appendChild(el)});
+ const values=(t)=>{const v=t.signals[i];return v?[v[0]+" / "+v[1],fmt(v[2],2)+" 音分",fmt(v[3])+"%",v[4]+" / "+v[5]+" ms",fmt(v[6],3)+" N",fmt(v[7],3)+" mm",v[8]+" 步"]:Array(7).fill("—")};
+ const direct=values(c.direct),feedback=values(c.feedback);
+ $("values").innerHTML=["稳定窗","音偏 P95","基频占比","起音 / 收音偏差","弓压峰值","最大滑移","单指卸力"].map((label,k)=>"<tr><td>"+label+"</td><td>"+direct[k]+"</td><td>"+feedback[k]+"</td></tr>").join("");
+}
+Array.from($("modes").children).forEach((el,i)=>el.onclick=()=>paint(i));
+$("prev").onclick=()=>select(changes.findLast(x=>x<active)??changes.at(-1),true);
+$("next").onclick=()=>select(changes.find(x=>x>active)??changes[0],true);
+$("next").disabled=$("prev").disabled=!changes.length;
+grid.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1,ArrowUp:-N,ArrowDown:N}[e.key];if(d){e.preventDefault();select(active+d,true)}};
+paint(0);select(changes[0]??0);
+if(data.practice){
+ const s=data.practice, take=s.take, wav=$("wav"), notes=data.notes;
+ const names={recall:"记忆检索","change attack contact":"调整弓压或触弦点","correct timing":"校准起收音","reduce roll acceleration":"放慢换弦","earlier grip":"提前增握","sustain grip":"维持握力","recenter vibrato":"调整揉弦","rebalance grip":"重新分配握力","prepare grip before crossing":"换弦前调整握力","cross after pregrip":"预握后换弦"};
+ $("study").hidden=false;
+ if(wav.dataset.source)wav.src=wav.dataset.source;else wav.hidden=true;
+ $("cert").textContent="复练场景 "+s.seed+"　·　"+s.attempts+" 次试奏　·　记忆重载后 "+take.accepted+" / "+N+" 音通过";
+ const bars=$("roll"),starts=[];let duration=0,selected=-1;
+ bars.style.gridTemplateColumns="repeat("+N+",1fr)";
+ notes.forEach((n,i)=>{
+  starts.push(duration);duration+=n.beats;
+  const b=document.createElement("button"),count=s.trials[i].length;
+  b.title="第 "+(i+1)+" 音 "+n.name+" · "+count+" 次试奏";
+  b.setAttribute("aria-label",b.title);b.tabIndex=-1;b.onclick=()=>inspect(i,true);
+  b.style.setProperty("--height",Math.min(100,12+count*8)+"%");
+  b.style.setProperty("--shade",take.corrected_notes.includes(i+1)?"var(--good)":count>1?"#7193ae":"#415e73");
+  bars.appendChild(b);
+ });
+ const interventions=take.corrected_notes.map(x=>x-1);
+ const best=interventions.find(i=>s.checks[i+1]&&s.checks[i+1].verdict!=="ok")??interventions[0]??0;
+ function inspect(i,seek=false){
+  if(i<0||i>=N)return;
+  if(seek&&!wav.hidden)wav.currentTime=starts[i];
+  if(i===selected)return;
+  if(selected>=0){bars.children[selected].tabIndex=-1;bars.children[selected].classList.remove("on")}
+  selected=i;const h=bars.children[i];h.tabIndex=0;h.classList.add("on");
+  reveal(h,$("rollbox"));
+  const n=notes[i], t=s.trials[i], v=take.signals[i], ctl=s.checks[i+1];
+  $("key").textContent="第 "+(i+1)+" 音　"+n.name+"　·　"+t.length+" 次试奏　·　"+(names[t.at(-1)[0]]||t.at(-1)[0]);
+  $("history").textContent="复练记录　"+t.map(x=>meaning[x[1]]).join(" → ");
+  const actions=take.commands.filter(e=>e.note===i+1);
+  $("ab").textContent=actions.length?"本音发生 "+actions.length+" 次实时调整":"本音未触发实时调整";
+  const signal="稳定窗 "+v[0]+"/"+v[1]+"，音偏 P95 为 "+fmt(v[2],2)+" 音分";
+  $("measure").textContent=ctl&&!ctl.error?"从同一起点关闭纠偏，稳定窗 "+ctl.hits+"/"+v[1]+"，音偏 P95 为 "+fmt(ctl.p95,2)+" 音分。开启后"+signal+"。":signal+"。";
+  if(actions.length)$("ab").textContent+="　·　"+actions.map(e=>e.ms+" ms "+(e.kind==="pitch"?fmt(e.mm,2)+" mm":"调速")).join("，");
+ }
+ $("jump").onclick=()=>{wav.pause();inspect(best,true)};
+ bars.onkeydown=e=>{if(["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();inspect(selected+(e.key==="ArrowLeft"?-1:1),true);bars.children[selected].focus({preventScroll:true})}};
+ function follow(){inspect(starts.findLastIndex(t=>t<=wav.currentTime))}
+ wav.addEventListener("timeupdate",follow);wav.addEventListener("play",follow);
+ $("context").textContent="柱高表示试奏次数，青色标出实时调整。选择柱子可定位音符。复练后稳定窗 "+num(take.stable)+" / "+num(take.windows)+"，最大滑移 "+fmt(take.peak_slip_mm,3)+" mm。复练成绩单列，未计入下方配对统计。";
+ inspect(0);
+}
+
+</script>
+</html>

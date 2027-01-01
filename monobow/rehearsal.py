@@ -1,0 +1,269 @@
+"""Rehearse from feedback on isolated physics forks. Certify on a fresh world."""
+
+from dataclasses import asdict, replace
+
+import numpy as np
+
+from .dexterous import UnreachableTarget
+from .explore import place, timing
+from .hand import SUBSTEPS
+from .melody import pcm
+from .memory import diagnosis
+from .ode import grade, verify_contacts
+from .online import Monitor
+from .physics import HZ
+from .steady import recover
+from .transfer import gesture
+
+
+def measure(rig, action, note, bank=None, *, recatch=False, balanced=False):
+    rig.monitor = None
+    if bank is not None:
+        station = min(
+            bank.data["stations"], key=lambda s: abs(s["angle"] - action.angle)
+        )
+        rig.monitor = Monitor(
+            note.hz, station["slope"], recatch=recatch, balanced=balanced
+        )
+    wave, trace = rig.play(action)
+    if not np.isfinite(wave).all() or abs(wave).max() >= 1:
+        raise RuntimeError("Saturated recording")
+    audio = pcm(wave)
+    a, _ = grade(audio, note)
+    ok = rig.valid_grip() and rig.stroke_peak <= rig.peak_limit
+    row = dict(
+        audio=a,
+        grip=rig.valid_grip(),
+        peak_N=rig.stroke_peak,
+        slip_mm=rig.drift_peak * 1000,
+        load_N=float(min(rig.lowest)),
+        unloaded=rig.unloaded,
+        first_unload_step=rig.first_unload,
+        passed=bool(ok and a["passed"]),
+    )
+    if rig.monitor:
+        row.update(events=rig.monitor.events)
+    return row, audio, trace
+
+
+def repairs(b, row, previous):
+    a = row["audio"]
+    # After the transient brace has ended, changing its rise time cannot
+    # maintain contact. Try a sustained grip and move load to the pinky.
+    if row["slip_mm"] >= 2 or (
+        row["slip_mm"] > 1.9 and (row["first_unload_step"] or 0) > 0.16 * HZ * SUBSTEPS
+    ):
+        for force, balance in ((5.55, -0.035), (5.95, -0.05), (4.8, -0.035)):
+            if (force, balance) != (b.squeeze, b.balance):
+                yield replace(b, squeeze=force, balance=balance), "sustain grip"
+    if row["unloaded"] or row["peak_N"] > 1:
+        for g in recover(b, previous):
+            yield (
+                replace(g, brace_rise_ms=2, roll_scale=1.12),
+                "reduce roll acceleration",
+            )
+            yield replace(g, brace_rise_ms=2), "earlier grip"
+    if not a["timing"] and a["stable"] >= 0.85:
+        yield timing(b, a), "correct timing"
+    if b.depth and a.get("depth") and (not a.get("vibrato") or (a["p95"] or 0) > 15):
+        yield (
+            replace(b, depth=min(b.depth * 1.1, b.depth * 9.5 / a["depth"], 0.003)),
+            "recenter vibrato",
+        )
+    # Frequent changes in the double-slip regime are most responsive to
+    # different attack and contact conditions. Preserve speed and bow travel.
+    if not a["passed"]:
+        for gain, delta in (
+            (0.82, 0),
+            (1.2, 0),
+            (1.0, 0.007),
+            (1.0, -0.006),
+            (0.88, 0.011),
+            (1.12, -0.009),
+        ):
+            yield (
+                replace(
+                    b,
+                    stroke=replace(
+                        b.stroke,
+                        load=max(0.06, min(0.28, b.stroke.load * gain)),
+                        distance=max(0.026, min(0.084, b.stroke.distance + delta)),
+                    ),
+                ),
+                "change attack contact",
+            )
+        yield (
+            replace(
+                b,
+                squeeze=4.35 if b.squeeze >= 5 else 5.55,
+                balance=-0.035 if b.balance >= 0 else 0.035,
+            ),
+            "rebalance grip",
+        )
+
+
+def audio_summary(row):
+    audio = row["audio"]
+    return (
+        audio["hits"],
+        audio["frames"],
+        audio["attack_ms"],
+        audio["release_ms"],
+        round(row["slip_mm"], 3),
+    )
+
+
+def pregrip(start, previous, b, notes, bank, earlier, current, limit):
+    """Respond to early pad loss by changing the grip *before* crossing.
+
+    Both notes must pass on the same continuous fork. Keep the old winner
+    until a whole pair is certified. Charge each trial to its own note.
+    """
+    for force, balance in ((5.55, -0.035), (5.95, -0.05), (4.8, 0.0), (5.1, -0.065)):
+        if len(earlier) >= limit or len(current) >= limit:
+            break
+        lead = replace(previous, squeeze=force, balance=balance)
+        if any(gesture(r["bow"]) == lead for r in earlier):
+            continue
+        mid = start.fork()
+        a, _, trace = measure(mid, lead, notes[0], bank, recatch=False)
+        verify_contacts(trace, [lead], all_strings=False)
+        trial = dict(
+            x=start.x, rule="prepare grip before crossing", bow=asdict(lead), **a
+        )
+        if a["passed"]:
+            end = mid.fork()
+            tail = place(b, mid.x, mid.travel_limit)
+            z, _, trace = measure(end, tail, notes[1], bank, recatch=False)
+            verify_contacts(trace, [tail], all_strings=False)
+            current.append(
+                dict(x=mid.x, rule="cross after pregrip", bow=asdict(tail), **z)
+            )
+            if z["passed"]:
+                earlier.append(trial)
+                return mid, end, lead, tail
+        # No new pair was selected. Leave the retained action at the end.
+        earlier.insert(-1, trial)
+    return None
+
+
+def rehearse(rig, notes, bank, limit, log):
+    """One successful fork advances the practice state. Never reset a played note in a take."""
+    plan = []
+    prior_start = None
+    for i, note in enumerate(notes):
+        previous = plan[-1] if plan else None
+        x = rig.x
+        matches = bank.rank(note, x, previous, rig.travel_limit)
+        queue = [(b, "recall") for b in matches]
+        seen = set()
+        history = []
+        log.append(history)
+        paired = False
+        while queue and len(seen) < limit and len(history) < limit:
+            b, rule = queue.pop(0)
+            b = place(b, x, rig.travel_limit)
+            if b in seen:
+                continue
+            seen.add(b)
+            candidate = rig.fork()
+            try:
+                row, _, trace = measure(candidate, b, note, bank, recatch=False)
+            except UnreachableTarget:
+                continue
+            verify_contacts(trace, [b], all_strings=False)
+            history.append(dict(x=x, rule=rule, bow=asdict(b), **row))
+            if row["passed"]:
+                prior_start, rig = rig, candidate
+                plan.append(b)
+                print("learn", rig.world.seed, i + 1, len(history), rule, flush=True)
+                break
+            # The fastest grip ramp takes 2 ms. A loss inside that
+            # interval may be unrecoverable by changing the current grip.
+            if (
+                not paired
+                and prior_start is not None
+                and row["first_unload_step"]
+                and row["first_unload_step"] * rig.m.opt.timestep <= 0.002
+            ):
+                paired = True
+                pair = pregrip(
+                    prior_start,
+                    previous,
+                    b,
+                    notes[i - 1 : i + 1],
+                    bank,
+                    log[-2],
+                    history,
+                    limit,
+                )
+                if pair:
+                    prior_start, rig, lead, tail = pair
+                    plan[-1:] = [lead, tail]
+                    print(
+                        "learn",
+                        rig.world.seed,
+                        i + 1,
+                        len(history),
+                        "pregrip",
+                        flush=True,
+                    )
+                    break
+            failure = diagnosis(row["audio"], row["grip"] and row["peak_N"] <= 1)
+            stats = bank.data["strategies"].get(failure, {})
+
+            def strength(item, stats=stats):
+                record = stats.get(item[1], {})
+                return (record.get("passed", 0) + 1) / (record.get("trials", 0) + 2)
+
+            # Prioritize a direct response to the observed failure. Do not
+            # let an endless chain of variations starve alternative gestures.
+            fixes = sorted(repairs(b, row, previous), key=strength, reverse=True)
+            print("retry", i + 1, len(history), failure, audio_summary(row), flush=True)
+            if len(history) == 1:
+                # Explore distinct repairs and at least one alternative
+                # before recursing on a poor attack or an infeasible grip.
+                queue = fixes[:3] + queue[:1] + fixes[3:] + queue[1:]
+            elif (
+                failure in ("timing", "grip", "vibrato")
+                and fixes
+                and rule != fixes[0][1]
+            ):
+                queue[:0] = fixes[:1]
+                queue.extend(fixes[1:])
+            else:
+                queue.extend(fixes)
+        else:
+            raise RuntimeError(f"Practice budget exhausted on note {i + 1}")
+    return plan
+
+
+def consolidate(bank, notes, log, final):
+    """Update durable memory only after an independent certified take."""
+    if not len(notes) == len(log) == len(final) or any(
+        not trials
+        or not checked["passed"]
+        or not trials[-1]["passed"]
+        or checked["audio"] != trials[-1]["audio"]
+        for trials, checked in zip(log, final, strict=True)
+    ):
+        raise ValueError("Practice and certification disagree")
+    bank.data["generation"] = 1 + bank.data.get("generation", 0)
+    previous = None
+    for note, attempts in zip(notes, log, strict=True):
+        after = None
+        for r in attempts:
+            b = gesture(r["bow"])
+            selected = r is attempts[-1]
+            after = bank.observe(
+                note,
+                r["x"],
+                previous,
+                b,
+                r["audio"],
+                r["grip"] and r["peak_N"] <= 1,
+                r["rule"],
+                certified=selected,
+                after=after,
+            )
+        previous = b

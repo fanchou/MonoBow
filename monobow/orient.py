@@ -71,8 +71,11 @@ class OrientedBow(SeekBow):
         self.d.qpos[:3] = PIVOT + self.offset - turn(self.rack_yaw)[:, 0] * FROG[0]
         self.d.qpos[3:7] = [cos(self.rack_yaw / 2), 0, 0, sin(self.rack_yaw / 2)]
 
+    def detect(self, sensor):
+        return locate_oriented(sensor)
+
     def scan(self, sensor):
-        self.found = locate_oriented(sensor)
+        self.found = self.detect(sensor)
         self.yaw = self.found.yaw
         self.target = (
             np.array(self.found.center)

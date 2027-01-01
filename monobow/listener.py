@@ -30,36 +30,7 @@ def listen(audio, sr=24000, target=TARGET, *, eighth=False):
     times = (np.arange(len(blocks)) * h + n / 2) / sr
     start, tail = (0.22, 0.12) if eighth else (0.30, 0.20)
     sustain = (times >= start) & (times <= len(audio) / sr - tail)
-    blocks = blocks - blocks.mean(axis=1, keepdims=True)
-    db = 10 * np.log10(np.mean(blocks**2, axis=1) + 1.0e-12)
-    high = sr // 95
-    nf = 1 << (2 * n - 1).bit_length()
-    x = np.fft.rfft(blocks, n=nf, axis=1)
-    ac = np.fft.irfft(abs(x) ** 2, n=nf, axis=1)[:, : high + 1]
-    e = np.pad(np.cumsum(blocks**2, axis=1), ((0, 0), (1, 0)))
-    k = np.arange(high + 1)
-    rho = 2 * ac / (e[:, n - k] + e[:, n, None] - e[:, k] + 1e-14)
-    freq = np.zeros(len(blocks))
-    coherence = np.zeros_like(freq)
-    for i, r in enumerate(rho):
-        if db[i] < -53:
-            continue
-        peaks = find_peaks(r, height=0.42)[0]
-        peaks = peaks[peaks >= sr / 4200]
-        if not len(peaks):
-            continue
-        j = (
-            peaks[np.argmax(r[peaks] >= max(0.6, 0.92 * r[peaks].max()))]
-            if r[peaks].max() >= 0.6
-            else peaks[np.argmax(r[peaks])]
-        )
-        prev, center, post = r[j - 1 : j + 2]
-        dx = 0.5 * (prev - post) / (prev - 2 * center + post - 1e-14)
-        freq[i] = sr / (j + dx)
-        coherence[i] = min(1, center - 0.25 * (prev - post) * dx)
-    p = abs(np.fft.rfft(blocks * np.hanning(n), n=nf, axis=1)) ** 2
-    bins = np.fft.rfftfreq(nf, 1 / sr)
-    fraction = p[:, abs(bins - target) < 36].sum(1) / (p.sum(1) + 1e-14)
+    freq, db, coherence, fraction = features(blocks, sr, target)
     cents = np.where(freq > 0, 1200 * np.log2(np.maximum(freq, 1) / target), -12000.0)
     g = GATES
     mask = (
@@ -108,3 +79,39 @@ def listen(audio, sr=24000, target=TARGET, *, eighth=False):
         frames=int(sustain.sum()),
         hits=int(mask[sustain].sum()),
     ), track
+
+
+def features(blocks, sr, target):
+    """Single or batched microphone windows. No padding with future sound."""
+    n = blocks.shape[1]
+    blocks = blocks - blocks.mean(axis=1, keepdims=True)
+    db = 10 * np.log10(np.mean(blocks**2, axis=1) + 1.0e-12)
+    high = sr // 95
+    nf = 1 << (2 * n - 1).bit_length()
+    x = np.fft.rfft(blocks, n=nf, axis=1)
+    ac = np.fft.irfft(abs(x) ** 2, n=nf, axis=1)[:, : high + 1]
+    e = np.pad(np.cumsum(blocks**2, axis=1), ((0, 0), (1, 0)))
+    k = np.arange(high + 1)
+    rho = 2 * ac / (e[:, n - k] + e[:, n, None] - e[:, k] + 1e-14)
+    freq = np.zeros(len(blocks))
+    coherence = np.zeros_like(freq)
+    for i, r in enumerate(rho):
+        if db[i] < -53:
+            continue
+        peaks = find_peaks(r, height=0.42)[0]
+        peaks = peaks[peaks >= sr / 4200]
+        if not len(peaks):
+            continue
+        j = (
+            peaks[np.argmax(r[peaks] >= max(0.6, 0.92 * r[peaks].max()))]
+            if r[peaks].max() >= 0.6
+            else peaks[np.argmax(r[peaks])]
+        )
+        prev, center, post = r[j - 1 : j + 2]
+        dx = 0.5 * (prev - post) / (prev - 2 * center + post - 1e-14)
+        freq[i] = sr / (j + dx)
+        coherence[i] = min(1, center - 0.25 * (prev - post) * dx)
+    p = abs(np.fft.rfft(blocks * np.hanning(n), n=nf, axis=1)) ** 2
+    bins = np.fft.rfftfreq(nf, 1 / sr)
+    fraction = p[:, abs(bins - target) < 36].sum(1) / (p.sum(1) + 1e-14)
+    return freq, db, coherence, fraction

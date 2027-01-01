@@ -184,6 +184,9 @@ class Body:
 
 
 class Violin:
+    monitor = None
+    tensions = TENSIONS
+    rosin = 0.77
     roll_rate = float("inf")
 
     def __init__(self, rig=None):
@@ -320,6 +323,13 @@ class Violin:
             raise ValueError("open string cannot be stopped")
         m = self.m
         n = round(b.duration * HZ)
+        monitor = self.monitor
+        if monitor is not None:
+            monitor.start(b)
+            microphone = np.empty(round(b.duration * SR))
+            block = HZ // 50
+            if n % block:
+                raise ValueError("Feedback requires whole 20 ms blocks")
         loads = np.zeros((4, n * NS))
         trace = np.zeros((n, self.columns))
         limits = np.empty((n * SUBSTEPS, m.nq))
@@ -350,6 +360,8 @@ class Violin:
                 blend = smooth(t / 0.060)
                 speed = incoming.stroke.speed + (speed - incoming.stroke.speed) * blend
                 pre = incoming.stroke.load + (pre - incoming.stroke.load) * blend
+            if monitor is not None:
+                pre, speed, stop_bias = monitor.control(k, pre, speed)
             self.x += (
                 b.direction
                 * speed
@@ -385,6 +397,8 @@ class Violin:
                 * smooth((t - vib_in) / 0.15)
                 * smooth((tail - vib_out) / 0.13)
             )
+            if monitor is not None:
+                osc += stop_bias
             lane, stop, bend, pad, seat, norm = self.step_hand(
                 row, limits, wrench, k, t, tail, b, osc, side, incoming, outgoing
             )
@@ -397,7 +411,7 @@ class Violin:
             if gap < -0.00006:
                 raise RuntimeError("bow crossed wire")
             self.friction = 0.0
-            for i, base in enumerate(TENSIONS):
+            for i, base in enumerate(self.tensions):
                 length, tension, grip, leak = LENGTH, base, 1.0, 0.0
                 if i == lane:
                     length = hypot(LENGTH - stop, bend)
@@ -418,7 +432,7 @@ class Violin:
                     a * dist,
                     a * (length - dist),
                     2 * DENSITIES[i] * speed,
-                    0.77,
+                    self.rosin,
                     self.normals[i],
                     norm[i],
                     self.velocity,
@@ -427,6 +441,14 @@ class Violin:
                     leak,
                     a * (LENGTH - dist),
                 )
+            if monitor is not None and (k + 1) % block == 0:
+                # Finish only the elapsed slice. Preserve all filter tails and
+                # use that exact emitted channel for the final recording too.
+                end = k + 1
+                load = loads[:, (end - block) * NS : end * NS].sum(axis=0)
+                chunk = self.body.emit(load)
+                microphone[(end - block) * SR // HZ : end * SR // HZ] = chunk
+                monitor.observe(chunk)
             if (incoming or 0.14 + self.landing_delay < t) and (
                 outgoing or t < b.duration - 0.15
             ):
@@ -457,6 +479,8 @@ class Violin:
         self.correction = correction
         self.left = np.roll(self.left, -n * NS, axis=1)
         self.right = np.roll(self.right, -n * NS, axis=1)
+        if monitor is not None:
+            return microphone, trace
         return self.body.emit(loads.sum(axis=0)), trace
 
     columns = 34 + len(EXTRA)
@@ -521,7 +545,7 @@ class Violin:
             stop = q[4] + home + q[p]
             for i, bend in enumerate(q[p + 4 : p + 8].tolist()):
                 d.qfrc_applied[p + 4 + i] -= (
-                    TENSIONS[i]
+                    self.tensions[i]
                     * bend
                     * (1 / hypot(stop, bend) + 1 / hypot(LENGTH - stop, bend))
                 )

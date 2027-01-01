@@ -18,6 +18,42 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 
 </div>
 
+### 第五阶段 · 换一把琴弓，还能拉准吗？
+
+[听复练后的整曲](docs/media/field.wav) · [30 组对照](evidence/field.json) · [原条件下的记忆复现](evidence/field-recall.json) · [复练记录](evidence/field-practice.json) · [重载后的逐音复核](evidence/field-retained.json)
+
+**先听第 71 音。** 在场景 53000 中，琴弦张力在第 71.05 秒开始短时变化，最大相当于降调 18 音分。从完全相同的起弓状态单独重拉这一个音，关闭听觉纠偏时只有 18/25 个稳定窗通过，音偏 P95 为 17.32 音分。开启后，机器人在 240 ms 听出偏低，先把左手落点移动 1.58 mm，再做两次调整。最终 25/25 个窗通过，音偏 P95 降到 10.50 音分。下面的命令可用现有数据在本地生成交互页。打开后点「定位纠偏音」，再按播放键。
+
+```bash
+python -m tools.field_report evidence/field.json --recording docs/media/field.wav --html MonoBow-Field.html
+```
+
+- **记住什么**　按音高、时值、弓位和上一个动作检索经验。保留动作、声音特征、失败原因与修复策略的成败次数。记忆不保存小节号、音符序号或仿真快照。原条件下仅靠检索就能还原第四阶段 94 音，录音逐采样一致。
+- **怎样练习**　先听声音、检查握弓，再从演奏前的状态分支试错，每音最多 32 次。换弦之初就失去指腹接触时，尝试提前一音改变握力，两个音必须在同一分支一起通过。场景 53000 经 143 次试奏后，从重新取弓开始连续演奏，再从磁盘加载技能独立复演。两次都通过 94/94 音，录音逐采样一致。复演中 11 个音触发 14 次调整，2,546/2,546 个稳定窗通过，弓根最大滑移 1.978 mm。按 4 kHz 检查取弓和演奏的 391,800 个物理步，44 个关节的限位与屈曲方向通过检查。
+- **怎样听**　每 20 ms 收取一段已发出的声音，用最近 40 ms 估计音高和电平。左手修正落点，右手可调弓速。揉弦时先听完整的调制周期。每个有干预的音另从相同起点关闭纠偏复测，分支不参与连续演奏或选动作。
+- **泛化边界**　30 组配对试验使用相同的布局及扰动。30/30 首次取弓成功，含一次补扫。直接复用原动作的 30 组都拉完了整曲，通过 2,092/2,820 音。加入减速卸压再起弓的试验策略有 27 组拉完了整曲，通过 1,839/2,820 音。两组整曲全通过均为 **0/30**。在两者都执行的音符中，287 个由失败转为通过，484 个由通过转为失败。按首要失败原因统计，基频能量不足从 492 音降到 104 音，节奏失误却从 27 音增加到 486 音。前面的操作也会改变后续状态。原始失败均保留，未执行的音不计为通过。
+- **安全复测**　试验策略在场景 53004、53010、53012 触发肩部碰撞保护。禁用急刹，在匀速段用等量加减速保持原定弓程，按每音实际起点重算可用行程。这 3 组均拉完了 94 音，但仍有声音或握弓失误。场景 53000 参与策略开发，复练成绩单列。物理关节检查不涵盖网页渲染网格。
+
+随机化覆盖静止弓架平移和转角、弓重 ±3%、弓杆与弓根间的质量分配、松香摩擦系数、弓毛接触刚度 ±5%、四根弦各自的张力 ±0.6%，以及上限 10–40 μm 的测距噪声。每次整曲加入一次持续 0.46 秒的张力扰动。弓毛松紧用接触刚度近似，扫描仍使用已知尺寸。在线反馈使用仿真时钟，未测实机延迟。
+
+如需重新运行仿真，以下命令从第四阶段记录生成技能库，分别运行配对试验、复练和重载。仅 `feedback` 会启用已知可能引发碰撞的实验动作，限仿真对照使用。
+
+```bash
+python -m monobow.memory evidence/recital.json --out field-skills.json
+python -m tools.field_audit --mode recall --nominal --first 20270101 --count 1 --memory field-skills.json --out run_recall
+python -m tools.field_audit --mode direct --jobs 4 --out run_direct
+python -m tools.field_audit --mode feedback --jobs 4 --out run_feedback
+python -m tools.field_audit --mode learn --first 53000 --count 1 --out run_field
+python -m tools.field_audit --mode retained --contrast --first 53000 --count 1 --memory run_field/53000-skills.json --out run_retained
+for seed in 53004 53010 53012; do
+  python -m tools.field_audit --mode guarded --first "$seed" --count 1 --out "run_check_$seed"
+done
+python -m tools.field_report run_direct run_feedback \
+  --practice run_field/53000.json --retained run_retained/53000.json --recording run_retained/53000.wav \
+  --check run_check_53004/53004.json --check run_check_53010/53010.json --check run_check_53012/53012.json \
+  --out field.json --html MonoBow-Field.html
+```
+
 ### 第四阶段 · 从随机摆放的琴弓到完整演奏《欢乐颂》
 
 [演奏画面](docs/media/recital-stage.jpg) · [听完整演奏](docs/media/recital.wav) · [随机取弓测试](evidence/random-racks.json) · [逐音学习记录](evidence/recital.json) · [关节与指腹复核](evidence/recital-pads.json) · [网页模型检查](evidence/recital-geometry.json)

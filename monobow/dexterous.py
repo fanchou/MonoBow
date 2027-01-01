@@ -13,7 +13,7 @@ import numpy as np
 from .hand import FIELDS, GAP, HOMES, LIFT, PAD, RADIUS, STIFFNESS, SUBSTEPS
 from .physics import HZ, smooth
 from .string import LENGTH
-from .violin import EXTRA, TENSIONS, Violin, X, Z, bow_parts
+from .violin import EXTRA, Violin, X, Z, bow_parts
 
 DIGITS = ("index", "middle", "ring", "little", "thumb")
 JOINTS = ("yaw", "base", "middle", "end")
@@ -382,7 +382,7 @@ class HandViolin(Violin):
         wires = d.qpos[self.wires]
         for i, bend in enumerate(wires.tolist()):
             d.qfrc_applied[self.bend_dof + i] -= (
-                TENSIONS[i]
+                self.tensions[i]
                 * bend
                 * (1 / hypot(self.last, bend) + 1 / hypot(LENGTH - self.last, bend))
             )

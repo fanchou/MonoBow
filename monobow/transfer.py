@@ -78,9 +78,11 @@ class Apprentice(Player):
             soft_landing=True,
         )
         self.memory = {}
-        for example in library:
-            b = gesture(example["bow"])
-            self.memory.setdefault((example["hz"], b.duration), []).append(b)
+        self.bank = library if hasattr(library, "rank") else None
+        if self.bank is None:
+            for example in library:
+                b = gesture(example["bow"])
+                self.memory.setdefault((example["hz"], b.duration), []).append(b)
 
     require_pads = False
     arm_shift = False
@@ -160,7 +162,11 @@ class Apprentice(Player):
             b, a, ok, _ = x
             return (ok and a["passed"], ok, a["stable"], self.value(b, a))
 
-        prior = self.memory.get(key, [])
+        prior = (
+            self.bank.rank(n, self.x, self.last, self.travel)
+            if self.bank is not None
+            else self.memory.get(key, [])
+        )
         starts = ([self.cache[key]] if key in self.cache else []) + prior[:3]
         choices = self.order(n.hz)
         if not choices:
@@ -464,8 +470,17 @@ def study(out, sheet, library, seed=17, limit=32, *, factory=GripViolin):
     # Old plants have no transient grip command. Transfer the basic stroke
     # without advertising a grip adjustment the receiving hand cannot execute.
     if not getattr(factory, "require_pads", False):
+        if hasattr(library, "rank"):
+            library = [e for e in library.data["entries"] if e["wins"]]
         library = [
-            {**entry, "bow": {k: v for k, v in entry["bow"].items() if k != "brace"}}
+            {
+                **entry,
+                "bow": {
+                    k: v
+                    for k, v in entry["bow"].items()
+                    if k not in {"brace", "brace_rise_ms", "roll_scale"}
+                },
+            }
             if "brace" in entry["bow"]
             else entry
             for entry in library
@@ -496,7 +511,7 @@ def main():
     cli.add_argument(
         "--memory",
         type=Path,
-        help="Certified lesson.json or skills.json. Omit for cold start.",
+        help="Certified lesson, stroke list or contextual skill bank. Omit for cold start.",
     )
     cli.add_argument("--seed", type=int, default=17)
     cli.add_argument("--limit", type=int, default=32)
@@ -610,7 +625,12 @@ def main():
     library = []
     if args.memory:
         prior = json.loads(args.memory.read_text(encoding="utf8"))
-        library = skills(prior) if isinstance(prior, dict) else prior
+        if isinstance(prior, dict) and "format" in prior:
+            from .memory import SkillBank
+
+            library = SkillBank(prior)
+        else:
+            library = skills(prior) if isinstance(prior, dict) else prior
     sheet = json.loads(args.score.read_text(encoding="utf8")) if args.score else None
 
     result, media = study(

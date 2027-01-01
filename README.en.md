@@ -18,6 +18,42 @@ MonoBow is a violin robot that learns by ear in MuJoCo. It starts with one open 
 
 </div>
 
+### Stage V · Can the robot play in tune with a different bow?
+
+[Listen to the retrained take](docs/media/field.wav) · [30 paired trials](evidence/field.json) · [Original-condition recall](evidence/field-recall.json) · [Practice history](evidence/field-practice.json) · [Independent reload](evidence/field-retained.json)
+
+**Listen to note 71.** In scene 53000 a brief change in string tension starts 71.05 seconds into the study, lowering the pitch by up to 18 cents. Playing this note in isolation from the same starting state with feedback disabled gives 18/25 stable windows and a P95 pitch error of 17.32 cents. With feedback enabled, the robot hears a flat note at 240 ms and moves its left fingertip by 1.58 mm. After two further adjustments, 25/25 windows pass and P95 falls to 10.50 cents. Build the offline viewer from the archived data, click “定位纠偏音” and press play.
+
+```bash
+python -m tools.field_report evidence/field.json --recording docs/media/field.wav --html MonoBow-Field.html
+```
+
+- **Memory** retrieves gestures by pitch, duration, bow position and the preceding action. It retains acoustic features, failure diagnoses and outcomes of repair strategies, without bar numbers, note indices or simulator snapshots. Under the original conditions, retrieval alone reproduces the Stage IV recording sample for sample across all 94 notes.
+- **Practice** uses sound and pad contact to propose up to 32 trials per note on separate physics branches. When a fingertip unloads at the start of a string crossing, the learner can change the preceding grip. Both notes must pass on one branch. After 143 trials in scene 53000, the robot picked up the bow again and played continuously, then reloaded its saved skills for a second independent take. Both passed 94/94 with identical audio samples. The repeat used 14 adjustments on 11 notes, passed 2,546/2,546 stable windows and reached 1.978 mm of peak frog drift. A 4 kHz audit checked joint limits and flexion directions across 44 hinges and 391,800 pickup and performance steps.
+- **Listening** uses the latest 40 ms of emitted sound at 20 ms intervals to adjust finger position or bow speed. Vibrato estimation spans a full modulation cycle. Each intervention also gets an isolated control trial with feedback off, starting from the same state. These branches never influence the performance or action selection.
+- **Generalization** was tested on 30 paired layouts with identical disturbances. All 30 pickups succeeded on the first grasp, including one rescan. Direct reuse finished 30 takes and passed 2,092/2,820 notes. Experimental braking, unloading and re-engagement finished 27 takes and passed 1,839/2,820 notes. **Both scored 0/30 complete passes.** Among positions reached by both, 287 improved and 484 regressed. By primary failure diagnosis, weak fundamental energy dropped from 492 notes to 104 while timing failures rose from 27 to 486. Earlier commands can affect later notes. All failures remain in the report and unplayed notes earn no credit.
+- **Safety follow-up** covers shoulder collisions in scenes 53004, 53010, 53012. Disabling abrupt braking, balancing speed changes during steady motion and replanning from measured travel let all 3 finish 94 notes. Acoustic or grip failures remained. Scene 53000 was used for development and its retrained results are reported separately. The physical hinge checks do not audit browser meshes.
+
+Randomization covers the stationary rack pose, bow mass ±3%, mass distribution between shaft and frog, rosin friction, hair contact stiffness ±5%, four independent string tensions ±0.6% and range noise bounded by 10–40 μm. Each take includes one 0.46-second tension pulse. Contact stiffness approximates hair tension. The scanner still assumes known dimensions. The feedback clock is simulated and hardware latency is untested.
+
+To rerun the simulation, build memory from Stage IV, then run the paired trials, practice and reload. Only `feedback` enables the experimental braking action associated with collisions. Use it only as a simulation control.
+
+```bash
+python -m monobow.memory evidence/recital.json --out field-skills.json
+python -m tools.field_audit --mode recall --nominal --first 20270101 --count 1 --memory field-skills.json --out run_recall
+python -m tools.field_audit --mode direct --jobs 4 --out run_direct
+python -m tools.field_audit --mode feedback --jobs 4 --out run_feedback
+python -m tools.field_audit --mode learn --first 53000 --count 1 --out run_field
+python -m tools.field_audit --mode retained --contrast --first 53000 --count 1 --memory run_field/53000-skills.json --out run_retained
+for seed in 53004 53010 53012; do
+  python -m tools.field_audit --mode guarded --first "$seed" --count 1 --out "run_check_$seed"
+done
+python -m tools.field_report run_direct run_feedback \
+  --practice run_field/53000.json --retained run_retained/53000.json --recording run_retained/53000.wav \
+  --check run_check_53004/53004.json --check run_check_53010/53010.json --check run_check_53012/53012.json \
+  --out field.json --html MonoBow-Field.html
+```
+
 ### Stage IV · From a randomly placed bow to a complete Ode to Joy
 
 [Playing view](docs/media/recital-stage.jpg) · [Listen to the full take](docs/media/recital.wav) · [Random pickup tests](evidence/random-racks.json) · [Practice log](evidence/recital.json) · [Joints and fingertips](evidence/recital-pads.json) · [Browser mesh audit](evidence/recital-geometry.json)

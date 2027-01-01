@@ -21,6 +21,10 @@ class NotFound(RuntimeError):
     pass
 
 
+class MissingAxis(NotFound):
+    """A rescan may resolve missing evidence, never an ambiguous target."""
+
+
 @dataclass(frozen=True)
 class Detection:
     center: tuple[float, float, float]
@@ -125,8 +129,10 @@ class OrientedDetection(Detection):
     yaw: float
 
 
-def locate_oriented(ranges):
+def locate_oriented(ranges, *, tolerance=1e-6, tiles=(0.53, 0.61)):
     """Estimate the directed grip axis, without assuming which end holds the shaft."""
+    if not 0 < tolerance <= 0.0001:
+        raise ValueError("Unsupported depth tolerance")
     count = 0
 
     def sample(xy, z):
@@ -143,7 +149,8 @@ def locate_oriented(ranges):
         for _ in range(17):
             middle = (hi + lo) / 2
             inside = (
-                abs(sample(origin + rays * middle[:, None], height) - height) < 1e-6
+                abs(sample(origin + rays * middle[:, None], height) - height)
+                < tolerance
             )
             lo, hi = np.where(inside, middle, lo), np.where(inside, hi, middle)
         return origin + rays * lo[:, None]
@@ -156,7 +163,7 @@ def locate_oriented(ranges):
         for _ in range(2):
             across = np.array([-axis[1], axis[0]])
             start = c + np.array([[-0.022], [0.022]]) * axis
-            if not np.all(abs(sample(start, height) - height) < 1e-6):
+            if not np.all(abs(sample(start, height) - height) < tolerance):
                 return
             sides = edges(
                 start.repeat(2, axis=0),
@@ -200,7 +207,6 @@ def locate_oriented(ranges):
 
     hits = []
     # Overlap the tiles so even a nearly vertical bow appears in full in one.
-    tiles = (0.53, 0.61)
     for y0 in tiles:
         xy = np.stack(
             np.meshgrid(
@@ -210,7 +216,7 @@ def locate_oriented(ranges):
         )
         z = sample(xy, 0.19)
         flat = (z > 0.08) & (z < 0.26)
-        flat[:, 1:] &= np.abs(np.diff(z, axis=1)) < 1e-6
+        flat[:, 1:] &= np.abs(np.diff(z, axis=1)) < tolerance
         regions, _ = label(flat)
         for i in np.flatnonzero(np.bincount(regions.ravel()) >= 130):
             if not i:
@@ -225,6 +231,6 @@ def locate_oriented(ranges):
                 raise NotFound("Multiple candidate bows")
             hits.append(candidate)
     if not hits:
-        raise NotFound("No directed bow axis visible")
+        raise MissingAxis("No directed bow axis visible")
     center, size, angle = hits[0]
     return OrientedDetection(center, size, len(tiles), count, angle)
