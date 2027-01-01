@@ -5,6 +5,7 @@ of the frog, but not the world pose, fixture dimensions, or object IDs.
 """
 
 from dataclasses import dataclass
+from math import atan2
 
 import mujoco as mj
 import numpy as np
@@ -117,3 +118,113 @@ def locate(ranges):
                     (*map(float, center), h), tuple(map(float, width)), view, count
                 )
     raise NotFound("No unambiguous bow grip visible in the search volume")
+
+
+@dataclass(frozen=True)
+class OrientedDetection(Detection):
+    yaw: float
+
+
+def locate_oriented(ranges):
+    """Estimate the directed grip axis, without assuming which end holds the shaft."""
+    count = 0
+
+    def sample(xy, z):
+        nonlocal count
+        pts = np.broadcast_to(np.array([0.0, 0.0, z]), (*xy.shape[:-1], 3)).copy()
+        pts[..., :2] = xy
+        count += pts.size // 3
+        return ranges(pts - EYE).reshape(pts.shape[:-1])
+
+    def edges(origin, rays, hi, height):
+        # Edge locations are refined from the top surface only.
+        lo = np.zeros(len(rays))
+        hi = np.full_like(lo, hi)
+        for _ in range(17):
+            middle = (hi + lo) / 2
+            inside = (
+                abs(sample(origin + rays * middle[:, None], height) - height) < 1e-6
+            )
+            lo, hi = np.where(inside, middle, lo), np.where(inside, hi, middle)
+        return origin + rays * lo[:, None]
+
+    def measure(points, height):
+        c = points.mean(axis=0)
+        axis = np.linalg.eigh(np.cov(points.T))[1][:, -1]
+        if np.ptp(points @ axis) < 0.056:
+            return
+        for _ in range(2):
+            across = np.array([-axis[1], axis[0]])
+            start = c + np.array([[-0.022], [0.022]]) * axis
+            if not np.all(abs(sample(start, height) - height) < 1e-6):
+                return
+            sides = edges(
+                start.repeat(2, axis=0),
+                np.tile([across, -across], (2, 1)),
+                0.018,
+                height,
+            )
+            width = np.linalg.norm(sides[::2] - sides[1::2], axis=1)
+            if np.any(abs(width - FROG_SIZE[1]) > 0.0002):
+                return
+            centers = (sides[::2] + sides[1::2]) / 2
+            c = centers.mean(axis=0)
+            axis = centers[1] - centers[0]
+            axis /= np.linalg.norm(axis)
+        # The shaft and pommel can hide the centre of each short edge.
+        # Probe both corners and require full-length evidence on at least one side.
+        across = np.array([-axis[1], axis[0]])
+        start = c + np.array([[-0.00565], [0.00565]]) * across
+        ends = edges(
+            start.repeat(2, axis=0), np.tile([axis, -axis], (2, 1)), 0.055, height
+        )
+        lengths = (ends[::2] - ends[1::2]) @ axis
+        if abs(max(lengths) - FROG_SIZE[0]) > 0.0002 or min(lengths) < 0.069:
+            return
+        mid = ends.reshape(2, 2, 2)[np.argmax(lengths)].mean(axis=0)
+        c += axis * ((mid - c) @ axis)
+        extent = np.array([0.065, 0.085, 0.105])
+        shaft = sample(
+            c + np.array([-1, 1])[:, None, None] * extent[None, :, None] * axis, height
+        )
+        found = np.all(abs(shaft - height) < 0.004, axis=1)
+        if np.count_nonzero(found) != 1:
+            return
+        if found[1]:
+            axis = -axis
+        return (
+            (*map(float, c), height),
+            (float(max(lengths)), float(width.mean())),
+            atan2(axis[1], axis[0]),
+        )
+
+    hits = []
+    # Overlap the tiles so even a nearly vertical bow appears in full in one.
+    tiles = (0.53, 0.61)
+    for y0 in tiles:
+        xy = np.stack(
+            np.meshgrid(
+                np.arange(-65, 66) * 0.0016 + EYE[0], np.arange(-60, 61) * 0.0016 + y0
+            ),
+            axis=-1,
+        )
+        z = sample(xy, 0.19)
+        flat = (z > 0.08) & (z < 0.26)
+        flat[:, 1:] &= np.abs(np.diff(z, axis=1)) < 1e-6
+        regions, _ = label(flat)
+        for i in np.flatnonzero(np.bincount(regions.ravel()) >= 130):
+            if not i:
+                continue
+            mask = regions == i
+            height = float(np.nanmedian(z[mask]))
+            pts = EYE[:2] + (xy[mask] - EYE[:2]) * (EYE[2] - height) / (EYE[2] - 0.19)
+            candidate = measure(pts, height)
+            if candidate is None:
+                continue
+            if hits and np.linalg.norm(np.subtract(hits[0][0], candidate[0])) > 0.001:
+                raise NotFound("Multiple candidate bows")
+            hits.append(candidate)
+    if not hits:
+        raise NotFound("No directed bow axis visible")
+    center, size, angle = hits[0]
+    return OrientedDetection(center, size, len(tiles), count, angle)

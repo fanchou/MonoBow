@@ -34,7 +34,10 @@ def check(path, recording):
     if "search" in lesson.get("pickup", {}):
         from monobow.seek import seeking_factory
 
-        factory = seeking_factory(lesson["pickup"], lesson["pickup"]["scene_offset"])
+        pickup = lesson["pickup"]
+        factory = seeking_factory(
+            pickup, pickup["scene_offset"], rack_yaw=pickup.get("rack_yaw")
+        )
 
     class Measured(factory):
         def inspect(self, row, wrench):

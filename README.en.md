@@ -14,9 +14,29 @@ MonoBow is a violin robot that learns by ear in MuJoCo. It starts with one open 
 
 [Earlier Ode to Joy demo · 02:19.90](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.mp4) · [Compare two bowings · 01:45.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.mp4) · [Score-only performance · 01:37.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4) · [Ode to Joy on four strings · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [Twinkle, Twinkle, Little Star · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [Learning a melody · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 open-string rounds · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [Audio only](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [Quick start](#quick-start) · [Results](#results-and-limits) · [Inspiration](#inspiration)
 
-[![Depth-guided reach with the measured wrist path and trial outcomes](docs/media/seek-scan.jpg)](docs/media/seek-scan.jpg)
+[![The robot reaches for a rotated bow with measured heading and posture selection](docs/media/orient-scan.jpg)](docs/media/orient-scan.jpg)
 
 </div>
+
+### Stage IV · Reading bow orientation and choosing a grasp
+
+[Playing view](docs/media/orient-stage.jpg) · [Heading and pickup tests](evidence/orientation.json) · [Note results](evidence/orient.json) · [Finger audit](evidence/orient-pads.json) · [Mesh audit](evidence/orient-geometry.json) · [Previous pickup](docs/media/seek-scan.jpg)
+
+Open `MonoBow-Orient.html` and click **自主取弓**. The bow and rack have been rotated 25° in their plane. The panel shows the measured heading, feasible poses, chosen elbow swivel, lateral travel and grip force. Pickup took 2.35 seconds. After 28 practice attempts the robot played the opening four bars of Ode to Joy continuously. **15/15 notes and 433/433 stability windows passed**. Independent replay matched all 384,000 audio samples.
+
+- **Heading.** The [scanner](monobow/depth.py) fits both long edges of the frog and looks for the shaft at either end to resolve the 180° ambiguity. It recognized 72/72 headings sampled every 5° around a full circle, with randomized translations.
+- **Posture.** The [planner](monobow/orient.py) uses the previously learned pickup parameters and ranks 12 combinations by joint reserves, motion and forearm clearance. If all fail it examines 9 intermediate configurations. The −35° case needed this refinement. Two pairs of short lips keep the bow from slipping off the rack before the hand closes. The bow remains a free rigid body without a drive or weld.
+- **Release.** Of 7 fixed headings and 12 randomized placements and headings, 18 passed on the first attempt. One touched the rack again after lifting. The simulator discarded that trial and retried with adjusted grip force, giving **19/19** successful pickups. Successful motions took 1.90–2.65 seconds excluding retries.
+
+Pickup is limited to ±35° in the rack plane. The arm stops before reaching outside this range. The experiment uses known frog and rack dimensions and ideal range readings. The rotated performance covers the opening four bars. The 94-note performance below used an unrotated rack.
+
+```bash
+python -m tools.orientation_audit evidence/acquisition.json --out orientation.json
+python -m monobow.transfer --pickup evidence/acquisition.json --rack-yaw-deg 25 --rack-offset-mm 0 0 0 --score monobow/ode-opening.json --memory evidence/seek.json --seed 17 --out run_orient
+python -m tools.pad_audit run_orient/lesson.json run_orient/performance.wav
+npm ci --prefix tools
+node tools/arm_audit.cjs run_orient/MonoBow-Orient.html
+```
 
 ### Stage IV · Finding the bow and learning to pick it up
 

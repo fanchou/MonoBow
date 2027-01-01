@@ -430,6 +430,11 @@ def main():
         metavar=("X", "Y", "Z"),
         help="Set a test scene displacement in mm. Only the simulator receives it.",
     )
+    cli.add_argument(
+        "--rack-yaw-deg",
+        type=float,
+        help="Rotate the rack in the instrument plane and enable blind heading estimation.",
+    )
     args = cli.parse_args()
     if args.pickup:
         import numpy as np
@@ -451,9 +456,16 @@ def main():
             if args.pickup is True
             else json.loads(args.pickup.read_text(encoding="utf8"))
         )
-        args.factory = seeking_factory(profile, offset)
-    elif args.rack_offset_mm:
-        cli.error("--rack-offset-mm requires --pickup")
+        yaw = np.deg2rad(args.rack_yaw_deg) if args.rack_yaw_deg is not None else None
+        if yaw is not None:
+            from .orient import rehearse
+            from .seek import Skill
+
+            rig, failures = rehearse(offset, Skill(**profile["skill"]), yaw)
+            profile.update(skill=asdict(rig.skill), failed_trials=failures)
+        args.factory = seeking_factory(profile, offset, rack_yaw=yaw)
+    elif args.rack_offset_mm or args.rack_yaw_deg is not None:
+        cli.error("Rack options require --pickup")
     library = []
     if args.memory:
         prior = json.loads(args.memory.read_text(encoding="utf8"))

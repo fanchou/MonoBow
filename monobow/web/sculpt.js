@@ -189,7 +189,9 @@ function sculpt(
     const rotation = new T.Matrix3().set(...rig.stage.flat()).transpose();
     const toStage = p => V(...p).applyMatrix3(rotation).multiplyScalar(rig.scale)
       .add(V(...rig.origin)).add(V(35, rise, 0));
-    const axes = [V(-1,0,0), V(0,1,0), V(0,0,1)].map(v => v.applyMatrix3(rotation));
+    const heading = hand.rack_yaw || 0;
+    const axes = [V(-1,0,0), V(0,1,0), V(0,0,1)].map(v =>
+      v.applyAxisAngle(V(0,0,1), heading).applyMatrix3(rotation));
     const basis = new T.Matrix4().makeBasis(...axes);
     const post = V(-155,0,265);
     cyl(rack, post.x, 3.5, post.z, 28, 7, D);
@@ -201,11 +203,26 @@ function sculpt(
       rest.name = "rack_" + key;
       rest.quaternion.setFromRotationMatrix(basis);
       box(rest,0,0,0,...size.map(x => 2*x*rig.scale),0.48,brass);
+      if (key.startsWith("tip_") || key.startsWith("end_")) {
+        // An open pair of lips on the existing support, no extra posts.
+        const seat = toStage(hand.rack[key.startsWith("tip_") ? "ledge" : "heel"][1]);
+        const bottom = center.clone().addScaledVector(axes[2], -size[2]*rig.scale);
+        if (key.startsWith("tip_")) {
+          const base = bottom.clone().addScaledVector(axes[2], -2);
+          rod(rack, bottom.toArray(), base.toArray(), .83, brass);
+        } else {
+          const base = seat.clone().addScaledVector(axes[2], -4);
+          const foot = bottom.clone().addScaledVector(axes[2], -3);
+          rod(rack, bottom.toArray(), foot.toArray(), .82, brass);
+          rod(rack, foot.toArray(), base.toArray(), .82, brass);
+        }
+        continue;
+      }
       const lower = center.clone().addScaledVector(axes[2],key === "heel" ? -16 : -6);
       rod(rack, center.toArray(), lower.toArray(), 1.55, B);
       const foot = post.clone().setY(lower.y);
       const elbow = lower.clone().addScaledVector(axes[1], 72);
-      if (key !== "ledge") elbow.y -= 50;
+      if (key !== "ledge") elbow.y -= hand.rack_yaw != null ? 85 : 50;
       rod(rack, lower.toArray(), elbow.toArray(), 1.65, D);
       rod(rack, elbow.toArray(), foot.toArray(), 1.85, D);
       ball(rack,...elbow.toArray(),2.45,S);
@@ -764,9 +781,13 @@ function sculpt(
       .addScaledVector(normal, stringRadius + hairRadius + lift);
   }
   placeBow(0);
+  const oriented = hand?.rack_yaw != null;
   wire(
     bow,
-    [
+    oriented ? [
+      [0, -34, 8.4], [0, 0, 8.4], [0, 74, 8.03],
+      [0, 194, 7.23], [0, 280, 6.66], [0, 300, 6.53],
+    ] : [
       [0, -34, 9],
       [0, 0, 8.5],
       [-2.65, 74, 5.9],
@@ -774,7 +795,7 @@ function sculpt(
       [-1.15, 280, 6],
       [0, 303, 7.9],
     ],
-    1.88,
+    oriented ? 1.63 : 1.88,
     0x73301a,
     48,
   );
@@ -783,7 +804,7 @@ function sculpt(
   hairs.name = "hair";
   box(bow, 0, 296, 3, 4.1, 1, 8, 0.4, Iv);
   for (let i of [-1, 0, 1])
-    rod(hairs, [i * 0.95, 13, 0], [i * 0.95, 296, 0], hairRadius, 0xf8deb2);
+    rod(hairs, [i * (oriented ? .39 : .95), 13, 0], [i * (oriented ? .39 : .95), 296, 0], oriented ? .21 : hairRadius, 0xf8deb2);
   if (hand?.grip) {
     box(bow, 0, 0, 5.13, 5.6, 37.33, 9.33, 0.85, ebony);
     for (const y of [-17.7, 17.7]) box(bow, 0, y, 5.13, 5.63, 1, 9.4, 0.3, brass);

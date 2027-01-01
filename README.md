@@ -14,9 +14,29 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 
 [早期版《欢乐颂》演示 · 02:19.90](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.mp4) · [听分弓与连弓的差别 · 01:45.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.mp4) · [自主选奏 · 01:37.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4) · [四弦《欢乐颂》 · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [双手学琴《小星星》 · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [按谱学琴 · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 轮长弓训练 · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [试听音轨](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [运行演示](#快速开始) · [实验结果](#结果与边界) · [参考来源](#参考来源)
 
-[![机器人根据深度扫描接近弓根，右侧显示实测轨迹和各轮结果](docs/media/seek-scan.jpg)](docs/media/seek-scan.jpg)
+[![机器人从旋转的弓架取弓，右侧显示朝向和姿态选择](docs/media/orient-scan.jpg)](docs/media/orient-scan.jpg)
 
 </div>
+
+### 第四阶段 · 辨认琴弓朝向，选择抓取姿态
+
+[演奏画面](docs/media/orient-stage.jpg) · [方向与取弓测试](evidence/orientation.json) · [逐音结果](evidence/orient.json) · [指腹复核](evidence/orient-pads.json) · [网格检查](evidence/orient-geometry.json) · [上一版取弓](docs/media/seek-scan.jpg)
+
+打开 `MonoBow-Orient.html`，点击「自主取弓」。琴弓和弓架在同一平面内转过 25°，右侧显示测得的朝向、可行姿态数以及选中的肘部角度、侧移和握力。机器人在 2.35 秒内完成取弓，经 28 次试奏后，连续拉完《欢乐颂》开篇四小节。**15/15 音、433/433 个稳定窗通过**，独立复核的 384,000 个音频采样点全部一致。
+
+- **朝向识别**　[扫描器](monobow/depth.py)拟合弓根的两条长边，在两端查找弓杆，区分相差 180° 的摆放。绕一圈每隔 5° 检查一次，同时随机平移弓架，72/72 个朝向都识别正确。
+- **姿态选择**　[规划器](monobow/orient.py)沿用上一轮学习的取弓参数，根据关节余量、动作幅度和前臂间隙比较 12 种组合。如果全部不可行，再在相邻肘部转角之间细分 9 种。−35° 时第二轮才找到解。弓架新增两对短挡块，防止琴弓在握紧前滑落。琴弓仍是无驱动、无焊接的自由刚体。
+- **离架复核**　7 个固定角度和 12 个随机角度与位置的组合中，18 个首次成功，1 个在离架后碰回托架。模拟器丢弃这次尝试，调整握力重新试握后成功，最终 **19/19**。耗时 1.90–2.65 秒为成功动作时长，不含试错。
+
+已验证的抓取模式限制在平面内 ±35°，超出范围时在伸手前停止。使用已知弓根、托架尺寸和理想深度读数。旋转测试中的演奏只覆盖开篇四小节，下面的 94 音整曲记录对应未旋转的弓架。
+
+```bash
+python -m tools.orientation_audit evidence/acquisition.json --out orientation.json
+python -m monobow.transfer --pickup evidence/acquisition.json --rack-yaw-deg 25 --rack-offset-mm 0 0 0 --score monobow/ode-opening.json --memory evidence/seek.json --seed 17 --out run_orient
+python -m tools.pad_audit run_orient/lesson.json run_orient/performance.wav
+npm ci --prefix tools
+node tools/arm_audit.cjs run_orient/MonoBow-Orient.html
+```
 
 ### 第四阶段 · 先找弓，再学取弓
 

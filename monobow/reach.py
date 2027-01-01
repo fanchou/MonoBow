@@ -46,7 +46,7 @@ class ReachBow(SteadyBow):
     pose_start = SteadyBow.columns
     columns = pose_start + 7
 
-    def initial_pose(self):
+    def check_palm(self):
         self.palm_id = self.m.body("palm").id
         driven = self.m.jnt_type[self.m.actuator_trnid[:, 0]]
         self.rails = int(np.count_nonzero(driven == mj.mjtJoint.mjJNT_SLIDE))
@@ -55,6 +55,9 @@ class ReachBow(SteadyBow):
             or self.m.body_parentid[self.palm_id] != self.m.body("neck_wrist").id
         ):
             raise ValueError("Expected a wrist-mounted palm with no linear drives")
+
+    def initial_pose(self):
+        self.check_palm()
         return (*self.bow_state(), 0.0, 0.0)
 
     def step_hand(self, row, *args):

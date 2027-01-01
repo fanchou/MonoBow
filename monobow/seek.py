@@ -49,6 +49,11 @@ class Reach:
         self.length = float(np.linalg.norm(self.travel))
         self.duration = travel_time(self.length, self.skill.speed)
 
+    def at(self, u):
+        ease = ReachBow.transition
+        xy = ease(u / self.skill.lead)
+        return self.start + self.travel * [xy, xy, ease(u)]
+
     def step(self, measured, last):
         # Follow the arm, not a deadline. Limit the rate change when joint
         # tracking lags. A blocked arm cannot advance into finger closure.
@@ -57,9 +62,8 @@ class Reach:
         self.rate += max(-0.0125, min(0.0125, desired - self.rate))
         u = self.ticks / RATE / self.duration
         self.ticks += self.rate
-        ease = ReachBow.transition
-        xy = ease(u / self.skill.lead)
-        ref = self.start + self.travel * [xy, xy, ease(u)]
+        self.progress = u
+        ref = self.at(u)
         return ref, u >= 1 and hypot(*(measured - self.goal)) < 0.0003
 
 
@@ -135,7 +139,7 @@ class SeekBow(PickupBow):
         self.d.qpos[:3] += self.offset
 
     def initial_pose(self):
-        ReachBow.initial_pose(self)
+        self.check_palm()
         x, y, z = PARK
         return LENGTH - y, z, 0, x, 0, 0
 
@@ -160,15 +164,24 @@ class SeekBow(PickupBow):
         self.events[phase] = k
         self.streak = 0
 
+    def scan(self, sensor):
+        self.found = locate(sensor)
+        self.target = np.array(self.found.center) - [FROG[0], 0, FROG_TOP]
+        self.lift = plan_lift(self.target, self.skill.clearance)
+        self.planner = Reach(PARK, self.target, self.skill)
+
+    def carry(self, u):
+        return carry_point(self.target, self.lift, u)
+
+    def hand_aligned(self):
+        return True
+
     def settle(self, k):
         d = self.d
         self.before = d.qpos.copy()  # used only by the replay recorder
         if k == 0:
             mj.mj_forward(self.m, d)
-            self.found = locate(depth_sensor(self.m, d))
-            self.target = np.array(self.found.center) - [FROG[0], 0, FROG_TOP]
-            self.lift = plan_lift(self.target, self.skill.clearance)
-            self.planner = Reach(PARK, self.target, self.skill)
+            self.scan(depth_sensor(self.m, d))
             self.approach = self.planner.length
         current = d.site_xpos[self.arm_sites[0]] - FROG
         s = self.skill
@@ -185,7 +198,7 @@ class SeekBow(PickupBow):
                     self.entry_error, float(np.linalg.norm((current - self.target)[:2]))
                 )
             self.servo(p, 0, 0)
-            if arrived:
+            if arrived and self.hand_aligned():
                 self.enter("grasp", k + 1)
         elif self.phase == "grasp":
             close = ease(now / 0.11)
@@ -199,8 +212,13 @@ class SeekBow(PickupBow):
                 raise Miss("grasp: no sustained five-finger opposition")
         elif self.phase == "carry":
             u = min(1.0, now / self.duration)
-            self.servo(carry_point(self.target, self.lift, u), 1, 1)
-            if u >= 1 and np.linalg.norm(current - HOME) < 0.00035 and self.in_air:
+            self.servo(self.carry(u), 1, 1)
+            if (
+                u >= 1
+                and np.linalg.norm(current - HOME) < 0.00035
+                and self.in_air
+                and self.hand_aligned()
+            ):
                 self.enter("ready", k + 1)
         else:
             self.servo(HOME, 1, 1)
@@ -246,16 +264,27 @@ class SeekBow(PickupBow):
         }
 
 
-def seeking_factory(profile, offset):
+def seeking_factory(profile, offset, *, rack_yaw=None):
     """Bind a world layout and frozen parameters. Each new simulation starts with a fresh scan."""
     skill = Skill(**profile["skill"])
 
-    class TrainedBow(SeekBow):
+    base = SeekBow
+    options = {}
+    if rack_yaw is not None:
+        from .orient import OrientedBow
+
+        base = OrientedBow
+        options["rack_yaw"] = float(rack_yaw)
+
+    class TrainedBow(base):
         def __init__(self):
-            super().__init__(offset, skill)
+            super().__init__(offset, skill, **options)
 
         def preparation(self):
             data = super().preparation()
+            data.update(options)
+            if profile.get("failed_trials"):
+                data["failed_trials"] = profile["failed_trials"]
             data["scene_offset"] = self.offset.tolist()
             if "history" in profile:
                 data["training"] = profile["history"]

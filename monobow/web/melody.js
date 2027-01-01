@@ -903,7 +903,7 @@ function setupSearch(p) {
   const path = p.poses.map(h => project(h.slice(idx,idx+3)));
   const c = $("wristPath"), ctx = c.getContext("2d");
   const target = project(p.search.center);
-  target[0] += DATA.hand_geometry.arms.frog[1];
+  target[0] += DATA.hand_geometry.arms.frog[1] * Math.cos(p.search.yaw || 0);
   target[1] += DATA.hand_geometry.arms.frog[2] - 0.021;
   return function visible(picking) {
     panel.hidden = !picking;
@@ -915,10 +915,14 @@ function setupSearch(p) {
     txt("seekPhase", phase);
     txt("action", phase);
     txt("scanCount", k < e.reach ? "扫描中" : p.search.views + " 个视野 · " + p.search.rays.toLocaleString("zh-CN") + " 条射线");
+    if (p.posture && k >= e.reach) {
+      const num = p.options.filter(o => o.cost != null).length;
+      txt("scanCount", "朝向 " + fmt(p.search.yaw * 180/Math.PI, 1) + "° · 可行姿态 " + num + "/" + p.options.length);
+    }
     const h = leftSample(current,position);
     const j = Math.min(path.length-1,Math.floor(elapsed*100));
     txt("approachGap", k < e.reach ? "—" : fmt(1000*Math.hypot(...h.slice(grip,grip+3)),2));
-    const adjustment = p.lift_m && k >= e.carry
+    const adjustment = !p.posture && p.lift_m && k >= e.carry
       ? "避障增高 " + fmt((p.lift_m-p.skill.clearance)*1000) + " mm · " : "";
     txt("standForce", adjustment + "弓架受力 " + fmt(p.rest_N[j],3) + " N");
     const w = 2*c.clientWidth, height = 2*c.clientHeight;
@@ -939,6 +943,13 @@ function setupSearch(p) {
     ctx.lineTo(...wrist); ctx.stroke();
     if (k >= e.reach) {
       const [x,y] = xy(target);
+      if (p.posture) {
+        const degrees = p.posture.swivel * p.search.yaw * 180/Math.PI;
+        ctx.fillStyle="#b2c8d2"; ctx.font="23px sans-serif";
+        ctx.fillText("肘部旋转 " + fmt(degrees,1) + "°　侧移 " + fmt(p.posture.side*1000, 0) + " mm",22,38);
+        ctx.fillText("起弓高度 " + fmt(p.posture.lift*1000,1) + " mm　握力 " + fmt(p.skill.squeeze,2) + " N",22,75);
+        if(p.failed_trials?.length) ctx.fillText("离架回碰 · 已重试 " + p.failed_trials.length + " 次",22,112);
+      }
       ctx.setLineDash([6,6]); ctx.strokeStyle = "#88c5be88"; ctx.lineWidth=2;
       if (k < e.grasp) {
         ctx.beginPath(); ctx.moveTo(...wrist); ctx.lineTo(x,y); ctx.stroke();

@@ -48,6 +48,10 @@ def rack(xml, rests=REST):
         )
 
 
+class RackRecontact(RuntimeError):
+    """A loaded support after verified separation invalidates the lift."""
+
+
 class PickupBow(ReachBow):
     assembly = staticmethod(rack)
     rests = REST
@@ -77,9 +81,9 @@ class PickupBow(ReachBow):
 
     def setup_grip(self, add):
         super().setup_grip(add)
-        for name, (part, _, _) in REST.items():
+        for name, (part, _, _) in self.rests.items():
             add(part, name, "stand")
-        self.rest_ids = {self.m.geom(name).id for name in REST}
+        self.rest_ids = {self.m.geom(name).id for name in self.rests}
         self.last_wrist = np.array([0, Y, Z + self.approach])
         self.hand_speed = np.zeros(3)
 
@@ -116,14 +120,17 @@ class PickupBow(ReachBow):
         pos = np.array([x, y, z])
         self.servo(pos, close, ease((t - 0.44) / 0.06))
 
+    def wrist_drive(self, pos):
+        x, y, z = pos
+        return np.array(command(LENGTH - y, z, 0, x, 0, 0)), pos + self.com
+
     def servo(self, pos, close, weight):
         d = self.d
-        x, y, z = pos
         self.set_grip(self.squeeze)
         d.ctrl[self.grip_control] = (
             self.opening * (1 - close) + d.ctrl[self.grip_control] * close
         )
-        r = np.array(command(LENGTH - y, z, 0, x, 0, 0))
+        r, center = self.wrist_drive(pos)
         vel = (r - self.ref) * RATE
         self.acc[self.arm_v] = (vel - self.vel) * RATE
         self.ref, self.vel = r, vel
@@ -133,9 +140,7 @@ class PickupBow(ReachBow):
         force = self.mass * ((v - self.hand_speed) * RATE - self.m.opt.gravity) * weight
         # Project the load into a scratch vector for wrist motor targets.
         # Never write feedforward effort to the free bow.
-        mj.mj_applyFT(
-            self.m, d, force, np.zeros(3), pos + self.com, self.wid, self.effort
-        )
+        mj.mj_applyFT(self.m, d, force, np.zeros(3), center, self.wid, self.effort)
         self.last_wrist, self.hand_speed = pos, v
         self.balance_arm(self.effort)
 
@@ -160,7 +165,7 @@ class PickupBow(ReachBow):
             self.rest_count += 1
             self.last_rest = k
             if self.clear(k):
-                raise RuntimeError("Returned to rack after pickup")
+                raise RackRecontact("Returned to rack after pickup")
         if self.pressures.min() > 0:
             if self.acquire_step is None:
                 self.acquire_step = k
