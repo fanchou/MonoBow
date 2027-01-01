@@ -286,6 +286,8 @@ def run(
             report["traction_sha256"] = hashlib.sha256(raw).hexdigest()
             if coordination:
                 from monobow.coordination import SPAN, Coordinator, GuardedCoordinator
+                from monobow.fundamental import FORMAT as FUNDAMENTAL
+                from monobow.fundamental import Fundamental
 
                 blob = coordination.read_bytes()
                 policy_data = json.loads(blob)
@@ -304,9 +306,20 @@ def run(
                     report["protect"] = True
                     if seed in (*range(64000, 64006), *range(65000, 65006)):
                         report["supplemental"] = True
-                player = (GuardedCoordinator if protect else Coordinator)(
-                    learned, policy_data
-                )
+                if policy_data["format"] == FUNDAMENTAL:
+                    if protect:
+                        raise ValueError("Cannot mix separate grip policies")
+                    if "holds" in policy_data:
+                        from monobow.reserve import Secured, recovery
+
+                        player = Secured(learned, policy_data)
+                        capture.recovery = partial(recovery, player.rules)
+                    else:
+                        player = Fundamental(learned, policy_data)
+                else:
+                    player = (GuardedCoordinator if protect else Coordinator)(
+                        learned, policy_data
+                    )
                 report["coordination_sha256"] = hashlib.sha256(blob).hexdigest()
                 horizon = SPAN
     if mode == "direct":

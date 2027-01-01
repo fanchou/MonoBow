@@ -18,6 +18,56 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 
 </div>
 
+### 第十三阶段 · 调压后能把基频稳定下来吗？
+
+[训练](evidence/fundamental-training.json) · [初版策略](evidence/fundamental-policy.json) · [首轮](evidence/fundamental.json) · [握弓复演](evidence/fundamental-support.json) · [弓内复演](evidence/fundamental-recovery.json) · [修订版](evidence/fundamental-revised.json) · [验证](evidence/fundamental-second.json) · [复核](evidence/fundamental-validation.json) · [追加对照](evidence/fundamental-extended.json) · [单组测试](evidence/fundamental-qualification.json)
+
+**最高 93/94 音，修订版整曲通过 0/40 场。** 24 场配对测试中，修订版通过 2,169/2,256 音，原策略通过 2,054 音。按首要失误原因统计，基频偏弱从 114 音降至 52 音。每场独立取弓，试四根空弦各半秒，再连拉 96 秒。验收使用原始 24 kHz 录音，基频能量占比门槛为 38%，每音至少 95% 的持续窗须同时满足声学要求。仍须通过起收音、揉弦和整曲机械检查。首演无复练、分支或回退。
+
+各行从第十一阶段修订版指向本轮候选。首批用于后续开发，第二、三批在冻结修订策略后运行，第四批是看到第二批结果后追加的独立测试。每批 8 个场景。
+
+| 版本与场景 | 通过音数 / 752 | 基频偏弱 | 连锁失误 | 分散失误 | 三音全过 / 736 | 机械通过 / 8 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A · 69000–69007 | 663 → 714 | 65 → 18 | 17 → 3 | 57 → 32 | 502 → 626 | 8 → 2 |
+| B · 70000–70007 | 683 → 722 | 43 → 20 | 11 → 4 | 50 → 22 | 548 → 653 | 6 → 8 |
+| B · 71000–71007 | 678 → 729 | 41 → 14 | 23 → 4 | 36 → 16 | 554 → 673 | 7 → 8 |
+| B · 72000–72007 | 693 → 718 | 30 → 18 | 9 → 3 | 43 → 28 | 573 → 638 | 7 → 7 |
+
+**怎样看失误。** 一个失误音之后的两音内再次失误，记一个连锁起点。前后各两音没有其他失误才算分散失误。这两项不能相加当成失误总数。三音窗口每次前进一音，存在重叠。B 版 20 场通过音数提高，2 场持平，2 场下降。185 个谱位由失败变为通过，70 个反向变化。第 53、89 音在 B 版配对测试中全部通过，第 14 音失误由 4 增至 5。第 86 音仍有 6 次失误。72000 的第 40 音指腹卸力一步，该场机械未过。
+
+**动作如何更新。** 68000–68015 上先轮换加速和接触点，再轮换两组各四种候选。共 6,016 个训练音，其中后 3,008 音进入拟合。训练按相同指法、弦位和弓向的连续三音匹配。在线控制器读取最近三音的录音、音偏、稳定窗、握弓滑移、指腹力和弓压峰值。它综合当前音、后两音的失误风险与基频余量，调整压力、加速和距琴桥的位置。速度按毫秒时钟补偿，每个谱位与原策略的终点差小于 10⁻⁹ 米。控制器只读取已发生的声音，未来只读取乐谱和计划动作。
+
+**换弦与弓内补救。** A 版六场在第 71 或 80 音卸力。复现初版八场录音与动作，比较 5 类手势各 6 种握弓方案，共 240 次。另在 135 个开发起点比较 6 种弓内补救，共 810 次。B 版在 240 毫秒复查长音的基频，若基频已回升或握弓余量不足则放弃干预。24 场中触发 59 次。固定实际历史，分别移除声音或手部相似度，动作选择改变 42 和 12 次。仅保留新排序器上一音的历史会改变 11 次。这些是决策差异，无法单独证明每种信号对整曲的因果贡献。
+
+**额外单组测试。** 73000–73015 只运行 B 版，13 场拉完，11 场通过机械检查，3 场取弓碰架。全部计入整曲分母，未并入配对比较。70005、71003、71007、73012 均为 93/94，分别只差第 25、3、14、30 音。其中 71007 的第 14 音未过音准，其余三场的失误主因均为基频偏弱。新策略仍须显式启用。机械检查覆盖仿真碰撞体和关节，不涉及逐帧网页网格检查。
+
+**回归与复现。** Windows 上运行 272 项测试，22 项新增测试通过，16 条旧失败记录与第十二阶段相同，涉及历史录音浮点复现、取弓、握弓和姿态。使用完整仓库、Python 3.12、锁定依赖、LF 换行和 Bash。在副本与新目录中运行，生成试听页需要 FFmpeg。
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+root=run_xiii
+python -m tools.landing_train --out "$root/train"
+python -m tools.landing_train --line --out "$root/contacts"
+python -m tools.landing_train --shortlist 1 --out "$root/short"
+python -m tools.landing_train --shortlist 2 --out "$root/extra"
+python -m tools.fundamental_fit --root "$root"
+python -m tools.fundamental_trial --root "$root/first" --first 69000
+python -m tools.fundamental_report --root "$root/first" --first 69000
+python -m tools.sustain_train --root "$root/sustain"
+python -m tools.reserve_probe --root "$root/first" --out evidence/fundamental-support.json
+python -m tools.recovery_fit --root "$root/sustain"
+model=evidence/fundamental-revised.json
+for trial in "70000 second" "71000 validation" "72000 extended"; do
+    read -r first name <<< "$trial"
+    python -m tools.fundamental_trial --root "$root/$name" --first "$first" --model "$model"
+    python -m tools.fundamental_report --root "$root/$name" --first "$first" --model "$model" --report "evidence/fundamental-$name.json"
+done
+python -m tools.field_audit --mode debut --clear-rack --profile evidence/adaptation-profile.json --policy evidence/selection-policy.json --tone evidence/resonance-policy.json --debut evidence/debut-revised.json --phrase evidence/phrase-policy.json --traction evidence/traction-policy.json --settle --coordination "$model" --first 73000 --count 16 --jobs 16 --out "$root/qualification"
+python -m tools.qualification --root "$root/qualification"
+python -m tools.fundamental_report --root "$root/extended" --first 72000 --model "$model" --report evidence/fundamental-extended.json --prior evidence/fundamental.json --prior-root "$root/first" --second evidence/fundamental-second.json --second-root "$root/second" --validation evidence/fundamental-validation.json --validation-root "$root/validation" --solo "$root/qualification" --html MonoBow-Fundamental.html
+python -m unittest discover -s tests -v
+```
+
 ### 第十二阶段 · 一次减压会把失误推到下一弓吗？
 
 [训练记录](evidence/coordination-training.json) · [初版策略](evidence/coordination-policy.json) · [首轮](evidence/coordination.json) · [独立验证](evidence/coordination-confirm.json) · [握力保护](evidence/coordination-guard.json) · [筛选策略](evidence/coordination-screen.json) · [最终验证](evidence/coordination-final.json)

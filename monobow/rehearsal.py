@@ -37,6 +37,10 @@ def measure(rig, action, note, bank=None, *, recatch=False, balanced=False):
                 from .traction import TractionMonitor
 
                 monitor = partial(TractionMonitor, policy=rig.traction)
+                if hasattr(rig.traction, "recovery"):
+                    from .sustain import SustainMonitor
+
+                    monitor = partial(SustainMonitor, policy=rig.traction)
             rig.monitor = monitor(
                 note.hz,
                 station["slope"],

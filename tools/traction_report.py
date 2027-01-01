@@ -34,7 +34,7 @@ MODES = ("control", "traction")
 FORMAT = "monobow.traction-evaluation/1"
 
 
-def command_check(wave, row, note, bank, rules, policy):
+def command_check(wave, row, note, bank, rules, policy, *, recovery_rules=None):
     """Rebuild events from microphone blocks and the measured peak drift trace."""
     b = gesture(row["bow"])
     station = min(bank.data["stations"], key=lambda s: abs(s["angle"] - b.angle))
@@ -44,6 +44,16 @@ def command_check(wave, row, note, bank, rules, policy):
         if policy
         else VibratoMonitor(*args, guard=True)
     )
+    if recovery_rules is not None:
+        from copy import copy
+        from functools import partial
+
+        from monobow.reserve import recovery
+        from monobow.sustain import SustainMonitor
+
+        policy = copy(policy)
+        policy.recovery = partial(recovery, recovery_rules)
+        ear = SustainMonitor(*args, guard=True, policy=policy)
     ear.start(b)
     prefix = row["prefix_slip_mm"]
     drift = row.get("capture_slip_mm", [])
@@ -223,6 +233,9 @@ def collect(root, first=61000, count=6, *, settle=False, coordination=None):
                         bank,
                         rules,
                         learned if active else None,
+                        recovery_rules=getattr(coordination, "recovery_rules", None)
+                        if joint
+                        else None,
                     )
                     _, track = grade(pcm[pos:end], note)
                     t["fundamentals"].append(np.round(track[:, 4] * 100, 1).tolist())

@@ -18,6 +18,56 @@ MonoBow is a violin robot that learns by ear in MuJoCo. It starts with one open 
 
 </div>
 
+### Stage XIII · Does the fundamental hold after a pressure change?
+
+[Training](evidence/fundamental-training.json) · [Initial policy](evidence/fundamental-policy.json) · [First trial](evidence/fundamental.json) · [Grip replays](evidence/fundamental-support.json) · [Sustain replays](evidence/fundamental-recovery.json) · [Revision](evidence/fundamental-revised.json) · [Test](evidence/fundamental-second.json) · [Replication](evidence/fundamental-validation.json) · [Extension](evidence/fundamental-extended.json) · [Single-arm qualification](evidence/fundamental-qualification.json)
+
+**The best take passed 93/94 notes. The revision passed 0/40 complete performances.** Across 24 paired scenes, the revision passed 2,169/2,256 notes against 2,054 for the reference. Weak fundamental as the primary cause fell from 114 to 52 notes. Each take starts with pickup and four half-second open-string probes, followed by 96 seconds of continuous playing. The original 24 kHz PCM must meet the 38% fundamental floor and all other acoustic conditions in at least 95% of each note’s sustain windows. Articulation, vibrato and mechanical checks still apply. No rehearsal, forks or rollback during first takes.
+
+Each row compares the Stage XI revision with the candidate in eight paired scenes. The first block informed revision B. The next two were specified at freeze. The fourth was added after seeing the second block, with the same frozen revision.
+
+| Version and scenes | Passed / 752 | Weak fundamental | Cascade starts | Isolated misses | Intact triples / 736 | Mechanical passes / 8 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A · 69000–69007 | 663 → 714 | 65 → 18 | 17 → 3 | 57 → 32 | 502 → 626 | 8 → 2 |
+| B · 70000–70007 | 683 → 722 | 43 → 20 | 11 → 4 | 50 → 22 | 548 → 653 | 6 → 8 |
+| B · 71000–71007 | 678 → 729 | 41 → 14 | 23 → 4 | 36 → 16 | 554 → 673 | 7 → 8 |
+| B · 72000–72007 | 693 → 718 | 30 → 18 | 9 → 3 | 43 → 28 | 573 → 638 | 7 → 7 |
+
+**Counting errors.** A miss followed by another within two notes starts a cascade. An isolated miss has no other miss within two notes on either side. These counts cannot be added to obtain total misses. Triples overlap by two notes. B improved 20 scenes, tied two and worsened two. It recovered 185 positions and lost 70. Notes 53 and 89 passed in all paired B trials. Misses at note 14 rose from four to five, while note 86 still failed six times. One unloaded pad step at note 40 in 72000 failed the mechanical audit.
+
+**Adaptive attacks.** Scenes 68000–68015 rotated acceleration and bridge contact, then two groups of four techniques. The last 3,008 of 6,016 development notes supplied the fit. The controller matches three-note score contexts by fingering, string and direction. It uses the last three notes’ microphone readings, pitch, stable windows, slip, finger pressure and peak bow force to rank techniques by current and downstream failures and fundamental margin. It changes load, acceleration and contact point. Compensation on the millisecond clock kept the difference in commanded end travel under 10⁻⁹ m at every position. Only the score and intended gestures are available ahead of time.
+
+**Crossings and sustain.** Six A takes lost pad contact at note 71 or 80. Exact replays of eight initial performances compared six grip options at five gestures, for 240 branches. On 135 development states we compared six sustain corrections, for 810 branches. B listens again at 240 ms on long strokes and abstains if the fundamental is rising quickly or grip reserve is low. It intervened 59 times in the paired B trials. Holding the observed history fixed, removing acoustic or hand similarity changed 42 and 12 decisions respectively. Using only the most recent observation in the new ranking changed 11. These differences do not establish each input’s causal contribution to a whole performance.
+
+**Single-arm qualification.** Of 16 B trials in 73000–73015, 13 completed all notes, 11 passed mechanics and three hit the rack during pickup. All count towards full-performance success. They are excluded from paired comparisons. Scenes 70005, 71003, 71007 and 73012 each passed 93/94. The sole misses were notes 25, 3, 14 and 30 respectively. The first, second and fourth missed the fundamental criterion. The third missed pitch. The controller remains opt-in. The audit checks collision bodies and joints, with no per-frame web mesh verification.
+
+**Regression and reproduction.** Windows ran 272 tests. All 22 additions passed and the same 16 failure records remained from Stage XII, covering historical floating-point audio, pickup, grip and posture. Use a copy of the full repository, Python 3.12, pinned dependencies, LF, Bash and fresh output folders. Audio previews require FFmpeg.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+root=run_xiii
+python -m tools.landing_train --out "$root/train"
+python -m tools.landing_train --line --out "$root/contacts"
+python -m tools.landing_train --shortlist 1 --out "$root/short"
+python -m tools.landing_train --shortlist 2 --out "$root/extra"
+python -m tools.fundamental_fit --root "$root"
+python -m tools.fundamental_trial --root "$root/first" --first 69000
+python -m tools.fundamental_report --root "$root/first" --first 69000
+python -m tools.sustain_train --root "$root/sustain"
+python -m tools.reserve_probe --root "$root/first" --out evidence/fundamental-support.json
+python -m tools.recovery_fit --root "$root/sustain"
+model=evidence/fundamental-revised.json
+for trial in "70000 second" "71000 validation" "72000 extended"; do
+    read -r first name <<< "$trial"
+    python -m tools.fundamental_trial --root "$root/$name" --first "$first" --model "$model"
+    python -m tools.fundamental_report --root "$root/$name" --first "$first" --model "$model" --report "evidence/fundamental-$name.json"
+done
+python -m tools.field_audit --mode debut --clear-rack --profile evidence/adaptation-profile.json --policy evidence/selection-policy.json --tone evidence/resonance-policy.json --debut evidence/debut-revised.json --phrase evidence/phrase-policy.json --traction evidence/traction-policy.json --settle --coordination "$model" --first 73000 --count 16 --jobs 16 --out "$root/qualification"
+python -m tools.qualification --root "$root/qualification"
+python -m tools.fundamental_report --root "$root/extended" --first 72000 --model "$model" --report evidence/fundamental-extended.json --prior evidence/fundamental.json --prior-root "$root/first" --second evidence/fundamental-second.json --second-root "$root/second" --validation evidence/fundamental-validation.json --validation-root "$root/validation" --solo "$root/qualification" --html MonoBow-Fundamental.html
+python -m unittest discover -s tests -v
+```
+
 ### Stage XII · Can a pressure change push a miss into the next stroke?
 
 [Training](evidence/coordination-training.json) · [Initial policy](evidence/coordination-policy.json) · [First trial](evidence/coordination.json) · [Confirmation](evidence/coordination-confirm.json) · [Grip protection](evidence/coordination-guard.json) · [Screened policy](evidence/coordination-screen.json) · [Final trial](evidence/coordination-final.json)
