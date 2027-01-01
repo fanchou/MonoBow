@@ -26,9 +26,9 @@ REST = {
 }
 
 
-def rack(xml):
+def rack(xml, rests=REST):
     mount_hand(xml)
-    for name, (_, pos, size) in REST.items():
+    for name, (_, pos, size) in rests.items():
         ET.SubElement(
             xml.find("worldbody"),
             "geom",
@@ -48,6 +48,7 @@ def rack(xml):
 
 class PickupBow(ReachBow):
     assembly = staticmethod(rack)
+    rests = REST
     approach = 0.054
     opening = -0.180
     prepare_steps = round(1.6 * RATE)
@@ -111,6 +112,11 @@ class PickupBow(ReachBow):
         y = Y + (LENGTH - 0.055 - Y) * back
         x = -0.012 * lift * (1 - back)
         pos = np.array([x, y, z])
+        self.servo(pos, close, ease((t - 0.44) / 0.06))
+
+    def servo(self, pos, close, weight):
+        d = self.d
+        x, y, z = pos
         self.set_grip(self.squeeze)
         d.ctrl[self.grip_control] = (
             self.opening * (1 - close) + d.ctrl[self.grip_control] * close
@@ -122,11 +128,7 @@ class PickupBow(ReachBow):
         mj.mj_mulM(self.m, d, self.effort, self.acc)
         self.effort += d.qfrc_bias
         v = (pos - self.last_wrist) * RATE
-        force = (
-            self.mass
-            * ((v - self.hand_speed) * RATE - self.m.opt.gravity)
-            * ease((t - 0.44) / 0.06)
-        )
+        force = self.mass * ((v - self.hand_speed) * RATE - self.m.opt.gravity) * weight
         # Project the load into a scratch vector for wrist motor targets.
         # Never write feedforward effort to the free bow.
         mj.mj_applyFT(
@@ -134,6 +136,12 @@ class PickupBow(ReachBow):
         )
         self.last_wrist, self.hand_speed = pos, v
         self.balance_arm(self.effort)
+
+    def closed(self, k):
+        return k >= CLOSED
+
+    def clear(self, k):
+        return k >= CLEAR
 
     def inspect(self, row, wrench):
         support = super().inspect(row, wrench)
@@ -149,7 +157,7 @@ class PickupBow(ReachBow):
         if load > 0:
             self.rest_count += 1
             self.last_rest = k
-            if k >= CLEAR:
+            if self.clear(k):
                 raise RuntimeError("Returned to rack after pickup")
         if self.pressures.min() > 0:
             if self.acquire_step is None:
@@ -157,13 +165,13 @@ class PickupBow(ReachBow):
             self.holding = True
         else:
             self.holding = False
-        if k >= CLOSED and not self.holding:
+        if self.closed(k) and not self.holding:
             raise RuntimeError("Lost the bow during transfer")
         self.load_peak = max(self.load_peak, float(max(self.pressures)))
         end, mount = self.arm_sites[:2]
         axes = d.site_xmat[mount].reshape(3, 3)
         delta = axes.T @ (d.site_xpos[end] - d.site_xpos[mount])
-        if k >= CLEAR:
+        if self.clear(k):
             self.air_min = min(self.air_min, float(min(self.pressures)))
             self.air_drift = max(self.air_drift, float(np.linalg.norm(delta)))
             if self.air_drift >= 0.002 or self.load_peak >= 12:
@@ -199,7 +207,7 @@ class PickupBow(ReachBow):
     def audit_hand(self, trace, plan):
         report = super().audit_hand(trace, plan)
         report["pickup"] = self.preparation()
-        report["hand_geometry"]["rack"] = REST
+        report["hand_geometry"]["rack"] = self.rests
         return report
 
     def preparation(self):

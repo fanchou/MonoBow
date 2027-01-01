@@ -32,7 +32,11 @@ class Station:
         return (1 / self.hz - 1 / hz) / self.slope
 
 
-def calibrate(hear):
+class UnresolvedStops(ValueError):
+    """The microphone sweep could not identify all four strings."""
+
+
+def calibrate(hear, *, retry_stop=None):
     """Probe empty strings, then identify which transverse key stops each.
     hear accepts motor commands, returning a microphone frequency only.
     """
@@ -50,6 +54,10 @@ def calibrate(hear):
         for pad in np.linspace(-0.015, 0.015, 4):
             g = PhraseGesture(PROBE, 0.5, HOMES[0], 1, 1, 2.6, angle, float(pad))
             hit = hear(g)
+            # A strong second harmonic can mask the stopped fundamental.
+            # Require a new observation at a different load, never halve it.
+            if retry_stop and hit and 2.08 < hit / hz < 2.50:
+                hit = retry_stop(g)
             if not hit or not 1.04 < hit / hz < 1.25:
                 continue
             slope = (1 / hz - 1 / hit) / g.stop
@@ -61,7 +69,9 @@ def calibrate(hear):
             stations.append(Station(angle, float(pad), hz, slope))
             break
     if len(stations) != 4 or len({s.lateral for s in stations}) != 4:
-        raise ValueError("Could not resolve four distinct stops from the microphone")
+        raise UnresolvedStops(
+            "Could not resolve four distinct stops from the microphone"
+        )
     return stations
 
 

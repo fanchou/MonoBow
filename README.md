@@ -14,11 +14,35 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 
 [早期版《欢乐颂》演示 · 02:19.90](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.mp4) · [听分弓与连弓的差别 · 01:45.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.mp4) · [自主选奏 · 01:37.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4) · [四弦《欢乐颂》 · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [双手学琴《小星星》 · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [按谱学琴 · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 轮长弓训练 · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [试听音轨](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [运行演示](#快速开始) · [实验结果](#结果与边界) · [参考来源](#参考来源)
 
-[![四弦演奏《欢乐颂》，同步显示五指握弓力、双臂和琴谱](docs/media/pickup-stage.jpg)](docs/media/pickup-stage.jpg)
+[![机器人根据深度扫描接近弓根，右侧显示实测轨迹和各轮结果](docs/media/seek-scan.jpg)](docs/media/seek-scan.jpg)
 
 </div>
 
-### 第四阶段 · 从弓架取弓，靠左臂换把
+### 第四阶段 · 先找弓，再学取弓
+
+[取弓特写](docs/media/seek-rest.jpg) · [演奏全景](docs/media/seek-stage.jpg) · [训练记录](evidence/acquisition.json) · [未见位置测试](evidence/acquisition-test.json) · [逐音复核](evidence/seek.json) · [五指受力](evidence/seek-pads.json) · [网格检查](evidence/seek-geometry.json)
+
+打开 `MonoBow-Seek.html`，点「自主取弓」。右侧显示手腕到弓根的距离、实际轨迹和弓架承重。点第 1 轮和第 2 轮可以查看脱手和碰撞原因，再对比第 7 轮的取弓参数。画面回放的是入选动作。取弓后，右侧自动切回频谱和逐音反馈。
+
+- **找弓**　[深度扫描器](monobow/depth.py)通过距离读数识别弓根和弓杆。控制器拿不到场景偏移量和物体编号。手腕从同一待机位出发，[接近动作](monobow/seek.py)由实测目标、学习参数和手腕跟踪误差实时生成。看不见弓就停，手腕受阻就减速，五指连续受力 60 ms 才能起弓。
+- **取弓**　[启发式学习器](monobow/acquire.py)在 3 个位置用 8 轮调整横向对齐时机、提弓高度、握力和速度。第 3 轮首次全部取起，第 7 轮综合代价最低。冻结参数后，另外 **12/12** 个位置都成功，用时 1.80–1.90 秒，离架后最大偏移 0.581 mm 以内。
+- **演奏**　另换一个位置，机器人用 1.85 秒取弓，迁移 48 个无序运弓动作，试奏 188 次后连续演奏《欢乐颂》96 秒。**94/94 音通过，2545/2546 个稳定窗通过**。五指在演奏的 384,000 个物理步内始终受力。111 帧取弓及 28,380 帧试奏和演奏的受检网格未发现意外相交。
+
+目前假设弓根尺寸已知、琴弓沿固定方向平放在静止弓架上，使用标定好的无噪声仿真深度读数。测试范围为各轴平移 ±30、±40、±20 mm。12 个位置只验证取弓，整曲在第 13 个位置验证。姿态识别和动作生成遵循几何规则，学习的是上述四个控制参数。
+
+```bash
+python -m monobow.acquire --out run_acquire --seed 17
+python -m monobow.transfer --pickup run_acquire/skill.json --memory evidence/pickup.json --seed 17 --out run_seek
+python -m tools.pad_audit run_seek/lesson.json run_seek/performance.wav
+npm ci --prefix tools
+node tools/arm_audit.cjs run_seek/MonoBow-Seek.html
+```
+
+也可单独写 `--pickup` 现场训练。用 `--rack-offset-mm X Y Z` 指定测试场景。下方的 `--fixed-pickup` 只用于复现旧实验。
+
+### 第四阶段 · 固定弓架基线与左臂换把
+
+[固定弓架全景](docs/media/pickup-stage.jpg)
 
 [取弓特写](docs/media/pickup-rest.jpg) · [听完整《欢乐颂》 · 01:36](docs/media/pickup.wav) · [逐次试奏](evidence/pickup.json) · [逐采样复核](evidence/pickup-pads.json) · [网格检查](evidence/pickup-geometry.json) · [电机对照实验](evidence/pickup-ablation.json) · [上版全景](docs/media/steady-stage.jpg)
 
@@ -38,7 +62,7 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 **实验边界**　弓架位置已知，接近、合指和提弓使用预设轨迹、逆运动学与接触检查。MuJoCo 模拟三个支承面，支架立柱和连杆只做画面网格检查。学习针对逐音演奏，尚未训练机器人寻找任意位置的琴弓。
 
 ```bash
-python -m monobow.transfer --pickup --memory evidence/steady.json --seed 17 --out run_pickup
+python -m monobow.transfer --fixed-pickup --memory evidence/steady.json --seed 17 --out run_pickup
 python -m tools.free_audit --pickup
 python -m tools.pad_audit run_pickup/lesson.json run_pickup/performance.wav
 npm ci --prefix tools

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .dexterous import UnreachableTarget
 from .dual import export
-from .explore import Player, calibrate, length, place, timing
+from .explore import Player, UnresolvedStops, calibrate, length, place, timing
 from .freebow import FreeBow
 from .grip import GripGesture, GripViolin
 from .listener import listen
@@ -84,6 +84,7 @@ class Apprentice(Player):
 
     require_pads = False
     arm_shift = False
+    learned_pickup = False
 
     def select(self, n, attempt, limit):
         key = n.hz, n.duration
@@ -135,6 +136,44 @@ class Apprentice(Player):
                 else "按耳测音域试奏",
             ):
                 break
+            # A new grasp changes the effective stroke even for a familiar
+            # articulation. Refine a nearly stable, safe crossing before
+            # trying a new grip that may lose opposition.
+            if (
+                self.learned_pickup
+                and self.last
+                and abs(b.angle - self.last.angle) > 0.36
+                and heard
+                and heard[-1][2]
+                and 0.75 <= heard[-1][1]["stable"] < 0.95
+            ):
+                candidate = heard[-1][0]
+                if any(
+                    probe(
+                        replace(
+                            candidate,
+                            stroke=replace(
+                                candidate.stroke,
+                                speed=min(
+                                    0.21, max(0.13, candidate.stroke.speed * speed)
+                                ),
+                                load=min(
+                                    0.26, max(0.078, candidate.stroke.load * force)
+                                ),
+                            ),
+                        ),
+                        "保留稳定握法，微调弓速与弓压",
+                    )
+                    for speed, force in (
+                        (1.0, 1.08),
+                        (1.0, 0.92),
+                        (0.94, 1.0),
+                        (1.05, 1.0),
+                        (0.95, 1.14),
+                        (1.04, 0.86),
+                    )
+                ):
+                    break
             alternate = replace(
                 b,
                 squeeze=5.55 if b.squeeze < 5 else 4.35,
@@ -222,6 +261,24 @@ class Apprentice(Player):
         return index
 
 
+def identify_strings(hear):
+    """A new contact equilibrium can hide a string. Repeat the blind sweep
+    with different bow loads. Never infer missing pitches from the score."""
+
+    def under_load(gain):
+        def probe(b):
+            return hear(replace(b, stroke=replace(b.stroke, load=b.stroke.load * gain)))
+
+        return probe
+
+    for gain, alternate in ((1.0, 0.87), (0.87, 1.13)):
+        try:
+            return calibrate(under_load(gain), retry_stop=under_load(alternate))
+        except UnresolvedStops:
+            continue
+    return calibrate(under_load(1.13), retry_stop=hear)
+
+
 def practice(notes, seed, limit, expression, *, factory, library):
     rig = factory()
     probes = []
@@ -232,11 +289,16 @@ def practice(notes, seed, limit, expression, *, factory, library):
         probes.append(dict(bow=asdict(b), pitch=a["pitch"]))
         return a["pitch"]
 
-    stations = calibrate(hear)
+    stations = (
+        identify_strings(hear)
+        if getattr(factory, "learned_pickup", False)
+        else calibrate(hear)
+    )
     player = Apprentice(stations, seed, expression, library)
     player.travel = factory.travel_limit
     player.require_pads = getattr(factory, "require_pads", False)
     player.arm_shift = getattr(factory, "arm_shift", False)
+    player.learned_pickup = getattr(factory, "learned_pickup", False)
     rows, media, record = recorder(notes, seed, feedback)
     plan = []
     for i, note in enumerate(notes):
@@ -347,13 +409,51 @@ def main():
         help="Use a free bow and require all five pads to stay loaded at 4 kHz",
     )
     mode.add_argument(
-        "--pickup",
+        "--fixed-pickup",
         dest="factory",
         action="store_const",
         const=PickupBow,
-        help="Take the bow from a rack and shift using the left arm alone",
+        help="Reproduce the archived, known-rack baseline",
+    )
+    mode.add_argument(
+        "--pickup",
+        nargs="?",
+        const=True,
+        type=Path,
+        metavar="SKILL",
+        help="Learn to find and lift the bow, or load a frozen policy from monobow.acquire",
+    )
+    cli.add_argument(
+        "--rack-offset-mm",
+        type=float,
+        nargs=3,
+        metavar=("X", "Y", "Z"),
+        help="Set a test scene displacement in mm. Only the simulator receives it.",
     )
     args = cli.parse_args()
+    if args.pickup:
+        import numpy as np
+
+        from .acquire import SPAN, fit
+        from .seek import seeking_factory
+
+        offset = (
+            np.asarray(args.rack_offset_mm) / 1000
+            if args.rack_offset_mm
+            else np.random.default_rng(args.seed + 2).uniform(-SPAN, SPAN)
+        )
+        if not np.all(np.abs(offset) <= SPAN):
+            cli.error("Rack offset outside the calibrated workspace (+/-30, 40, 20 mm)")
+        if args.out.exists():
+            cli.error("Choose a new output directory")
+        profile = (
+            fit(args.seed)
+            if args.pickup is True
+            else json.loads(args.pickup.read_text(encoding="utf8"))
+        )
+        args.factory = seeking_factory(profile, offset)
+    elif args.rack_offset_mm:
+        cli.error("--rack-offset-mm requires --pickup")
     library = []
     if args.memory:
         prior = json.loads(args.memory.read_text(encoding="utf8"))

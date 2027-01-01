@@ -14,11 +14,35 @@ MonoBow is a violin robot that learns by ear in MuJoCo. It starts with one open 
 
 [Earlier Ode to Joy demo · 02:19.90](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.mp4) · [Compare two bowings · 01:45.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.mp4) · [Score-only performance · 01:37.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4) · [Ode to Joy on four strings · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [Twinkle, Twinkle, Little Star · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [Learning a melody · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 open-string rounds · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [Audio only](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [Quick start](#quick-start) · [Results](#results-and-limits) · [Inspiration](#inspiration)
 
-[![Ode to Joy with live grip forces, joint angles and score](docs/media/pickup-stage.jpg)](docs/media/pickup-stage.jpg)
+[![Depth-guided reach with the measured wrist path and trial outcomes](docs/media/seek-scan.jpg)](docs/media/seek-scan.jpg)
 
 </div>
 
-### Stage IV · Picking up a bow and shifting with the left arm
+### Stage IV · Finding the bow and learning to pick it up
+
+[Pickup close-up](docs/media/seek-rest.jpg) · [Recital view](docs/media/seek-stage.jpg) · [Training](evidence/acquisition.json) · [Held-out placements](evidence/acquisition-test.json) · [Note checks](evidence/seek.json) · [Finger loads](evidence/seek-pads.json) · [Mesh audit](evidence/seek-geometry.json)
+
+Open `MonoBow-Seek.html` and click **自主取弓**. The panel shows the wrist’s distance to the frog, its measured path and the load on the rack. Select rounds 1 and 2 to inspect a dropped bow and a collision, then compare their parameters with round 7. The animation replays the selected motion. After pickup, the panel switches back to the spectrogram and note feedback.
+
+- **Find.** The [depth scanner](monobow/depth.py) recognizes the frog and stick from range measurements. The controller receives neither scene offsets nor object IDs. From a common park pose, the [reach controller](monobow/seek.py) generates motion from the observed target, learned parameters and wrist tracking error. It stops if detection fails, slows if blocked and waits for 60 ms of sustained contact on all five digits before lifting.
+- **Lift.** Across 3 placements and 8 rounds, the [heuristic learner](monobow/acquire.py) adjusts when to finish lateral alignment, lift clearance, grip force and speed. Round 3 cleared all three placements first. Round 7 had the lowest cost. With those parameters frozen, **12/12** unseen placements passed in 1.80–1.90 seconds with less than 0.581 mm of drift after leaving the rack.
+- **Play.** At another placement, the robot picked up the bow in 1.85 seconds, transferred 48 unordered strokes and made 188 practice attempts. The continuous 96-second Ode to Joy passed **94/94 notes and 2545/2546 stability windows**. All five digits stayed loaded across 384,000 performance steps. The mesh audit found no unintended intersections across 111 pickup frames and 28,380 practice and recital frames.
+
+The simulation assumes known frog dimensions, a stationary rack, a fixed horizontal bow orientation and calibrated, noise-free depth measurements. Translation spans ±30, ±40 and ±20 mm along the three axes. The 12 placements tested pickup only. The full recital used a thirteenth placement. Recognition and motion generation use geometry. The four control parameters above are learned.
+
+```bash
+python -m monobow.acquire --out run_acquire --seed 17
+python -m monobow.transfer --pickup run_acquire/skill.json --memory evidence/pickup.json --seed 17 --out run_seek
+python -m tools.pad_audit run_seek/lesson.json run_seek/performance.wav
+npm ci --prefix tools
+node tools/arm_audit.cjs run_seek/MonoBow-Seek.html
+```
+
+Use `--pickup` without a file to train inline. Set the test scene with `--rack-offset-mm X Y Z`. The `--fixed-pickup` option below reproduces the archived baseline.
+
+### Stage IV · Fixed-rack baseline and left-arm shifts
+
+[Fixed-rack recital](docs/media/pickup-stage.jpg)
 
 [Pickup close-up](docs/media/pickup-rest.jpg) · [Full Ode · 01:36](docs/media/pickup.wav) · [Every trial](evidence/pickup.json) · [Sample comparison](evidence/pickup-pads.json) · [Mesh audit](evidence/pickup-geometry.json) · [Motor interventions](evidence/pickup-ablation.json) · [Previous view](docs/media/steady-stage.jpg)
 
@@ -38,7 +62,7 @@ Checks covered 96 pickup frames and 28,290 practice and performance frames. No u
 **Scope**　The rack position is known. Approach, finger closure and lift use a planned trajectory, inverse kinematics and contact checks. MuJoCo models the three support surfaces. The post and braces undergo visual mesh checks only. The learner adapts the performance note by note. Finding a bow placed at an unknown location remains untrained.
 
 ```bash
-python -m monobow.transfer --pickup --memory evidence/steady.json --seed 17 --out run_pickup
+python -m monobow.transfer --fixed-pickup --memory evidence/steady.json --seed 17 --out run_pickup
 python -m tools.free_audit --pickup
 python -m tools.pad_audit run_pickup/lesson.json run_pickup/performance.wav
 npm ci --prefix tools

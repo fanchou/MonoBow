@@ -859,6 +859,96 @@ function draw() {
     console.error("MonoBow frame failed at", position, error);
   }
 }
+// During acquisition, show the sensed grip point and measured wrist instead
+// of the spectrum of a note that has not started yet.
+function setupSearch(p) {
+  const ear = document.querySelector(".front .ear");
+  const panel = document.createElement("article");
+  panel.id = "acquisition";
+  panel.className = "ear";
+  panel.hidden = true;
+  panel.innerHTML = `
+    <div class="between"><h2><i></i>寻弓与抓取</h2><span id="scanCount"></span></div>
+    <div class="summary"><div><strong id="approachGap"></strong> <em>mm</em>
+      <div class="sub">手腕距握持点</div></div><span class="badge" id="seekPhase"></span></div>
+    <div class="plot"><canvas id="wristPath"></canvas></div>
+    <div class="between sub"><span>实测腕部轨迹 · 侧视</span><span id="standForce"></span></div>
+    <div class="between"><h2>取弓训练</h2><span id="choice"></span></div>
+    <div id="searchTrials"></div><div id="trialDetail"></div>`;
+  ear.after(panel);
+  const trials = p.training || [], choices = $("searchTrials");
+  function review(i) {
+    const a = trials[i], s = a.skill, err = a.trials.find(t => !t.success)?.error || "";
+    const reason = err.includes("Collision") ? "发生碰撞" :
+      err.includes("Lost the bow") ? "握持失压" : err ? "未能取弓" :
+      "全部通过 · 最大滑移 " + fmt(Math.max(...a.trials.map(t => t.drift_mm)), 3) + " mm";
+    txt("trialDetail", "第 " + (i+1) + " 轮 · " + reason + "\n提弓补偿 " +
+      fmt(s.clearance*1000) + " mm　握力 " + fmt(s.squeeze,2) + " N");
+    Array.from(choices.children).forEach((b,j) => b.setAttribute("aria-pressed", j === i));
+  }
+  trials.forEach((a,i) => {
+    const b = document.createElement("button");
+    b.textContent = (i === p.selected ? "★" : "") + (i+1);
+    b.className = a.cost == null ? "rejected" : "accepted";
+    b.onclick = () => { if (running) seek(position); review(i); };
+    choices.append(b);
+  });
+  if (trials.length) {
+    txt("choice", trials.length + " 轮 · 采用第 " + (p.selected+1) + " 轮");
+    review(p.selected);
+  }
+  const idx = DATA.hand_geometry.arms.start + 17;
+  const grip = DATA.hand_geometry.grip.start + 15;
+  const project = a => [a[1], a[2]];
+  const path = p.poses.map(h => project(h.slice(idx,idx+3)));
+  const c = $("wristPath"), ctx = c.getContext("2d");
+  const target = project(p.search.center);
+  target[0] += DATA.hand_geometry.arms.frog[1];
+  target[1] += DATA.hand_geometry.arms.frog[2] - 0.021;
+  return function visible(picking) {
+    panel.hidden = !picking;
+    ear.hidden = !!picking;
+    if (!picking) return;
+    const elapsed = position + pickupTime, k = elapsed*p.hz, e = p.events;
+    const phase = k < e.reach ? "深度扫描" : k < e.grasp ? "对准弓根" :
+      k < e.carry ? "五指合拢" : k < e.free ? "确认离架" : k < e.ready ? "提弓就位" : "准备起奏";
+    txt("seekPhase", phase);
+    txt("action", phase);
+    txt("scanCount", k < e.reach ? "扫描中" : p.search.views + " 个视野 · " + p.search.rays.toLocaleString("zh-CN") + " 条射线");
+    const h = leftSample(current,position);
+    const j = Math.min(path.length-1,Math.floor(elapsed*100));
+    txt("approachGap", k < e.reach ? "—" : fmt(1000*Math.hypot(...h.slice(grip,grip+3)),2));
+    txt("standForce","弓架受力 " + fmt(p.rest_N[j],3) + " N");
+    const w = 2*c.clientWidth, height = 2*c.clientHeight;
+    if (c.width !== w || c.height !== height) { c.width = w; c.height = height; }
+    ctx.clearRect(0,0,w,height);
+    const scale = Math.min((w-72)/.45,(height-76)/.30);
+    const xy = ([y,z]) => [w/2+(.51-y)*scale,height/2+(.15-z)*scale];
+    ctx.strokeStyle = "#223848"; ctx.lineWidth = 1;
+    for (let n=-5;n<=5;n++) {
+      const off = n*scale*.05;
+      ctx.beginPath(); ctx.moveTo(0,height/2+off); ctx.lineTo(w,height/2+off);
+      ctx.moveTo(w/2+off,0); ctx.lineTo(w/2+off,height); ctx.stroke();
+    }
+    ctx.strokeStyle = "#68dfc7"; ctx.lineWidth = 4;
+    ctx.beginPath();
+    for(let n=0;n<=j;n++) ctx.lineTo(...xy(path[n]));
+    const wrist = xy(project(h.slice(idx,idx+3)));
+    ctx.lineTo(...wrist); ctx.stroke();
+    if (k >= e.reach) {
+      const [x,y] = xy(target);
+      ctx.setLineDash([6,6]); ctx.strokeStyle = "#88c5be88"; ctx.lineWidth=2;
+      if (k < e.grasp) {
+        ctx.beginPath(); ctx.moveTo(...wrist); ctx.lineTo(x,y); ctx.stroke();
+      }
+      ctx.setLineDash([]); ctx.strokeStyle="#ffbb76"; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.arc(x,y,13,0,Math.PI*2); ctx.stroke();
+      ctx.fillStyle="#ffbb76"; ctx.font="22px sans-serif"; ctx.fillText("弓根初始位置",x+21,y+8);
+    }
+    ctx.fillStyle="#68dfc7"; ctx.beginPath(); ctx.arc(...wrist,8,0,Math.PI*2); ctx.fill();
+  };
+}
+
 function drawFrame() {
   const { r, time, cents } = cue(position),
     at = position * fps;
@@ -1084,6 +1174,7 @@ function drawFrame() {
     txt("target", "首音 " + r.n.name + " / " + fmt(r.target,2) + " Hz");
     for (const id of ["speed","dist","pitch"]) txt(id, "—");
   }
+  showSearch?.(picking);
   $("seek").max = endTime() - startTime();
   $("seek").value = position - startTime();
   txt(
@@ -1430,7 +1521,9 @@ if (DATA.dexterous) {
     }
     txt("stageLabel", "03　双臂协奏");
     $("model").append(
-      DATA.shift_safety
+      DATA.pickup?.search
+        ? " 左掌由肩、肘和腕驱动。取弓时使用标定过的深度扫描器识别水平弓根，按实测位置生成接近动作。五指连续受力 60 毫秒后才允许提弓。取弓训练中点轮次可暂停查看该轮结果。"
+        : DATA.shift_safety
         ? " 左掌直接连接腕部，肩、肘和腕共七个关节驱动换把。右手依据已知弓架位置接近，五指受力后提弓。学习过程开头可慢放取弓，弓架接触力显示各接触点法向力之和。"
         : DATA.free_safety
         ? " 双臂各有肩 3 轴、肘 1 轴和腕 3 轴。左手保留移把机构。角度与琴弓位姿按 100 Hz 采样插值。"
@@ -1475,14 +1568,15 @@ if (DATA.hand_geometry?.grip) {
   }
   $("model").append(" 握弓栏显示五指实测法向力。失误后，单独的 MuJoCo 模型求解鞭梢等效质量碰撞与腰部双轴回弹，弦音评分不包含鞭声。");
 }
+const showSearch = DATA.pickup?.search ? setupSearch(DATA.pickup) : null;
 if (DATA.pickup) {
   const pickup = document.createElement("button");
   pickup.id = "pickup";
-  pickup.textContent = "取弓";
+  pickup.textContent = showSearch ? "自主取弓" : "取弓";
   pickup.title = "从弓架取弓，接着播放学习过程";
   $("strike").after(pickup);
   pickup.onclick = () => { view(5); mode(false); };
-  txt("stageLabel","04　取弓与自由运弓");
+  txt("stageLabel",showSearch ? "04　寻弓与自由运弓" : "04　取弓与自由运弓");
 }
 records();
 seek(startTime());

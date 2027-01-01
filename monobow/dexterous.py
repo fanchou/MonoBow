@@ -275,12 +275,15 @@ class HandViolin(Violin):
             mj.mj_step(m, d)
             self.inspect(np.zeros(self.columns), np.zeros(6))
             self.check_limits(d.qpos)
+            if self.prepared:
+                break
         d.time = 0.0
         self.count = 0
 
     def __init__(self, rig=None):
         super().__init__(rig or model())
 
+    prepared = False
     prepare_steps = 360
 
     def settle(self, k):

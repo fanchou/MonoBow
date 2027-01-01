@@ -592,6 +592,8 @@ function direct(m, lash, camera, t, cam, pan) {
   if (t < 0 && edit.hand_geometry?.rack) {
     // Stow the lash outside the reaching elbow until the arm has moved clear.
     const retract = 78 * (1 - ease(-0.60, -0.10, t));
+    if (typeof DATA !== "undefined" && DATA.pickup?.search)
+      still[0] += 0.60 * retract / 78;
     for (let j = 3; j < still.length; j += 2) still[j] -= retract;
   }
   let keys = [

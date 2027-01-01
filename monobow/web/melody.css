@@ -461,3 +461,32 @@
 #takes button.overload,
 #alternatives .overload b,
 #alternatives small.overload { color: var(--hot); }
+
+#acquisition {
+  min-width: 0;
+}
+#acquisition .summary strong {
+  font-size: 35px;
+}
+#scanCount, #choice, #trialDetail {
+  color: var(--soft);
+  font-size: 12px;
+}
+#trialDetail {
+  white-space: pre-line;
+  line-height: 1.65;
+}
+#searchTrials {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+#searchTrials button {
+  flex: 1;
+  min-width: 28px;
+  padding: 6px 2px;
+  font-size: 12px;
+}
+#searchTrials .rejected { color: var(--hot); }
+#searchTrials .accepted { color: var(--mint); }
+#searchTrials [aria-pressed=true] { border-color: currentColor; }

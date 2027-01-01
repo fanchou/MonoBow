@@ -24,7 +24,7 @@ def capture_grip(p, out):
         assert p.evaluate("""$('policy').textContent.includes('任一指腹卸力') &&
             $('model').textContent.includes('单指最低受力')""")
     if p.evaluate("!!DATA.pickup"):
-        slug = "pickup"
+        slug = "seek" if p.evaluate("!!DATA.pickup.search") else "pickup"
     p.screenshot(path=out / f"{slug}-stage.jpg", quality=95)
     p.click("#views button:nth-child(6)")
     p.mouse.move(0, 0)
@@ -32,7 +32,7 @@ def capture_grip(p, out):
         "camera === 7 && document.querySelector('#views .on').textContent === '握弓'"
     )
     p.locator("#space").screenshot(path=out / f"{slug}-close.jpg", quality=95)
-    if slug == "pickup":
+    if slug in ("pickup", "seek"):
         p.click("#pickup")
         p.mouse.move(0, 0)
         assert p.evaluate("!recital && running && camera===7")
@@ -44,11 +44,29 @@ def capture_grip(p, out):
         assert p.evaluate("""$('phase').textContent==='弓架承托' &&
             parseFloat($('gripSlip').textContent)>50 &&
             Array.from({length:5}, (_,i)=>parseFloat($('grip'+i).textContent)).every(n=>n===0)""")
-        p.evaluate("seek(-pickupTime + .2)")
-        p.locator("#space").screenshot(path=out / "pickup-rest.jpg", quality=96)
-        p.evaluate("seek(-pickupTime + .77)")
+        if slug == "seek":
+            assert p.evaluate("""!$('acquisition').hidden && $('seekPhase').textContent==='深度扫描' &&
+                document.querySelectorAll('#searchTrials button').length===DATA.pickup.training.length""")
+            p.evaluate("seek(-pickupTime + .15)")
+            p.screenshot(path=out / "seek-scan.jpg", quality=96)
+            p.click("#searchTrials button:first-child")
+            assert p.evaluate(
+                "$('trialDetail').textContent.includes('第 1 轮') && !running"
+            )
+            p.evaluate("seek(-pickupTime + DATA.pickup.events.grasp / DATA.pickup.hz)")
+        else:
+            p.evaluate("seek(-pickupTime + .2)")
+        p.locator("#space").screenshot(path=out / f"{slug}-rest.jpg", quality=96)
+        p.evaluate(
+            "seek(-pickupTime + (DATA.pickup.events ? DATA.pickup.events.free / DATA.pickup.hz + .08 : .77))"
+        )
         assert p.evaluate("""$('phase').textContent==='持弓' &&
             Array.from({length:5}, (_,i)=>parseFloat($('grip'+i).textContent)).every(n=>n>0)""")
+    if slug == "seek":
+        p.evaluate("seek(.2)")
+        assert p.evaluate(
+            "$('acquisition').hidden && !document.querySelector('.front .ear').hidden"
+        )
     failed = p.evaluate("takes.find(r=>r.event.impact!=null)?.event.impact")
     if failed is None:
         return
@@ -65,7 +83,7 @@ def capture_grip(p, out):
         "parseFloat($('waistRoll').textContent)===0 && document.querySelector('#views .on').textContent === '握弓'"
     )
 
-    if slug in ("steady", "pickup"):
+    if slug in ("steady", "pickup", "seek"):
         # Compare a failed mechanical trial with the next, audible attempt.
         verdict = p.evaluate("""() => {
             const r = takes.find(x => x.unloaded_steps > 0 && x.audio.passed);
