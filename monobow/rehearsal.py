@@ -114,7 +114,17 @@ def audio_summary(row):
 
 
 def pregrip(
-    start, previous, b, notes, bank, earlier, current, limit, *, balanced=False
+    start,
+    previous,
+    b,
+    notes,
+    bank,
+    earlier,
+    current,
+    limit,
+    *,
+    balanced=False,
+    reserves=None,
 ):
     """Respond to early pad loss by changing the grip *before* crossing.
 
@@ -136,28 +146,60 @@ def pregrip(
             x=start.x, rule="prepare grip before crossing", bow=asdict(lead), **a
         )
         if a["passed"]:
-            end = mid.fork()
-            tail = place(b, mid.x, mid.travel_limit)
-            z, _, trace = measure(
-                end, tail, notes[1], bank, recatch=False, balanced=balanced
-            )
-            verify_contacts(trace, [tail], all_strings=False)
-            current.append(
-                dict(x=mid.x, rule="cross after pregrip", bow=asdict(tail), **z)
-            )
-            if z["passed"]:
-                earlier.append(trial)
-                return mid, end, lead, tail
+            tails = [(b, "cross after pregrip")]
+            tested = set()
+            while tails and len(current) < limit:
+                candidate, rule = tails.pop(0)
+                tail = place(candidate, mid.x, mid.travel_limit)
+                if tail in tested:
+                    continue
+                tested.add(tail)
+                end = mid.fork()
+                z, _, trace = measure(
+                    end, tail, notes[1], bank, recatch=False, balanced=balanced
+                )
+                verify_contacts(trace, [tail], all_strings=False)
+                current.append(dict(x=mid.x, rule=rule, bow=asdict(tail), **z))
+                if z["passed"]:
+                    earlier.append(trial)
+                    return mid, end, lead, tail
+                if reserves is None:
+                    break
+                if len(tested) == 1:
+                    # Keep the new lead intact when grip is safe but the sound
+                    # fails. Search from this exact state, never splice audio.
+                    from .adapt import alternatives
+
+                    tails.extend((q, "reserve after pregrip") for q in reserves)
+                    if z["grip"] and z["peak_N"] <= 1:
+                        tails.extend(
+                            (q, "retune after pregrip")
+                            for q, label in alternatives(tail, b, [z])
+                            if label in ("pressure", "timing", "bridge")
+                        )
+                    else:
+                        tails.append(
+                            (
+                                replace(
+                                    tail, squeeze=lead.squeeze, balance=lead.balance
+                                ),
+                                "match grip across notes",
+                            )
+                        )
+                    # Leave space for other preparations if this one fails.
+                    tails = tails[:6]
         # No new pair was selected. Leave the retained action at the end.
         earlier.insert(-1, trial)
     return None
 
 
-def rehearse(rig, notes, bank, limit, log, *, guide=None):
+def rehearse(rig, notes, bank, limit, log, *, guide=None, reserves=None):
     """One successful fork advances the practice state. Never reset a played note in a take."""
     plan = []
     prior_start = None
     balanced = guide is not None
+    if reserves is not None and (not balanced or len(reserves) != len(notes)):
+        raise ValueError("Expected one reserve set per guided stroke")
     for i, note in enumerate(notes):
         previous = plan[-1] if plan else None
         x = rig.x
@@ -189,13 +231,14 @@ def rehearse(rig, notes, bank, limit, log, *, guide=None):
                 plan.append(b)
                 print("learn", rig.world.seed, i + 1, len(history), rule, flush=True)
                 break
-            # The fastest grip ramp takes 2 ms. A loss inside that
-            # interval may be unrecoverable by changing the current grip.
+            # In the selective mode include the full initial grip ramp (up
+            # to 12 ms). Early unloading may originate on the previous note.
+            early_limit = 0.012 if reserves is not None else 0.002
             if (
                 not paired
                 and prior_start is not None
                 and row["first_unload_step"]
-                and row["first_unload_step"] * rig.m.opt.timestep <= 0.002
+                and row["first_unload_step"] * rig.m.opt.timestep <= early_limit
             ):
                 paired = True
                 pair = pregrip(
@@ -208,6 +251,7 @@ def rehearse(rig, notes, bank, limit, log, *, guide=None):
                     history,
                     limit,
                     balanced=balanced,
+                    reserves=reserves[i] if reserves is not None else None,
                 )
                 if pair:
                     prior_start, rig, lead, tail = pair
@@ -242,6 +286,33 @@ def rehearse(rig, notes, bank, limit, log, *, guide=None):
                     + list(alternatives(b, guide[i], [row]))
                     + fixes
                 )
+                if reserves is not None and len(history) == 1:
+                    # Prefer same-posture recoveries over blind pressure sweeps.
+                    # A mechanical failure still gets the grip response first.
+                    slot = 1 if failure == "grip" else 0
+                    fixes[slot:slot] = [(q, "transfer repair") for q in reserves[i]]
+                if (
+                    reserves is not None
+                    and failure == "grip"
+                    and previous is not None
+                    and row["first_unload_step"]
+                    and row["first_unload_step"] * rig.m.opt.timestep < 0.065
+                ):
+                    # The hair is still airborne. Acoustic pressure cannot fix
+                    # unloading before landing. Reduce transverse acceleration
+                    # by keeping the last bridge distance during the roll.
+                    support = next(iter(recover(b, previous)))
+                    hold = replace(
+                        support,
+                        stroke=replace(b.stroke, distance=previous.stroke.distance),
+                        brace_rise_ms=2,
+                        roll_scale=1.12,
+                    )
+                    fixes = [
+                        (hold, "hold bridge during roll"),
+                        (replace(hold, roll_scale=1.16), "slower supported roll"),
+                        (replace(hold, roll_scale=1.06), "shorter supported roll"),
+                    ] + fixes
                 # Drop duplicates before reserving places at the head of the queue.
                 keep = seen.copy()
                 distinct = []

@@ -32,6 +32,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .cards b span{color:var(--sub);font-size:18px;font-weight:400}
 .cards button p{font-size:12px;color:var(--sub);margin-top:5px}
 #opening{font-size:14px}
+#paired{font-size:13px;margin:12px 0 0;line-height:1.8}
 nav,.modes{gap:6px}
 .legend{gap:17px;font-size:12px;margin:12px 0}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:6px}
@@ -81,6 +82,22 @@ dialog::backdrop{background:#040811ab}
  #example{font-size:12px}
 }
 #example{margin-left:auto;padding:3px 8px;color:var(--mint)}
+#selection{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+#decision{font-weight:600;color:var(--mint)}
+#reason{margin-top:5px;font-size:13px}
+#grid .tile.intervention{background:linear-gradient(to bottom,#e8f6ff 0 3px,var(--v) 3px)}
+#grid .tile.edge.intervention{box-shadow:inset 2px 0 0 var(--panel)}
+.legend [hidden],#selection[hidden]{display:none}
+#loss,#exhausted{color:var(--amber);font-size:12px;padding:3px 8px}
+#other{font-size:13px;margin-top:7px}
+#review{padding-top:15px}
+#review small{display:block;margin-top:6px}
+.runs{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:center;margin-top:12px}
+.runs div{display:flex;flex-wrap:wrap;gap:4px}
+.runs button{padding:4px 0;width:30px;color:var(--ink);border:1px solid var(--tone);background:color-mix(in srgb,var(--tone) 24%,var(--panel));font-size:12px}
+.runs button[aria-pressed=true]{outline:1px solid var(--ink);outline-offset:1px}
+#attempt{margin-top:10px;font-size:13px}
+@media(max-width:570px){.runs{grid-template-columns:1fr;gap:6px}.runs button{width:31px}}
 </style>
 <main>
 <header>
@@ -90,9 +107,10 @@ dialog::backdrop{background:#040811ab}
 <h1>《欢乐颂》 · 换一把琴弓，第一遍能拉准多少音？</h1>
 <p id="opening"></p>
 <div class="cards" id="cards"></div>
+<p id="paired" hidden></p>
 <section>
 <div class="row"><h2>逐音对照</h2><nav id="seeds" aria-label="选择场景"></nav></div>
-<div class="legend"><span><i style="--c:var(--ok)"></i>通过</span><span><i style="--c:var(--weak)"></i>声音未通过</span><span><i style="--c:var(--bad)"></i>机械未通过</span><span><i style="--c:var(--na)"></i>未测</span><span>每列对应一个音，数字为小节号</span><button id="example" hidden>定位握弓修正</button></div>
+<div class="legend"><span><i style="--c:var(--ok)"></i>通过</span><span><i style="--c:var(--weak)"></i>声音未通过</span><span><i style="--c:var(--bad)"></i>机械未通过</span><span><i style="--c:var(--na)"></i>未测</span><span>每列对应一个音，数字为小节号</span><span id="ticks" hidden>白顶表示调整了首演动作</span><button id="example" hidden>定位握弓修正</button><button id="loss" hidden>定位新增失误</button><button id="exhausted" hidden>定位复练中断</button></div>
 <div class="scroll" id="matrix"><div id="grid"></div></div>
 <div class="player">
 <div><strong class="mint" id="now"></strong><p id="caption"></p></div>
@@ -107,18 +125,26 @@ dialog::backdrop{background:#040811ab}
 <section>
 <div class="row"><h2>同一音符的四次判定</h2><small id="place"></small></div>
 <div class="scroll"><table><thead><tr><th>策略</th><th>稳定窗</th><th>音偏 P95</th><th>基频占比</th><th>滑移</th><th>结果</th></tr></thead><tbody id="table"></tbody></table></div>
-<p id="motion"></p><p id="trial"></p>
+<p id="motion"></p><p id="trial"></p><p id="other" hidden></p>
 </section>
 <section>
 <div class="row"><h2>四根空弦的试弓读数</h2><small>每弦 0.5 秒</small></div>
 <div class="gauges" id="gauges"></div>
+<div id="selection" hidden><h2 id="decision"></h2><p id="reason"></p></div>
 <p id="controls"></p>
 <p id="explain"></p>
 </section>
 </div>
+<section id="review" hidden>
+<div class="row"><h2>复练记录</h2><button id="jump" hidden>查看跨音修正</button></div>
+<small>点选候选动作可查看握弓和听觉反馈。每个数字代表一次试奏。有通过的方案时，保留的动作排在最后。</small>
+<div id="runs"></div>
+<p id="attempt" aria-live="polite"></p>
+<small id="candidate"></small>
+</section>
 <footer id="foot"></footer>
 <dialog id="rules"><div class="row"><h2>判定规则</h2><button id="close">关闭</button></div>
-<p>四次演奏使用相同的弓架布局、材料参数、测距噪声及短时张力扰动。第一行直接使用原动作。第二行采用跨场景学习的动作与在线反馈。第三行再加入四次空弦试弓。第四行允许当前场景复练，之后重新取弓并连续演奏。</p>
+<p id="protocol">四次演奏使用相同的弓架布局、材料参数、测距噪声及短时张力扰动。第一行直接使用原动作。第二行采用跨场景学习的动作与在线反馈。第三行再加入四次空弦试弓。第四行允许当前场景复练，之后重新取弓并连续演奏。</p>
 <p>每音至少 95% 的稳定窗达标，音偏 P95 不超过 15 音分，起收音偏差不超过 50 ms。还需同时通过电平、基频、相干性及长音揉弦检查。任何手指卸力、弓根滑移达到 2 mm 或机械检查失败都会否决整曲。</p>
 <p>四次试弓都从取弓后的同一状态独立开始，每次 0.5 秒。只有握弓安全、音偏不超过 10 音分且稳定窗达 75% 的读数才用于校正指位。该条件仅用于筛选读数，演奏仍须通过上述全部检查。</p>
 <p>先计算每个音的绝对音偏 P95，再对有音高读数的音取中位数。听觉评分用原始 24 kHz 录音复核。切换策略时保留播放位置，点击格子可定位音符。选择一组对照后，用差异按钮跳到通过结果不同的音。</p>
@@ -129,9 +155,11 @@ dialog::backdrop{background:#040811ab}
 const report=__TRIALS__;
 const clips=__MUSIC__;
 const $=id=>document.getElementById(id),audio=$("audio"),grid=$("grid");
-const modes=["direct","uncalibrated","adapt","refine"],names=["直接复用","共享动作库","试弓后首演","复练后验收"];
+const selective=report.format==="monobow.selection-trials/1";
+const modes=selective?["adapt","selective","refine","selective-refine"]:["direct","uncalibrated","adapt","refine"];
+const names=selective?["原策略首演","选择性首演","原策略复练","选择性复练"]:["直接复用","共享动作库","试弓后首演","复练后验收"];
 const meanings={ok:"通过",tone:"音色或电平",timing:"节奏",pitch:"音偏",grip:"握弓",fundamental:"基频",vibrato:"揉弦",skip:"未测"};
-const strategies={ensemble:"沿用共享动作",pressure:"调整弓压",recall:"调用已验证动作",grip:"增强手指支撑",bridge:"改变触弦点","change attack contact":"改变起弓接触","prepare grip before crossing":"换弦前预先调整握力","cross after pregrip":"调整握力后换弦","reduce roll acceleration":"放慢转腕并调整支撑"};
+const strategies={"roll":"调整转腕时间","timing":"校正节奏","attack":"改变起弓力度","center measured pitch":"根据音偏调整指位","original":"复用参考动作","earlier grip":"提前握紧","sustain grip":"维持握力","recenter vibrato":"调整揉弦幅度","rebalance grip":"调整五指分力","correct timing":"修正起收音时间","hold bridge during roll":"换弦时保持弓桥距离","slower supported roll":"增加支撑并放慢转腕","shorter supported roll":"增加支撑并缩短转腕时间","reserve after pregrip":"保留握法并借用历史动作","retune after pregrip":"保留握法并调整发音","match grip across notes":"衔接前后握力","transfer repair":"借用相似环境的备选动作",ensemble:"沿用共享动作",pressure:"调整弓压",recall:"调用已验证动作",grip:"增强手指支撑",bridge:"改变触弦点","change attack contact":"改变起弓接触","prepare grip before crossing":"换弦前预先调整握力","cross after pregrip":"调整握力后换弦","reduce roll acceleration":"放慢转腕并调整支撑"};
 const {notes,cases,totals}=report,N=notes.length,total=cases.length*N;
 const at=[],buttons=[],heads=[],ends=[];let t=0;
 for(const note of notes){at.push(t);t+=note.duration}
@@ -145,12 +173,26 @@ let scene=0,mode=2,index=0,old=null,diffs=[],currentKey=null,seek=0,request=0;
 $("help").onclick=()=>$("rules").showModal();
 $("close").onclick=()=>$("rules").close();
 $("opening").textContent=cases.length+" 个新场景　·　每次 "+N+" 音，连续 "+t+" 秒　·　四根空弦各独立试弓 0.5 秒";
+if(selective){
+ document.title="MonoBow · 选择性迁移";
+ document.querySelector(".brand span").textContent="选择性迁移";
+ document.querySelector("h1").textContent="《欢乐颂》 · 换了琴弓，哪些动作值得沿用？";
+ $("selection").hidden=$("other").hidden=$("ticks").hidden=false;
+ const paired=cases.filter(c=>c.practice_change.attempt_delta!==null);
+ const count=k=>paired.reduce((n,c)=>n+c[modes[k]].tries.reduce((a,b)=>a+b,0),0);
+ $("paired").hidden=false;
+ $("paired").textContent=paired.length
+   ?"只比较两种策略都通过整曲验收的 "+paired.length+" 组，复练试奏 "+count(2)+" → "+count(3)+" 次（含每音首次尝试）。中断的场景单独保留。"
+   :"没有两种策略都通过整曲验收的场景，复练次数无法比较。";
+ $("protocol").textContent="前两行比较原策略和选择性迁移的首次演奏，两次使用相同的四次试弓读数。后两行各自复练，通过后重新取弓并连续演奏。首演使用事先冻结的策略。复练结合本批观察到的握弓失误改进了跨音纠错，不能作为独立盲测结果。";
+ ["两次首演","原策略复练前后","选择性复练前后"].forEach((s,i)=>$("pair").options[i].text=s);
+}
 modes.forEach((m,k)=>{
  const r=totals[m],btn=make($("cards"),"",names[k],()=>choose(scene,k));
  const b=el(btn,"b","",String(r.accepted));
  el(b,"span",""," / "+total+" 音");
  el(btn,"small","",fmt(100*r.accepted/total)+"%　整曲通过 "+r.passed+"/"+cases.length);
- el(btn,"p","","逐音 P95 中位数 "+fmt(r.median_p95,2)+" ¢");
+ el(btn,"p","",selective&&k>=2?"完成 "+r.completed+" 组　复练共 "+r.attempts+" 次":"逐音 P95 中位数 "+fmt(r.median_p95,2)+" ¢");
 });
 cases.forEach((c,j)=>make($("seeds"),"","场景 "+c.world.seed,()=>choose(j,mode)));
 el(grid,"div","tick","小节");
@@ -171,6 +213,37 @@ function scrollNote(b){
  if(r.left<a.left+107||r.right>a.right-3)p.scrollLeft+=r.left-a.left-p.clientWidth/2;
 }
 function noteAt(time){return Math.max(0,at.findLastIndex(start=>start<=time))}
+function review(c,i){
+ $("runs").replaceChildren();
+ $("attempt").textContent=$("candidate").textContent="";
+ let selected=null;
+ const inspect=(b,k,j)=>{
+  if(selected)selected.setAttribute("aria-pressed",false);
+  selected=b;selected.setAttribute("aria-pressed",true);
+  const r=c[modes[k]],rule=r.rules[i][j],lost=r.first_unload[i][j],why=r.responses[i][j];
+  const f=r.feedback?.[i]?.[j];
+  if(f){
+    $("candidate").textContent="握力设定 "+fmt(f.grasp,2)+"　分力偏置 "+fmt(f.balance,3)+"　转腕时间倍率 "+fmt(f.roll,2)+"　弓压 "+fmt(f.pressure,3)+" N　距琴桥 "+fmt(f.bridge_mm)+" mm　滑移 "+fmt(f.slip_mm,3)+" mm　稳定窗 "+f.stable+"/"+f.windows+"　基频占比 "+fmt(f.fundamental)+"%　听觉"+(f.heard?"通过":"未通过");
+  }
+  $("attempt").textContent=names[k]+"　·　第 "+(i+1)+" 音　·　候选 "+(j+1)+"　"+(strategies[rule]||"调整动作")+"　"+(why==="ok"?"通过":meanings[why]+"未通过")+(lost!=null?"，第 "+lost+" 个物理步指腹卸力（"+fmt(lost/4,2)+" ms）":"");
+ };
+ const last=[];
+ for(const k of [2,3]){
+  const r=c[modes[k]],row=el($("runs"),"div","runs","");
+  el(row,"span","",names[k]);
+  const choices=el(row,"div","","");
+  if(!r.tries[i])el(choices,"small","","未执行");
+  for(const [j,why] of (r.responses[i]||[]).entries()){
+    const b=make(choices,"",String(j+1),()=>inspect(b,k,j));
+    b.style.setProperty("--tone","var(--"+color(why)+")");
+    b.title=names[k]+" · "+(strategies[r.rules[i][j]]||"调整动作")+" · "+meanings[why];
+    b.setAttribute("aria-label",b.title);
+    last[k]=b;
+  }
+ }
+ const chosen=last[mode%2+2]||last[3]||last[2];
+ if(chosen)chosen.click();
+}
 function highlight(i){
  const c=cases[scene],n=notes[i],trial=c[modes[mode]];
  if(old){old.classList.remove("on");old.tabIndex=-1}
@@ -190,21 +263,43 @@ function highlight(i){
  });
  const v=trial.signals[i],cmd=trial.commands.filter(e=>e.note===i+1);
  $("msg").textContent=v?"起音 "+v[4]+" ms　收音 "+v[5]+" ms　弓压峰值 "+fmt(v[6],3)+" N　指腹卸力 "+v[8]+" 步　"+(cmd.length?cmd.map(e=>e.ms+" ms "+(e.kind==="pitch"?"调指 "+fmt(e.mm,2)+" mm":"调速")).join("，"):"未触发实时调整"):"本音未完成";
- const a=trial.motions[i],from=c.uncalibrated.motions[i],to=c.adapt.motions[i];
+ const a=trial.motions[i],from=(selective?c.adapt:c.uncalibrated).motions[i],to=(selective?c.selective:c.adapt).motions[i];
  $("motion").textContent=a?("GDAE"[a[4]]+" 弦　"+(a[5]?"第 "+a[5]+" 指":"空弦")+"　目标弓压 "+fmt(a[1],3)+" N　弓速 "+fmt(a[2])+" mm/s　距琴桥 "+fmt(a[3])+" mm"):"";
- if(from&&to&&from[5])$("motion").textContent+=from[0]===to[0]?"。试弓前后目标落点保持在 "+fmt(from[0],3)+" mm。":"。试弓后目标落点从 "+fmt(from[0],3)+" 调至 "+fmt(to[0],3)+" mm。";
- const tries=c.refine.tries||[];
- const strategy=strategies[c.refine.strategies[i]];
- $("trial").textContent="针对这把琴弓的复练共试奏 "+tries.reduce((a,b)=>a+b,0)+" 次，本音 "+(tries[i]||0)+" 次。"+(strategy?"最终动作采用的策略为「"+strategy+"」。":"");
- if(tries[i]>1){
+ if(!selective&&from&&to&&from[5])$("motion").textContent+=from[0]===to[0]?"。试弓前后目标落点保持在 "+fmt(from[0],3)+" mm。":"。试弓后目标落点从 "+fmt(from[0],3)+" 调至 "+fmt(to[0],3)+" mm。";
+ const practice=selective&&mode%2===1?c["selective-refine"]:c.refine;
+ const tries=practice.tries||[];
+ const strategy=practice.responses[i]?.at(-1)==="ok"?strategies[practice.strategies[i]]:null;
+ if(selective){
+   review(c,i);
+   const d=c.decisions[i];
+   const pitch={open:"空弦",retain:"保留原指位",apply:"校准指位",rejected:"舍弃试弓读数",unseen:"缺少历史记录"};
+   const stroke={shared:"沿用运弓",pressure:"调整弓压",crossing:"加强换弦支撑"};
+   $("decision").textContent=d?pitch[d.pitch]+" · "+stroke[d.stroke]:"本音未执行";
+   const delta=from&&to?[
+     from[0]!==to[0]?"落点 "+fmt(from[0],3)+" → "+fmt(to[0],3)+" mm":"",
+     from[1]!==to[1]?"弓压 "+fmt(from[1],3)+" → "+fmt(to[1],3)+" N":"",
+     from[3]!==to[3]?"距琴桥 "+fmt(from[3])+" → "+fmt(to[3])+" mm":""
+   ].filter(Boolean):[];
+   const state=c.modified.includes(i+1)?"首演动作有调整。":from&&to?"本音首演指令相同，前序动作可能不同。":"";
+   const text=d?.support?"按试弓相似度加权，过去 "+d.support+" 组环境的失误率为 "+fmt(d.risk*100)+"%。"+(d.grip?"其中 "+d.grip+" 组曾出现握弓失误。":""):"";
+   $("reason").textContent=state+text+(delta.length?delta.join("，")+"。":"");
+   const before=c.refine.tries[i],after=c["selective-refine"].tries[i];
+   $("other").textContent="本音复练次数　原策略 "+(before??"—")+"　/　选择性迁移 "+(after??"—");
+ }
+
+ $("trial").textContent=(selective?names[mode%2+2]+"共试奏 ":"针对这把琴弓的复练共试奏 ")+tries.reduce((a,b)=>a+b,0)+" 次，本音 "+(tries[i]||0)+" 次。"+(strategy?"最终动作采用的策略为「"+strategy+"」。":"");
+ if(tries[i]>1||(tries[i]&&practice.responses[i].at(-1)!=="ok")){
    const runs=[];
-   for(const reason of c.refine.responses[i]){
+   for(const reason of practice.responses[i]){
     if(runs.at(-1)?.reason===reason)runs.at(-1).count++;
     else runs.push({reason,count:1});
    }
    $("trial").textContent+=" 复练记录　"+runs.map(r=>(r.reason==="ok"?"通过":meanings[r.reason]+"未通过")+(r.count>1?" × "+r.count:"")).join(" → ");
  }
- if(trial.error)$("trial").textContent+=trial.unloaded?" 所选演奏发生指腹卸力，整曲未通过。":" 所选演奏未通过机械检查。";
+ if(trial.error&&!trial.completed){
+   $("trial").textContent+=trial.error.includes("budget exhausted")?" 第 "+trial.tries.length+" 音耗尽复练预算，未进入正式演奏。":" 当前场景未完成，未执行的音计为未通过。";
+ }
+ else if(trial.error)$("trial").textContent+=trial.unloaded?" 所选演奏发生指腹卸力，整曲未通过。":" 所选演奏未通过机械检查。";
 }
 function listenAt(pos,play){
  const id=++request,key=cases[scene].world.seed+"/"+modes[mode];
@@ -219,7 +314,7 @@ function listenAt(pos,play){
  if(currentKey!==key){audio.pause();currentKey=key;audio.src="data:audio/mpeg;base64,"+clips[key]}
  if(audio.readyState>0)ready();else audio.addEventListener("loadedmetadata",ready,{once:true});
 }
-const pairs=[[0,2],[1,2],[2,3]];
+const pairs=selective?[[0,1],[0,2],[1,3]]:[[0,2],[1,2],[2,3]];
 function comparePair(){
  const [a,b]=pairs[Number($("pair").value)],c=cases[scene];
  const before=c[modes[a]],after=c[modes[b]];
@@ -230,7 +325,11 @@ function comparePair(){
   if((outcome(before,i)==="ok")!==ok){diffs.push(i);if(ok)recovered++}
  }
  $("next").disabled=$("back").disabled=!diffs.length;
- $("controls").textContent=names[a]+" → "+names[b]+"，"+recovered+" 音恢复通过，"+(diffs.length-recovered)+" 音新增失误。试弓读数不可靠时保留原指位。";
+ $("controls").textContent=names[a]+" → "+names[b]+"，"+recovered+" 音恢复通过，"+(diffs.length-recovered)+" 音新增失误。"+(before.completed&&after.completed?"试弓读数不可靠时保留原指位。":"本组未完成整曲，仅比较双方都执行的音。");
+ if(selective){
+   const delta=c.practice_change.attempt_delta;
+   $("controls").textContent+=delta===null?" 有复练未通过，试奏次数不能直接比较。":" 本场景复练试奏次数变化 "+(delta>0?"+":"")+delta+" 次。";
+ }
 }
 $("pair").onchange=()=>{
  const [a,b]=pairs[Number($("pair").value)];
@@ -247,11 +346,12 @@ function choose(j,k,i){
    const trial=c[m];
    heads[p].setAttribute("aria-pressed",k===p);
    $("cards").children[p].setAttribute("aria-pressed",k===p);
-   ends[p].textContent=trial.accepted+" / "+N;
+   ends[p].textContent=trial.played?trial.accepted+" / "+N:"未演奏";
    ends[p].classList.toggle("current",p===k);
    buttons[p].forEach((b,z)=>{
     const x=outcome(trial,z);
     b.classList.toggle("current",p===k);
+    b.classList.toggle("intervention",selective&&p===1&&c.modified.includes(z+1));
     b.style.setProperty("--v","var(--"+color(x)+")");
     b.title=names[p]+" · 第 "+(z+1)+" 音 "+notes[z].name+" · "+meanings[x];
     b.setAttribute("aria-label",b.title);
@@ -275,12 +375,52 @@ function follow(){
 audio.addEventListener("timeupdate",follow);audio.addEventListener("seeked",follow);
 $("back").onclick=()=>choose(scene,mode,diffs.findLast(q=>q<index)??diffs.at(-1));
 $("next").onclick=()=>choose(scene,mode,diffs.find(q=>q>index)??diffs[0]);
+if(selective){
+ $("review").hidden=false;
+ const changed=cases.flatMap((c,j)=>c["selective-refine"].rules.flatMap((rules,i)=>
+    rules.some(s=>s.includes("pregrip")||s.includes("during roll")||s.includes("supported roll"))?[{j,i}]:[]));
+ if(changed.length){
+   let cursor=0;
+   $("jump").hidden=false;
+   $("jump").onclick=()=>{
+      const {j,i}=changed[cursor++%changed.length];
+      $("pair").value="2";choose(j,3,i);
+   };
+ }
+ const interrupted=cases.flatMap((c,j)=>[2,3].flatMap(k=>{
+   const r=c[modes[k]];
+   return !r.completed&&r.tries.length?[{j,k,i:r.tries.length-1}]:[];
+ }));
+ if(interrupted.length){
+    let cursor=0;
+    $("exhausted").hidden=false;
+    $("exhausted").textContent="复练中断 · "+interrupted.length;
+    $("exhausted").onclick=()=>{
+       const {j,k,i}=interrupted[cursor++%interrupted.length];
+       $("pair").value=String(k-1);choose(j,k,i);
+    };
+ }
+ for(const [id,field] of [["example","recovered"],["loss","regressed"]]){
+  const list=cases.flatMap((c,j)=>c.change[field].map(n=>({j,i:n-1,d:c.decisions[n-1]})));
+  const rank=x=>x.d.stroke==="crossing"?3:x.d.stroke==="pressure"?2:x.d.pitch==="retain"?1:0;
+  list.sort((a,b)=>rank(b)-rank(a));
+  if(!list.length)continue;
+  let cursor=0;
+  $(id).hidden=false;
+  $(id).textContent=(id==="example"?"恢复通过":"新增失误")+" · "+list.length;
+  $(id).onclick=()=>{
+   const {j,i}=list[cursor++%list.length];
+   $("pair").value="0";choose(j,1,i);
+  };
+ }
+}else{
 const example=cases.flatMap((c,j)=>c.refine.tries.map((count,i)=>({j,i,count})))
  .filter(({j,i})=>outcome(cases[j].adapt,i)==="grip"&&outcome(cases[j].refine,i)==="ok")
  .sort((a,b)=>b.count-a.count)[0];
 if(example){
  $("example").hidden=false;
  $("example").onclick=()=>{$("pair").value="2";choose(example.j,2,example.i)};
+}
 }
 grid.onkeydown=e=>{
  const cmd={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];
@@ -289,6 +429,6 @@ grid.onkeydown=e=>{
  old.focus({preventScroll:true});
 };
 $("foot").textContent="每一列的四次判定来自相同环境下的独立演奏，前序动作也会影响后续音符。青色表示逐音通过，整曲还需同时通过全程机械检查。"+(Object.keys(clips).length?"试听使用压缩音频，原始判定来自 24 kHz PCM。":"当前为数据版，未嵌入试听录音。");
-choose(0,2,0);
+choose(0,selective?1:2,0);
 </script>
 </html>

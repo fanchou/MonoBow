@@ -18,6 +18,49 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 
 </div>
 
+### 第七阶段 · 换了琴弓，哪些动作值得沿用？
+
+[逐音对照](evidence/selection.json) · [冻结策略](evidence/selection-policy.json) · [动作选择](monobow/selective.py) · [独立重载](evidence/selection-reloaded.json)
+
+**这次改善最明显的是换弦失误后的恢复。** 在场景 55003，第 48 音的听觉稳定窗达到 25/25，指腹却在 2 ms 时卸力。机器人回到第 47 音，提前调整握力和五指分力，再把两音连起来验证。两音各计两次试奏。原策略在第 48 音用尽了 32 次机会。
+
+| 方案 | 首演通过音数 | 复练后通过音数 | 复练后整曲通过 | 共同通过的 4 组中，额外试奏次数 |
+| --- | ---: | ---: | ---: | ---: |
+| 第六阶段策略 | 491/564 | 376/564 | 4/6 | 147 |
+| 选择性迁移与跨音纠错 | 492/564 | 564/564 | 6/6 | 102 |
+
+**首演仍有瓶颈。** 用第六阶段的六组配对记录学习何时修正指位、弓压或换弦支撑，再冻结策略。在 55000–55005 六个场景中，新旧策略在每个场景下的随机取弓条件和四次空弦读数都相同。共采纳了 24 次读数中的 20 次。选择器只能看到计划动作、预计入弓姿态和读数，不能读取场景编号或未来结果。两种策略首演整曲均为 0/6。其中 2 组的通过音数增加，4 组减少。合计恢复 42 音，新增 41 个失误。在首演动作发生变化的 88 个音中，18 音恢复、13 音退步。持续运动时，前序调整也会影响后续音。
+
+**复练结果的适用范围。** 看到原策略在 55000、55003 两组中断后，我们才加入跨音纠错。每音仍最多试 32 次，全部候选计入对应音符。在双方均通过的四组中，试奏总数从 523 次降至 478 次。扣除每音首次尝试后，额外试奏减少了 30.6%。其中 55002 一组就节省了 33 次。中断场景未进入正式演奏，计划音数仍计入分母。新策略六组共试奏 734 次，单音最多 13 次。六组验收都一次取弓成功，随后连续演奏 96 秒。还需用另一批环境评估复练策略的泛化能力。
+
+**机械与重载复核。** 六次验收共检查 2,358,400 个仿真步（含取弓），44 个关节的最小限位余量 0.512°，最大弓根滑移 1.8698 mm，指腹卸力 0 步。允许接触处最大软接触重叠为 0.0271 mm。检查覆盖 MuJoCo 碰撞几何，未核验网页渲染网格。分别重载这六份技能，不再试弓或复练，重新取弓后的逐音动作与反馈记录和录音样本均与对应验收一致。
+
+用仓库记录生成无声对照页。点击「复练中断」查看第 48 音，点选下方候选比较握弓、滑移与声音反馈。
+
+```bash
+python -m tools.selection_report evidence/selection.json --html MonoBow-Selection.html
+```
+
+<details>
+<summary>重新拟合、验证原始录音、生成可试听的对照页并重载技能</summary>
+
+使用新的输出目录。嵌入音频需要支持 libmp3lame 的 FFmpeg。最后两步要求六组均已通过验收并保存技能。
+
+```bash
+python -m tools.selection_fit --out chosen.json
+for mode in adapt refine; do
+  python -m tools.field_audit --mode "$mode" --profile evidence/adaptation-profile.json --first 55000 --count 6 --jobs 4 --out "run_select/$mode"
+done
+for mode in selective selective-refine; do
+  python -m tools.field_audit --mode "$mode" --profile evidence/adaptation-profile.json --policy chosen.json --first 55000 --count 6 --jobs 4 --out "run_select/$mode"
+done
+python -m tools.selection_report run_select --policy chosen.json --out run_select/report.json --html MonoBow-Selection.html --sound run_select
+python -m tools.field_audit --mode retained --memory run_select/selective-refine --first 55000 --count 6 --jobs 4 --out run_select/retained
+python -m tools.reload_audit run_select --reference selective-refine --first 55000 --count 6 --out run_select/reloaded.json
+```
+
+</details>
+
 ### 第六阶段 · 换了琴弓，四次试弓能改善首演吗？
 
 [逐音对照](evidence/adaptation.json) · [冻结的动作库](evidence/adaptation-profile.json) · [动作筛选](evidence/adaptation-training.json) · [试弓筛选](evidence/adaptation-calibration.json) · [迁移策略](monobow/adapt.py)

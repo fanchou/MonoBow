@@ -52,7 +52,7 @@ def verify_plan(data, expected, tuning, bank):
         b = gesture(r["bow"])
         if abs(r["x_end"]) > 0.1790001:
             raise ValueError("Over-travel")
-        if data["mode"] == "refine":
+        if data["mode"] in ("refine", "selective-refine"):
             attempts = data["practice"][i]
             if (
                 not 1 <= len(attempts) <= 32
@@ -171,7 +171,7 @@ def collect(root, profile_path, first, count):
     )
 
 
-def render(report, html, recordings=None):
+def render(report, html, recordings=None, *, modes=MODES):
     template = (
         Path(__file__).resolve().parents[1] / "monobow/web/adaptation.html"
     ).read_text()
@@ -179,7 +179,7 @@ def render(report, html, recordings=None):
     if recordings:
         for c in report["cases"]:
             seed = c["world"]["seed"]
-            for mode in MODES:
+            for mode in modes:
                 if c[mode]["completed"]:
                     path = recordings / mode / f"{seed}.wav"
                     verified_wav(path, c[mode]["pcm"])

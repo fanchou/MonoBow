@@ -18,6 +18,49 @@ MonoBow is a violin robot that learns by ear in MuJoCo. It starts with one open 
 
 </div>
 
+### Stage VII · Which movements carry over to a new bow?
+
+[Paired notes](evidence/selection.json) · [Frozen policy](evidence/selection-policy.json) · [Action selection](monobow/selective.py) · [Independent reloads](evidence/selection-reloaded.json)
+
+**The clearest gain was recovery at string crossings.** In scene 55003, note 48 passed all 25 sound windows, yet a fingertip unloaded 2 ms into the note. The robot changed grip force and finger balance on note 47 and checked both notes in sequence. Each took two trials. The previous policy exhausted its 32 trials on note 48.
+
+| Policy | First take | After rehearsal | Full passes after rehearsal | Extra trials on the 4 common passes |
+| --- | ---: | ---: | ---: | ---: |
+| Stage VI | 491/564 | 376/564 | 4/6 | 147 |
+| Selective transfer and cross-note recovery | 492/564 | 564/564 | 6/6 | 102 |
+
+**First takes remain difficult.** We fitted the selector on the six paired Stage VI recordings, then froze it. Each pair in scenes 55000–55005 shared the same randomized pickup conditions and four open-string readings. The robot accepted 20 of 24 readings. The selector uses planned gestures, nominal incoming posture and those readings to adjust finger placement, bow pressure or crossing support. It cannot see the scene ID or future outcomes. Both first-take policies passed 0/6 full performances. Two scenes improved and four declined. Across all scenes 42 notes recovered and 41 regressed. Of 88 notes with changed commands, 18 recovered and 13 regressed. Earlier gestures can affect later notes through the continuous physical state.
+
+**Rehearsal is a regression test on this batch.** We developed the cross-note repair after seeing the baseline stop in 55000 and 55003. Each attempt counts against the same 32-trial limit for its note. On scenes both methods passed, trials including the first attempt per note changed from 523 to 478. Excluding those first attempts, extra trials fell by 30.6%. Scene 55002 alone accounted for 33 fewer trials. Interrupted rehearsals never reached a formal take. Their scheduled notes remain in the denominator. Across all six scenes the new policy used 734 trials, at most 13 per note. Each certification started with a successful first pickup attempt and a continuous 96-second performance. Generalization of the rehearsal changes requires another batch.
+
+**Mechanics and reloads.** The six certifications covered 2,358,400 simulation steps including pickup, with a minimum limit margin of 0.512° across 44 hinges, peak frog slip of 1.8698 mm and zero unloaded steps. Peak soft overlap at allowed contacts was 0.0271 mm. The audit covers MuJoCo collision geometry and excludes browser meshes. Reloading each saved skill set and picking up the bow again without calibration or rehearsal reproduced every per-note record and audio sample.
+
+Build a silent viewer from the repository. Click the interrupted rehearsal shortcut to inspect note 48 and compare grip, slip and sound across candidate actions.
+
+```bash
+python -m tools.selection_report evidence/selection.json --html MonoBow-Selection.html
+```
+
+<details>
+<summary>Refit, verify raw recordings, build the audio viewer and reload the skills</summary>
+
+Use a new output directory. Audio previews require FFmpeg with libmp3lame. The last two steps require saved skills from six successful certifications.
+
+```bash
+python -m tools.selection_fit --out chosen.json
+for mode in adapt refine; do
+  python -m tools.field_audit --mode "$mode" --profile evidence/adaptation-profile.json --first 55000 --count 6 --jobs 4 --out "run_select/$mode"
+done
+for mode in selective selective-refine; do
+  python -m tools.field_audit --mode "$mode" --profile evidence/adaptation-profile.json --policy chosen.json --first 55000 --count 6 --jobs 4 --out "run_select/$mode"
+done
+python -m tools.selection_report run_select --policy chosen.json --out run_select/report.json --html MonoBow-Selection.html --sound run_select
+python -m tools.field_audit --mode retained --memory run_select/selective-refine --first 55000 --count 6 --jobs 4 --out run_select/retained
+python -m tools.reload_audit run_select --reference selective-refine --first 55000 --count 6 --out run_select/reloaded.json
+```
+
+</details>
+
 ### Stage VI · How far do four open-string probes get us?
 
 [Paired notes](evidence/adaptation.json) · [Frozen library](evidence/adaptation-profile.json) · [Gesture selection](evidence/adaptation-training.json) · [Probe selection](evidence/adaptation-calibration.json) · [Transfer policy](monobow/adapt.py)

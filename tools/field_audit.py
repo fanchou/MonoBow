@@ -20,6 +20,7 @@ from monobow.ode import audit, score, verify_contacts
 from monobow.physics import HZ
 from monobow.rehearsal import consolidate, measure, rehearse
 from monobow.seek import Skill
+from monobow.selective import select
 from monobow.solo import read_score
 from monobow.string import SR
 from monobow.train import write
@@ -71,6 +72,7 @@ def run(
     nominal=False,
     contrast=False,
     profile=None,
+    policy=None,
 ):
     source = json.loads(lesson.read_text())
     sheet = score()[0]
@@ -90,7 +92,11 @@ def run(
     waves = []
     bank = None
     report["mode"] = mode
-    transfer = mode in ("adapt", "refine", "uncalibrated")
+    selective = mode in ("selective", "selective-refine")
+    if bool(policy) != selective:
+        raise ValueError("Selection policy is required only for selective trials")
+    reserves = None
+    transfer = selective or mode in ("adapt", "refine", "uncalibrated")
     if transfer:
         contents = profile.read_bytes()
         library = json.loads(contents)
@@ -104,6 +110,16 @@ def run(
                 "Transfer tests require unseen randomized scenes and the original lesson"
             )
         report["profile_sha256"] = hashlib.sha256(contents).hexdigest()
+        if selective:
+            frozen = policy.read_bytes()
+            selector = json.loads(frozen)
+            if (
+                selector["profile_sha256"] != report["profile_sha256"]
+                or seed in selector["development"]
+                or not set(library["development"]) <= set(selector["development"])
+            ):
+                raise ValueError("Incompatible policy or development scene")
+            report["policy_sha256"] = hashlib.sha256(frozen).hexdigest()
     if mode == "direct":
         plan = [gesture(r["bow"]) for r in source["rows"] if r["run"]]
     else:
@@ -139,15 +155,26 @@ def run(
             )
             report["probes"] = probes
             recalled = retrieve(library, notes, bank, rig.travel_limit)
-            plan = [
-                tune(b, n, probes, bank.data["stations"])
-                for b, n in zip(recalled, notes, strict=True)
-            ]
-        if mode in ("learn", "refine"):
+            if selective:
+                plan, reserves, report["decisions"] = select(
+                    selector, recalled, notes, probes, bank.data["stations"]
+                )
+            else:
+                plan = [
+                    tune(b, n, probes, bank.data["stations"])
+                    for b, n in zip(recalled, notes, strict=True)
+                ]
+        if mode in ("learn", "refine", "selective-refine"):
             log = []
             report["practice"] = log
             plan = rehearse(
-                rig, notes, bank, limit, log, guide=plan if transfer else None
+                rig,
+                notes,
+                bank,
+                limit,
+                log,
+                guide=plan if transfer else None,
+                reserves=reserves,
             )
             rig, failures = acquire(
                 world, Skill(**source["pickup"]["skill"]), factory=CheckedBow
@@ -225,7 +252,7 @@ def run(
             peak_bow_N=safety["arm_safety"]["peak_bow_N"],
             passed=all(r["passed"] for r in rows),
         )
-        if mode in ("learn", "refine") and report["passed"]:
+        if mode in ("learn", "refine", "selective-refine") and report["passed"]:
             consolidate(bank, notes, log, rows, balanced=transfer)
             bank.save(out / f"{seed}-skills.json")
     except (RuntimeError, ValueError) as e:
@@ -252,6 +279,8 @@ def main():
             "learn",
             "retained",
             "uncalibrated",
+            "selective",
+            "selective-refine",
             "adapt",
             "refine",
         ),
@@ -276,9 +305,15 @@ def main():
         help="For each intervention re-run one isolated note without feedback",
     )
     p.add_argument("--limit", type=int, default=32)
+    p.add_argument(
+        "--policy", type=Path, help="Frozen selection policy for selective trials"
+    )
     a = p.parse_args()
-    if bool(a.profile) != (a.mode in ("adapt", "refine", "uncalibrated")):
-        p.error("Use --profile only with adapt, refine or uncalibrated")
+    selective = a.mode in ("selective", "selective-refine")
+    if bool(a.profile) != (selective or a.mode in ("adapt", "refine", "uncalibrated")):
+        p.error("Use --profile for transfer tests only")
+    if bool(a.policy) != selective:
+        p.error("Use --policy for selective and selective-refine modes only")
     if a.contrast and a.mode != "retained":
         p.error("Use contrast with retained mode")
     if a.jobs < 1:
@@ -304,6 +339,7 @@ def main():
                 nominal=a.nominal,
                 contrast=a.contrast,
                 profile=a.profile,
+                policy=a.policy,
             ),
             range(a.first, a.first + a.count),
         ):

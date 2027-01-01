@@ -13,9 +13,18 @@ from tools.field_report import NOTES, STEPS, digest
 
 
 def verify(original, replay, bank):
-    if original["mode"] != "refine" or replay["mode"] != "retained":
+    if (
+        original["mode"] not in ("refine", "selective-refine")
+        or replay["mode"] != "retained"
+    ):
         raise ValueError("Expected a rehearsed take and an independent memory run")
-    if "practice" in replay or "probes" in replay or not bank.balanced:
+    if (
+        any(
+            key in replay
+            for key in ("practice", "probes", "decisions", "policy_sha256")
+        )
+        or not bank.balanced
+    ):
         raise ValueError("Unexpected practice, calibration or controller")
     for key in ("world", "pickup", "pcm", "rows", "joints", "peak_overlap_m"):
         if original[key] != replay[key]:
@@ -43,17 +52,17 @@ def verify(original, replay, bank):
     )
 
 
-def collect(root, first, count):
+def collect(root, first, count, reference="refine"):
     if count < 1:
         raise ValueError("Expected at least one scene")
     result = []
     for seed in range(first, first + count):
-        memory = (root / "refine" / f"{seed}-skills.json").read_bytes()
+        memory = (root / reference / f"{seed}-skills.json").read_bytes()
         pair = []
-        for mode in ("refine", "retained"):
+        for mode in (reference, "retained"):
             path = root / mode / f"{seed}.json"
             data = json.loads(path.read_text())
-            if data["world"]["seed"] != seed:
+            if data["world"]["seed"] != seed or data["mode"] != mode:
                 raise ValueError("Mislabelled scene")
             verified_wav(path.with_suffix(".wav"), data["pcm"])
             pair.append(data)
@@ -67,6 +76,9 @@ if __name__ == "__main__":
     cli.add_argument("root", type=Path)
     cli.add_argument("--first", type=int, default=54000)
     cli.add_argument("--count", type=int, default=6)
+    cli.add_argument(
+        "--reference", choices=("refine", "selective-refine"), default="refine"
+    )
     cli.add_argument("--out", type=Path, required=True)
     args = cli.parse_args()
-    write(args.out, collect(args.root, args.first, args.count))
+    write(args.out, collect(args.root, args.first, args.count, args.reference))

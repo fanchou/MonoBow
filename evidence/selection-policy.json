@@ -1,0 +1,10254 @@
+{
+ "format": "monobow.selective/1",
+ "gate": {
+  "stable_min": 0.95,
+  "pitch_p95_max": 15.0,
+  "level_std_max": 1.2,
+  "level_min": -30.0,
+  "level_max": -19.0,
+  "fundamental_min": 0.38,
+  "coherence_min": 0.9,
+  "peak_max": 0.99
+ },
+ "development": [
+  53000,
+  53001,
+  53002,
+  53003,
+  53004,
+  53005,
+  53006,
+  53007,
+  53008,
+  53009,
+  53010,
+  53011,
+  53012,
+  53013,
+  53014,
+  53015,
+  53016,
+  53017,
+  53018,
+  53019,
+  53020,
+  53021,
+  53022,
+  53023,
+  53024,
+  53025,
+  53026,
+  53027,
+  53028,
+  53029,
+  54000,
+  54001,
+  54002,
+  54003,
+  54004,
+  54005
+ ],
+ "profile_sha256": "6624f0b3a23c99bd9c8d8f1a4ae0a3e4b787db939ccdeee41640a0c615412044",
+ "pairs_sha256": "aec7ec0a022f90caef156506c94ccc8bf20219d31d221b3df906e7a63dc9d5e3",
+ "entries": [
+  {
+   "hz": 329.6275569128699,
+   "bow": {
+    "stroke": {
+     "load": 0.10685647695895018,
+     "speed": 0.1769895331974527,
+     "distance": 0.050007923516600515,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.033,
+    "direction": -1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0026282104707732418,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.12226352438425162,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.071964080085432,
+    "balance": -0.03424879763142487
+   },
+   "mm": 17,
+   "incoming": {
+    "travel_cm": 2,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 2
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.0876,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 329.6275569128699,
+   "bow": {
+    "stroke": {
+     "load": 0.10685647695895018,
+     "speed": 0.1769895331974527,
+     "distance": 0.050007923516600515,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.033,
+    "direction": -1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0026282104707732418,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.12226352438425162,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.071964080085432,
+    "balance": -0.03424879763142487
+   },
+   "mm": 39,
+   "incoming": {
+    "travel_cm": 4,
+    "roll": -0.12,
+    "direction": 1,
+    "digit": 2
+   },
+   "observations": [
+    {
+     "raw": "tone",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "fundamental",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.0876,
+     "bridge": null
+    },
+    {
+     "raw": "tone",
+     "cal": "fundamental",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.0566,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "tone",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "tone",
+     "cal": "tone",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 329.6275569128699,
+   "bow": {
+    "stroke": {
+     "load": 0.1653251152949795,
+     "speed": 0.1769895331974527,
+     "distance": 0.050007923516600515,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.033,
+    "direction": -1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0026282104707732418,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.12226352438425162,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.071964080085432,
+    "balance": -0.03424879763142487
+   },
+   "mm": 47,
+   "incoming": {
+    "travel_cm": 5,
+    "roll": -0.36,
+    "direction": -1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "fundamental",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.0876,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 329.6275569128699,
+   "bow": {
+    "stroke": {
+     "load": 0.1653251152949795,
+     "speed": 0.1769895331974527,
+     "distance": 0.050007923516600515,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.033,
+    "direction": -1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0026282104707732418,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.12226352438425162,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.071964080085432,
+    "balance": -0.03424879763142487
+   },
+   "mm": 7,
+   "incoming": {
+    "travel_cm": 1,
+    "roll": -0.36,
+    "direction": 1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "fundamental",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "tone",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 329.6275569128699,
+   "bow": {
+    "stroke": {
+     "load": 0.1653251152949795,
+     "speed": 0.1769895331974527,
+     "distance": 0.050007923516600515,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.033,
+    "direction": -1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0026282104707732418,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.12226352438425162,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.071964080085432,
+    "balance": -0.03424879763142487
+   },
+   "mm": 85,
+   "incoming": {
+    "travel_cm": 9,
+    "roll": -0.36,
+    "direction": 1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 329.6275569128699,
+   "bow": {
+    "stroke": {
+     "load": 0.056159999999999995,
+     "speed": 0.19942807840210494,
+     "distance": 0.06353338574681185,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.033,
+    "direction": -1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.002652361783473329,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1338,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035,
+    "brace": 1.0,
+    "brace_rise_ms": 12,
+    "roll_scale": 1.0
+   },
+   "mm": 177,
+   "incoming": {
+    "travel_cm": 18,
+    "roll": -0.36,
+    "direction": 1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.0674,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "tone",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.0674,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "fundamental",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 440.0,
+   "bow": {
+    "stroke": {
+     "load": 0.07208,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.10973036696684364,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035,
+    "brace": 1.7,
+    "brace_rise_ms": 12,
+    "roll_scale": 1.0
+   },
+   "mm": 130,
+   "incoming": {
+    "travel_cm": 13,
+    "roll": -0.36,
+    "direction": 1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "fundamental",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.1009,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.05,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 587.3295358348151,
+   "bow": {
+    "stroke": {
+     "load": 0.09792000000000001,
+     "speed": 0.18,
+     "distance": 0.03413540850193317,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.115,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.049905517885114034,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035,
+    "brace": 1.7,
+    "brace_rise_ms": 12,
+    "roll_scale": 1.0
+   },
+   "mm": -15,
+   "incoming": {
+    "travel_cm": -1,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "fundamental",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "tone",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "fundamental",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.0519,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 587.3295358348151,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.04227081700386634,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.115,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.049905517885114034,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035,
+    "brace": 1.7,
+    "brace_rise_ms": 12,
+    "roll_scale": 1.0
+   },
+   "mm": 91,
+   "incoming": {
+    "travel_cm": 9,
+    "roll": 0.36,
+    "direction": 1,
+    "digit": 0
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 587.3295358348151,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.04227081700386634,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.115,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.049905517885114034,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035,
+    "brace": 1.7,
+    "brace_rise_ms": 12,
+    "roll_scale": 1.0
+   },
+   "mm": 107,
+   "incoming": {
+    "travel_cm": 11,
+    "roll": 0.36,
+    "direction": 1,
+    "digit": 1
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 440.0,
+   "bow": {
+    "stroke": {
+     "load": 0.07180800000000001,
+     "speed": 0.15395931174200705,
+     "distance": 0.04963540850193317,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 2.0,
+    "stop": 0.10973036696684364,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0015344315549558588,
+    "rate": 5.980817349300529,
+    "onset": 0.1104,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.08267219996230035,
+    "vibrato_out": 0.1338085990541279,
+    "squeeze": 5.55,
+    "balance": -0.035,
+    "brace": 1.7,
+    "brace_rise_ms": 12,
+    "roll_scale": 1.0
+   },
+   "mm": 93,
+   "incoming": {
+    "travel_cm": 9,
+    "roll": 0.36,
+    "direction": 1,
+    "digit": 0
+   },
+   "observations": [
+    {
+     "raw": "tone",
+     "cal": "tone",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.1088,
+     "bridge": null
+    },
+    {
+     "raw": "tone",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.1088,
+     "bridge": null
+    },
+    {
+     "raw": "tone",
+     "cal": "tone",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.0862,
+     "bridge": null
+    },
+    {
+     "raw": "tone",
+     "cal": "tone",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.0862,
+     "bridge": null
+    },
+    {
+     "raw": "tone",
+     "cal": "tone",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.0862,
+     "bridge": null
+    },
+    {
+     "raw": "tone",
+     "cal": "tone",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.0589,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 587.3295358348151,
+   "bow": {
+    "stroke": {
+     "load": 0.1689389515674246,
+     "speed": 0.1888273486292653,
+     "distance": 0.026,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.115,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.049905517885114034,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035,
+    "brace": 1.7,
+    "brace_rise_ms": 2,
+    "roll_scale": 1.0
+   },
+   "mm": 75,
+   "incoming": {
+    "travel_cm": 8,
+    "roll": 0.12,
+    "direction": 1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "tone",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 369.9944227116344,
+   "bow": {
+    "stroke": {
+     "load": 0.09792000000000001,
+     "speed": 0.18,
+     "distance": 0.06092181190296793,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.059,
+    "direction": -1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.009113151957735002,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035,
+    "brace": 1.7,
+    "brace_rise_ms": 2,
+    "roll_scale": 1.0
+   },
+   "mm": 150,
+   "incoming": {
+    "travel_cm": 15,
+    "roll": -0.36,
+    "direction": 1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 369.9944227116344,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.06092181190296793,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.059,
+    "direction": -1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.009113151957735002,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035,
+    "brace": 1.7,
+    "brace_rise_ms": 2,
+    "roll_scale": 1.0
+   },
+   "mm": 149,
+   "incoming": {
+    "travel_cm": 15,
+    "roll": -0.36,
+    "direction": 1,
+    "digit": 1
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "grip",
+     "cal": "grip",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "fundamental",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.0721,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 369.9944227116344,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.059,
+    "direction": 1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.009113151957735002,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035,
+    "brace": 1.7,
+    "brace_rise_ms": 2,
+    "roll_scale": 1.0
+   },
+   "mm": -177,
+   "incoming": {
+    "travel_cm": -18,
+    "roll": -0.36,
+    "direction": -1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 293.6647679174076,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.0,
+    "direction": -1,
+    "finger": 0,
+    "force": 0.0,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "mm": 88,
+   "incoming": {
+    "travel_cm": 9,
+    "roll": -0.12,
+    "direction": 1,
+    "digit": 1
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 293.6647679174076,
+   "bow": {
+    "stroke": {
+     "load": 0.1904,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.0,
+    "direction": -1,
+    "finger": 0,
+    "force": 0.0,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "mm": 129,
+   "incoming": {
+    "travel_cm": 13,
+    "roll": -0.12,
+    "direction": 1,
+    "digit": 0
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "fundamental",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": false,
+     "repair": 0.1009,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": false,
+     "repair": 0.1009,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 440.0,
+   "bow": {
+    "stroke": {
+     "load": 0.07208,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.10973036696684364,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "mm": 90,
+   "incoming": {
+    "travel_cm": 9,
+    "roll": -0.12,
+    "direction": 1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "fundamental",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.05,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "fundamental",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.05,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 440.0,
+   "bow": {
+    "stroke": {
+     "load": 0.09792000000000001,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.10973036696684364,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "mm": 15,
+   "incoming": {
+    "travel_cm": 1,
+    "roll": -0.36,
+    "direction": 1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.0519,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 329.6275569128699,
+   "bow": {
+    "stroke": {
+     "load": 0.078,
+     "speed": 0.1769895331974527,
+     "distance": 0.06353338574681185,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.5,
+    "stop": 0.033,
+    "direction": -1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.003080376561289927,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "mm": 87,
+   "incoming": {
+    "travel_cm": 9,
+    "roll": -0.12,
+    "direction": 1,
+    "digit": 2
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 329.6275569128699,
+   "bow": {
+    "stroke": {
+     "load": 0.078,
+     "speed": 0.1769895331974527,
+     "distance": 0.06353338574681185,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.5,
+    "stop": 0.033,
+    "direction": -1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.003080376561289927,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "mm": 90,
+   "incoming": {
+    "travel_cm": 9,
+    "roll": -0.12,
+    "direction": 1,
+    "digit": 2
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 293.6647679174076,
+   "bow": {
+    "stroke": {
+     "load": 0.11152000000000001,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.0,
+    "direction": 1,
+    "finger": 0,
+    "force": 0.0,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "mm": -46,
+   "incoming": {
+    "travel_cm": -5,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 0
+   },
+   "observations": [
+    {
+     "raw": "fundamental",
+     "cal": "fundamental",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": false,
+     "repair": 0.0914,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "tone",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": false,
+     "repair": 0.0914,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "fundamental",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": false,
+     "repair": 0.1338,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "fundamental",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 293.6647679174076,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.0,
+    "direction": 1,
+    "finger": 0,
+    "force": 0.0,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "mm": -4,
+   "incoming": {
+    "travel_cm": 0,
+    "roll": -0.12,
+    "direction": 1,
+    "digit": 1
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "fundamental",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": false,
+     "repair": 0.0721,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 293.6647679174076,
+   "bow": {
+    "stroke": {
+     "load": 0.1632,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.0,
+    "direction": 1,
+    "finger": 0,
+    "force": 0.0,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "mm": 22,
+   "incoming": {
+    "travel_cm": 2,
+    "roll": -0.12,
+    "direction": 1,
+    "digit": 2
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": false,
+     "repair": 0.1958,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 329.6275569128699,
+   "bow": {
+    "stroke": {
+     "load": 0.11152000000000001,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.003080376561289927,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "mm": -138,
+   "incoming": {
+    "travel_cm": -14,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 2
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "fundamental",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.1338,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "tone",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.1338,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 329.6275569128699,
+   "bow": {
+    "stroke": {
+     "load": 0.1632,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.003080376561289927,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "mm": -4,
+   "incoming": {
+    "travel_cm": 0,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 0
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "fundamental",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 440.0,
+   "bow": {
+    "stroke": {
+     "load": 0.07208,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.10973036696684364,
+    "direction": 1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "mm": -43,
+   "incoming": {
+    "travel_cm": -4,
+    "roll": -0.36,
+    "direction": -1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "tone",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "fundamental",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "tone",
+     "cal": "tone",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.05,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "fundamental",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 587.3295358348151,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.051000000000000004,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.115,
+    "direction": 1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.049905517885114034,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "mm": -19,
+   "incoming": {
+    "travel_cm": -2,
+    "roll": 0.36,
+    "direction": 1,
+    "digit": 1
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "pitch",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 369.9944227116344,
+   "bow": {
+    "stroke": {
+     "load": 0.07519918173646989,
+     "speed": 0.20428150691971364,
+     "distance": 0.041805881877356496,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.059,
+    "direction": -1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.009113151957735002,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1338,
+    "cutoff": 0.04479999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "mm": -85,
+   "incoming": {
+    "travel_cm": -8,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 1
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 369.9944227116344,
+   "bow": {
+    "stroke": {
+     "load": 0.1044433079673193,
+     "speed": 0.20428150691971364,
+     "distance": 0.041805881877356496,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.059,
+    "direction": -1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.009113151957735002,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1338,
+    "cutoff": 0.04479999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "mm": 24,
+   "incoming": {
+    "travel_cm": 2,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 1
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.1253,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 369.9944227116344,
+   "bow": {
+    "stroke": {
+     "load": 0.09792000000000001,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.059,
+    "direction": 1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.009113151957735002,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.04479999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "mm": 0,
+   "incoming": {
+    "travel_cm": 0,
+    "roll": null,
+    "direction": 0,
+    "digit": 0
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 329.6275569128699,
+   "bow": {
+    "stroke": {
+     "load": 0.05,
+     "speed": 0.1769895331974527,
+     "distance": 0.059560239917753624,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.033,
+    "direction": -1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.003080376561289927,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0,
+    "brace": 1.7,
+    "brace_rise_ms": 12,
+    "roll_scale": 1.0
+   },
+   "mm": 151,
+   "incoming": {
+    "travel_cm": 15,
+    "roll": -0.36,
+    "direction": 1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "fundamental",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.07,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.06,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "fundamental",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.07,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 329.6275569128699,
+   "bow": {
+    "stroke": {
+     "load": 0.06396,
+     "speed": 0.1769895331974527,
+     "distance": 0.059560239917753624,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.033,
+    "direction": -1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.003080376561289927,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0,
+    "brace": 1.7,
+    "brace_rise_ms": 12,
+    "roll_scale": 1.0
+   },
+   "mm": 20,
+   "incoming": {
+    "travel_cm": 2,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 1
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "fundamental",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.05,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.05,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.05,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 329.6275569128699,
+   "bow": {
+    "stroke": {
+     "load": 0.0936,
+     "speed": 0.1769895331974527,
+     "distance": 0.059560239917753624,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.033,
+    "direction": -1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.003080376561289927,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0,
+    "brace": 1.7,
+    "brace_rise_ms": 12,
+    "roll_scale": 1.0
+   },
+   "mm": 156,
+   "incoming": {
+    "travel_cm": 16,
+    "roll": -0.12,
+    "direction": 1,
+    "digit": 0
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 587.3295358348151,
+   "bow": {
+    "stroke": {
+     "load": 0.07208,
+     "speed": 0.18,
+     "distance": 0.03413540850193317,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.115,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.049905517885114034,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0,
+    "brace": 1.7,
+    "brace_rise_ms": 12,
+    "roll_scale": 1.0
+   },
+   "mm": 119,
+   "incoming": {
+    "travel_cm": 12,
+    "roll": 0.12,
+    "direction": 1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "tone",
+     "cal": "fundamental",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.05,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.05,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 369.9944227116344,
+   "bow": {
+    "stroke": {
+     "load": 0.07208,
+     "speed": 0.18,
+     "distance": 0.06092181190296793,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.059,
+    "direction": -1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.009113151957735002,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0,
+    "brace": 1.7,
+    "brace_rise_ms": 12,
+    "roll_scale": 1.0
+   },
+   "mm": 15,
+   "incoming": {
+    "travel_cm": 1,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 2
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "fundamental",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.0865,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.0865,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "fundamental",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 369.9944227116344,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.06092181190296793,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.059,
+    "direction": 1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.009113151957735002,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0,
+    "brace": 1.7,
+    "brace_rise_ms": 2,
+    "roll_scale": 1.0
+   },
+   "mm": -47,
+   "incoming": {
+    "travel_cm": -5,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 1
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 329.6275569128699,
+   "bow": {
+    "stroke": {
+     "load": 0.078,
+     "speed": 0.1769895331974527,
+     "distance": 0.06353338574681185,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 2.0,
+    "stop": 0.033,
+    "direction": -1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0021263974210059423,
+    "depth": 0.00199,
+    "rate": 5.3589501520562965,
+    "onset": 0.126,
+    "cutoff": 0.03,
+    "vibrato_in": 0.17418336076117338,
+    "vibrato_out": 0.10788731301928482,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "mm": 132,
+   "incoming": {
+    "travel_cm": 13,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 1
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "tone",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 329.6275569128699,
+   "bow": {
+    "stroke": {
+     "load": 0.06396,
+     "speed": 0.1769895331974527,
+     "distance": 0.06353338574681185,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.033,
+    "direction": -1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.003080376561289927,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "mm": 88,
+   "incoming": {
+    "travel_cm": 9,
+    "roll": -0.12,
+    "direction": 1,
+    "digit": 0
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "tone",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "tone",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "tone",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "fundamental",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.078,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 329.6275569128699,
+   "bow": {
+    "stroke": {
+     "load": 0.0936,
+     "speed": 0.1769895331974527,
+     "distance": 0.06353338574681185,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.003080376561289927,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "mm": -44,
+   "incoming": {
+    "travel_cm": -4,
+    "roll": -0.12,
+    "direction": 1,
+    "digit": 2
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 440.0,
+   "bow": {
+    "stroke": {
+     "load": 0.1632,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.10973036696684364,
+    "direction": 1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "mm": -4,
+   "incoming": {
+    "travel_cm": 0,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "fundamental",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "fundamental",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 587.3295358348151,
+   "bow": {
+    "stroke": {
+     "load": 0.08953764433073505,
+     "speed": 0.1184700876783994,
+     "distance": 0.026,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 2.0,
+    "stop": 0.115,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.049905517885114034,
+    "depth": 0.0011388266870396358,
+    "rate": 5.3679995883945395,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.06465180140540219,
+    "vibrato_out": 0.13629242756461152,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "mm": 30,
+   "incoming": {
+    "travel_cm": 3,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 369.9944227116344,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.059,
+    "direction": -1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.009113151957735002,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "mm": 129,
+   "incoming": {
+    "travel_cm": 13,
+    "roll": -0.12,
+    "direction": 1,
+    "digit": 1
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "tone",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.1115,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 369.9944227116344,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.059,
+    "direction": -1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.009113151957735002,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "mm": 131,
+   "incoming": {
+    "travel_cm": 13,
+    "roll": -0.12,
+    "direction": 1,
+    "digit": 2
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "fundamental",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.1115,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "tone",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "tone",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 369.9944227116344,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.059,
+    "direction": -1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.009113151957735002,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "mm": -4,
+   "incoming": {
+    "travel_cm": 0,
+    "roll": -0.36,
+    "direction": -1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 293.6647679174076,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.0,
+    "direction": 1,
+    "finger": 0,
+    "force": 0.0,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "mm": -130,
+   "incoming": {
+    "travel_cm": -13,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 1
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 293.6647679174076,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.0,
+    "direction": 1,
+    "finger": 0,
+    "force": 0.0,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "mm": -133,
+   "incoming": {
+    "travel_cm": -13,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 1
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": false,
+     "repair": 0.1632,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": false,
+     "repair": 0.1115,
+     "bridge": null
+    },
+    {
+     "raw": "tone",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 391.99543598174927,
+   "bow": {
+    "stroke": {
+     "load": 0.11,
+     "speed": 0.1523837728468281,
+     "distance": 0.03894511256603066,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.059,
+    "direction": 1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.023794120965345583,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1338,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "mm": -21,
+   "incoming": {
+    "travel_cm": -2,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 2
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 391.99543598174927,
+   "bow": {
+    "stroke": {
+     "load": 0.17775200334959662,
+     "speed": 0.1523837728468281,
+     "distance": 0.03894511256603066,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.059,
+    "direction": 1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.023794120965345583,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1338,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "mm": -130,
+   "incoming": {
+    "travel_cm": -13,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 2
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "fundamental",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "fundamental",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "tone",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 369.9944227116344,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.059,
+    "direction": 1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.009113151957735002,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "mm": -112,
+   "incoming": {
+    "travel_cm": -11,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 1
+   },
+   "observations": [
+    {
+     "raw": "fundamental",
+     "cal": "fundamental",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.0721,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 369.9944227116344,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.059,
+    "direction": 1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.009113151957735002,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "mm": -177,
+   "incoming": {
+    "travel_cm": -18,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 1
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "fundamental",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.0721,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 369.9944227116344,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.059,
+    "direction": 1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.009113151957735002,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "mm": -44,
+   "incoming": {
+    "travel_cm": -4,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 1
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 369.9944227116344,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.059,
+    "direction": 1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.009113151957735002,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "mm": -95,
+   "incoming": {
+    "travel_cm": -10,
+    "roll": -0.12,
+    "direction": 1,
+    "digit": 2
+   },
+   "observations": [
+    {
+     "raw": "fundamental",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.1115,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "fundamental",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "fundamental",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 369.9944227116344,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.059,
+    "direction": 1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.009113151957735002,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "mm": -43,
+   "incoming": {
+    "travel_cm": -4,
+    "roll": -0.12,
+    "direction": 1,
+    "digit": 2
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.0721,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 369.9944227116344,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.059,
+    "direction": 1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": -0.12,
+    "lateral": -0.004999999999999999,
+    "shift": 0.009113151957735002,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "mm": 14,
+   "incoming": {
+    "travel_cm": 1,
+    "roll": -0.12,
+    "direction": 1,
+    "digit": 2
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "tone",
+     "probe": [
+      -1.1305495180726133,
+      0.7189502881385023,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.0721,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "ok",
+     "probe": [
+      1.31352965613236,
+      0.7176690522552773,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.422453982165592,
+      0.7172953834138951,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      1.0634399777988235,
+      0.7182407436444206,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5602679136952737,
+      0.7209086774910496,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "tone",
+     "probe": [
+      4.0915909480098795,
+      0.7173127016860107,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 293.6647679174076,
+   "bow": {
+    "stroke": {
+     "load": 0.11,
+     "speed": 0.135,
+     "distance": 0.0555870940886954,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.10973314818664819,
+    "direction": 1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.36,
+    "lateral": -0.015,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035,
+    "brace": 1.7,
+    "brace_rise_ms": 12,
+    "roll_scale": 1.0
+   },
+   "mm": -94,
+   "incoming": {
+    "travel_cm": -9,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 1
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      3.5741058127552265,
+      0.5371488038356385,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      2.3913921806906724,
+      0.3904019461495589,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "fundamental",
+     "probe": [
+      -2.5506099233367583,
+      0.6640458553486469,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.0583,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.008935087551534,
+      0.45591339288915755,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.385010158528495,
+      0.5237041908449509,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 293.6647679174076,
+   "bow": {
+    "stroke": {
+     "load": 0.08592195844752024,
+     "speed": 0.135,
+     "distance": 0.0555870940886954,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.10973314818664819,
+    "direction": 1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.36,
+    "lateral": -0.015,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "mm": -15,
+   "incoming": {
+    "travel_cm": -2,
+    "roll": -0.36,
+    "direction": 1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      3.5741058127552265,
+      0.5371488038356385,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      2.3913921806906724,
+      0.3904019461495589,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5506099233367583,
+      0.6640458553486469,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.008935087551534,
+      0.45591339288915755,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.0705,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.385010158528495,
+      0.5237041908449509,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.0705,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 391.99543598174927,
+   "bow": {
+    "stroke": {
+     "load": 0.078,
+     "speed": 0.180391404110649,
+     "distance": 0.03765782328832811,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.115,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.36,
+    "lateral": -0.015,
+    "shift": 0.04998617743314486,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.030399999999999993,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "mm": 91,
+   "incoming": {
+    "travel_cm": 9,
+    "roll": -0.12,
+    "direction": 1,
+    "digit": 2
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      3.5741058127552265,
+      0.5371488038356385,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      2.3913921806906724,
+      0.3904019461495589,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5506099233367583,
+      0.6640458553486469,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.008935087551534,
+      0.45591339288915755,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.385010158528495,
+      0.5237041908449509,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 391.99543598174927,
+   "bow": {
+    "stroke": {
+     "load": 0.078,
+     "speed": 0.180391404110649,
+     "distance": 0.03765782328832811,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.115,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.36,
+    "lateral": -0.015,
+    "shift": 0.04998617743314486,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.030399999999999993,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "mm": -43,
+   "incoming": {
+    "travel_cm": -4,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      3.5741058127552265,
+      0.5371488038356385,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      2.3913921806906724,
+      0.3904019461495589,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5506099233367583,
+      0.6640458553486469,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.008935087551534,
+      0.45591339288915755,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.385010158528495,
+      0.5237041908449509,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 391.99543598174927,
+   "bow": {
+    "stroke": {
+     "load": 0.078,
+     "speed": 0.180391404110649,
+     "distance": 0.03765782328832811,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.115,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.36,
+    "lateral": -0.015,
+    "shift": 0.04998617743314486,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.030399999999999993,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "mm": 130,
+   "incoming": {
+    "travel_cm": 13,
+    "roll": -0.12,
+    "direction": 1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      3.5741058127552265,
+      0.5371488038356385,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      2.3913921806906724,
+      0.3904019461495589,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5506099233367583,
+      0.6640458553486469,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.008935087551534,
+      0.45591339288915755,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.385010158528495,
+      0.5237041908449509,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 391.99543598174927,
+   "bow": {
+    "stroke": {
+     "load": 0.056159999999999995,
+     "speed": 0.180391404110649,
+     "distance": 0.03765782328832811,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.115,
+    "direction": 1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.36,
+    "lateral": -0.015,
+    "shift": 0.04998617743314486,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.030399999999999993,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "mm": -119,
+   "incoming": {
+    "travel_cm": -12,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 2
+   },
+   "observations": [
+    {
+     "raw": "fundamental",
+     "cal": "fundamental",
+     "probe": [
+      3.5741058127552265,
+      0.5371488038356385,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.05,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "fundamental",
+     "probe": [
+      2.3913921806906724,
+      0.3904019461495589,
+      0.875
+     ],
+     "moved": true,
+     "repair": 0.05,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "tone",
+     "probe": [
+      -2.5506099233367583,
+      0.6640458553486469,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.008935087551534,
+      0.45591339288915755,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.385010158528495,
+      0.5237041908449509,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.05,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 391.99543598174927,
+   "bow": {
+    "stroke": {
+     "load": 0.10919999999999999,
+     "speed": 0.180391404110649,
+     "distance": 0.03765782328832811,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.115,
+    "direction": 1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.36,
+    "lateral": -0.015,
+    "shift": 0.04998617743314486,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.030399999999999993,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "mm": 16,
+   "incoming": {
+    "travel_cm": 2,
+    "roll": 0.12,
+    "direction": 1,
+    "digit": 0
+   },
+   "observations": [
+    {
+     "raw": "tone",
+     "cal": "fundamental",
+     "probe": [
+      3.5741058127552265,
+      0.5371488038356385,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.078,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      2.3913921806906724,
+      0.3904019461495589,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "tone",
+     "cal": "tone",
+     "probe": [
+      -2.5506099233367583,
+      0.6640458553486469,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.078,
+     "bridge": null
+    },
+    {
+     "raw": "tone",
+     "cal": "ok",
+     "probe": [
+      5.008935087551534,
+      0.45591339288915755,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.078,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.385010158528495,
+      0.5237041908449509,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.078,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 220.0,
+   "bow": {
+    "stroke": {
+     "load": 0.13976038134291127,
+     "speed": 0.15717909856705545,
+     "distance": 0.06484362380593585,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 2.0,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": -0.36,
+    "lateral": -0.015,
+    "shift": 0.0025568989453352616,
+    "depth": 0.00199,
+    "rate": 5.377927975954732,
+    "onset": 0.126,
+    "cutoff": 0.03,
+    "vibrato_in": 0.0877869498375195,
+    "vibrato_out": 0.12433373696002366,
+    "squeeze": 4.8,
+    "balance": 0.0,
+    "brace": 1.7,
+    "brace_rise_ms": 12,
+    "roll_scale": 1.0
+   },
+   "mm": -125,
+   "incoming": {
+    "travel_cm": -13,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 1
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      3.5741058127552265,
+      0.5371488038356385,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      2.3913921806906724,
+      0.3904019461495589,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5506099233367583,
+      0.6640458553486469,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.008935087551534,
+      0.45591339288915755,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.385010158528495,
+      0.5237041908449509,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 293.6647679174076,
+   "bow": {
+    "stroke": {
+     "load": 0.08592195844752024,
+     "speed": 0.135,
+     "distance": 0.0555870940886954,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.10973314818664819,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.36,
+    "lateral": -0.015,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0,
+    "brace": 1.7,
+    "brace_rise_ms": 12,
+    "roll_scale": 1.0
+   },
+   "mm": 148,
+   "incoming": {
+    "travel_cm": 15,
+    "roll": -0.12,
+    "direction": 1,
+    "digit": 2
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      3.5741058127552265,
+      0.5371488038356385,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      2.3913921806906724,
+      0.3904019461495589,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5506099233367583,
+      0.6640458553486469,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.008935087551534,
+      0.45591339288915755,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.385010158528495,
+      0.5237041908449509,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 391.99543598174927,
+   "bow": {
+    "stroke": {
+     "load": 0.07208,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.115,
+    "direction": 1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.36,
+    "lateral": -0.015,
+    "shift": 0.04998617743314486,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "mm": -3,
+   "incoming": {
+    "travel_cm": 0,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 2
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      3.5741058127552265,
+      0.5371488038356385,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      2.3913921806906724,
+      0.3904019461495589,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "fundamental",
+     "probe": [
+      -2.5506099233367583,
+      0.6640458553486469,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.0865,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "fundamental",
+     "probe": [
+      5.008935087551534,
+      0.45591339288915755,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.05,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.385010158528495,
+      0.5237041908449509,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 369.9944227116344,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.1471445905104364,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.5,
+    "stop": 0.115,
+    "direction": 1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.36,
+    "lateral": -0.015,
+    "shift": 0.04017397601564897,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.039999999999999994,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "mm": -5,
+   "incoming": {
+    "travel_cm": 0,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 2
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "fundamental",
+     "probe": [
+      3.5741058127552265,
+      0.5371488038356385,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.1632,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      2.3913921806906724,
+      0.3904019461495589,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "fundamental",
+     "probe": null,
+     "moved": false,
+     "repair": 0.0721,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "tone",
+     "probe": [
+      -2.5506099233367583,
+      0.6640458553486469,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "fundamental",
+     "probe": [
+      5.008935087551534,
+      0.45591339288915755,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.0721,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.385010158528495,
+      0.5237041908449509,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 293.6647679174076,
+   "bow": {
+    "stroke": {
+     "load": 0.16211690273117024,
+     "speed": 0.135,
+     "distance": 0.0555870940886954,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 2.0,
+    "stop": 0.10973314818664819,
+    "direction": 1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.36,
+    "lateral": -0.015,
+    "shift": 0.0,
+    "depth": 0.0015161322558352975,
+    "rate": 5.743912483691434,
+    "onset": 0.10376038626555918,
+    "cutoff": 0.03,
+    "vibrato_in": 0.2360273576098471,
+    "vibrato_out": 0.08313747768537785,
+    "squeeze": 5.234917719663576,
+    "balance": 0.03437205970214595,
+    "brace": 1.0,
+    "brace_rise_ms": 12,
+    "roll_scale": 1.0
+   },
+   "mm": -87,
+   "incoming": {
+    "travel_cm": -9,
+    "roll": -0.12,
+    "direction": 1,
+    "digit": 0
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      3.5741058127552265,
+      0.5371488038356385,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      2.3913921806906724,
+      0.3904019461495589,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "fundamental",
+     "probe": [
+      -2.5506099233367583,
+      0.6640458553486469,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.008935087551534,
+      0.45591339288915755,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.385010158528495,
+      0.5237041908449509,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 293.6647679174076,
+   "bow": {
+    "stroke": {
+     "load": 0.16211690273117024,
+     "speed": 0.135,
+     "distance": 0.0555870940886954,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 2.0,
+    "stop": 0.10973314818664819,
+    "direction": 1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.36,
+    "lateral": -0.015,
+    "shift": 0.0,
+    "depth": 0.0015161322558352975,
+    "rate": 5.743912483691434,
+    "onset": 0.10376038626555918,
+    "cutoff": 0.03,
+    "vibrato_in": 0.2360273576098471,
+    "vibrato_out": 0.08313747768537785,
+    "squeeze": 5.234917719663576,
+    "balance": 0.03437205970214595,
+    "brace": 1.0,
+    "brace_rise_ms": 12,
+    "roll_scale": 1.0
+   },
+   "mm": -91,
+   "incoming": {
+    "travel_cm": -9,
+    "roll": -0.12,
+    "direction": 1,
+    "digit": 0
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      3.5741058127552265,
+      0.5371488038356385,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      2.3913921806906724,
+      0.3904019461495589,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5506099233367583,
+      0.6640458553486469,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.008935087551534,
+      0.45591339288915755,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.385010158528495,
+      0.5237041908449509,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 293.6647679174076,
+   "bow": {
+    "stroke": {
+     "load": 0.22696366382363833,
+     "speed": 0.135,
+     "distance": 0.0555870940886954,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.10973314818664819,
+    "direction": 1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": -0.36,
+    "lateral": -0.015,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.35,
+    "balance": 0.035,
+    "brace": 1.7,
+    "brace_rise_ms": 12,
+    "roll_scale": 1.0
+   },
+   "mm": -116,
+   "incoming": {
+    "travel_cm": -12,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 1
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      3.5741058127552265,
+      0.5371488038356385,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      2.3913921806906724,
+      0.3904019461495589,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.5506099233367583,
+      0.6640458553486469,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      5.008935087551534,
+      0.45591339288915755,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.385010158528495,
+      0.5237041908449509,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 659.2551138257398,
+   "bow": {
+    "stroke": {
+     "load": 0.07208,
+     "speed": 0.19999999999999998,
+     "distance": 0.050587094088695404,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.10955852276291901,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035,
+    "brace": 1.7,
+    "brace_rise_ms": 12,
+    "roll_scale": 1.0
+   },
+   "mm": -3,
+   "incoming": {
+    "travel_cm": 0,
+    "roll": 0.12,
+    "direction": -1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.381174799783526,
+      0.709174883473217,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.7267944136630367,
+      0.7221461917273073,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.8304201287479422,
+      0.7221452139661905,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.300452710132813,
+      0.724843895125,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -5.5837122992070745,
+      0.7218566086454168,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.9883198550606418,
+      0.7212503880533627,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 659.2551138257398,
+   "bow": {
+    "stroke": {
+     "load": 0.11152000000000001,
+     "speed": 0.19999999999999998,
+     "distance": 0.050587094088695404,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.10955852276291901,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035,
+    "brace": 1.7,
+    "brace_rise_ms": 12,
+    "roll_scale": 1.0
+   },
+   "mm": 148,
+   "incoming": {
+    "travel_cm": 15,
+    "roll": -0.36,
+    "direction": 1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "tone",
+     "cal": "ok",
+     "probe": [
+      -2.381174799783526,
+      0.709174883473217,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.7267944136630367,
+      0.7221461917273073,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.8304201287479422,
+      0.7221452139661905,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.300452710132813,
+      0.724843895125,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.0914,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "fundamental",
+     "probe": [
+      -5.5837122992070745,
+      0.7218566086454168,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.1338,
+     "bridge": null
+    },
+    {
+     "raw": "tone",
+     "cal": "ok",
+     "probe": [
+      -1.9883198550606418,
+      0.7212503880533627,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.0914,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 659.2551138257398,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.03006770425096658,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.10955852276291901,
+    "direction": 1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035,
+    "brace": 1.7,
+    "brace_rise_ms": 2,
+    "roll_scale": 1.0
+   },
+   "mm": -148,
+   "incoming": {
+    "travel_cm": -15,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.381174799783526,
+      0.709174883473217,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.7267944136630367,
+      0.7221461917273073,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "ok",
+     "probe": [
+      -2.8304201287479422,
+      0.7221452139661905,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.300452710132813,
+      0.724843895125,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -5.5837122992070745,
+      0.7218566086454168,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.9883198550606418,
+      0.7212503880533627,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 659.2551138257398,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.03006770425096658,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.5,
+    "stop": 0.10955852276291901,
+    "direction": 1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "mm": -148,
+   "incoming": {
+    "travel_cm": -15,
+    "roll": 0.12,
+    "direction": -1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.381174799783526,
+      0.709174883473217,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.7267944136630367,
+      0.7221461917273073,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.8304201287479422,
+      0.7221452139661905,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.300452710132813,
+      0.724843895125,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -5.5837122992070745,
+      0.7218566086454168,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.9883198550606418,
+      0.7212503880533627,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 880.0,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.026,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.115,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.049717489827357256,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0,
+    "brace": 1.7,
+    "brace_rise_ms": 12,
+    "roll_scale": 1.0
+   },
+   "mm": 119,
+   "incoming": {
+    "travel_cm": 12,
+    "roll": 0.12,
+    "direction": 1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.381174799783526,
+      0.709174883473217,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.7267944136630367,
+      0.7221461917273073,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.8304201287479422,
+      0.7221452139661905,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.300452710132813,
+      0.724843895125,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -5.5837122992070745,
+      0.7218566086454168,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.9883198550606418,
+      0.7212503880533627,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 880.0,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.026,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.115,
+    "direction": 1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.049717489827357256,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0,
+    "brace": 1.7,
+    "brace_rise_ms": 12,
+    "roll_scale": 1.0
+   },
+   "mm": -16,
+   "incoming": {
+    "travel_cm": -2,
+    "roll": 0.36,
+    "direction": -1,
+    "digit": 2
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.381174799783526,
+      0.709174883473217,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.7267944136630367,
+      0.7221461917273073,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.8304201287479422,
+      0.7221452139661905,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.300452710132813,
+      0.724843895125,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -5.5837122992070745,
+      0.7218566086454168,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.9883198550606418,
+      0.7212503880533627,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 739.9888454232688,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.026,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.115,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.01854895091295207,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "mm": -13,
+   "incoming": {
+    "travel_cm": -1,
+    "roll": 0.12,
+    "direction": 1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.381174799783526,
+      0.709174883473217,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.7267944136630367,
+      0.7221461917273073,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.8304201287479422,
+      0.7221452139661905,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.300452710132813,
+      0.724843895125,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -5.5837122992070745,
+      0.7218566086454168,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.9883198550606418,
+      0.7212503880533627,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 739.9888454232688,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.026,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.115,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.01854895091295207,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "mm": 119,
+   "incoming": {
+    "travel_cm": 12,
+    "roll": 0.12,
+    "direction": 1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.381174799783526,
+      0.709174883473217,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.7267944136630367,
+      0.7221461917273073,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "fundamental",
+     "cal": "ok",
+     "probe": [
+      -2.8304201287479422,
+      0.7221452139661905,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.300452710132813,
+      0.724843895125,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -5.5837122992070745,
+      0.7218566086454168,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.9883198550606418,
+      0.7212503880533627,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 440.0,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.0,
+    "direction": 1,
+    "finger": 0,
+    "force": 0.0,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "mm": -119,
+   "incoming": {
+    "travel_cm": -12,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.381174799783526,
+      0.709174883473217,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.7267944136630367,
+      0.7221461917273073,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.8304201287479422,
+      0.7221452139661905,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.300452710132813,
+      0.724843895125,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -5.5837122992070745,
+      0.7218566086454168,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.9883198550606418,
+      0.7212503880533627,
+      1.0
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 659.2551138257398,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.026,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.10955852276291901,
+    "direction": 1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "mm": -16,
+   "incoming": {
+    "travel_cm": -2,
+    "roll": 0.12,
+    "direction": -1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.381174799783526,
+      0.709174883473217,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.7267944136630367,
+      0.7221461917273073,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "tone",
+     "probe": [
+      -2.8304201287479422,
+      0.7221452139661905,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "tone",
+     "probe": [
+      4.300452710132813,
+      0.724843895125,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -5.5837122992070745,
+      0.7218566086454168,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.9883198550606418,
+      0.7212503880533627,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 783.9908719634985,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.026,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.115,
+    "direction": 1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.029544024795592608,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "mm": -16,
+   "incoming": {
+    "travel_cm": -2,
+    "roll": 0.12,
+    "direction": -1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.381174799783526,
+      0.709174883473217,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.7267944136630367,
+      0.7221461917273073,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.8304201287479422,
+      0.7221452139661905,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.300452710132813,
+      0.724843895125,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -5.5837122992070745,
+      0.7218566086454168,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.9883198550606418,
+      0.7212503880533627,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 659.2551138257398,
+   "bow": {
+    "stroke": {
+     "load": 0.09792000000000001,
+     "speed": 0.19999999999999998,
+     "distance": 0.050587094088695404,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.10955852276291901,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.35,
+    "balance": 0.035,
+    "brace": 1.7,
+    "brace_rise_ms": 12,
+    "roll_scale": 1.0
+   },
+   "mm": -25,
+   "incoming": {
+    "travel_cm": -3,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.381174799783526,
+      0.709174883473217,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.0519,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.7267944136630367,
+      0.7221461917273073,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.8304201287479422,
+      0.7221452139661905,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.300452710132813,
+      0.724843895125,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -5.5837122992070745,
+      0.7218566086454168,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.9883198550606418,
+      0.7212503880533627,
+      1.0
+     ],
+     "moved": true,
+     "repair": 0.0519,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 659.2551138257398,
+   "bow": {
+    "stroke": {
+     "load": 0.09792000000000001,
+     "speed": 0.19999999999999998,
+     "distance": 0.050587094088695404,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.10955852276291901,
+    "direction": -1,
+    "finger": 4,
+    "force": 2.6,
+    "angle": 0.12,
+    "lateral": 0.005000000000000001,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.1182,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.35,
+    "balance": 0.035,
+    "brace": 1.7,
+    "brace_rise_ms": 12,
+    "roll_scale": 1.0
+   },
+   "mm": 113,
+   "incoming": {
+    "travel_cm": 11,
+    "roll": -0.12,
+    "direction": 1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.381174799783526,
+      0.709174883473217,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.7267944136630367,
+      0.7221461917273073,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -2.8304201287479422,
+      0.7221452139661905,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      4.300452710132813,
+      0.724843895125,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -5.5837122992070745,
+      0.7218566086454168,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -1.9883198550606418,
+      0.7212503880533627,
+      1.0
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 659.2551138257398,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.04963540850193317,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.0,
+    "direction": 1,
+    "finger": 0,
+    "force": 0.0,
+    "angle": 0.36,
+    "lateral": 0.015,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035,
+    "brace": 1.7,
+    "brace_rise_ms": 12,
+    "roll_scale": 1.0
+   },
+   "mm": -41,
+   "incoming": {
+    "travel_cm": -4,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      7.270365958120846,
+      0.5793459892551133,
+      0.875
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -4.3603133160193,
+      0.5725518156425726,
+      0.875
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      2.418889545342991,
+      0.5739221966669851,
+      0.875
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      0.1719753068594812,
+      0.5752423049750934,
+      0.875
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 739.9888454232688,
+   "bow": {
+    "stroke": {
+     "load": 0.1510565117782205,
+     "speed": 0.18218587437208092,
+     "distance": 0.03858852125483292,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": 0.36,
+    "lateral": 0.015,
+    "shift": 0.003044294047302727,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035,
+    "brace": 1.7,
+    "brace_rise_ms": 12,
+    "roll_scale": 1.12
+   },
+   "mm": -42,
+   "incoming": {
+    "travel_cm": -4,
+    "roll": 0.36,
+    "direction": 1,
+    "digit": 1
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      7.270365958120846,
+      0.5793459892551133,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -4.3603133160193,
+      0.5725518156425726,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      2.418889545342991,
+      0.5739221966669851,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      0.1719753068594812,
+      0.5752423049750934,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 739.9888454232688,
+   "bow": {
+    "stroke": {
+     "load": 0.1238663396581408,
+     "speed": 0.17367841340076118,
+     "distance": 0.03858852125483292,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": 0.36,
+    "lateral": 0.015,
+    "shift": 0.003044294047302727,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.09,
+    "cutoff": 0.03,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035,
+    "brace": 1.7,
+    "brace_rise_ms": 2,
+    "roll_scale": 1.12
+   },
+   "mm": -177,
+   "incoming": {
+    "travel_cm": -18,
+    "roll": -0.12,
+    "direction": -1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      7.270365958120846,
+      0.5793459892551133,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "grip",
+     "cal": "grip",
+     "probe": [
+      -4.3603133160193,
+      0.5725518156425726,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "tone",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": 0.1486,
+     "bridge": null
+    },
+    {
+     "raw": "grip",
+     "cal": "grip",
+     "probe": [
+      2.418889545342991,
+      0.5739221966669851,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": 0.044109999999999996
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": 0.1486,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "grip",
+     "probe": [
+      0.1719753068594812,
+      0.5752423049750934,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 783.9908719634985,
+   "bow": {
+    "stroke": {
+     "load": 0.16849265942566388,
+     "speed": 0.1477048959868044,
+     "distance": 0.026,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.05261989092199363,
+    "direction": -1,
+    "finger": 2,
+    "force": 2.6,
+    "angle": 0.36,
+    "lateral": 0.015,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "mm": 94,
+   "incoming": {
+    "travel_cm": 9,
+    "roll": 0.36,
+    "direction": 1,
+    "digit": 1
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      7.270365958120846,
+      0.5793459892551133,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -4.3603133160193,
+      0.5725518156425726,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      2.418889545342991,
+      0.5739221966669851,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      0.1719753068594812,
+      0.5752423049750934,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 659.2551138257398,
+   "bow": {
+    "stroke": {
+     "load": 0.09792000000000001,
+     "speed": 0.18,
+     "distance": 0.057,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.0,
+    "direction": 1,
+    "finger": 0,
+    "force": 0.0,
+    "angle": 0.36,
+    "lateral": 0.015,
+    "shift": 0.0,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "mm": -42,
+   "incoming": {
+    "travel_cm": -4,
+    "roll": 0.36,
+    "direction": 1,
+    "digit": 1
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      7.270365958120846,
+      0.5793459892551133,
+      0.875
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -4.3603133160193,
+      0.5725518156425726,
+      0.875
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      2.418889545342991,
+      0.5739221966669851,
+      0.875
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "tone",
+     "cal": "tone",
+     "probe": null,
+     "moved": false,
+     "repair": 0.0519,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      0.1719753068594812,
+      0.5752423049750934,
+      0.875
+     ],
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 739.9888454232688,
+   "bow": {
+    "stroke": {
+     "load": 0.1510565117782205,
+     "speed": 0.18218587437208092,
+     "distance": 0.027541634007732674,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": 0.36,
+    "lateral": 0.015,
+    "shift": 0.003044294047302727,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "mm": -178,
+   "incoming": {
+    "travel_cm": -18,
+    "roll": 0.36,
+    "direction": -1,
+    "digit": 1
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      7.270365958120846,
+      0.5793459892551133,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -4.3603133160193,
+      0.5725518156425726,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      2.418889545342991,
+      0.5739221966669851,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      0.1719753068594812,
+      0.5752423049750934,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 739.9888454232688,
+   "bow": {
+    "stroke": {
+     "load": 0.1510565117782205,
+     "speed": 0.18218587437208092,
+     "distance": 0.027541634007732674,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": 0.36,
+    "lateral": 0.015,
+    "shift": 0.003044294047302727,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 5.55,
+    "balance": -0.035
+   },
+   "mm": -28,
+   "incoming": {
+    "travel_cm": -3,
+    "roll": 0.36,
+    "direction": -1,
+    "digit": 1
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      7.270365958120846,
+      0.5793459892551133,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -4.3603133160193,
+      0.5725518156425726,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      2.418889545342991,
+      0.5739221966669851,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      0.1719753068594812,
+      0.5752423049750934,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 739.9888454232688,
+   "bow": {
+    "stroke": {
+     "load": 0.1510565117782205,
+     "speed": 0.18218587437208092,
+     "distance": 0.027541634007732674,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": 0.36,
+    "lateral": 0.015,
+    "shift": 0.002439790785370015,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0,
+    "brace": 1.0,
+    "brace_rise_ms": 12,
+    "roll_scale": 1.0
+   },
+   "mm": -37,
+   "incoming": {
+    "travel_cm": -4,
+    "roll": 0.12,
+    "direction": -1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      7.270365958120846,
+      0.5793459892551133,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -4.3603133160193,
+      0.5725518156425726,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      2.418889545342991,
+      0.5739221966669851,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      0.1719753068594812,
+      0.5752423049750934,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 739.9888454232688,
+   "bow": {
+    "stroke": {
+     "load": 0.136,
+     "speed": 0.18,
+     "distance": 0.050587094088695404,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 1.0,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": 0.36,
+    "lateral": 0.015,
+    "shift": 0.003044294047302727,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03039999999999999,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0,
+    "brace": 1.7,
+    "brace_rise_ms": 12,
+    "roll_scale": 1.0
+   },
+   "mm": -153,
+   "incoming": {
+    "travel_cm": -15,
+    "roll": 0.12,
+    "direction": -1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      7.270365958120846,
+      0.5793459892551133,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -4.3603133160193,
+      0.5725518156425726,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      2.418889545342991,
+      0.5739221966669851,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      0.1719753068594812,
+      0.5752423049750934,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 739.9888454232688,
+   "bow": {
+    "stroke": {
+     "load": 0.1967081739530734,
+     "speed": 0.14344589258556356,
+     "distance": 0.03385562585582443,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.033,
+    "direction": 1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": 0.36,
+    "lateral": 0.015,
+    "shift": 0.0026100379132741425,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.037599999999999995,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0,
+    "brace": 1.7,
+    "brace_rise_ms": 12,
+    "roll_scale": 1.0
+   },
+   "mm": -176,
+   "incoming": {
+    "travel_cm": -18,
+    "roll": 0.12,
+    "direction": -1,
+    "digit": 4
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "tone",
+     "probe": [
+      7.270365958120846,
+      0.5793459892551133,
+      0.875
+     ],
+     "moved": true,
+     "repair": 0.1613,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -4.3603133160193,
+      0.5725518156425726,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      2.418889545342991,
+      0.5739221966669851,
+      0.875
+     ],
+     "moved": true,
+     "repair": 0.1613,
+     "bridge": null
+    },
+    {
+     "raw": "tone",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      0.1719753068594812,
+      0.5752423049750934,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 783.9908719634985,
+   "bow": {
+    "stroke": {
+     "load": 0.16849265942566388,
+     "speed": 0.1477048959868044,
+     "distance": 0.026,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.033,
+    "direction": -1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": 0.36,
+    "lateral": 0.015,
+    "shift": 0.019235652512502754,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "mm": -142,
+   "incoming": {
+    "travel_cm": -14,
+    "roll": 0.36,
+    "direction": 1,
+    "digit": 1
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      7.270365958120846,
+      0.5793459892551133,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -4.3603133160193,
+      0.5725518156425726,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      2.418889545342991,
+      0.5739221966669851,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      0.1719753068594812,
+      0.5752423049750934,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  },
+  {
+   "hz": 783.9908719634985,
+   "bow": {
+    "stroke": {
+     "load": 0.16849265942566388,
+     "speed": 0.1477048959868044,
+     "distance": 0.026,
+     "attack": 0.095,
+     "accent": 1.0
+    },
+    "duration": 0.5,
+    "stop": 0.033,
+    "direction": -1,
+    "finger": 1,
+    "force": 2.6,
+    "angle": 0.36,
+    "lateral": 0.015,
+    "shift": 0.019235652512502754,
+    "depth": 0.0,
+    "rate": 0.0,
+    "onset": 0.126,
+    "cutoff": 0.03,
+    "vibrato_in": 0.12,
+    "vibrato_out": 0.09,
+    "squeeze": 4.8,
+    "balance": 0.0
+   },
+   "mm": 8,
+   "incoming": {
+    "travel_cm": 1,
+    "roll": 0.36,
+    "direction": 1,
+    "digit": 1
+   },
+   "observations": [
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      7.270365958120846,
+      0.5793459892551133,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      -4.3603133160193,
+      0.5725518156425726,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      2.418889545342991,
+      0.5739221966669851,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": null,
+     "moved": false,
+     "repair": null,
+     "bridge": null
+    },
+    {
+     "raw": "ok",
+     "cal": "ok",
+     "probe": [
+      0.1719753068594812,
+      0.5752423049750934,
+      0.875
+     ],
+     "moved": true,
+     "repair": null,
+     "bridge": null
+    }
+   ]
+  }
+ ]
+}
