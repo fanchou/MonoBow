@@ -18,6 +18,40 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 
 </div>
 
+### 第十一阶段 · 一弓之内能救回弱音吗？
+
+[配对训练](evidence/traction-training.json) · [冻结策略](evidence/traction-policy.json) · [初版对照](evidence/traction.json) · [独立验证](evidence/traction-confirm.json) · [第 11 音复演](evidence/traction-probe.json)
+
+**修订版在六个新场景中多通过 4 音，稳定窗增加 109 个，整曲仍为 0/6。** 两轮分别对照同场景的第十阶段策略。每组都独立取弓，试四根空弦各 0.5 秒，再连续演奏 96 秒。首演中没有分支、回退或复练。仍要求 94 音及整曲机械检查全部通过。每行的箭头均从该轮对照组指向实验组。
+
+| 场景与版本 | 通过音数（共 564） | 稳定窗（共 15,276） | 实验组最好一场 | 指腹卸力步数 | 整曲达标 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 61000–61005 初版 | 512 → 513 | 14,538 → 14,449 | 91/94 | 0 → 1 | 0/6 → 0/6 |
+| 62000–62005 修订版 | 509 → 513 | 14,310 → 14,419 | 88/94 | 0 → 0 | 0/6 → 0/6 |
+
+**从听到弱音到调压。** 在 60000–60007 的 109 个起弓状态上，各比较 8 个动作。共 872 次训练分支，每次核对前 200 ms 的录音和最终弓程。演奏时保留三音规划。起弓 200 ms 后，用已听到的基频占比、弦位、计划触弦点和握弓余量判断是否短暂卸压，调整弓速及触弦点。弓速先增后减或先减后增，保持总行程。280–440 ms 每 20 ms 复核一次，单次调压最多 0.012 N，滑移达到 1.5 mm 时暂停微调。
+
+**换弦前先调整握力。** 初版在 61005 第 31 音刚开始就出现了一步指腹卸力。修订版缩小了纠音范围，并在满足握力和换向条件的长音末尾用 74 ms 逐渐过渡到下一弓的握力。单独复测 61005 从 80 音升到 87 音，第 31 音最低指腹力为 0.419 N。该复测不计入两轮成绩。
+
+**独立验证。** 4 场提高，62005 从 81 音升到 88 音，62000 和 62002 各退步 4 音。按谱位统计，33 音恢复、29 音退步。修订版触发 31 次弓内调整和 90 次调压，仍有 26 音基频偏弱、22 音音色不稳、2 音音偏超限、1 音节奏不合格。逐音核对原始录音、反馈指令和 558 个相邻音边界的运动与声学状态。含取弓共检查 2,359,800 步，最大滑移 1.949 mm，最低指腹力 0.119 N。机械检查覆盖仿真碰撞体和关节，未逐帧检查网页模型。新策略需显式启用 `--traction` 和修订开关 `--settle`。
+
+**第 11 音为何退步？** 正式验证结束后，六场前 13 音的波形与边界状态均精确复现。分别从第 10 或 11 音开头复制状态，只在该音取消跨音调压、弓内纠音或两者，再按原策略拉两音。单独停用第 11 音的弓内纠音未救回 4 次退步中的任何一次。取消该音起弓前的减压救回了 62002、62003 的第 11 音，但 62002 的第 13 音又失去了基频。后续研究应同时检查相邻音的得失。以上分支仅用于事后诊断。
+
+**复现。** 使用 Python 3.12、项目锁定的依赖和 Bash，保留文件的 LF 换行。以下命令使用新目录。沿用冻结策略时跳过会改写训练记录和策略的前两行。导出带声音的页面需要 FFmpeg。Windows 本次完整回归运行 233 项，新增 10 项通过，保留 16 条改动前已存在的失败记录，涉及历史录音的浮点差异以及取弓、握弓和姿态复现。
+
+```bash
+python -m tools.traction_fit --out run_xi/training --jobs 8
+python -m tools.traction_fit --from-runs run_xi/training
+shared="--mode debut --clear-rack --profile evidence/adaptation-profile.json --policy evidence/selection-policy.json --tone evidence/resonance-policy.json --debut evidence/debut-revised.json --phrase evidence/phrase-policy.json --count 6 --jobs 6"
+python -m tools.field_audit $shared --first 61000 --out run_xi/control
+python -m tools.field_audit $shared --first 61000 --traction evidence/traction-policy.json --out run_xi/traction
+python -m tools.traction_report --root run_xi
+python -m tools.field_audit $shared --first 62000 --out run_confirm/control
+python -m tools.field_audit $shared --first 62000 --traction evidence/traction-policy.json --settle --out run_confirm/traction
+python -m tools.traction_report --root run_confirm --first 62000 --settle --prior-root run_xi --html MonoBow-Traction.html
+python -m tools.traction_probe --root run_confirm --out run_confirm/diagnosis.json --jobs 6
+```
+
 ### 第十阶段 · 上一弓怎样影响下一音？
 
 [三音训练记录](evidence/phrase-training.json) · [冻结策略](evidence/phrase-policy.json) · [整曲对照](evidence/phrase.json)

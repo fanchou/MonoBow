@@ -5,6 +5,7 @@ from math import isfinite
 from .intonation import VibratoMonitor
 from .listener import GATES
 from .resonance import DECIDE_MS, command, ramp
+from .steady import prepare_release
 
 # Signed bridge correction (mm), settled load (N), fraction of speed headroom,
 # pressure feedback (N per unit fundamental shortfall), unloading time (ms).
@@ -30,8 +31,26 @@ def region(features):
     return f"{angle}/{band}/{contact}"
 
 
+def prepare_crossings(plan):
+    """Transfer load before reversing after a sustained, more heavily held note."""
+    revised = list(plan)
+    for i, (current, nxt) in enumerate(zip(plan, plan[1:], strict=False)):
+        if (
+            current.duration >= 1.5
+            and current.direction != nxt.direction
+            and current.angle != nxt.angle
+            and getattr(nxt, "brace", 0) > 0
+            and current.squeeze - nxt.squeeze >= 0.3
+            and current.balance > nxt.balance
+            and not hasattr(current, "release_force")
+        ):
+            revised[i] = prepare_release(current, nxt.squeeze, nxt.balance)
+    return revised
+
+
 class Policy:
-    def __init__(self, data):
+    def __init__(self, data, *, conservative=False):
+        self.conservative = conservative
         if (
             data["format"] != FORMAT
             or data["gate"] != GATES
@@ -49,6 +68,10 @@ class Policy:
                 raise ValueError("Invalid traction rule")
 
     def __call__(self, features):
+        if self.conservative:
+            _, fraction, rise, _ = features
+            if not 0.10 <= fraction <= 0.44 or rise > 0.10:
+                return None
         item = self.rules.get(region(features))
         return None if item is None else item["code"]
 

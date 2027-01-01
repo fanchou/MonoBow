@@ -18,6 +18,40 @@ MonoBow is a violin robot that learns by ear in MuJoCo. It starts with one open 
 
 </div>
 
+### Stage XI · Can the robot recover a weak note mid-stroke?
+
+[Paired training](evidence/traction-training.json) · [Frozen policy](evidence/traction-policy.json) · [Initial comparison](evidence/traction.json) · [Independent confirmation](evidence/traction-confirm.json) · [Note 11 replay](evidence/traction-probe.json)
+
+**The revision gained 4 notes and 109 stable windows in six fresh scenes. No performance passed in full.** Each experiment used its own matched Stage X control. Each arm picked up the bow independently, sounded four open strings for 0.5 seconds each and played continuously for 96 seconds. No branching, rollback or rehearsal during the take. Acceptance still requires all 94 notes and the full mechanical audit. Each arrow runs from the paired control to the candidate.
+
+| Scenes and version | Accepted notes (of 564) | Stable windows (of 15,276) | Best candidate take | Unloaded pad steps | Full passes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 61000–61005 initial | 512 → 513 | 14,538 → 14,449 | 91/94 | 0 → 1 | 0/6 → 0/6 |
+| 62000–62005 revised | 509 → 513 | 14,310 → 14,419 | 88/94 | 0 → 0 | 0/6 → 0/6 |
+
+**From sound to pressure.** On scenes 60000–60007 the learner compared 8 actions at each of 109 attacks. All 872 development branches had to match the first 200 ms of audio and the final bow travel. The three-note planner remains active during play. At 200 ms, the robot uses the fundamental energy fraction heard so far, string, planned contact point and grip reserve to decide whether to briefly unload and adjust speed and contact point. Opposing speed changes preserve travel. From 280 to 440 ms it checks the sound every 20 ms. Each pressure change is limited to 0.012 N and trimming stops at 1.5 mm of slip.
+
+**Preparing a crossing.** In scene 61005 a pad unloaded for one step just as note 31 began. The revision narrows the set of eligible attacks and, for loaded reversals with support on the next stroke, eases the grip toward the next hold over the last 74 ms. A separate retest of 61005 went from 80 to 87 accepted notes with a minimum pad load of 0.419 N on note 31. Both experiments exclude this retest.
+
+**Independent confirmation.** Four scenes improved. Scene 62005 rose from 81 to 88 notes. Scenes 62000 and 62002 each lost 4. At matched score positions, 33 notes recovered and 29 regressed. The revision made 31 interventions and 90 pressure trims. Failures comprised 26 weak fundamentals, 22 unstable tones, 2 pitch errors and 1 timing error. The audit checked raw recordings, controller commands and both motion and acoustic state across all 558 transitions. Across 2,359,800 steps including pickup, peak slip reached 1.949 mm and minimum pad load was 0.119 N. Mechanical checks covered simulation collision shapes and joints. The web mesh was not checked frame by frame. Enable the experimental revision with both `--traction` and `--settle`.
+
+**Why did note 11 regress?** After evaluation, the first 13 notes of all six scenes reproduced exactly in waveform and boundary state. Starting at either note 10 or 11, a replay disabled the phrase pressure change, mid-stroke correction or both on that note alone, then played two more with normal feedback. Disabling mid-stroke correction on note 11 alone rescued none of the four regressions. Cancelling its initial pressure reduction recovered note 11 in 62002 and 62003, but note 13 then lost its fundamental in 62002. These diagnostic branches illustrate the cost of looking only at the immediate result.
+
+**Reproduction.** Use Python 3.12, pinned dependencies, Bash, LF line endings and fresh output directories. Skip the first two lines to keep the frozen training data and policy. Audio export requires FFmpeg. The Windows suite ran 233 tests. The 10 new tests passed. The 16 remaining failure records were also present before these changes and include historical floating-point audio comparisons, pickup, grip and posture reproduction.
+
+```bash
+python -m tools.traction_fit --out run_xi/training --jobs 8
+python -m tools.traction_fit --from-runs run_xi/training
+shared="--mode debut --clear-rack --profile evidence/adaptation-profile.json --policy evidence/selection-policy.json --tone evidence/resonance-policy.json --debut evidence/debut-revised.json --phrase evidence/phrase-policy.json --count 6 --jobs 6"
+python -m tools.field_audit $shared --first 61000 --out run_xi/control
+python -m tools.field_audit $shared --first 61000 --traction evidence/traction-policy.json --out run_xi/traction
+python -m tools.traction_report --root run_xi
+python -m tools.field_audit $shared --first 62000 --out run_confirm/control
+python -m tools.field_audit $shared --first 62000 --traction evidence/traction-policy.json --settle --out run_confirm/traction
+python -m tools.traction_report --root run_confirm --first 62000 --settle --prior-root run_xi --html MonoBow-Traction.html
+python -m tools.traction_probe --root run_confirm --out run_confirm/diagnosis.json --jobs 6
+```
+
 ### Stage X · What does the next stroke inherit?
 
 [Three-note trials](evidence/phrase-training.json) · [Frozen policy](evidence/phrase-policy.json) · [Full performances](evidence/phrase.json)

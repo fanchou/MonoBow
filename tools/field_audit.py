@@ -145,6 +145,7 @@ def run(
     swivel_limit=0.24,
     phrase=None,
     traction=None,
+    settle=False,
 ):
     source = json.loads(lesson.read_text())
     sheet = score()[0]
@@ -240,6 +241,8 @@ def run(
         report["debut_sha256"] = hashlib.sha256(raw).hexdigest()
     player = None
     capture = None
+    if settle and not traction:
+        raise ValueError("The release revision requires traction")
     if traction is not None and phrase is None:
         raise ValueError("Traction requires continuous phrase feedback")
     if phrase is not None:
@@ -268,7 +271,9 @@ def run(
                 or not set(learned["development"]) <= set(model["development"])
             ):
                 raise ValueError("Wrong traction policy or development leakage")
-            capture = Policy(model)
+            if settle:
+                report["settle"] = True
+            capture = Policy(model, conservative=settle)
             report["traction_sha256"] = hashlib.sha256(raw).hexdigest()
     if mode == "direct":
         plan = [gesture(r["bow"]) for r in source["rows"] if r["run"]]
@@ -325,6 +330,10 @@ def run(
                     rig.target, rig.yaw, plan, swivel_limit
                 )
                 rig.score_swivel = report["postures"][-1]["swivel"]
+                if settle:
+                    from monobow.traction import prepare_crossings
+
+                    plan = prepare_crossings(plan)
         if resonant:
             rig.traction = capture
             rig.tone_rules = load_rules(controller)
@@ -549,7 +558,14 @@ def main():
         type=float,
         help="Maximum elbow swivel in radians for the rack retest",
     )
+    p.add_argument(
+        "--settle",
+        action="store_true",
+        help="Use conservative capture and prepare loaded reversals",
+    )
     a = p.parse_args()
+    if a.settle and not a.traction:
+        p.error("Use --settle only with --traction")
     if a.swivel_limit is not None and (
         not a.clear_rack or not 0 <= a.swivel_limit <= 0.24
     ):
@@ -607,6 +623,7 @@ def main():
                 debut=a.debut,
                 phrase=a.phrase,
                 traction=a.traction,
+                settle=a.settle,
                 clear_rack=a.clear_rack,
                 swivel_limit=a.swivel_limit if a.swivel_limit is not None else 0.24,
                 track_vibrato=a.track_vibrato,

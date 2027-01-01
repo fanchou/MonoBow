@@ -15,14 +15,15 @@ from monobow.debut import propose
 from monobow.intonation import VibratoMonitor
 from monobow.listener import GATES
 from monobow.memory import SkillBank
+from monobow.ode import grade
 from monobow.resonance import load_rules
 from monobow.selective import select
 from monobow.stand import clearance
 from monobow.string import SR
-from monobow.traction import Policy, TractionMonitor
+from monobow.traction import Policy, TractionMonitor, prepare_crossings
 from monobow.train import write
 from monobow.transfer import gesture
-from tools.adaptation_report import combined, compare, render
+from tools.adaptation_report import combined, compare, preview, render
 from tools.debut_report import BASE, NOTES, policies
 from tools.phrase_fit import POLICY
 from tools.phrase_report import replay
@@ -73,7 +74,7 @@ def command_check(wave, row, note, bank, rules, policy):
 
 def check_pair(paths, takes):
     x, y = takes
-    n = next(
+    capture = next(
         (
             i
             for i, r in enumerate(y["rows"])
@@ -81,13 +82,21 @@ def check_pair(paths, takes):
         ),
         len(NOTES),
     )
+    release = next(
+        (
+            i
+            for i, (a, b) in enumerate(zip(x["rows"], y["rows"], strict=True))
+            if a["bow"].get("release_force") != b["bow"].get("release_force")
+        ),
+        len(NOTES),
+    )
+    n = min(capture, release)
     if x["rows"][:n] != y["rows"][:n]:
         raise ValueError("Changed history before first intervention")
     if n < len(NOTES) and x["rows"][n]["entry"] != y["rows"][n]["entry"]:
         raise ValueError("Different pre-action states")
-    count = round(
-        (sum(a.duration for a in NOTES[:n]) + (0.2 if n < len(NOTES) else 0)) * SR
-    )
+    extra = 0 if n == len(NOTES) else 0.2 if n == capture else NOTES[n].duration - 0.074
+    count = round((sum(a.duration for a in NOTES[:n]) + extra) * SR)
     a, b = [wavfile.read(p.with_suffix(".wav"))[1] for p in paths]
     if not np.array_equal(a[:count], b[:count]):
         raise ValueError("Mismatched microphone prefix")
@@ -99,7 +108,7 @@ def check_pair(paths, takes):
     return dict(prefix_samples=count, max_travel_delta_m=delta)
 
 
-def collect(root, first=61000, count=6):
+def collect(root, first=61000, count=6, *, settle=False):
     files, hashes = policies(True)
     source = json.loads((BASE / "recital.json").read_bytes())
     bank = SkillBank.learn(source)
@@ -110,11 +119,15 @@ def collect(root, first=61000, count=6):
     frozen = json.loads(FROZEN.read_bytes())
     if fit(TRAIN.read_bytes()) != frozen or count < 1:
         raise ValueError("Unreproducible policy or empty partition")
-    learned = Policy(frozen)
+    learned = Policy(frozen, conservative=settle)
     sha = hashlib.sha256(FROZEN.read_bytes()).hexdigest()
     cases = []
     for seed in range(first, first + count):
-        if seed in frozen["development"] or seed == source["pickup"].get("rack_seed"):
+        if (
+            seed in frozen["development"]
+            or seed == source["pickup"].get("rack_seed")
+            or (settle and seed in range(61000, 61006))
+        ):
             raise ValueError("Development seed in evaluation")
         paths = [root / m / f"{seed}.json" for m in MODES]
         takes = [json.loads(p.read_bytes()) for p in paths]
@@ -146,6 +159,7 @@ def collect(root, first=61000, count=6):
                 )
                 or any(data.get(k) != v for k, v in hashes.items())
                 or data.get("traction_sha256") != (sha if active else None)
+                or data.get("settle", False) != (active and settle)
                 or data["decisions"] != decisions
                 or data["changes"] != changes
                 or data["mode"] != "debut"
@@ -160,15 +174,22 @@ def collect(root, first=61000, count=6):
             ):
                 raise ValueError("Paired protocol violation")
             rows = data["rows"]
-            expected, history = replay(rows, plan, model)
+            original = prepare_crossings(plan) if active and settle else plan
+            expected, history = replay(rows, original, model)
             t = case[mode] = verify_take(data, path, expected, [], bank)
             t.update(
                 links=history["links"],
                 minimum_N=history["minimum_N"],
                 phrase_actions=history["changes"],
+                releases=[
+                    i + 1
+                    for i, (a, b) in enumerate(zip(plan, original, strict=True))
+                    if a != b
+                ],
             )
             if t["completed"]:
                 pcm = wavfile.read(path.with_suffix(".wav"))[1]
+                t["fundamentals"] = []
                 pos = 0
                 for note, row in zip(NOTES, rows, strict=True):
                     end = pos + round(note.duration * SR)
@@ -180,6 +201,8 @@ def collect(root, first=61000, count=6):
                         rules,
                         learned if active else None,
                     )
+                    _, track = grade(pcm[pos:end], note)
+                    t["fundamentals"].append(np.round(track[:, 4] * 100, 1).tolist())
                     pos = end
         if all(case[m]["completed"] for m in MODES):
             case["pair"] = check_pair(paths, takes)
@@ -187,6 +210,7 @@ def collect(root, first=61000, count=6):
         cases.append(case)
     return dict(
         format=FORMAT,
+        settle=settle,
         gate=GATES,
         **hashes,
         traction_sha256=sha,
@@ -203,18 +227,41 @@ def main():
     p.add_argument("--root", type=Path)
     p.add_argument("--first", type=int, default=61000)
     p.add_argument("--count", type=int, default=6)
-    p.add_argument("--report", type=Path, default=BASE / "traction.json")
+    p.add_argument("--report", type=Path)
+    p.add_argument(
+        "--prior-root",
+        type=Path,
+        help="Include the first experiment separately in the confirmation viewer",
+    )
     p.add_argument("--html", type=Path)
+    p.add_argument("--settle", action="store_true")
     a = p.parse_args()
+    if not a.report:
+        a.report = BASE / ("traction-confirm.json" if a.settle else "traction.json")
     if a.root:
-        data = collect(a.root, a.first, a.count)
+        data = collect(a.root, a.first, a.count, settle=a.settle)
         write(a.report, data)
     else:
         data = json.loads(a.report.read_bytes())
         if data["format"] != FORMAT or data["gate"] != GATES:
             raise ValueError("Wrong report")
     if a.html:
-        render(data, a.html, a.root, modes=MODES, page="traction.html")
+        extra = {}
+        if a.prior_root:
+            if not data["settle"] or not a.root:
+                p.error("Use --prior-root with --settle and --root")
+            prior = json.loads((BASE / "traction.json").read_bytes())
+            if prior["settle"] or prior["traction_sha256"] != data["traction_sha256"]:
+                raise ValueError("Wrong reference experiment")
+            for c in prior["cases"]:
+                seed = c["world"]["seed"]
+                for m in MODES:
+                    if c[m]["completed"]:
+                        extra[f"{seed}/{m}"] = preview(
+                            a.prior_root / m / f"{seed}.wav", c[m]["pcm"]
+                        )
+            data = dict(data, prior=prior)
+        render(data, a.html, a.root, modes=MODES, page="traction.html", extra=extra)
     print(json.dumps(data["totals"], indent=2))
     for c in data["cases"]:
         print(c["world"]["seed"], *[c[m]["accepted"] for m in MODES], c["change"])
