@@ -14,9 +14,36 @@ MonoBow is a violin robot that learns by ear in MuJoCo. It starts with one open 
 
 [Earlier Ode to Joy demo · 02:19.90](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.mp4) · [Compare two bowings · 01:45.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.mp4) · [Score-only performance · 01:37.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4) · [Ode to Joy on four strings · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [Twinkle, Twinkle, Little Star · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [Learning a melody · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 open-string rounds · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [Audio only](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [Quick start](#quick-start) · [Results](#results-and-limits) · [Inspiration](#inspiration)
 
-[![Ode to Joy with live grip forces, joint angles and score](docs/media/steady-stage.jpg)](docs/media/steady-stage.jpg)
+[![Ode to Joy with live grip forces, joint angles and score](docs/media/pickup-stage.jpg)](docs/media/pickup-stage.jpg)
 
 </div>
+
+### Stage IV · Picking up a bow and shifting with the left arm
+
+[Pickup close-up](docs/media/pickup-rest.jpg) · [Full Ode · 01:36](docs/media/pickup.wav) · [Every trial](evidence/pickup.json) · [Sample comparison](evidence/pickup-pads.json) · [Mesh audit](evidence/pickup-geometry.json) · [Motor interventions](evidence/pickup-ablation.json) · [Previous view](docs/media/steady-stage.jpg)
+
+Open `MonoBow-Pickup.html` and select 取弓 (pick up the bow). The [right hand](monobow/pickup.py) starts 54 mm from the grip point. All five fingers bear load at about 0.42 s. The rack stops carrying the bow at about 0.50 s. The controller aborts the lift if the grasp fails. At 1.6 s the first stroke starts from the physical state left by pickup. The [left palm](monobow/reach.py) is rigidly attached to the wrist. Seven shoulder, elbow and wrist joints shift it through about 50 mm. Neither arm nor the bow uses a driven slide or a weld constraint.
+
+**Select note 63 in practice mode.** Crossing from G to A, the robot lost finger pressure for 73 steps and passed 17/25 windows. Its second grip held, but the fundamental was too weak and 0/25 passed. It kept the grip and load distribution, raised the target bow force from 0.110 N to 0.154 N and passed 25/25. The [learner](monobow/transfer.py) chooses retries from the crossing angle, measured grip and recorded sound.
+
+| Seed 17 | Trials | Audio failures | Crossings | Unloaded steps | Max drift at 4 kHz | Peak bow force | Continuous take | Windows |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Bow between fingers, assisted shifts | 228 | 130 | 26 | 0 | 1.3807 mm | 0.704 N | 94/94 | 2546/2546 |
+| Rack pickup, arm shifts | 191 | 91 | 28 | 0 | 1.6483 mm | 0.972 N | 94/94 | 2546/2546 |
+
+This run transferred 51 unordered motions from the previous experiment, took 22 pitch probes and allowed up to 32 attempts per note. The two runs started with different experience. Drift and peak bow force increased and stayed below their respective limits of 2 mm and 1 N. The minimum individual finger load over 384,000 performance steps was 0.119 N. An independent replay matched all 2,304,000 audio samples.
+
+Checks covered 96 pickup frames and 28,290 practice and performance frames. No unintended intersections or reversed bends were detected in the tested geometry. Maximum penetration at permitted contacts was 0.0264 mm against a 0.06 mm limit. Opening the right hand dropped the bow 4.22 mm in 30 ms. Disabling the left shoulder, elbow or wrist motors separately displaced the palm by 6.12, 0.60 and 1.40 mm over the same interval.
+
+**Scope**　The rack position is known. Approach, finger closure and lift use a planned trajectory, inverse kinematics and contact checks. MuJoCo models the three support surfaces. The post and braces undergo visual mesh checks only. The learner adapts the performance note by note. Finding a bow placed at an unknown location remains untrained.
+
+```bash
+python -m monobow.transfer --pickup --memory evidence/steady.json --seed 17 --out run_pickup
+python -m tools.free_audit --pickup
+python -m tools.pad_audit run_pickup/lesson.json run_pickup/performance.wav
+npm ci --prefix tools
+node tools/arm_audit.cjs run_pickup/MonoBow-Pickup.html
+```
 
 ### Stage IV · Can all five fingers stay in contact through a string crossing?
 

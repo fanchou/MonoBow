@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from copy import deepcopy
 from pathlib import Path
 
 import mujoco as mj
@@ -13,14 +14,17 @@ from monobow.physics import HZ
 from monobow.train import write
 
 
-def intervention(disable):
-    player = FreeBow()
+def intervention(disable, player=None):
+    if player is None:
+        player = FreeBow()
     m, d = player.m, player.d
     origin = d.qpos[:3].copy()
+    if hasattr(player, "palm_id"):
+        palm = d.xpos[player.palm_id].copy()
     # Same grasp and controller setpoints. Knock out only the selected motors
     # after preloading. No motion commands or bow/string contact during the test.
     if disable == "open":
-        d.ctrl[player.grip_control] = -0.04
+        d.ctrl[player.grip_control] = getattr(player, "opening", -0.04)
     elif disable:
         ids = [
             j
@@ -40,11 +44,41 @@ def intervention(disable):
         kind, finger, _ = player.pairs[tuple(sorted(pair))]
         if kind == "grip":
             pads.add(finger)
-    return dict(
+    report = dict(
         displacement_mm=float(1000 * np.linalg.norm(delta)),
         fall_mm=float(1000 * np.dot(m.opt.gravity, delta) / 9.81),
         pads_in_contact=len(pads),
     )
+    if hasattr(player, "palm_id"):
+        # Align the Cartesian measurement with the integrated bow state.
+        mj.mj_kinematics(m, d)
+        report["palm_displacement_mm"] = float(
+            1000 * np.linalg.norm(d.xpos[player.palm_id] - palm)
+        )
+    return report
+
+
+def pickup_audit():
+    """Repeat from exactly the same lifted state. Never share the modified motor model."""
+    from monobow.pickup import PickupBow
+
+    rig = PickupBow()
+    mj.mj_kinematics(rig.m, rig.d)
+    groups = {
+        "held": None,
+        "open_hand": "open",
+        "fingers_off": "right_",
+        "wrist_off": "bow_wrist_",
+        "elbow_off": "bow_elbow",
+        "shoulder_off": "bow_shoulder_",
+        "left_wrist_off": "neck_wrist_",
+        "left_elbow_off": "neck_elbow",
+        "left_shoulder_off": "neck_shoulder_",
+    }
+    return {
+        "duration_ms": 30,
+        **{k: intervention(v, deepcopy(rig)) for k, v in groups.items()},
+    }
 
 
 def audit():
@@ -98,8 +132,11 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--run", type=Path, help="Also check all performance samples")
     cli.add_argument("--out", type=Path, help="Save the report as JSON")
+    cli.add_argument(
+        "--pickup", action="store_true", help="Test both arms following rack pickup"
+    )
     args = cli.parse_args()
-    data = audit()
+    data = pickup_audit() if args.pickup else audit()
     if args.run:
         data["contacts"] = contact_review(args.run)
     if args.out:

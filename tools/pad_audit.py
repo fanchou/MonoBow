@@ -11,6 +11,7 @@ from monobow.freebow import FreeBow
 from monobow.hand import SUBSTEPS
 from monobow.melody import pcm
 from monobow.physics import HZ
+from monobow.pickup import PickupBow
 from monobow.steady import SteadyBow
 from monobow.string import SR
 from monobow.train import write
@@ -22,7 +23,13 @@ def check(path, recording):
     rate, samples = wavfile.read(recording)
     if not (lesson["passed"] and "free_safety" in lesson and rate == SR):
         raise ValueError("Expected a certified free bow and its WAV")
-    factory = SteadyBow if "pad_safety" in lesson else FreeBow
+    factory = (
+        PickupBow
+        if "pickup" in lesson
+        else SteadyBow
+        if "pad_safety" in lesson
+        else FreeBow
+    )
 
     class Measured(factory):
         def inspect(self, row, wrench):

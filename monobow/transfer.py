@@ -9,11 +9,13 @@ from pathlib import Path
 from .dexterous import UnreachableTarget
 from .dual import export
 from .explore import Player, calibrate, length, place, timing
+from .freebow import FreeBow
 from .grip import GripGesture, GripViolin
 from .listener import listen
 from .melody import pcm
 from .ode import recorder, vibrato_passed
 from .physics import Stroke
+from .pickup import PickupBow
 from .recoil import attach
 from .solo import listen_trial, train
 from .steady import SteadyBow, SupportedStroke, recover
@@ -81,6 +83,7 @@ class Apprentice(Player):
             self.memory.setdefault((example["hz"], b.duration), []).append(b)
 
     require_pads = False
+    arm_shift = False
 
     def select(self, n, attempt, limit):
         key = n.hz, n.duration
@@ -132,15 +135,40 @@ class Apprentice(Player):
                 else "按耳测音域试奏",
             ):
                 break
-            if probe(
-                replace(
-                    b,
-                    squeeze=5.55 if b.squeeze < 5 else 4.35,
-                    balance=-0.035 if b.balance >= 0 else 0.035,
-                ),
-                "比较握力与指间分配",
-            ):
+            alternate = replace(
+                b,
+                squeeze=5.55 if b.squeeze < 5 else 4.35,
+                balance=-0.035 if b.balance >= 0 else 0.035,
+            )
+            if probe(alternate, "比较握力与指间分配"):
                 break
+            # A wider crossing can make the old grip unusable. When the
+            # alternate restores contact but the sound is still unstable,
+            # keep that grip and vary the normal bow force independently.
+            if (
+                self.arm_shift
+                and self.last
+                and abs(b.angle - self.last.angle) > 0.36
+                and heard
+                and heard[-1][2]
+                and heard[-1][1]["stable"] < 0.95
+            ):
+                parent, audio, _, _ = heard[-1]
+                gain = (1.4, 0.8, 1.7) if audio["level"] < -26 else (0.8, 1.4, 1.7)
+                if any(
+                    probe(
+                        replace(
+                            parent,
+                            stroke=replace(
+                                parent.stroke,
+                                load=min(0.26, max(0.078, parent.stroke.load * factor)),
+                            ),
+                        ),
+                        "保持换弦握力，按听音调整弓压",
+                    )
+                    for factor in gain
+                ):
+                    break
             if len(seen) >= limit:
                 break
             if not heard:
@@ -208,6 +236,7 @@ def practice(notes, seed, limit, expression, *, factory, library):
     player = Apprentice(stations, seed, expression, library)
     player.travel = factory.travel_limit
     player.require_pads = getattr(factory, "require_pads", False)
+    player.arm_shift = getattr(factory, "arm_shift", False)
     rows, media, record = recorder(notes, seed, feedback)
     plan = []
     for i, note in enumerate(notes):
@@ -301,15 +330,28 @@ def main():
     )
     cli.add_argument("--seed", type=int, default=17)
     cli.add_argument("--limit", type=int, default=32)
-    cli.add_argument(
+    cli.set_defaults(factory=GripViolin)
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument(
         "--free",
-        action="store_true",
+        dest="factory",
+        action="store_const",
+        const=FreeBow,
         help="Play a free rigid bow with no guide or drive on it",
     )
-    cli.add_argument(
+    mode.add_argument(
         "--steady",
-        action="store_true",
+        dest="factory",
+        action="store_const",
+        const=SteadyBow,
         help="Use a free bow and require all five pads to stay loaded at 4 kHz",
+    )
+    mode.add_argument(
+        "--pickup",
+        dest="factory",
+        action="store_const",
+        const=PickupBow,
+        help="Take the bow from a rack and shift using the left arm alone",
     )
     args = cli.parse_args()
     library = []
@@ -317,7 +359,6 @@ def main():
         prior = json.loads(args.memory.read_text(encoding="utf8"))
         library = skills(prior) if isinstance(prior, dict) else prior
     sheet = json.loads(args.score.read_text(encoding="utf8")) if args.score else None
-    from .freebow import FreeBow
 
     result, media = study(
         args.out,
@@ -325,7 +366,7 @@ def main():
         library,
         args.seed,
         args.limit,
-        factory=SteadyBow if args.steady else FreeBow if args.free else GripViolin,
+        factory=args.factory,
     )
     if not result["passed"]:
         raise SystemExit("Uncertified take. Review lesson.json.")

@@ -1,0 +1,123 @@
+{
+  "frames": 28290,
+  "pickupFrames": 96,
+  "final": 5868,
+  "checks": 25178289,
+  "feedback": {
+    "contacts": 91,
+    "recoils": 91,
+    "rebounds": 91,
+    "resets": 91
+  },
+  "lift": 65,
+  "clearanceMm": {
+    "practice": {
+      "bow": {
+        "min": 17.329678081912327,
+        "frame": 17130,
+        "note": 85
+      },
+      "fist": {
+        "min": 37.3765409077175,
+        "frame": 17130,
+        "note": 85
+      },
+      "bowWrist": {
+        "min": 44.41420531348552,
+        "frame": 17130,
+        "note": 85
+      }
+    },
+    "recoil": {
+      "bow": {
+        "min": 13.417754938312264,
+        "frame": 16211,
+        "note": 83
+      },
+      "fist": {
+        "min": 36.36660120083282,
+        "frame": 16211,
+        "note": 83
+      },
+      "bowWrist": {
+        "min": 44.70286112043445,
+        "frame": 16211,
+        "note": 83
+      }
+    },
+    "recital": {
+      "bow": {
+        "min": 17.329678081912327,
+        "frame": 27579,
+        "note": 85
+      },
+      "fist": {
+        "min": 37.3765409077175,
+        "frame": 27579,
+        "note": 85
+      },
+      "bowWrist": {
+        "min": 44.41420531348552,
+        "frame": 27579,
+        "note": 85
+      }
+    }
+  },
+  "ranges": {
+    "waistDeg": {
+      "min": -7.0400872992644485,
+      "max": 1.0966215674280229,
+      "low": 476,
+      "high": 663
+    },
+    "gripHingeDeg": {
+      "min": -10.314057732142539,
+      "max": 5.8217364937816445,
+      "low": -89,
+      "high": 21519
+    },
+    "sampledOppositionN": {
+      "min": 0,
+      "max": 6.306309893333344,
+      "low": -96,
+      "high": 3632
+    },
+    "graspConnectionMm": {
+      "min": 2.6139387567497654e-7,
+      "max": 0.05543099032191728,
+      "low": 9528,
+      "high": 20756
+    },
+    "bowElbowDeg": {
+      "min": 43.65613158445225,
+      "max": 116.16865850569998,
+      "low": 9528,
+      "high": 15498
+    },
+    "bowInterpolationMm": {
+      "min": 3.6164472618546326e-10,
+      "max": 0.05021189046383938,
+      "low": 17031,
+      "high": 26267
+    },
+    "neckElbowDeg": {
+      "min": 87.69572311290273,
+      "max": 99.93055161320737,
+      "low": 13355,
+      "high": 13766
+    },
+    "neckInterpolationMm": {
+      "min": 2.564613622766833e-11,
+      "max": 0.007021665221540123,
+      "low": 380,
+      "high": 1393
+    },
+    "palmAngleDeg": {
+      "min": 13.43389949450446,
+      "max": 18.11247886470334,
+      "low": 13714,
+      "high": 20328
+    }
+  },
+  "intersections": {}
+}

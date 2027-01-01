@@ -197,7 +197,7 @@ class Violin:
         self.normals = [0.0] * 4
         self.setup()
 
-    q_offset = dof_offset = motor_offset = 0
+    q_offset = motor_offset = 0
 
     def reset_bow(self):
         self.d.qpos[:4] = [0.055, tangent(0) + 0.004, 0.0, 0.0]
@@ -209,6 +209,9 @@ class Violin:
         return max(0.079, abs(delta) / self.roll_rate)
 
     transition = staticmethod(smooth)
+
+    def previous_shift(self):
+        return float(self.d.qpos[4 + self.q_offset])
 
     def previous_bow(self):
         return self.bow_state()
@@ -315,14 +318,13 @@ class Violin:
                 raise ValueError("out of reach")
         elif any([b.force, b.depth, b.stop]):
             raise ValueError("open string cannot be stopped")
-        d, m = self.d, self.m
+        m = self.m
         n = round(b.duration * HZ)
         loads = np.zeros((4, n * NS))
         trace = np.zeros((n, self.columns))
         limits = np.empty((n * SUBSTEPS, m.nq))
-        q = d.qpos
         old_dist, _, old_angle, _ = map(float, self.previous_bow())
-        old_shift = float(q[4 + self.q_offset])
+        old_shift = self.previous_shift()
         # The drive's mean roll-rate bound applies only to the initial
         # crossing. The strike and release schedule stays on the score clock.
         transition_time = self.crossing(b.angle - old_angle)

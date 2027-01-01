@@ -119,6 +119,7 @@ let position = 0,
   buffer,
   current,
   viewKey = "";
+const pickupTime = DATA.pickup ? DATA.pickup.steps / DATA.pickup.hz : 0;
 const track = () => (referenceMode ? 1 : finalRun);
 const endTime = () =>
   !recital
@@ -133,7 +134,7 @@ const clock = () =>
 const startTime = () =>
   recital
     ? (referenceMode ? takes.find((x) => x.run === 1) : firstFinal).start
-    : 0;
+    : -pickupTime;
 const icon = (d) =>
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
 function icons() {
@@ -211,7 +212,10 @@ function seek(t, resume = false, solo = null) {
     source.connect(gain);
     const now = ctx.currentTime;
     origin = position - now * rate;
-    source.start(now, position, (preview?.end ?? endTime()) - position);
+    // Negative time is the quiet approach. Schedule the first PCM sample
+    // at t=0, including after a seek or playback-rate change on the rack.
+    const offset = Math.max(0, position);
+    source.start(now + (offset-position) / rate, offset, (preview?.end ?? endTime()) - offset);
   }
   icons();
   tick();
@@ -867,7 +871,8 @@ function drawFrame() {
   const wide = responding && manualShot !== r &&
     (preview?.reaction || camera === 3 || camera === 4 || camera === 6 || camera === 7);
   const shot = wide ? 1 : camera;
-  if (current !== r) {
+  const picking = position < 0 && DATA.pickup;
+  if (current !== r || (viewKey.startsWith("pickup/") && !picking)) {
     current = r;
     paintSpectrum(r, r.n.duration, r.target);
     txt("half", fmt(r.n.duration / 2, 2));
@@ -895,7 +900,7 @@ function drawFrame() {
     $("spectrum").setAttribute("aria-valuemax", r.n.duration);
   }
   const key = [
-    r.k,
+    picking ? "pickup" : r.k,
     shot,
     seen(r),
     recital,
@@ -928,7 +933,7 @@ function drawFrame() {
   $("sceneState").classList.toggle("fail", seen(r) && !a.passed);
   const m = r.motion[Math.min(r.motion.length - 1, Math.floor(time * 100))];
   if (r.left) {
-    const h = leftSample(r, time);
+    const h = leftSample(r, picking ? position : time);
     if (DATA.hand_geometry?.arms) {
       const start = DATA.hand_geometry.arms.start;
       for (const [name, index] of [
@@ -1061,6 +1066,24 @@ function drawFrame() {
   txt("pitch", fmt(seen(r) ? a.pitch : win?.[1] || null, 2));
   $("cursor").style.left = (100 * time) / r.n.duration + "%";
   $("spectrum").setAttribute("aria-valuenow", time.toFixed(3));
+  if (picking) {
+    const elapsed = position + pickupTime;
+    const step = elapsed * picking.hz;
+    const load = picking.rest_N[Math.min(picking.rest_N.length-1, Math.round(elapsed*100))];
+    const onStand = step <= picking.last_support_step;
+    const closing = step < picking.contact_step;
+    txt("sceneTag", "演奏准备 · 右手取弓");
+    txt("action", closing ? "靠近弓根" : onStand ? "五指合拢" : "提弓就位");
+    txt("phase", onStand ? "弓架承托" : "持弓");
+    txt("session", "取弓 · " + fmt(elapsed,2) + " / " + fmt(pickupTime,2) + " s");
+    txt("gripState", closing ? "接近中" : "五指握弓");
+    txt("note", "弓架接触力合计 " + fmt(load,3) + " N");
+    txt("readout", "等待起弓");
+    txt("finger", "左手 · 拇指支撑");
+    txt("verdict", "准备中");
+    txt("target", "首音 " + r.n.name + " / " + fmt(r.target,2) + " Hz");
+    for (const id of ["speed","dist","pitch"]) txt(id, "—");
+  }
   $("seek").max = endTime() - startTime();
   $("seek").value = position - startTime();
   txt(
@@ -1407,7 +1430,9 @@ if (DATA.dexterous) {
     }
     txt("stageLabel", "03　双臂协奏");
     $("model").append(
-      DATA.free_safety
+      DATA.shift_safety
+        ? " 左掌直接连接腕部，肩、肘和腕共七个关节驱动换把。右手依据已知弓架位置接近，五指受力后提弓。学习过程开头可慢放取弓，弓架接触力显示各接触点法向力之和。"
+        : DATA.free_safety
         ? " 双臂各有肩 3 轴、肘 1 轴和腕 3 轴。左手保留移把机构。角度与琴弓位姿按 100 Hz 采样插值。"
         : " 双臂各有肩 3 轴、肘 1 轴和腕 3 轴，与运弓和移把导轨共同受力。角度为实测值，回放按 100 Hz 采样插值。",
     );
@@ -1450,8 +1475,17 @@ if (DATA.hand_geometry?.grip) {
   }
   $("model").append(" 握弓栏显示五指实测法向力。失误后，单独的 MuJoCo 模型求解鞭梢等效质量碰撞与腰部双轴回弹，弦音评分不包含鞭声。");
 }
+if (DATA.pickup) {
+  const pickup = document.createElement("button");
+  pickup.id = "pickup";
+  pickup.textContent = "取弓";
+  pickup.title = "从弓架取弓，接着播放学习过程";
+  $("strike").after(pickup);
+  pickup.onclick = () => { view(5); mode(false); };
+  txt("stageLabel","04　取弓与自由运弓");
+}
 records();
-seek(0);
+seek(startTime());
 const resize = new ResizeObserver(() => {
   if (!running) draw();
 });

@@ -367,7 +367,9 @@ function completedWindow(ear, time) {
   return lo - 1;
 }
 function leftSample(row, time) {
-  const frames = row.left;
+  const prep = time < 0 && typeof DATA !== "undefined" && DATA.pickup;
+  const frames = prep ? prep.poses : row.left;
+  if (prep) time += prep.steps / prep.hz;
   const k = Math.min(frames.length - 1, Math.max(0, time * 100)),
     i = Math.floor(k);
   return frames[i].map((v, j) =>
@@ -533,7 +535,7 @@ function direct(m, lash, camera, t, cam, pan) {
     m.violin.rotateY(-Math.atan2(3.13, 154));
     m.violin.position.sub(nut.applyQuaternion(m.violin.quaternion));
   }
-  const hand = r.left && leftSample(r, phase * dt);
+  const hand = r.left && leftSample(r, t < 0 ? t : phase * dt);
   // On the G side the tilted frog travels away from the right shoulder.
   // Move the whole 78 mm working span towards the frog as the bow rolls
   // past D. At the rig limit (-0.48 rad, 85 mm from the bridge) the wrist
@@ -587,6 +589,11 @@ function direct(m, lash, camera, t, cam, pan) {
     -0.417, -0.307, -0.542, -167, 228, -142, 225, -135, 201, -149, 136, -148,
     99, -146, 71,
   ];
+  if (t < 0 && edit.hand_geometry?.rack) {
+    // Stow the lash outside the reaching elbow until the arm has moved clear.
+    const retract = 78 * (1 - ease(-0.60, -0.10, t));
+    for (let j = 3; j < still.length; j += 2) still[j] -= retract;
+  }
   let keys = [
     [0, still],
     [

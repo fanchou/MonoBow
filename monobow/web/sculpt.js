@@ -182,6 +182,40 @@ function sculpt(
     return a;
   }
   const root = joint(scene, 0, 0, 0);
+  // The rack is fixed in the stage frame, outside the recoiling torso.
+  if (hand?.rack) {
+    const rack = joint(root);
+    rack.name = "rack";
+    const rotation = new T.Matrix3().set(...rig.stage.flat()).transpose();
+    const toStage = p => V(...p).applyMatrix3(rotation).multiplyScalar(rig.scale)
+      .add(V(...rig.origin)).add(V(35, rise, 0));
+    const axes = [V(-1,0,0), V(0,1,0), V(0,0,1)].map(v => v.applyMatrix3(rotation));
+    const basis = new T.Matrix4().makeBasis(...axes);
+    const post = V(-155,0,265);
+    cyl(rack, post.x, 3.5, post.z, 28, 7, D);
+    cyl(rack, post.x, 8, post.z, 17, 4, B);
+    let height = 0;
+    for (const [key, [,pos,size]] of Object.entries(hand.rack)) {
+      const center = toStage(pos);
+      const rest = joint(root, ...center.toArray());
+      rest.name = "rack_" + key;
+      rest.quaternion.setFromRotationMatrix(basis);
+      box(rest,0,0,0,...size.map(x => 2*x*rig.scale),0.48,brass);
+      const lower = center.clone().addScaledVector(axes[2],key === "heel" ? -16 : -6);
+      rod(rack, center.toArray(), lower.toArray(), 1.55, B);
+      const foot = post.clone().setY(lower.y);
+      const elbow = lower.clone().addScaledVector(axes[1], 72);
+      if (key !== "ledge") elbow.y -= 50;
+      rod(rack, lower.toArray(), elbow.toArray(), 1.65, D);
+      rod(rack, elbow.toArray(), foot.toArray(), 1.85, D);
+      ball(rack,...elbow.toArray(),2.45,S);
+      cyl(rack,foot.x,foot.y,foot.z,5,9,K);
+      height = Math.max(height,foot.y);
+    }
+    cyl(rack,post.x,height/2+4,post.z,3.1,height-8,B);
+    cyl(rack,post.x,21,post.z,5,22,S);
+    cyl(rack,post.x,32,post.z,5.1,1.8,G);
+  }
   function plinth(x, z, r, side) {
     let a = link(root, x, 0, z);
     a.rotation.y = side ? 0.07 : -0.076;
@@ -1235,7 +1269,13 @@ function sculpt(
     }
     if (hand) {
       const [x, y, z] = hand.palm;
-      palm.position.copy(project(x, y + sample[25], z + sample[34]));
+      if (hand.palm_pose != null) {
+        const i = hand.palm_pose;
+        const [dx,dy,dz,w,a,b,c] = sample.slice(i, i+7);
+        const p = V(x,y,z).applyQuaternion(new T.Quaternion(a,b,c,w).normalize());
+        palm.position.copy(project(p.x+dx,p.y+dy,p.z+dz));
+        palm.quaternion.set(b,a,-c,w).normalize();
+      } else palm.position.copy(project(x, y + sample[25], z + sample[34]));
     } else if (four) palm.position.x = 114 - scale * sample[25];
     let node = active[1].clone().lerp(active[0], 0.25),
       offset = 0;

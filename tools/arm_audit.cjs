@@ -150,6 +150,15 @@ if (DATA.hand_geometry.free_bow) {
     for (const b of ["violin", "body", "palm"]) pairs.push([a, b]);
   }
 }
+if (DATA.pickup) {
+  const rack = ["rack", ...Object.keys(DATA.hand_geometry.rack).map(k => "rack_" + k)];
+  for (const part of rack) {
+    if (!meshes[part]) throw Error("Missing rack mesh " + part);
+    for (const obj of ["bow", "hair", "body", "head", "violin", "palm", "fist",
+                       "boom", "lash", "tuft", ...digits])
+      pairs.push([part, obj]);
+  }
+}
 const clearanceMm = { practice: {}, recoil: {}, recital: {} };
 const result = {},
   M = new T.Matrix4(),
@@ -236,7 +245,14 @@ const point = (p) =>
     .applyMatrix3(trans)
     .multiplyScalar(rig.scale)
     .add(v().set(...rig.origin));
-for (const r of edit.takes) {
+const motions = [...edit.takes];
+if (DATA.pickup) {
+  const p = DATA.pickup;
+  if (p.poses.length !== p.steps * 100 / p.hz || p.poses.length !== p.rest_N.length)
+    throw Error("Incomplete pickup trace");
+  motions.unshift({k: "pickup", left: p.poses});
+}
+for (const r of motions) {
   for (const h of r.left)
     for (let j = 0; j < 4; j++) {
       const [x, y, z] = edit.hand_geometry.knuckles[j],
@@ -250,12 +266,16 @@ for (const r of edit.takes) {
         throw Error("Finger hyperextension at trial " + r.k);
     }
 }
-for (let i = 0; i < DATA.frames; i++) {
+const prep = DATA.pickup ? Math.round(DATA.pickup.steps / DATA.pickup.hz * edit.fps) : 0;
+const release = DATA.pickup
+  ? (DATA.pickup.last_support_step + 1) / DATA.pickup.hz
+  : 0;
+for (let i = -prep; i < DATA.frames; i++) {
   const time = i / edit.fps;
   if (i % 10000 === 0) console.error(i, "of", DATA.frames);
   const { r, phase, dt } = cue(time);
-  const hand = leftSample(r, phase * dt);
-  frames++;
+  const hand = leftSample(r, i < 0 ? time : phase * dt);
+  if (i >= 0) frames++;
   if (r.run) final++;
   pose(time, 1, { az: 0, el: 0, zoom: 1 });
   scene.updateMatrixWorld(true);
@@ -361,6 +381,11 @@ for (let i = 0; i < DATA.frames; i++) {
     }
   }
   for (const [a, b] of pairs) {
+    // Only the three physical contact surfaces may touch the bow during
+    // the initial pickup. MuJoCo audits their depths and release at 4 kHz.
+    if (i < 0 && (i + prep) / edit.fps <= release
+      && ((a === "rack_ledge" && b === "hair") ||
+          ((a === "rack_saddle" || a === "rack_heel") && b === "bow"))) continue;
     const key = a + "-" + b;
 
     const A = meshes[a],
@@ -391,7 +416,7 @@ for (let i = 0; i < DATA.frames; i++) {
 console.log(
   JSON.stringify(
     {
-      frames, final, checks, feedback, lift: rig.lift, clearanceMm,
+      frames, ...(prep ? { pickupFrames: prep } : {}), final, checks, feedback, lift: rig.lift, clearanceMm,
       ranges, intersections: result,
     },
     null,

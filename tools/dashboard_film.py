@@ -46,7 +46,55 @@ def shots(lesson, fps, full=False):
         raise ValueError("Requires a certified free-bow Ode")
     rows = lesson["rows"]
     final = next(r["start"] for r in rows if r["run"]) / 60
-    if lesson.get("pad_safety") and not full:
+    lead_in = []
+    if lesson.get("pickup"):
+        prep = lesson["pickup"]["steps"] / lesson["pickup"]["hz"]
+        lead_in = [(-prep, prep, 7), (0, 1, 1)]
+        # Follow a grip correction and its subsequent sound correction.
+        for a, b, c in zip(rows, rows[1:], rows[2:], strict=False):
+            if (
+                a.get("unloaded_steps")
+                and not b.get("unloaded_steps")
+                and a["event"].get("impact") is not None
+                and b["event"].get("impact") is not None
+                and c.get("selected")
+                and a["index"] == b["index"] == c["index"]
+            ):
+                lead_in.append(
+                    (
+                        a["start"] / 60,
+                        (c["start"] - a["start"]) / 60 + c["bow"]["duration"],
+                        1,
+                    )
+                )
+                if not full:
+                    replay = next(
+                        r["start"] / 60
+                        for r in rows
+                        if r["run"] and r["index"] == c["index"]
+                    )
+                    replay = min(replay, final + 92)
+                    return lead_in + [(replay, 2, 4), (replay + 2, 2, 2)]
+                break
+        if not full:
+            return lead_in + [(final, 2, 4), (final + 2, 2, 2)]
+        # One minute of practice, ending on the transition to the recital.
+        # Anchor cuts to accepted trials and to the observed grip failure.
+        accepted = [r["start"] / 60 for r in rows if r.get("selected")]
+        if len(accepted) == 94 and len(lead_in) == 3 and final > 60:
+            correction = lead_in[-1][0]
+            lead_in = [
+                (-prep, prep, 7),
+                (0, 6, 1),
+                (accepted[2], 6, 3),
+                (accepted[14], 7, 1),
+                (accepted[46], 9, 7),
+                (max(0, correction - 2.5), 12, 1),
+                (accepted[82], 10, 4),
+            ]
+            tail = 60 - sum(round(d * fps) for _, d, _ in lead_in) / fps
+            lead_in.append((final - tail, tail, 1))
+    elif lesson.get("pad_safety") and not full:
         # Show a musical error and a mechanical retry in one continuous
         # practice excerpt, then the same passage from the certified take.
         retries = [
@@ -74,19 +122,19 @@ def shots(lesson, fps, full=False):
                 (replay, min(4, final + 96 - replay), 2),
             ]
 
-    lead_in = []
-    for j, row in enumerate(rows[:-1]):
-        retry = rows[j + 1]
-        if (
-            row["event"].get("impact") is not None
-            and retry.get("selected")
-            and retry["index"] == row["index"]
-            and row["bow"]["duration"] == 1
-        ):
-            start = row["start"] / 60
-            duration = retry["start"] / 60 - start + retry["bow"]["duration"]
-            lead_in.append((start, duration, 1))
-            break
+    if not lead_in:
+        for j, row in enumerate(rows[:-1]):
+            retry = rows[j + 1]
+            if (
+                row["event"].get("impact") is not None
+                and retry.get("selected")
+                and retry["index"] == row["index"]
+                and row["bow"]["duration"] == 1
+            ):
+                start = row["start"] / 60
+                duration = retry["start"] / 60 - start + retry["bow"]["duration"]
+                lead_in.append((start, duration, 1))
+                break
     if full:
         return lead_in + [
             (final + t, min(4, 96 - t), c)
@@ -151,7 +199,10 @@ def film(source, dest, exe, full=False, fps=15, samples=4):
     timeline = []
     for t, d, cam in sequence:
         n = round(d * fps)
-        wav.append(audio[round(t * sr) : round(t * sr) + n * (sr // fps)])
+        if t < 0:
+            wav.append(np.zeros(n * (sr // fps), dtype=audio.dtype))
+        else:
+            wav.append(audio[round(t * sr) : round(t * sr) + n * (sr // fps)])
         timeline.extend([(t + k / fps, cam, t >= final) for k in range(n)])
     wavfile.write(dest / "audio.wav", sr, np.concatenate(wav))
     print("sequence", sequence, len(timeline), flush=True)
@@ -280,7 +331,9 @@ def film(source, dest, exe, full=False, fps=15, samples=4):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument(
-        "source", type=Path, help="Free or Steady HTML next to the lesson outputs"
+        "source",
+        type=Path,
+        help="Free, Steady or Pickup HTML next to the lesson outputs",
     )
     cli.add_argument(
         "dest", type=Path, help="Fresh frame directory; includes movie.mp4"

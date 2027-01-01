@@ -43,6 +43,8 @@ def export(out, result, media):
         name = "MonoBow-Free.html"
     if result.get("pad_safety"):
         name = "MonoBow-Steady.html"
+    if result.get("pickup"):
+        name = "MonoBow-Pickup.html"
     (out / name).write_text(page(data, melody=True), encoding="utf8")
 
 

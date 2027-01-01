@@ -60,8 +60,6 @@ HOVER = (
     (0.006, 0.003, 0.012, 0.28),
 )
 APPROACH = 0.005
-# Bow 0:4, wrist 4:6, each digit: 4 hinges + 1 passive pad, wires 31:35
-WIRE = 31
 HAND_FIELDS = (
     FIELDS
     + EXTRA
@@ -255,6 +253,9 @@ class HandViolin(Violin):
         self.angles = m.jnt_qposadr[
             [m.joint(f"{n}_{a}").id for n in DIGITS for a in JOINTS]
         ]
+        wire = m.joint("bend0")
+        self.wires = slice(wire.qposadr[0], wire.qposadr[0] + 4)
+        self.bend_dof = int(wire.dofadr[0])
         self.rest = hover(0.0)
         if not self.q_offset:
             d.ctrl[:4] = d.qpos[:4]
@@ -268,7 +269,7 @@ class HandViolin(Violin):
         self.support_id = m.geom("tip4").id
         self.preload = 7.0
         self.feedback = 0.0
-        for k in range(360):
+        for k in range(self.prepare_steps):
             d.ctrl[21 + u : 25 + u] = grasp(7.0 * smooth(k / 210))
             self.settle(k)
             mj.mj_step(m, d)
@@ -279,6 +280,8 @@ class HandViolin(Violin):
 
     def __init__(self, rig=None):
         super().__init__(rig or model())
+
+    prepare_steps = 360
 
     def settle(self, k):
         """Apply optional actuator commands during preloading."""
@@ -370,12 +373,12 @@ class HandViolin(Violin):
                 push,
             )
             arms[j] = goal if move == 1 else side[j] + (goal - side[j]) * move
-        # A slow support loop uses the actual reaction and load. The fast
-        # response is passive through the unactuated vertical wrist spring.
+        # The thumb responds to the measured neck reaction and pad load.
         self.preload = min(10.0, max(4.0, self.preload + 0.075 * self.feedback))
         d.ctrl[21 + u : 25 + u] = grasp(self.preload)
-        for i, bend in enumerate(q[WIRE : WIRE + 4].tolist()):
-            d.qfrc_applied[WIRE + self.dof_offset + i] -= (
+        wires = d.qpos[self.wires]
+        for i, bend in enumerate(wires.tolist()):
+            d.qfrc_applied[self.bend_dof + i] -= (
                 TENSIONS[i]
                 * bend
                 * (1 / hypot(self.last, bend) + 1 / hypot(LENGTH - self.last, bend))
@@ -387,9 +390,8 @@ class HandViolin(Violin):
                 # Record hinge states at that same instant for FK checks.
                 row[105:125] = d.qpos[self.angles]
                 row[125] = q[30]
-                row[44] = q[5]
+                row[35], row[44] = q[4:6]
                 row[26:30] = q[10:30:5]
-                row[35] = q[4]
             mj.mj_step(m, d)
             limits[k * SUBSTEPS + tick] = d.qpos
             support.append(self.inspect(row, wrench))
@@ -415,7 +417,7 @@ class HandViolin(Violin):
                 lane = i
                 stop = self.last = d.contact.pos[idx, 1]
                 pad = f
-                bend = q[WIRE + i]
+                bend = wires[i]
                 row[12:14] = row[26 + j], bend
                 row[30 + j] = bend
                 row[126] = digit + 1

@@ -311,6 +311,9 @@ class DualViolin(HandViolin):
     def __init__(self):
         super().__init__(model(self.assembly))
 
+    def initial_pose(self):
+        return (*self.bow_state(), *self.d.qpos[4 + self.q_offset : 6 + self.q_offset])
+
     def setup(self):
         m, d = self.m, self.d
         if (m.nq, m.nu, m.neq) != (self.joints, self.actuators, self.welds) or m.joint(
@@ -321,9 +324,7 @@ class DualViolin(HandViolin):
             m.site(a.side + post).id for a in ARMS for post in ("_end", "_mount")
         ]
         self.elbows = [m.body(a.side + "_fore").id for a in ARMS]
-        d.qpos[self.arm_q] = d.ctrl[self.drives] = command(
-            *self.bow_state(), *d.qpos[4 + self.q_offset : 6 + self.q_offset]
-        )
+        d.qpos[self.arm_q] = d.ctrl[self.drives] = command(*self.initial_pose())
         self.ref = d.ctrl[self.drives].copy()
         self.vel = np.zeros(14)
         self.acc = np.zeros(m.nv)
@@ -344,7 +345,7 @@ class DualViolin(HandViolin):
         if self.d.ne != self.welds * 6:
             raise RuntimeError("Missing wrist coupling")
         residual = self.d.efc_pos
-        a, b, c, x, y, z = residual[:6].tolist()
+        a, b, c, x, y, z = residual[:6].tolist() if self.welds else (0,) * 6
         e, f, g, u, v, w = residual[6:12].tolist() if self.welds == 2 else (0,) * 6
         self.peak_effort = np.maximum(
             self.peak_effort, np.abs(self.d.actuator_force[self.drives])

@@ -1,0 +1,57 @@
+{
+ "duration_ms": 30,
+ "held": {
+  "displacement_mm": 0.0006816179527939312,
+  "fall_mm": 0.00047016751672643764,
+  "pads_in_contact": 5,
+  "palm_displacement_mm": 2.55987824628e-13
+ },
+ "open_hand": {
+  "displacement_mm": 4.2514608565683885,
+  "fall_mm": 4.220929673168142,
+  "pads_in_contact": 0,
+  "palm_displacement_mm": 2.55987824628e-13
+ },
+ "fingers_off": {
+  "displacement_mm": 1.312195035465627,
+  "fall_mm": 0.594313050400462,
+  "pads_in_contact": 4,
+  "palm_displacement_mm": 2.55987824628e-13
+ },
+ "wrist_off": {
+  "displacement_mm": 2.275486585909602,
+  "fall_mm": 0.3639923955621958,
+  "pads_in_contact": 5,
+  "palm_displacement_mm": 2.55987824628e-13
+ },
+ "elbow_off": {
+  "displacement_mm": 0.9675902194256221,
+  "fall_mm": 0.3144091580731377,
+  "pads_in_contact": 5,
+  "palm_displacement_mm": 2.55987824628e-13
+ },
+ "shoulder_off": {
+  "displacement_mm": 3.3441156340688987,
+  "fall_mm": 2.6942538943605023,
+  "pads_in_contact": 5,
+  "palm_displacement_mm": 2.55987824628e-13
+ },
+ "left_wrist_off": {
+  "displacement_mm": 0.0006816179527939312,
+  "fall_mm": 0.00047016751672643764,
+  "pads_in_contact": 5,
+  "palm_displacement_mm": 1.396896724518645
+ },
+ "left_elbow_off": {
+  "displacement_mm": 0.0006816179527939312,
+  "fall_mm": 0.00047016751672643764,
+  "pads_in_contact": 5,
+  "palm_displacement_mm": 0.5995245295141678
+ },
+ "left_shoulder_off": {
+  "displacement_mm": 0.0006816179527939312,
+  "fall_mm": 0.00047016751672643764,
+  "pads_in_contact": 5,
+  "palm_displacement_mm": 6.115920844381155
+ }
+}

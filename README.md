@@ -14,9 +14,36 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 
 [早期版《欢乐颂》演示 · 02:19.90](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.mp4) · [听分弓与连弓的差别 · 01:45.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.mp4) · [自主选奏 · 01:37.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4) · [四弦《欢乐颂》 · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [双手学琴《小星星》 · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [按谱学琴 · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 轮长弓训练 · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [试听音轨](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [运行演示](#快速开始) · [实验结果](#结果与边界) · [参考来源](#参考来源)
 
-[![四弦演奏《欢乐颂》，同步显示五指握弓力、双臂和琴谱](docs/media/steady-stage.jpg)](docs/media/steady-stage.jpg)
+[![四弦演奏《欢乐颂》，同步显示五指握弓力、双臂和琴谱](docs/media/pickup-stage.jpg)](docs/media/pickup-stage.jpg)
 
 </div>
+
+### 第四阶段 · 从弓架取弓，靠左臂换把
+
+[取弓特写](docs/media/pickup-rest.jpg) · [听完整《欢乐颂》 · 01:36](docs/media/pickup.wav) · [逐次试奏](evidence/pickup.json) · [逐采样复核](evidence/pickup-pads.json) · [网格检查](evidence/pickup-geometry.json) · [电机对照实验](evidence/pickup-ablation.json) · [上版全景](docs/media/steady-stage.jpg)
+
+打开 `MonoBow-Pickup.html`，点「取弓」。[右手](monobow/pickup.py)从距弓根握持点 54 毫米处接近，约 0.42 秒时五指都开始受力，约 0.50 秒后弓架不再承重。若五指未能握稳，控制器会中止提弓。1.6 秒后，机器人沿用取弓结束时的物理状态起奏。[左掌](monobow/reach.py)直接连在手腕上，肩、肘、腕的 7 个关节完成约 50 毫米的换把。双臂和琴弓没有滑台驱动或焊接约束。
+
+**在「学习过程」中选择第 63 音。** 从 G 弦换到 A 弦时，第一次有 73 步指腹失压，录音通过 17/25 个稳定窗。第二次握稳了，但基频不够突出，0/25 通过。第三次保留握力和指间分配，把目标弓压从 0.110 N 提到 0.154 N，25/25 通过。[学习器](monobow/transfer.py)根据换弦角度、实际握持和听音结果选择重试方式。
+
+| 种子 17 | 试奏 | 听音失误 | 换弦 | 失压步数 | 4 kHz 最大偏移 | 峰值弓压 | 连续复演 | 稳定窗 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 指间起步，辅助换把 | 228 | 130 | 26 | 0 | 1.3807 mm | 0.704 N | 94/94 | 2546/2546 |
+| 弓架起步，左臂换把 | 191 | 91 | 28 | 0 | 1.6483 mm | 0.972 N | 94/94 | 2546/2546 |
+
+本轮从上一版迁移 51 个无序动作，另做 22 次耳测标定，每音最多试奏 32 次。两版的初始经验不同。新版本的偏移和峰值弓压都更接近限值，仍分别低于 2 毫米和 1 N。连续演奏的 384,000 步中单指最低受力 0.119 N，独立复演的 2,304,000 个录音采样与原始录音逐一相同。
+
+检查了 96 帧取弓和 28,290 帧练习与复演画面，受检网格未发现意外相交或关节反弯。允许接触处的最大压入为 0.0264 毫米，限值为 0.06 毫米。取弓后张开右手，30 毫秒内琴弓下落 4.22 毫米。分别关闭左肩、肘、腕电机，左掌在同样时间内移动 6.12、0.60、1.40 毫米。
+
+**实验边界**　弓架位置已知，接近、合指和提弓使用预设轨迹、逆运动学与接触检查。MuJoCo 模拟三个支承面，支架立柱和连杆只做画面网格检查。学习针对逐音演奏，尚未训练机器人寻找任意位置的琴弓。
+
+```bash
+python -m monobow.transfer --pickup --memory evidence/steady.json --seed 17 --out run_pickup
+python -m tools.free_audit --pickup
+python -m tools.pad_audit run_pickup/lesson.json run_pickup/performance.wav
+npm ci --prefix tools
+node tools/arm_audit.cjs run_pickup/MonoBow-Pickup.html
+```
 
 ### 第四阶段 · 换弦时，五指都能稳住琴弓吗？
 

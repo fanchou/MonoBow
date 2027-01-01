@@ -97,7 +97,7 @@ class FreeBow(GripViolin):
     assembly = staticmethod(free_model)
     # The 4 scalar bow joints become 7 positions and 6 velocities.
     # Left hand, wires, right arm, right fingers, left arm follow in order.
-    q_offset, dof_offset, motor_offset = 3, 2, -4
+    q_offset, motor_offset = 3, -4
     arm_q = GripViolin.arm_q + 3
     arm_v = GripViolin.arm_v + 2
     drives = slice(21, 35)
@@ -125,9 +125,14 @@ class FreeBow(GripViolin):
             self.m.jnt_type[0] != mj.mjtJoint.mjJNT_FREE
             or self.m.jnt_bodyid[0] != self.bid
             or (self.m.actuator_trnid[:, 0] == 0).any()
-            or self.m.neq != 1
-            or self.m.site(self.m.eq_obj1id[0]).name != "neck_end"
-            or self.m.site(self.m.eq_obj2id[0]).name != "neck_mount"
+            or self.m.neq != self.welds
+            or (
+                self.welds
+                and (
+                    self.m.site(self.m.eq_obj1id[0]).name != "neck_end"
+                    or self.m.site(self.m.eq_obj2id[0]).name != "neck_mount"
+                )
+            )
         ):
             raise ValueError("Bow must be free of transmissions and constraints")
         self.mass = self.m.body_mass[self.bid]
@@ -355,7 +360,7 @@ class FreeBow(GripViolin):
     def step_hand(self, row, *args):
         result = super().step_hand(row, *args)
         row[S : S + 3] = self.d.xpos[self.bid]
-        row[S + 3 :] = self.d.xquat[self.bid]
+        row[S + 3 : S + 7] = self.d.xquat[self.bid]
         return result
 
     def audit_hand(self, trace, plan):
