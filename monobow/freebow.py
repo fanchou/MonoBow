@@ -301,6 +301,12 @@ class FreeBow(GripViolin):
         aim = height
         height += self.trim
         r = np.array(command(dist, height, a, x, shift, 0.0))
+        if getattr(self, "score_swivel", 0):
+            from .stand import blend, pose, wrist
+
+            r[:7] = pose(
+                wrist(dist, height, a, x), a, self.score_swivel * blend(d.time)
+            )
         vel = (r - self.ref) * HZ
         self.acc[self.arm_v] = (vel - self.vel) * HZ
         self.ref, self.vel = r, vel

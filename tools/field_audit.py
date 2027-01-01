@@ -13,6 +13,7 @@ from scipy.io import wavfile
 
 from monobow.adapt import calibrate, retrieve, tune
 from monobow.conditions import TestBow, World, acquire
+from monobow.debut import propose
 from monobow.explore import place
 from monobow.listener import GATES
 from monobow.memory import SkillBank
@@ -110,6 +111,9 @@ def run(
     track_vibrato=False,
     guard_tone=False,
     prepare_release=False,
+    debut=None,
+    clear_rack=False,
+    swivel_limit=0.24,
 ):
     source = json.loads(lesson.read_text())
     sheet = score()[0]
@@ -141,7 +145,15 @@ def run(
         raise ValueError("Vibrato tracking is a separate rehearsal experiment")
     if track_vibrato:
         report["track_vibrato"] = True
-    resonant = mode in ("resonant", "resonant-refine")
+    first_take = mode in ("debut", "debut-train")
+    if clear_rack and mode != "debut":
+        raise ValueError("Score clearance requires debut mode")
+    if bool(debut) != first_take or (first_take and contrast):
+        raise ValueError("Expected a matching debut policy without control forks")
+    if first_take:
+        report["guard_tone"] = guard_tone = True
+        report["track_vibrato"] = track_vibrato = True
+    resonant = first_take or mode in ("resonant", "resonant-refine")
     if bool(tone) != resonant:
         raise ValueError("Tone policy required only for resonance trials")
     selective = resonant or mode in ("selective", "selective-refine")
@@ -184,6 +196,17 @@ def run(
                 "Unseen scenes and the matching selection policy are required"
             )
         report["tone_sha256"] = hashlib.sha256(preset).hexdigest()
+    if first_take:
+        raw = debut.read_bytes()
+        planner = json.loads(raw)
+        if (
+            planner["tone_sha256"] != report["tone_sha256"]
+            or not set(controller["development"]) <= set(planner["development"])
+            or (seed in planner["development"]) != (mode == "debut-train")
+            or ("training_sha256" in planner) != (mode == "debut")
+        ):
+            raise ValueError("Wrong debut partition or policy")
+        report["debut_sha256"] = hashlib.sha256(raw).hexdigest()
     if mode == "direct":
         plan = [gesture(r["bow"]) for r in source["rows"] if r["run"]]
     else:
@@ -228,6 +251,17 @@ def run(
                     tune(b, n, probes, bank.data["stations"])
                     for b, n in zip(recalled, notes, strict=True)
                 ]
+        if first_take:
+            plan, report["changes"] = propose(planner, notes, plan)
+            if clear_rack:
+                from monobow.stand import clearance
+
+                report["scan"] = dict(target=rig.target.tolist(), yaw=rig.yaw)
+                report["swivel_limit"] = swivel_limit
+                plan, report["postures"] = clearance(
+                    rig.target, rig.yaw, plan, swivel_limit
+                )
+                rig.score_swivel = report["postures"][-1]["swivel"]
         if resonant:
             rig.tone_rules = load_rules(controller)
             rig.guard_tone = guard_tone
@@ -376,6 +410,8 @@ def main():
             "selective-refine",
             "resonant",
             "resonant-refine",
+            "debut-train",
+            "debut",
             "adapt",
             "refine",
         ),
@@ -403,6 +439,9 @@ def main():
     p.add_argument(
         "--policy", type=Path, help="Frozen selection policy for selective trials"
     )
+    p.add_argument(
+        "--debut", type=Path, help="Frozen attack and hand preparation policy"
+    )
     p.add_argument("--tone", type=Path, help="Frozen within-note recovery policy")
     p.add_argument(
         "--track-vibrato",
@@ -419,16 +458,35 @@ def main():
         action="store_true",
         help="Also search grip ramps at the end of the prior stroke",
     )
+    p.add_argument(
+        "--clear-rack",
+        action="store_true",
+        help="Supplemental elbow posture search during debut",
+    )
+    p.add_argument(
+        "--swivel-limit",
+        type=float,
+        help="Maximum elbow swivel in radians for the rack retest",
+    )
     a = p.parse_args()
+    if a.swivel_limit is not None and (
+        not a.clear_rack or not 0 <= a.swivel_limit <= 0.24
+    ):
+        p.error("Use --swivel-limit in [0, .24] with --clear-rack")
+    if a.clear_rack and a.mode != "debut":
+        p.error("Use --clear-rack only with debut")
     if a.prepare_release and not a.track_vibrato:
         p.error("Use --prepare-release with --track-vibrato")
     if a.guard_tone and a.mode != "resonant":
         p.error("Use --guard-tone only with resonant")
     if a.track_vibrato and a.mode != "resonant-refine":
         p.error("Use --track-vibrato only with resonant-refine")
-    resonant = a.mode in ("resonant", "resonant-refine")
+    first_take = a.mode in ("debut", "debut-train")
+    if bool(a.debut) != first_take:
+        p.error("Use --debut only for debut or debut-train")
+    resonant = first_take or a.mode in ("resonant", "resonant-refine")
     if bool(a.tone) != resonant:
-        p.error("Use --tone only for resonant and resonant-refine")
+        p.error("Supply --tone for resonance and debut trials only")
     selective = resonant or a.mode in ("selective", "selective-refine")
     if bool(a.profile) != (selective or a.mode in ("adapt", "refine", "uncalibrated")):
         p.error("Use --profile for transfer tests only")
@@ -461,6 +519,9 @@ def main():
                 profile=a.profile,
                 policy=a.policy,
                 tone=a.tone,
+                debut=a.debut,
+                clear_rack=a.clear_rack,
+                swivel_limit=a.swivel_limit if a.swivel_limit is not None else 0.24,
                 track_vibrato=a.track_vibrato,
                 guard_tone=a.guard_tone,
                 prepare_release=a.prepare_release,

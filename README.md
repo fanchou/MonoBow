@@ -18,6 +18,45 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 
 </div>
 
+### 第九阶段 · 换一把弓，能直接拉完整曲吗？
+
+[第一批首演](evidence/debut.json) · [起弓筛选](evidence/debut-training.json) · [修订策略](evidence/debut-revised.json) · [独立复核](evidence/debut-confirm.json) · [弓架避碰补测](evidence/debut-clearance.json)
+
+**还不能稳定做到。** 每个场景都重新扫描并抓取随机摆放的弓。正式演奏前，每根空弦各试 0.5 秒，四次测量都从同一份取弓后状态独立开始。两种策略得到相同的四次测量。演奏中不重试、不预演下一音，也不读取场景编号或扰动时刻。验收仍要求连续 96 秒、94 音全部通过。
+
+| 场景 | 策略 | 通过音数 | 完成演奏 | 整曲通过 | 指腹卸力步数 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 57000–57005 | 第八阶段加防滑保护 | 506/564 | 6/6 | 0/6 | 3 |
+| 57000–57005 | 第一版 | 494/564 | 6/6 | 0/6 | 6 |
+| 58000–58005 | 第八阶段加防滑保护 | 418/564 | 5/6 | 0/6 | 1 |
+| 58000–58005 | 修订版 | 416/564 | 5/6 | 0/6 | 0 |
+
+**第一版为什么退步？** 用 56000–56005 的失误找出 25 类起弓动作。在简化的弦振动模型里，针对每个弓压和触弦点组合模拟 16 组扰动，比较第 300 ms 附近的基频、音高、电平和相干性。24 组候选进入整曲试验，结果只有 476/564 音通过，六场都出现握弓问题。按实际演奏反馈只留下 4 条调整规则，同时加入收弓时提前握紧和揉弦纠偏。换到第一批新场景后，28 音恢复，40 音新增失误。短时声学预测无法保证整段稳定，前一弓还会改变后续手和弦的状态。
+
+**第二批独立复核。** 将第一批纳入开发，固定原起弓触弦位置，只在重复失误时迁移至少两个场景成功演奏过的弓压。对于反复失握的换弦动作，适当延长转腕时间。新一批恢复 25 音，新增失误 27 音。修订版拉完整曲的五场共检查 1,958,800 个物理步，44 个关节最小限位余量 0.512°，弓根最大滑移 1.794 mm。仍有 31 音基频偏弱、22 音音色不稳、2 音音偏超限、1 音节奏失误。保留原策略为对照，实验结果没有证明修订版能提高首演通过率。
+
+**碰撞与补测。** 58003 两次首演都在 2.7615 秒发生右前臂与托座碰撞，仿真立即中断。独立重跑验证了中断前两个音的判定与碰撞记录，剩余 92 音仍计入分母。补测根据扫描结果沿整曲预测前臂与弓架的间距，搜索肘部姿态和触弦位置。四种转动上限分别测试一次，均避开碰撞并拉完 94 音，但每次都发生过指腹卸力。四次分别通过 82、79、77、75 音。优先按握弓安全、再按通过音数选择试听。选中方案通过 77/94 音，指腹卸力 2 步，最小规划间距 5.96 mm。这是同场景补测，未替换首演。 机械检查覆盖 MuJoCo 碰撞体、关节限位及屈伸方向，未逐帧核验网页渲染网格。
+
+仅生成无声对照页可运行 `python -m tools.debut_report --revised --html run_ix.html`。完整复现需要 FFmpeg 和全新的输出目录。命令按仓库内冻结记录核验策略，补测单独生成报告。
+
+```bash
+python -m tools.debut_fit --out run_ix_search.json
+shared="--profile evidence/adaptation-profile.json --policy evidence/selection-policy.json --tone evidence/resonance-policy.json"
+python -m tools.field_audit $shared --mode debut-train --debut run_ix_search.json --first 56000 --count 6 --out run_ix/pilot
+python -m tools.debut_fit --candidate run_ix_search.json --pilot run_ix/pilot --training run_ix/training.json --out run_ix/policy.json
+python -m tools.field_audit $shared --mode resonant --guard-tone --first 57000 --count 6 --out run_ix/control
+python -m tools.field_audit $shared --mode debut --debut run_ix/policy.json --first 57000 --count 6 --out run_ix/debut
+python -m tools.debut_report --root run_ix --report run_ix/first.json
+python -m tools.debut_revision --out run_ix/revised.json
+python -m tools.field_audit $shared --mode resonant --guard-tone --first 58000 --count 6 --out run_ix/confirm/control
+python -m tools.field_audit $shared --mode debut --debut run_ix/revised.json --first 58000 --count 6 --out run_ix/confirm/debut
+python -m tools.debut_report --root run_ix/confirm --revised --report run_ix/confirm.json --sound --html run_ix/comparison.html
+for angle in 0.24 0 0.04 0.08; do
+  python -m tools.field_audit $shared --mode debut --debut run_ix/revised.json --first 58003 --count 1 --clear-rack --swivel-limit "$angle" --out "run_ix/arm$angle"
+done
+python -m tools.stand_report run_ix/arm{0.24,0,0.04,0.08}/58003.json --out run_ix/clearance.json --recordings run_ix/confirm --html run_ix/retest.html
+```
+
 ### 第八阶段 · 能在一弓之内救回一个音吗？
 
 [逐音对照](evidence/resonance.json) · [分支试验](evidence/resonance-training.json) · [冻结策略](evidence/resonance-policy.json) · [实时纠音](monobow/resonance.py) · [揉弦纠偏](monobow/intonation.py)

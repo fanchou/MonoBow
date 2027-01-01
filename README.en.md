@@ -18,6 +18,45 @@ MonoBow is a violin robot that learns by ear in MuJoCo. It starts with one open 
 
 </div>
 
+### Stage IX · Can the robot perform with an unfamiliar bow on the first try?
+
+[First comparison](evidence/debut.json) · [Attack screening](evidence/debut-training.json) · [Revised policy](evidence/debut-revised.json) · [Independent confirmation](evidence/debut-confirm.json) · [Rack clearance retest](evidence/debut-clearance.json)
+
+**It still struggles to finish without mistakes.** In each scene the robot scans for a randomly placed bow and picks it up. Each open string gets a single 0.5-second probe, independently starting from the same post-pickup state. The two policies receive identical measurements. The performance has no retries, previews of future notes, scene ID or knowledge of the disturbance time. Certification still requires all 94 notes to pass in one continuous 96-second take.
+
+| Scenes | Policy | Notes passed | Finished | Certified | Steps with unloaded pads |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 57000–57005 | Stage VIII with slip guard | 506/564 | 6/6 | 0/6 | 3 |
+| 57000–57005 | First revision | 494/564 | 6/6 | 0/6 | 6 |
+| 58000–58005 | Stage VIII with slip guard | 418/564 | 5/6 | 0/6 | 1 |
+| 58000–58005 | Second revision | 416/564 | 5/6 | 0/6 | 0 |
+
+**Why did the first revision lose ground?** Failures in 56000–56005 identified 25 attack patterns. A reduced string model tested each pressure and contact point under 16 perturbations, ranking fundamental energy, pitch, level and coherence around 300 ms. The 24 candidates that advanced to full simulation passed only 476/564 notes together. All six runs had grip problems. Screening the measured outcomes retained four attack rules. The controller also prepared its grip during release and tracked pitch through vibrato. On fresh instruments, 28 notes recovered and 40 regressed. A short acoustic forecast cannot guarantee a steady sustain, and each stroke changes the starting state of the hand and string for the next one.
+
+**Independent confirmation.** We moved the first comparison into development. The revision keeps the original attack position and transfers pressure only for recurring failures, using pressures demonstrated in at least two certified scenes. It extends wrist rotation time for a crossing with repeated contact loss. In fresh scenes 25 notes recovered and 27 regressed. Across five uninterrupted revised performances we checked 1,958,800 physics steps. The smallest joint margin across 44 hinges was 0.512° and maximum slip at the frog was 1.794 mm. There were 31 weak fundamentals, 22 unstable tones, two pitch errors and one timing error. The earlier policy remains the reference. These results do not establish better first-take accuracy.
+
+**Collision and separate retest.** Both first takes in 58003 stopped at 2.7615 seconds when the right forearm hit the saddle. Independent replay verified the first two note verdicts and collision record. The remaining 92 notes stay in the denominator. Using the scanned rack, the planner estimates forearm clearance across the score and searches elbow postures and contact positions. All four swivel budgets avoided the collision and finished 94 notes, with 82, 79, 77 and 75 notes passing respectively. All four had brief losses of fingertip contact. The preview prioritises a secure grip, then the number of passing notes. The selected take passed 77/94 notes with 2 steps of pad unloading and 5.96 mm of minimum predicted clearance. These same-scene retests leave the first-take verdict unchanged. Mechanical checks cover MuJoCo collision geometry, joint limits and flexion directions. The web meshes were not verified frame by frame.
+
+For a silent comparison run `python -m tools.debut_report --revised --html run_ix.html`. Full reproduction requires FFmpeg and fresh output directories. The commands verify policies against frozen repository records and report the retest separately.
+
+```bash
+python -m tools.debut_fit --out run_ix_search.json
+shared="--profile evidence/adaptation-profile.json --policy evidence/selection-policy.json --tone evidence/resonance-policy.json"
+python -m tools.field_audit $shared --mode debut-train --debut run_ix_search.json --first 56000 --count 6 --out run_ix/pilot
+python -m tools.debut_fit --candidate run_ix_search.json --pilot run_ix/pilot --training run_ix/training.json --out run_ix/policy.json
+python -m tools.field_audit $shared --mode resonant --guard-tone --first 57000 --count 6 --out run_ix/control
+python -m tools.field_audit $shared --mode debut --debut run_ix/policy.json --first 57000 --count 6 --out run_ix/debut
+python -m tools.debut_report --root run_ix --report run_ix/first.json
+python -m tools.debut_revision --out run_ix/revised.json
+python -m tools.field_audit $shared --mode resonant --guard-tone --first 58000 --count 6 --out run_ix/confirm/control
+python -m tools.field_audit $shared --mode debut --debut run_ix/revised.json --first 58000 --count 6 --out run_ix/confirm/debut
+python -m tools.debut_report --root run_ix/confirm --revised --report run_ix/confirm.json --sound --html run_ix/comparison.html
+for angle in 0.24 0 0.04 0.08; do
+  python -m tools.field_audit $shared --mode debut --debut run_ix/revised.json --first 58003 --count 1 --clear-rack --swivel-limit "$angle" --out "run_ix/arm$angle"
+done
+python -m tools.stand_report run_ix/arm{0.24,0,0.04,0.08}/58003.json --out run_ix/clearance.json --recordings run_ix/confirm --html run_ix/retest.html
+```
+
 ### Stage VIII · Can the robot rescue a note mid-stroke?
 
 [Paired results](evidence/resonance.json) · [Branch trials](evidence/resonance-training.json) · [Frozen policy](evidence/resonance-policy.json) · [Tone controller](monobow/resonance.py) · [Vibrato tracking](monobow/intonation.py)

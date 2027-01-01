@@ -1,0 +1,706 @@
+{
+ "search": {
+  "format": "monobow.debut/1",
+  "gate": {
+   "stable_min": 0.95,
+   "pitch_p95_max": 15.0,
+   "level_std_max": 1.2,
+   "level_min": -30.0,
+   "level_max": -19.0,
+   "fundamental_min": 0.38,
+   "coherence_min": 0.9,
+   "peak_max": 0.99
+  },
+  "development": [
+   53000,
+   53001,
+   53002,
+   53003,
+   53004,
+   53005,
+   53006,
+   53007,
+   53008,
+   53009,
+   53010,
+   53011,
+   53012,
+   53013,
+   53014,
+   53015,
+   53016,
+   53017,
+   53018,
+   53019,
+   53020,
+   53021,
+   53022,
+   53023,
+   53024,
+   53025,
+   53026,
+   53027,
+   53028,
+   53029,
+   54000,
+   54001,
+   54002,
+   54003,
+   54004,
+   54005,
+   55000,
+   55001,
+   55002,
+   55003,
+   55004,
+   55005,
+   56000,
+   56001,
+   56002,
+   56003,
+   56004,
+   56005
+  ],
+  "tone_sha256": "f269a63cfdb33ea36c9d54bed86f222f908095942c922692c54cd5dd473fd9bb",
+  "source_sha256": "568410496295c08da07bbd97e258d1ce4c99b5577a27d462afe83e3d568f3d81",
+  "crossings": [
+   [
+    -0.36,
+    -0.12
+   ]
+  ],
+  "trials": 16,
+  "attacks": [
+   {
+    "gesture": [
+     293.665,
+     -0.36,
+     4,
+     1.0,
+     55.59,
+     135.0,
+     0.0859,
+     0.126,
+     0.095,
+     1.0
+    ],
+    "original": 12,
+    "pressure_N": 0.11,
+    "offset_mm": -6.0,
+    "hits": 15,
+    "merit": 14.3404
+   },
+   {
+    "gesture": [
+     293.665,
+     -0.12,
+     0,
+     0.5,
+     57.0,
+     180.0,
+     0.136,
+     0.126,
+     0.095,
+     1.0
+    ],
+    "original": 13,
+    "pressure_N": 0.125,
+    "offset_mm": 6.0,
+    "hits": 15,
+    "merit": 14.4038
+   },
+   {
+    "gesture": [
+     293.665,
+     -0.12,
+     0,
+     1.0,
+     57.0,
+     180.0,
+     0.0914,
+     0.126,
+     0.095,
+     1.0
+    ],
+    "original": 3,
+    "pressure_N": 0.125,
+    "offset_mm": 6.0,
+    "hits": 15,
+    "merit": 14.3134
+   },
+   {
+    "gesture": [
+     293.665,
+     -0.12,
+     0,
+     1.0,
+     57.0,
+     180.0,
+     0.1632,
+     0.126,
+     0.095,
+     1.0
+    ],
+    "original": 13,
+    "pressure_N": 0.17,
+    "offset_mm": -6.0,
+    "hits": 15,
+    "merit": 14.4197
+   },
+   {
+    "gesture": [
+     329.628,
+     -0.12,
+     1,
+     0.5,
+     63.53,
+     199.43,
+     0.0562,
+     0.1338,
+     0.095,
+     1.0
+    ],
+    "original": 13,
+    "pressure_N": 0.05,
+    "offset_mm": 0.0,
+    "hits": 15,
+    "merit": 15.5938
+   },
+   {
+    "gesture": [
+     329.628,
+     -0.12,
+     1,
+     1.0,
+     50.01,
+     176.99,
+     0.1069,
+     0.12226352438425162,
+     0.095,
+     1.0
+    ],
+    "original": 1,
+    "pressure_N": 0.23,
+    "offset_mm": -6.0,
+    "hits": 14,
+    "merit": 12.8265
+   },
+   {
+    "gesture": [
+     329.628,
+     -0.12,
+     1,
+     1.0,
+     57.0,
+     180.0,
+     0.1632,
+     0.126,
+     0.095,
+     1.0
+    ],
+    "original": 5,
+    "pressure_N": 0.14,
+    "offset_mm": 0.0,
+    "hits": 12,
+    "merit": 12.3775
+   },
+   {
+    "gesture": [
+     329.628,
+     -0.12,
+     1,
+     1.0,
+     59.56,
+     176.99,
+     0.05,
+     0.126,
+     0.095,
+     1.0
+    ],
+    "original": 0,
+    "pressure_N": 0.14,
+    "offset_mm": -6.0,
+    "hits": 16,
+    "merit": 15.0217
+   },
+   {
+    "gesture": [
+     329.628,
+     -0.12,
+     1,
+     1.0,
+     59.56,
+     176.99,
+     0.0936,
+     0.126,
+     0.095,
+     1.0
+    ],
+    "original": 13,
+    "pressure_N": 0.14,
+    "offset_mm": -6.0,
+    "hits": 16,
+    "merit": 15.1961
+   },
+   {
+    "gesture": [
+     329.628,
+     -0.12,
+     1,
+     1.0,
+     63.53,
+     176.99,
+     0.064,
+     0.126,
+     0.095,
+     1.0
+    ],
+    "original": 5,
+    "pressure_N": 0.095,
+    "offset_mm": 0.0,
+    "hits": 14,
+    "merit": 14.3968
+   },
+   {
+    "gesture": [
+     369.994,
+     -0.12,
+     2,
+     1.0,
+     57.0,
+     180.0,
+     0.136,
+     0.1182,
+     0.095,
+     1.0
+    ],
+    "original": 4,
+    "pressure_N": 0.17,
+    "offset_mm": 6.0,
+    "hits": 13,
+    "merit": 12.1197
+   },
+   {
+    "gesture": [
+     391.995,
+     -0.36,
+     4,
+     1.0,
+     37.66,
+     180.39,
+     0.05,
+     0.126,
+     0.095,
+     1.0
+    ],
+    "original": 0,
+    "pressure_N": 0.125,
+    "offset_mm": 0.0,
+    "hits": 13,
+    "merit": 13.1753
+   },
+   {
+    "gesture": [
+     391.995,
+     -0.36,
+     4,
+     1.0,
+     37.66,
+     180.39,
+     0.078,
+     0.126,
+     0.095,
+     1.0
+    ],
+    "original": 2,
+    "pressure_N": 0.125,
+    "offset_mm": 0.0,
+    "hits": 13,
+    "merit": 13.2873
+   },
+   {
+    "gesture": [
+     391.995,
+     -0.36,
+     4,
+     1.0,
+     57.0,
+     180.0,
+     0.0721,
+     0.126,
+     0.095,
+     1.0
+    ],
+    "original": 14,
+    "pressure_N": 0.0721,
+    "offset_mm": 6.0,
+    "hits": 16,
+    "merit": 15.4822
+   },
+   {
+    "gesture": [
+     391.995,
+     -0.12,
+     2,
+     0.5,
+     38.95,
+     152.38,
+     0.1778,
+     0.1338,
+     0.095,
+     1.0
+    ],
+    "original": 10,
+    "pressure_N": 0.155,
+    "offset_mm": 0.0,
+    "hits": 16,
+    "merit": 16.4775
+   },
+   {
+    "gesture": [
+     440.0,
+     -0.12,
+     4,
+     1.0,
+     57.0,
+     180.0,
+     0.0721,
+     0.126,
+     0.095,
+     1.0
+    ],
+    "original": 9,
+    "pressure_N": 0.08,
+    "offset_mm": -6.0,
+    "hits": 14,
+    "merit": 13.4292
+   },
+   {
+    "gesture": [
+     440.0,
+     -0.12,
+     4,
+     2.0,
+     49.64,
+     153.96,
+     0.0862,
+     0.1104,
+     0.095,
+     1.0
+    ],
+    "original": 8,
+    "pressure_N": 0.155,
+    "offset_mm": 6.0,
+    "hits": 15,
+    "merit": 14.1789
+   },
+   {
+    "gesture": [
+     587.33,
+     -0.12,
+     4,
+     0.5,
+     26.0,
+     188.83,
+     0.1689,
+     0.126,
+     0.095,
+     1.0
+    ],
+    "original": 15,
+    "pressure_N": 0.17,
+    "offset_mm": 0.0,
+    "hits": 16,
+    "merit": 16.6558
+   },
+   {
+    "gesture": [
+     587.33,
+     -0.12,
+     4,
+     1.0,
+     34.14,
+     180.0,
+     0.0721,
+     0.126,
+     0.095,
+     1.0
+    ],
+    "original": 11,
+    "pressure_N": 0.08,
+    "offset_mm": 0.0,
+    "hits": 14,
+    "merit": 14.5582
+   },
+   {
+    "gesture": [
+     659.255,
+     0.12,
+     4,
+     1.0,
+     30.07,
+     180.0,
+     0.136,
+     0.1182,
+     0.095,
+     1.0
+    ],
+    "original": 10,
+    "pressure_N": 0.2,
+    "offset_mm": 0.0,
+    "hits": 15,
+    "merit": 15.2494
+   },
+   {
+    "gesture": [
+     659.255,
+     0.12,
+     4,
+     1.0,
+     50.59,
+     200.0,
+     0.0914,
+     0.1182,
+     0.095,
+     1.0
+    ],
+    "original": 6,
+    "pressure_N": 0.11,
+    "offset_mm": 0.0,
+    "hits": 13,
+    "merit": 13.4264
+   },
+   {
+    "gesture": [
+     659.255,
+     0.12,
+     4,
+     1.0,
+     50.59,
+     200.0,
+     0.0979,
+     0.1182,
+     0.095,
+     1.0
+    ],
+    "original": 8,
+    "pressure_N": 0.11,
+    "offset_mm": 0.0,
+    "hits": 13,
+    "merit": 13.4524
+   },
+   {
+    "gesture": [
+     659.255,
+     0.12,
+     4,
+     1.0,
+     50.59,
+     200.0,
+     0.1115,
+     0.1182,
+     0.095,
+     1.0
+    ],
+    "original": 10,
+    "pressure_N": 0.11,
+    "offset_mm": 0.0,
+    "hits": 13,
+    "merit": 13.4948
+   },
+   {
+    "gesture": [
+     739.989,
+     0.36,
+     1,
+     0.5,
+     33.86,
+     143.45,
+     0.1967,
+     0.126,
+     0.095,
+     1.0
+    ],
+    "original": 3,
+    "pressure_N": 0.1967,
+    "offset_mm": -6.0,
+    "hits": 16,
+    "merit": 15.4245
+   }
+  ]
+ },
+ "cases": [
+  {
+   "seed": 56000,
+   "pcm": "a72521af63fc520cb82970bbcdd4bf4dbfad6023284f5e48af50143ebfa12ec0",
+   "accepted": 79,
+   "failed": {
+    "3": "pitch",
+    "5": "tone",
+    "7": "fundamental",
+    "14": "fundamental",
+    "17": "tone",
+    "22": "tone",
+    "27": "fundamental",
+    "40": "fundamental",
+    "43": "pitch",
+    "50": "fundamental",
+    "53": "fundamental",
+    "64": "tone",
+    "65": "tone",
+    "79": "grip",
+    "88": "pitch"
+   },
+   "unloaded": 1,
+   "joints": {
+    "hinges": 44,
+    "steps": 393200,
+    "min_limit_margin_deg": 0.5120127395528901
+   },
+   "error": "Lost the grip or exceeded a grip limit"
+  },
+  {
+   "seed": 56001,
+   "pcm": "0e5bdeeadcdce24fc024a845f2848d86079c72e8e493328b2ef96491bdf88a55",
+   "accepted": 77,
+   "failed": {
+    "13": "fundamental",
+    "14": "fundamental",
+    "16": "fundamental",
+    "17": "tone",
+    "25": "fundamental",
+    "27": "fundamental",
+    "36": "fundamental",
+    "42": "fundamental",
+    "43": "fundamental",
+    "46": "fundamental",
+    "50": "fundamental",
+    "53": "tone",
+    "55": "fundamental",
+    "56": "grip",
+    "79": "grip",
+    "80": "grip",
+    "88": "fundamental"
+   },
+   "unloaded": 3,
+   "joints": {
+    "hinges": 44,
+    "steps": 392400,
+    "min_limit_margin_deg": 0.512015087906241
+   },
+   "error": "Lost the grip or exceeded a grip limit"
+  },
+  {
+   "seed": 56002,
+   "pcm": "c98b6e27e93c143c79da81433e947fa7468ccecc8dbda5b9292321411e3eca15",
+   "accepted": 79,
+   "failed": {
+    "3": "fundamental",
+    "10": "fundamental",
+    "14": "fundamental",
+    "16": "tone",
+    "27": "fundamental",
+    "28": "tone",
+    "29": "fundamental",
+    "33": "pitch",
+    "40": "tone",
+    "43": "fundamental",
+    "50": "fundamental",
+    "53": "tone",
+    "56": "grip",
+    "58": "fundamental",
+    "79": "grip"
+   },
+   "unloaded": 2,
+   "joints": {
+    "hinges": 44,
+    "steps": 392000,
+    "min_limit_margin_deg": 0.5120197127629402
+   },
+   "error": "Lost the grip or exceeded a grip limit"
+  },
+  {
+   "seed": 56003,
+   "pcm": "8819d925bc28dc4e57bb226c6aee8b5faccd20fb74b597fd98da881ac4102915",
+   "accepted": 81,
+   "failed": {
+    "3": "pitch",
+    "17": "fundamental",
+    "22": "fundamental",
+    "26": "fundamental",
+    "29": "fundamental",
+    "40": "fundamental",
+    "43": "fundamental",
+    "50": "fundamental",
+    "53": "fundamental",
+    "57": "fundamental",
+    "66": "fundamental",
+    "79": "grip",
+    "80": "grip"
+   },
+   "unloaded": 2,
+   "joints": {
+    "hinges": 44,
+    "steps": 393800,
+    "min_limit_margin_deg": 0.5120120819561491
+   },
+   "error": "Lost the grip or exceeded a grip limit"
+  },
+  {
+   "seed": 56004,
+   "pcm": "6703014f6c04a38ab5106262ef5245cebdbeb447e6bb1ed0b817444e597db4a6",
+   "accepted": 80,
+   "failed": {
+    "3": "fundamental",
+    "10": "fundamental",
+    "16": "tone",
+    "17": "tone",
+    "22": "fundamental",
+    "25": "fundamental",
+    "42": "fundamental",
+    "43": "fundamental",
+    "51": "pitch",
+    "61": "fundamental",
+    "79": "grip",
+    "80": "grip",
+    "86": "pitch",
+    "89": "fundamental"
+   },
+   "unloaded": 2,
+   "joints": {
+    "hinges": 44,
+    "steps": 391800,
+    "min_limit_margin_deg": 0.5120161074808541
+   },
+   "error": "Lost the grip or exceeded a grip limit"
+  },
+  {
+   "seed": 56005,
+   "pcm": "85170645d8316dba0de89ba3fc6c76de095742e3e287c72c99f96bfac596ae2b",
+   "accepted": 80,
+   "failed": {
+    "3": "fundamental",
+    "10": "tone",
+    "16": "fundamental",
+    "25": "fundamental",
+    "27": "tone",
+    "29": "fundamental",
+    "33": "fundamental",
+    "49": "fundamental",
+    "50": "tone",
+    "53": "tone",
+    "56": "grip",
+    "60": "tone",
+    "79": "grip",
+    "80": "grip"
+   },
+   "unloaded": 3,
+   "joints": {
+    "hinges": 44,
+    "steps": 392600,
+    "min_limit_margin_deg": 0.5120093123683933
+   },
+   "error": "Lost the grip or exceeded a grip limit"
+  }
+ ]
+}

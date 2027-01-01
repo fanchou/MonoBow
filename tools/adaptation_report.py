@@ -171,42 +171,46 @@ def collect(root, profile_path, first, count):
     )
 
 
-def render(report, html, recordings=None, *, modes=MODES):
-    template = (
-        Path(__file__).resolve().parents[1] / "monobow/web/adaptation.html"
-    ).read_text()
-    previews = {}
+def preview(path, identity):
+    verified_wav(path, identity)
+    # Encode only the preview. The listener always sees the original 24 kHz PCM.
+    with tempfile.TemporaryDirectory() as tmp:
+        clip = Path(tmp) / "clip.mp3"
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-loglevel",
+                "error",
+                "-i",
+                str(path),
+                "-map_metadata",
+                "-1",
+                "-codec:a",
+                "libmp3lame",
+                "-b:a",
+                "64k",
+                "-write_xing",
+                "1",
+                str(clip),
+            ],
+            check=True,
+        )
+        mp3 = clip.read_bytes()
+    return base64.b64encode(mp3).decode("ascii")
+
+
+def render(
+    report, html, recordings=None, *, modes=MODES, page="adaptation.html", extra=None
+):
+    template = (Path(__file__).resolve().parents[1] / "monobow/web" / page).read_text()
+    previews = dict(extra or {})
     if recordings:
         for c in report["cases"]:
             seed = c["world"]["seed"]
             for mode in modes:
                 if c[mode]["completed"]:
                     path = recordings / mode / f"{seed}.wav"
-                    verified_wav(path, c[mode]["pcm"])
-                    # Encode only the preview. The listener always sees the original 24 kHz PCM.
-                    with tempfile.TemporaryDirectory() as tmp:
-                        clip = Path(tmp) / "clip.mp3"
-                        subprocess.run(
-                            [
-                                "ffmpeg",
-                                "-loglevel",
-                                "error",
-                                "-i",
-                                str(path),
-                                "-map_metadata",
-                                "-1",
-                                "-codec:a",
-                                "libmp3lame",
-                                "-b:a",
-                                "64k",
-                                "-write_xing",
-                                "1",
-                                str(clip),
-                            ],
-                            check=True,
-                        )
-                        mp3 = clip.read_bytes()
-                    previews[f"{seed}/{mode}"] = base64.b64encode(mp3).decode("ascii")
+                    previews[f"{seed}/{mode}"] = preview(path, c[mode]["pcm"])
     body = json.dumps(
         report, ensure_ascii=False, separators=(",", ":"), allow_nan=False
     )

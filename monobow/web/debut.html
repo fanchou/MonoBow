@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MonoBow · 陌生琴弓首演对照</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1016;--panel:#121c26;--ink:#eef5fa;--sub:#a3b3c2;--line:#293845;--green:#75e4c6;--red:#ff928c;--gold:#ffc18b;--blue:#96bdeb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+button,select{font:inherit;color:var(--ink);cursor:pointer;background:#192732;border:1px solid #354653;border-radius:8px;padding:6px 13px}
+button:hover,select:hover{border-color:var(--green)}
+button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true]{background:#193b37;color:var(--green);border-color:#498a81}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+header{border-bottom:1px solid var(--line);background:#0d151e}
+main,header>div{width:min(1260px,93vw);margin:auto}
+header>div,.row,.player,.filters,.key{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header>div{height:68px;color:var(--sub)}
+.brand{font-size:22px;letter-spacing:-.6px;color:var(--ink);display:flex;align-items:center;gap:10px;margin-right:6px}
+.spacer{margin-left:auto}
+h1,h2,p{margin:0}
+h1{letter-spacing:.02em;font-size:clamp(22px,2.5vw,32px)}
+h2{font-size:17px}
+p,.dim,small{color:var(--sub)}
+.intro{margin:26px 0 20px;justify-content:space-between}
+.score{display:flex;gap:24px;align-items:center}
+.score strong{display:block;font-size:27px;line-height:1.25}
+.green{color:var(--green)}.red{color:var(--red)}.gold{color:var(--gold)}
+#scenes{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
+#scenes button{padding:10px 15px;text-align:left;background:var(--panel);border-radius:12px;line-height:1.5}
+#scenes button[aria-pressed=true]{background:#15302f;border-color:var(--green)}
+#scenes button div{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#scenes b{font-size:19px}#scenes small{font-size:12px}
+.panel{border-radius:15px;background:var(--panel);border:1px solid var(--line);padding:18px 21px;margin-bottom:14px}
+.key{gap:14px;font-size:12px;color:var(--sub)}
+#grid{padding:10px 0 14px}
+.lane{display:flex;gap:12px;align-items:center;margin-top:9px}
+.label{width:88px;flex:none;font-size:13px}
+.label b{font-size:17px;display:block}
+.track{height:69px;position:relative;display:flex;flex:1;gap:2px;background:#0c151e;align-items:end}
+.track:after{content:"";position:absolute;left:0;right:0;border-top:1px dashed #c9dceb62;bottom:38%;pointer-events:none}
+.tile{position:relative;height:100%;flex:1;min-width:0;padding:0;border:0;background:transparent;border-radius:0}
+.tile i{position:absolute;left:0;right:0;bottom:0;background:#4f978b;border-radius:2px 2px 0 0}
+.lane:first-child .tile i{background:#5f7994}
+.tile.bad i{background:var(--red)!important}
+.tile.updated:before{content:"";display:block;position:absolute;top:2px;left:12%;right:12%;height:3px;background:var(--gold)}
+.tile.selected,.tile:hover{background:#ffffff29;outline:1px solid #e2f2ff;z-index:1}
+.axis{margin-left:100px;display:flex;justify-content:space-between;font-size:11px;color:var(--sub)}
+.filters{gap:7px}
+.player{border-top:1px solid var(--line);padding-top:14px;gap:10px}
+#play{background:var(--green);color:#081d1e;font-weight:650;border:0;min-width:84px}
+#seek{min-width:120px;flex:1;accent-color:var(--green)}
+#clock{font-size:13px;color:var(--sub);font-family:monospace}
+.detail{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:14px}
+table{width:100%;margin:12px 0;border-collapse:collapse;font-size:13px}
+td,th{text-align:right;padding:8px 0;border-top:1px solid var(--line);white-space:nowrap}
+th,td:first-child{font-weight:400;color:var(--sub)}
+td:first-child,th:first-child{text-align:left}
+.half div{border:1px solid var(--line);background:#0e1822;border-radius:8px;padding:9px 13px}
+.half b{font-size:18px;display:block}
+#observation,#events,#rig{font-size:13px}
+#events{margin-top:8px}
+footer{font-size:12px;line-height:1.85;color:var(--sub);margin:4px 0 25px}
+@media(max-width:960px){#scenes{grid-template-columns:repeat(3,1fr)}.detail{display:block}.filters,.key{margin-left:0}.key{gap:8px}.track{gap:1px}}
+@media(max-width:620px){.wide{display:none}header>div{height:58px}main,header>div{width:94vw}.panel{padding:14px}.intro{margin:18px 0}.score{width:100%;justify-content:space-between;gap:5px}.score strong{font-size:22px}#scenes{gap:6px}#scenes button{padding:6px 8px}#scenes b{font-size:16px}#scenes small{font-size:11px}.label{width:auto;display:flex;gap:12px;align-items:center}.label b{font-size:14px}.lane{display:block}.track{height:54px;margin-top:4px}.axis{margin-left:0}button,select{padding:6px 8px;font-size:13px}#clock{font-size:12px}#seek{order:4;flex-basis:95%}#play{min-width:60px}th,td{font-size:12px}h2{font-size:16px}.half div{padding:8px}.player{gap:7px}.half{gap:6px}}
+</style>
+<header><div><b class="brand"><svg width="35" height="32" viewBox="0 0 35 32" stroke="#75e4c6" stroke-width="3" stroke-linecap="round"><path d="M2 13v6m6-11v16m6-21v26m6-20v14m6-17v20m6-13v6"/></svg>MonoBow</b>首演对照实验<span class="spacer wide">MuJoCo · 4 kHz　 /　 第九阶段</span></div></header>
+<main>
+<div class="row intro">
+<div><h1>换一把弓，第一次能拉多稳？</h1><p id="intro"></p></div>
+<div class="score" id="totals"></div>
+</div>
+<nav id="scenes" aria-label="选择测试场景"></nav>
+<section class="panel">
+<div class="row"><h2>逐音对照</h2><span id="change"></span>
+<div class="key spacer"><span>柱高为基频占比</span><span>虚线 38%</span><span class="red">■ 未通过</span><span class="gold">━ 动作调整</span></div></div>
+<div id="grid"></div><p id="rejection" class="red"></p>
+<div class="player">
+<button id="play">▶ 播放</button>
+<select id="source" aria-label="试听策略"><option value="debut">新策略</option><option value="control">原策略</option></select>
+<input id="seek" type="range" min="0" step=".01" value="0" aria-label="演奏进度">
+<span id="clock"></span>
+<button id="excerpt">只听本音</button>
+</div>
+</section>
+<section class="panel" id="supplement" hidden>
+<div class="row"><h2>碰撞后补测</h2><span class="gold">单独统计，不计入首演</span><span class="spacer" id="retryScore"></span></div>
+<p id="retryText"></p><div id="variants"></div><audio id="retry" controls style="width:100%;height:36px;margin-top:12px" preload="none"></audio>
+</section>
+<div class="detail">
+<section class="panel">
+<div class="row"><h2 id="note"></h2>
+<div class="filters spacer">
+<select id="filter" aria-label="跳转条件"><option value="failed">新策略失误</option><option value="recovered">恢复通过</option><option value="regressed">新增失误</option><option value="changes">动作调整</option><option value="all">全部音符</option></select>
+<button id="prev" aria-label="上一个匹配音">←</button><button id="next" aria-label="下一个匹配音">→</button>
+</div></div>
+<div id="values"></div><p id="observation"></p><div id="events"></div>
+</section>
+<section class="panel">
+<div class="row"><h2>取弓与握弓</h2><span class="dim spacer" id="pose"></span></div>
+<div id="contact"></div>
+<p id="rig"></p>
+</section>
+</div>
+<footer>逐音判定同时检查听感、节奏和握弓。基频达到 38% 仍可能因其他项目失分。点击柱形查看每一音，切换策略可在相同时间试听。<br>
+本次比较包含起弓、收弓和揉弦反馈的共同影响。每次演奏连续推进，前一弓会影响下一弓。机械检查覆盖仿真碰撞体和 44 个关节。</footer>
+<audio id="audio" preload="auto"></audio>
+</main>
+<script>
+"use strict";
+const report=__TRIALS__, clips=__MUSIC__, {cases,notes,totals}=report;
+const keys=["control","debut"],labels=["原策略","新策略"], $=id=>document.getElementById(id);
+const audio=$("audio"),starts=[0],count=notes.length;
+notes.forEach(n=>starts.push(starts.at(-1)+n.duration));
+const duration=starts.at(-1),total=cases.length*count;
+const delta=n=>n>0?"+"+n:String(n), fixed=(n,d=1)=>n==null?"—":n.toFixed(d);
+const reasons={tone:"音色不稳",fundamental:"基频偏弱",grip:"握弓失误",pitch:"音偏超限",timing:"节奏偏差",vibrato:"揉弦偏差",level:"电平异常"};
+const types={tone:"纠音",pitch:"调音高",level:"调音量",veto:"防滑保护"};
+let scene=0,index=-1,pos=0,until=duration,loaded="",epoch=0,playing=false;
+$("intro").textContent=(report.revised?"独立复核":"第一版")+" · 《欢乐颂》 · "+cases.length+" 个陌生场景 · 每场 "+count+" 音 · 只试四根空弦";
+$("totals").innerHTML=keys.map((k,j)=>'<div><small>'+labels[j]+'通过音数</small><strong class="'+(j?'green':'')+'">'+totals[k].accepted+'<small> / '+total+'</small></strong></div>').join("")+'<div><small>新策略整曲通过</small><strong>'+totals.debut.passed+'<small> / '+cases.length+'</small></strong></div>';
+$("seek").max=duration;
+const current=()=>cases[scene];
+function selection(){
+  const c=current(),key=$("filter").value;
+  if(key==="all")return notes.map((_,i)=>i);
+  if(key==="failed")return Object.keys(c.debut.failed).map(n=>+n-1);
+  if(key==="changes")return Object.keys(c.changes).filter(n=>+n<=c.debut.played).map(n=>+n-1);
+  return c.change[key].map(n=>n-1);
+}
+function describe(){
+  const c=current(),id=index+1,n=notes[index],adj=c.changes[id];
+  $("note").textContent="第 "+id+" 音 · "+n.name+" · "+n.bar+" 小节";
+  let body="",events=[];
+  keys.forEach((k,j)=>{
+    const t=c[k],a=t.signals[index],m=t.motions[index],fail=t.failed[id];
+    if(!a){body+='<tr><td>'+labels[j]+'</td><td colspan="4">未演奏</td></tr>';return}
+    body+='<tr><td>'+labels[j]+'</td><td class="'+(fail?'red':'green')+'">'+(fail==="grip"&&a[6]>1?"弓压超限":reasons[fail]||fail||"通过")+'</td><td>'+a[0]+'/'+a[1]+'</td><td>'+fixed(a[3])+'%</td><td>'+fixed(a[2])+' ct</td><td>'+fixed(a[7],2)+' mm</td></tr>';
+    const cmds=t.commands.filter(e=>e.note===id).map(e=>e.ms+" ms "+(types[e.kind]||e.kind));
+    if(cmds.length)events.push(labels[j]+"　"+cmds.join(" · "));
+  });
+  $("values").innerHTML='<table><tr><th>策略</th><th>判定</th><th>稳定窗</th><th>基频</th><th>音偏 P95</th><th>滑移</th></tr>'+body+'</table>';
+  const a=c.control.motions[index],b=c.debut.motions[index];
+  let msg=[];
+  if(a&&b){
+    msg.push("GDAE"[b[4]]+" 弦 · "+(b[5]?b[5]+" 指":"空弦"));
+    msg.push("目标弓压 "+fixed(a[1],3)+(a[1]===b[1]?"":" → "+fixed(b[1],3))+" N");
+    msg.push("距琴桥 "+fixed(a[3])+(a[3]===b[3]?"":" → "+fixed(b[3]))+" mm");
+    if(c.debut.signals[index][6]>1||c.control.signals[index][6]>1)msg.push("峰值弓压 "+fixed(c.control.signals[index][6],3)+" → "+fixed(c.debut.signals[index][6],3)+" N");
+    if(adj?.roll_scale)msg.push("转腕时间倍率 "+adj.roll_scale+"×");
+    if(adj?.release)msg.push("提前 74 ms 调整握力至 "+adj.release[0]+" N");
+  }
+  $("observation").textContent=msg.join("　");
+  $("events").textContent=events.join("　")||(a||b?"本音未触发实时修正":"");
+}
+function move(t){
+  pos=Math.min(duration,Math.max(0,t));
+  $("clock").textContent=pos.toFixed(2)+" / "+duration+" s";
+  $("seek").value=pos;
+  const i=notes.findIndex((_,j)=>pos<starts[j+1]), next=i<0?count-1:i;
+  if(next===index)return;
+  document.querySelectorAll(".selected").forEach(el=>el.classList.remove("selected"));
+  index=next;
+  document.querySelectorAll('[data-note="'+index+'"]').forEach(el=>el.classList.add("selected"));
+  describe();
+}
+function pause(){
+  ++epoch;playing=false;audio.pause();$("play").textContent=$("play").disabled?"无录音":"▶ 播放";
+}
+function tick(token){
+  if(!playing||epoch!==token)return;
+  if(audio.ended||audio.currentTime>=until){
+    pause();move(until===duration?duration:starts[index]);return;
+  }
+  move(audio.currentTime);
+  requestAnimationFrame(()=>tick(token));
+}
+async function play(single=false){
+  pause();
+  if(single)move(starts[index]);else if(pos>=duration-.01)move(0);
+  until=single?starts[index+1]:duration;
+  const token=epoch;
+  audio.currentTime=pos;playing=true;$("play").textContent="Ⅱ 暂停";
+  try{await audio.play();tick(token)}catch(e){if(token===epoch){pause();$("clock").textContent="无法播放，请检查音频格式"}}
+}
+function source(){
+  const key=current().world.seed+"/"+$("source").value,enabled=!!clips[key];
+  $("excerpt").disabled=$("play").disabled=!enabled;
+  $("play").textContent=enabled?"▶ 播放":"无录音";
+  if(loaded!==key){
+    if(enabled)audio.src="data:audio/mpeg;base64,"+clips[key];else audio.removeAttribute("src");
+    loaded=key;
+  }
+}
+function jump(i,key){
+  pause();
+  if(key)$("source").value=key;
+  source();move(starts[i]);
+}
+function filter(){
+  const a=selection();
+  $("prev").disabled=$("next").disabled=!a.length;
+  if(a.length)jump(a[0]);
+}
+function show(j){
+  pause();scene=j;index=-1;const c=current(),p=c.pickup;
+  $("retry").pause();
+  $("supplement").hidden=c.world.seed!==report.retest?.seed;
+  if(!$("supplement").hidden){
+    const r=report.retest,t=r.take,q=r.postures.at(-1);
+    $("retryScore").textContent="补测通过 "+t.accepted+" / "+count+" 音";
+    $("retryText").textContent="肘部绕肩腕连线旋转 "+fixed(q.swivel*180/Math.PI)+"°"+(q.floor_m?"，该弦触弦点距琴桥至少 "+fixed(q.floor_m*1000,0)+" mm（"+r.adjusted.length+" 音调整）":"")+"。规划采样最小间距 "+fixed(q.gap_m*1000,2)+" mm。实际演奏 "+t.played+" 音，指腹卸力 "+t.unloaded+" 步，最大滑移 "+fixed(t.peak_slip_mm,3)+" mm。";
+    $("variants").innerHTML='<table><tr><th>方案</th><th>肘部旋转</th><th>卸力步数</th><th>通过音数</th></tr>'+[r,...(r.alternatives||[])].map((x,i)=>'<tr><td>'+(i?'对照 '+i:'试听')+'</td><td>'+fixed(x.postures.at(-1).swivel*180/Math.PI)+'°</td><td>'+x.take.unloaded+'</td><td>'+x.take.accepted+' / '+count+'</td></tr>').join("")+'</table>';
+    $("retry").hidden=!clips.clearance;
+    if(clips.clearance)$("retry").src="data:audio/mpeg;base64,"+clips.clearance;
+  }
+  $("scenes").innerHTML=cases.map((x,i)=>{
+    const gain=x.debut.accepted-x.control.accepted;
+    return '<button aria-pressed="'+(i===j)+'"><div><small>场景 '+x.world.seed+'</small><span class="'+(gain<0||!x.debut.completed?"red":"green")+'">'+(x.debut.completed?delta(gain):'中断')+'</span></div><b>'+x.control.accepted+' → '+x.debut.accepted+(x.world.seed===report.retest?.seed?' <small class="gold">补测</small>':'')+'</b></button>';
+  }).join("");
+  [...$("scenes").children].forEach((b,i)=>b.onclick=()=>show(i));
+  $("change").innerHTML='<span class="green">恢复 '+c.change.recovered.length+'</span>　<span class="red">新增失误 '+c.change.regressed.length+'</span>';
+  $("grid").innerHTML=keys.map((k,j)=>{
+    const t=c[k];
+    return '<div class="lane"><div class="label">'+labels[j]+'<b>'+t.accepted+' / '+count+'</b></div><div class="track">'+notes.map((n,i)=>{
+      const a=t.signals[i],fail=t.failed[i+1];
+      const title=(i+1)+" · "+n.name+" · "+(a?(fail==="grip"&&a[6]>1?"弓压超限":reasons[fail]||fail||"通过")+" · "+a[3]+"%":"未演奏");
+      return '<button data-note="'+i+'" data-key="'+k+'" class="tile '+(fail?'bad ':'')+(a&&j&&c.changes[i+1]?'updated':'')+'" title="'+title+'" aria-label="'+title+'"><i style="height:'+(a?Math.max(3,a[3]):0)+'%"></i></button>';
+    }).join("")+'</div></div>';
+  }).join("")+'<div class="axis"><span>第 1 音</span><span>24</span><span>47</span><span>71</span><span>'+count+'</span></div>';
+  $("grid").querySelectorAll("button").forEach(b=>b.onclick=()=>jump(+b.dataset.note,b.dataset.key));
+  const interrupted=keys.filter(k=>!c[k].completed);
+  $("rejection").textContent=interrupted.length?interrupted.map(k=>labels[keys.indexOf(k)]+"在第 "+(1+c[k].played)+" 音中断").join("，")+"。"+(c[interrupted[0]].error.includes("bow_radius/saddle")?"右前臂接触弓架托座。":"")+"灰色空位未演奏，保留在总分母中。":"";
+  $("pose").textContent="弓架偏转 "+fixed(c.yaw_deg)+"°";
+  $("contact").innerHTML='<table><tr><th>策略</th><th>卸力步数</th><th>最大滑移</th><th>限位余量</th></tr>'+keys.map((k,j)=>{
+    const t=c[k];
+    return '<tr><td>'+labels[j]+'</td><td class="'+(t.unloaded?'red':'green')+'">'+(t.completed?t.unloaded:"—")+'</td><td>'+fixed(t.peak_slip_mm,3)+' mm</td><td>'+fixed(t.joints?.min_limit_margin_deg,3)+'°</td></tr>';
+  }).join("")+'</table>';
+  $("rig").textContent=p?"弓架偏移 ("+c.xyz_mm.map(v=>fixed(v)).join(", ")+") mm　·　取弓 "+p.attempts+" 次　·　采纳 "+c.probes.filter(q=>q.used).length+"/4 次试弓":"取弓未完成";
+  source();move(0);
+  $("prev").disabled=$("next").disabled=!selection().length;
+}
+$("prev").onclick=()=>{const a=selection();jump(a.filter(v=>v<index).at(-1)??a.at(-1))};
+$("next").onclick=()=>{const a=selection();jump(a.find(v=>v>index)??a[0])};
+$("filter").onchange=filter;
+$("seek").oninput=()=>{pause();move(+$("seek").value)};
+$("source").onchange=()=>{const live=playing;pause();source();if(live&&!$("play").disabled)play()};
+$("play").onclick=()=>playing?pause():play();
+$("excerpt").onclick=()=>play(true);
+document.addEventListener("keydown",e=>{
+  if(e.target.matches("button,input,select,audio"))return;
+  if(e.code==="Space"){e.preventDefault();$("play").click()}
+  if(e.key==="ArrowRight")jump(Math.min(count-1,index+1));
+  if(e.key==="ArrowLeft")jump(Math.max(0,index-1));
+});
+audio.onplay=()=>$("retry").pause();
+$("retry").onplay=()=>pause();
+show(0);
+</script>
+</html>

@@ -143,13 +143,18 @@ def verify_phase(path, data, rules, bank):
         end = start + round(note.duration * SR)
         b = gesture(row["bow"])
         station = min(bank.data["stations"], key=lambda s: abs(s["angle"] - b.angle))
-        monitor = VibratoMonitor(note.hz, station["slope"], rules)
+        monitor = VibratoMonitor(
+            note.hz, station["slope"], rules, guard=data.get("guard_tone", False)
+        )
         monitor.start(b)
         for j, chunk in enumerate(
             np.split(wav[start:end] / 32767.0, round(note.duration * 50))
         ):
             for k in range(j * 20, j * 20 + 20):
                 monitor.control(k, b.stroke.load, b.stroke.speed)
+            if monitor.guard and (j + 1) * 20 == DECIDE_MS:
+                # Keep the original mm measurement, without another rounding step.
+                monitor.slip_mm = row["prefix_slip_mm"]
             monitor.observe(chunk)
         if row["events"] != monitor.events:
             raise ValueError("Cannot reproduce phase feedback")
