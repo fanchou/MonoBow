@@ -302,6 +302,8 @@ class DualViolin(HandViolin):
     assembly = staticmethod(assembly)
     arm_q = slice(JOINT_START, JOINT_START + 14)
     drives = slice(ACT_START, ACT_START + 14)
+    arm_v = arm_q
+    first_arm = JOINT_START
     joints = 49
     actuators = 39
     welds = 2
@@ -313,13 +315,15 @@ class DualViolin(HandViolin):
         m, d = self.m, self.d
         if (m.nq, m.nu, m.neq) != (self.joints, self.actuators, self.welds) or m.joint(
             "bow_shoulder_yaw"
-        ).id != JOINT_START:
+        ).id != self.first_arm:
             raise ValueError("Unexpected arm model layout")
         self.arm_sites = [
             m.site(a.side + post).id for a in ARMS for post in ("_end", "_mount")
         ]
         self.elbows = [m.body(a.side + "_fore").id for a in ARMS]
-        d.qpos[self.arm_q] = d.ctrl[self.drives] = command(*d.qpos[:6])
+        d.qpos[self.arm_q] = d.ctrl[self.drives] = command(
+            *self.bow_state(), *d.qpos[4 + self.q_offset : 6 + self.q_offset]
+        )
         self.ref = d.ctrl[self.drives].copy()
         self.vel = np.zeros(14)
         self.acc = np.zeros(m.nv)
@@ -362,19 +366,23 @@ class DualViolin(HandViolin):
     def trim_height(self, t):
         """Optional fine correction after computing the arm reference."""
 
-    def step_hand(self, row, limits, wrench, k, *args):
+    def move_arms(self, k):
         d = self.d
         ref = np.array(command(*d.ctrl[:5], 0.0))
         vel = (ref - self.ref) * HZ
-        self.acc[self.arm_q] = (vel - self.vel) * HZ
+        self.acc[self.arm_v] = (vel - self.vel) * HZ
         # Acceleration feedforward and damping compensation. The position
         # actuators still saturate at their configured torque limits.
         mj.mj_mulM(self.m, d, self.effort, self.acc)
-        d.ctrl[self.drives] = ref + (vel * self.kv + self.effort[self.arm_q]) / self.kp
+        d.ctrl[self.drives] = ref + (vel * self.kv + self.effort[self.arm_v]) / self.kp
         self.vel = vel
         self.ref = ref
         self.guide()
         self.trim_height(k / HZ - self.landing_delay)
+
+    def step_hand(self, row, limits, wrench, k, *args):
+        d = self.d
+        self.move_arms(k)
         result = super().step_hand(row, limits, wrench, k, *args)
         # The transforms in mjData are those entering the last integration
         # substep. Use that same instant for angles, just as for the fingers.

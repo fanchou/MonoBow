@@ -198,6 +198,7 @@ def practice(notes, seed, limit, expression, *, factory, library):
 
     stations = calibrate(hear)
     player = Apprentice(stations, seed, expression, library)
+    player.travel = factory.travel_limit
     rows, media, record = recorder(notes, seed, feedback)
     plan = []
     for i, note in enumerate(notes):
@@ -245,13 +246,13 @@ def practice(notes, seed, limit, expression, *, factory, library):
     )
 
 
-def study(out, sheet, library, seed=17, limit=32):
+def study(out, sheet, library, seed=17, limit=32, *, factory=GripViolin):
     result, media = train(
         out,
         seed,
         limit,
         sheet,
-        factory=GripViolin,
+        factory=factory,
         learner=partial(practice, library=library),
     )
     attach(result)
@@ -276,13 +277,27 @@ def main():
     )
     cli.add_argument("--seed", type=int, default=17)
     cli.add_argument("--limit", type=int, default=32)
+    cli.add_argument(
+        "--free",
+        action="store_true",
+        help="Play a free rigid bow with no guide or drive on it",
+    )
     args = cli.parse_args()
     library = []
     if args.memory:
         prior = json.loads(args.memory.read_text(encoding="utf8"))
         library = skills(prior) if isinstance(prior, dict) else prior
     sheet = json.loads(args.score.read_text(encoding="utf8")) if args.score else None
-    result, media = study(args.out, sheet, library, args.seed, args.limit)
+    from .freebow import FreeBow
+
+    result, media = study(
+        args.out,
+        sheet,
+        library,
+        args.seed,
+        args.limit,
+        factory=FreeBow if args.free else GripViolin,
+    )
     if not result["passed"]:
         raise SystemExit("Uncertified take. Review lesson.json.")
     export(args.out, result, media)

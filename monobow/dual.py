@@ -39,6 +39,8 @@ def export(out, result, media):
         if offset != len(force):
             raise ValueError("Incomplete bow force recording")
     name = "MonoBow-Grip.html" if result.get("grip_safety") else "MonoBow-Dual.html"
+    if result.get("free_safety"):
+        name = "MonoBow-Free.html"
     (out / name).write_text(page(data, melody=True), encoding="utf8")
 
 

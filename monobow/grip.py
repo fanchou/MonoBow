@@ -153,9 +153,12 @@ class GripGesture(PhraseGesture):
 
 
 class GripViolin(SoftViolin):
+    grip_q = GRIP_Q
+    grip_control = GRIP_CONTROL
     roll_rate = 4.85  # rad/s, allow the frog to settle on wide crossings
     assembly = staticmethod(instrument)
     arm_q = np.r_[JOINT_START : JOINT_START + 7, JOINT_START + 17 : JOINT_START + 24]
+    arm_v = arm_q
     joints = 59
     actuators = 49
     welds = 1
@@ -165,8 +168,10 @@ class GripViolin(SoftViolin):
         for j in range(5):
             add("frog", f"right_pad{j}", "grip", j)
         if [
-            self.m.joint(f"right_{digit}_{i}").id for digit in DIGITS for i in range(2)
-        ] != list(range(GRIP_Q.start, GRIP_Q.stop)):
+            self.m.joint(f"right_{digit}_{i}").qposadr[0]
+            for digit in DIGITS
+            for i in range(2)
+        ] != list(range(self.grip_q.start, self.grip_q.stop)):
             raise ValueError("Unexpected right-hand joint order")
         self.pressures = np.zeros(5)
         self.peak_grip = np.zeros(5)
@@ -224,7 +229,7 @@ class GripViolin(SoftViolin):
 
     def set_grip(self, load):
         weights = np.array([0.28 + self.balance, 0.26, 0.24, 0.22 - self.balance, 1.0])
-        self.d.ctrl[GRIP_CONTROL] = LEVER * np.repeat(load * weights, 2) / KP
+        self.d.ctrl[self.grip_control] = LEVER * np.repeat(load * weights, 2) / KP
 
     def loaded(self):
         kinds = [
@@ -252,7 +257,7 @@ class GripViolin(SoftViolin):
             self.set_grip(self.squeeze)
         result = super().step_hand(row, limits, wrench, k, *args)
         d = self.d
-        row[START : START + 10] = limits[(k + 1) * SUBSTEPS - 2, GRIP_Q]
+        row[START : START + 10] = limits[(k + 1) * SUBSTEPS - 2, self.grip_q]
         row[START + 10 : START + 15] = self.pressures
         end, mount = self.arm_sites[:2]
         axes = d.site_xmat[mount].reshape(3, 3)
@@ -261,7 +266,7 @@ class GripViolin(SoftViolin):
         rot = axes.T @ d.site_xmat[end].reshape(3, 3)
         q = np.empty(4)
         mj.mju_mat2Quat(q, rot.ravel())
-        row[START + 18 :] = q[1:] * np.sign(q[0])
+        row[START + 18 : START + 21] = q[1:] * np.sign(q[0])
         self.max_drift = max(self.max_drift, np.linalg.norm(delta))
         return result
 

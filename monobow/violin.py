@@ -189,13 +189,44 @@ class Violin:
     def __init__(self, rig=None):
         self.m = rig or model()
         self.d = mj.MjData(self.m)
-        self.d.qpos[:4] = [0.055, tangent(0) + 0.004, 0.0, 0.0]
+        self.reset_bow()
         self.left = np.zeros((4, 1024))
         self.right = self.left.copy()
         self.body = Body()
         self.x = self.friction = self.velocity = 0.0
         self.normals = [0.0] * 4
         self.setup()
+
+    q_offset = dof_offset = motor_offset = 0
+
+    def reset_bow(self):
+        self.d.qpos[:4] = [0.055, tangent(0) + 0.004, 0.0, 0.0]
+
+    def bow_state(self):
+        return self.d.qpos[:4]
+
+    def crossing(self, delta):
+        return max(0.079, abs(delta) / self.roll_rate)
+
+    transition = staticmethod(smooth)
+
+    def previous_bow(self):
+        return self.bow_state()
+
+    def bow_speed(self):
+        return self.d.qvel[3] - sin(self.d.qpos[2]) * self.d.qvel[1]
+
+    def drive(self, reference):
+        d = self.d
+        d.ctrl[:5] = reference
+        d.qfrc_applied[:] = d.qfrc_bias
+        d.qfrc_applied[3] -= self.friction
+
+    def check_path(self, limits):
+        m = self.m
+        bad = (limits < m.jnt_range[:, 0]) | (limits > m.jnt_range[:, 1])
+        if bad.any():
+            raise RuntimeError(f"Joint limit {np.where(bad.any(axis=0))}")
 
     def setup(self):
         self.pairs = {}
@@ -290,10 +321,11 @@ class Violin:
         trace = np.zeros((n, self.columns))
         limits = np.empty((n * SUBSTEPS, m.nq))
         q = d.qpos
-        old_dist, _, old_angle, _, old_shift = q[:5].tolist()
+        old_dist, _, old_angle, _ = map(float, self.previous_bow())
+        old_shift = float(q[4 + self.q_offset])
         # The drive's mean roll-rate bound applies only to the initial
         # crossing. The strike and release schedule stays on the score clock.
-        transition_time = max(0.079, abs(b.angle - old_angle) / self.roll_rate)
+        transition_time = self.crossing(b.angle - old_angle)
         self.landing_delay = self.approach_delay(transition_time)
         side = self.initial_hand()
         wrench = np.zeros(6)
@@ -305,7 +337,7 @@ class Violin:
         for k, row in enumerate(trace):
             t = k / HZ
             tail = b.duration - t
-            transition = smooth(t / transition_time)
+            transition = self.transition(t / transition_time)
             angle = old_angle + (b.angle - old_angle) * transition
             down = (1 if incoming else smooth((t - 0.061) / 0.075)) * (
                 1 if outgoing else smooth((tail - 0.022) / 0.082)
@@ -334,15 +366,17 @@ class Violin:
                 )
             if abs(self.x) > 0.272:
                 raise ValueError("insufficient bow travel")
-            d.ctrl[:5] = [
-                old_dist + (s.distance - old_dist) * transition,
-                self.bow_height(angle, down, pre + correction, t - self.landing_delay),
-                angle,
-                self.x,
-                shift,
-            ]
-            d.qfrc_applied[:] = d.qfrc_bias
-            d.qfrc_applied[3] -= self.friction
+            self.drive(
+                [
+                    old_dist + (s.distance - old_dist) * transition,
+                    self.bow_height(
+                        angle, down, pre + correction, t - self.landing_delay
+                    ),
+                    angle,
+                    self.x,
+                    shift,
+                ]
+            )
             osc = (
                 b.depth
                 * sin(2 * pi * b.rate * t)
@@ -352,10 +386,12 @@ class Violin:
             lane, stop, bend, pad, seat, norm = self.step_hand(
                 row, limits, wrench, k, t, tail, b, osc, side, incoming, outgoing
             )
-            dist = q[0]
-            v = d.qvel[3] - sin(q[2]) * d.qvel[1]
+            dist, height, tilt, displacement = self.bow_state()
+            v = self.bow_speed()
             normal = sum(norm)
-            gap = q[1] - tangent(q[2])
+            gap = height - tangent(tilt)
+            if self.q_offset:
+                row[34] = tilt
             if gap < -0.00006:
                 raise RuntimeError("bow crossed wire")
             self.friction = 0.0
@@ -396,15 +432,15 @@ class Violin:
             self.normals = norm
             self.velocity = v
             row[:10] = (
-                q[0],
-                q[1],
-                q[2],
+                dist,
+                height,
+                tilt,
                 gap,
                 normal,
                 v,
                 dist,
                 self.friction,
-                q[3] - 0.33,
+                displacement - 0.33,
                 LENGTH - dist,
             )
         if (
@@ -413,10 +449,7 @@ class Violin:
             or np.any(np.diff(trace[:, 18:22], axis=1) < 2 * PAD)
         ):
             raise RuntimeError("invalid trajectory or loaded transition")
-        if (limits < m.jnt_range[:, 0]).any() or (limits > m.jnt_range[:, 1]).any():
-            raise RuntimeError(
-                f"Joint limit {np.where(((limits < m.jnt_range[:, 0]) | (limits > m.jnt_range[:, 1])).any(axis=0))}"
-            )
+        self.check_path(limits)
         # Each call writes the bridge signal from index zero. Rebase the
         # rings without discarding their phase or their decaying tails.
         self.correction = correction

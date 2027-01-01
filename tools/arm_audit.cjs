@@ -85,7 +85,7 @@ for (const name of Object.keys(groups)) {
   geo.computeBoundingBox();
   meshes[name] = {
     geo,
-    bvh: new MeshBVH(geo),
+    bvh: new MeshBVH(geo, {maxLeafTris: 3}),
     box: new T.Box3(),
     mat: groups[name].matrixWorld,
   };
@@ -145,6 +145,11 @@ if (grip) {
       if (a < b && a.at(-1) !== b.at(-1)) pairs.push([a, b]);
   }
 }
+if (DATA.hand_geometry.free_bow) {
+  for (const a of ["bow", "fist", "hair"]) {
+    for (const b of ["violin", "body", "palm"]) pairs.push([a, b]);
+  }
+}
 const clearanceMm = { practice: {}, recoil: {}, recital: {} };
 const result = {},
   M = new T.Matrix4(),
@@ -169,7 +174,15 @@ function record(name, value, frame) {
 // AABB projections of several curled fingers overlap in world space. Test
 // their local bounds as well before descending both triangle trees.
 const localBox = new T.Box3(), inverse = new T.Matrix4();
-const callbacks = { intersectsTriangles: (a, b) => a.intersectsTriangle(b) };
+// Reject disjoint triangle boxes in the same local frame before the
+// expensive narrow-phase intersection test. Keep all touching boxes.
+const triA = new T.Box3(), triB = new T.Box3();
+function bounds(box,t) {
+  return box.makeEmpty().expandByPoint(t.a).expandByPoint(t.b).expandByPoint(t.c);
+}
+const callbacks = {
+  intersectsTriangles: (a,b) => bounds(triA,a).intersectsBox(bounds(triB,b)) && a.intersectsTriangle(b),
+};
 const feedback = { contacts: 0, recoils: 0, rebounds: 0, resets: 0 };
 let checks = 0,
   frames = 0,
@@ -238,6 +251,15 @@ for (let i = 0; i < DATA.frames; i++) {
     const opposition = Math.min(f[4], f[0] + f[1] + f[2] + f[3]);
     record("sampledOppositionN", opposition, i);
     if (r.run && !(opposition > 0)) throw Error("Released bow at " + i);
+  }
+  if (DATA.hand_geometry.free_bow) {
+    // Reconstruct the wrist from the unconstrained bow + measured grasp.
+    // Compare it with the independent right-arm endpoint, even in recoil.
+    const wrist = groups.bowWrist.getWorldPosition(v());
+    const socket = groups.fist.localToWorld(v().set(-35, 0, 2));
+    const mismatch = socket.distanceTo(wrist);
+    record("graspConnectionMm", mismatch, i);
+    if (mismatch > 0.25) throw Error("Right wrist separated at " + i + " " + mismatch);
   }
   for (const [side, id] of ["bow", "neck"].entries()) {
     const elbow = groups[id + "Elbow"],

@@ -553,7 +553,19 @@ function direct(m, lash, camera, t, cam, pan) {
   );
   if (hand) {
     m.poseHand(hand, sample(r.bridge));
-    if (rig) {
+    if (edit.hand_geometry?.free_bow) {
+      // Reflect the measured six-DOF body from instrument to violin coordinates.
+      // A quaternion's vector part is axial, hence the extra sign on reflection.
+      const i = edit.hand_geometry.free_bow.start;
+      const [x, y, z, qw, qx, qy, qz] = hand.slice(i, i + 7);
+      const neckTilt = new THREE.Quaternion().setFromAxisAngle(
+        V(0, 1, 0), Math.atan2(3.13, 154),
+      );
+      m.contact.position.set(-y, -x, z).multiplyScalar(rig.scale)
+        .applyQuaternion(neckTilt).add(V(148, 0, 22.45));
+      m.contact.quaternion.set(qy, qx, -qz, qw).normalize().premultiply(neckTilt);
+      m.bow.position.set(0, -rig.scale * rig.frog[0], 0);
+    } else if (rig) {
       m.bow.position.y = -rig.scale * (sample(r.pos) + 2 * rig.frog[0]);
       const d = 0.33 - sample(r.bridge);
       m.contact.position.z =

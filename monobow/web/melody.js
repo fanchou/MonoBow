@@ -932,6 +932,10 @@ function drawFrame() {
       const off = DATA.hand_geometry.grip.start + 10;
       for (let j = 0; j < 5; j++) txt("grip"+j, fmt(h[off+j], 2) + " N");
       txt("gripState", "目标 " + fmt(r.bow.squeeze, 2) + " N");
+      if (DATA.free_safety) {
+        const delta = h.slice(off + 5, off + 8);
+        txt("gripSlip", fmt(Math.hypot(...delta) * 1000, 3) + " mm");
+      }
       txt("waistRoll", fmt(waistAngle(r,at,1)*180/Math.PI) + "°");
     }
     if (DATA.dexterous) txt("support", fmt(h[33], 2) + " N");
@@ -1387,7 +1391,9 @@ if (DATA.dexterous) {
     }
     txt("stageLabel", "03　双臂协奏");
     $("model").append(
-      " 双臂各有肩 3 轴、肘 1 轴和腕 3 轴，与运弓和移把导轨共同受力。角度为实测值，回放按 100 Hz 采样插值。",
+      DATA.free_safety
+        ? " 双臂各有肩 3 轴、肘 1 轴和腕 3 轴。左手保留移把机构。角度与琴弓位姿按 100 Hz 采样插值。"
+        : " 双臂各有肩 3 轴、肘 1 轴和腕 3 轴，与运弓和移把导轨共同受力。角度为实测值，回放按 100 Hz 采样插值。",
     );
   }
 } else if (DATA.violin) {
@@ -1402,8 +1408,23 @@ if (DATA.hand_geometry?.grip) {
     : "从零开始，未使用过往演奏动作。";
   txt("policy", memory + "先用 " + DATA.probes.length +
     " 次耳测标定四弦。逐音比较握力、指间分配、指法、弓速和节奏，两拍长音要求听出稳定揉弦。听音失败才挥鞭。对握力消失、单指受力达到 12 N、弓根相对位移达到 2 mm 或弓压超过 1 N 均淘汰。★ 标记入选动作。整曲复演从初始状态连续执行，最后重新读取录音验收。");
-  txt("stageLabel", "04　握弓与技能迁移");
-  $("model").append(" 右手 10 个主动关节通过指腹接触握弓，运弓导轨辅助定位。握弓栏显示五指实测法向力。失误后，单独的 MuJoCo 模型求解鞭梢等效质量碰撞与腰部双轴回弹，弦音评分不包含鞭声。");
+  if (DATA.free_safety) {
+    txt("stageLabel", "04　自由运弓");
+    $("gripPanel").querySelector("h2").textContent = "无导轨握弓";
+    const slip = document.createElement("div");
+    slip.textContent = "弓根偏移";
+    const value = document.createElement("b");
+    value.id = "gripSlip";
+    slip.append(value);
+    $("gripPanel").insertBefore(slip, $("waistRoll").parentElement);
+    $("gripPanel").classList.add("freeBow");
+    $("model").append(" 琴弓重 " + fmt(DATA.free_safety.bow_mass_kg * 1000, 0) +
+      " g，具有六个自由度，无导轨、焊接或弓上电机。右手从弓根两侧合拢，10 个指关节靠接触与摩擦持弓。弓根偏移为手腕与握持参考点的实测距离。");
+  } else {
+    txt("stageLabel", "04　握弓与技能迁移");
+    $("model").append(" 右手 10 个主动关节通过指腹接触握弓，运弓导轨辅助定位。");
+  }
+  $("model").append(" 握弓栏显示五指实测法向力。失误后，单独的 MuJoCo 模型求解鞭梢等效质量碰撞与腰部双轴回弹，弦音评分不包含鞭声。");
 }
 records();
 seek(0);

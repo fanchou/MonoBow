@@ -14,13 +14,42 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 
 [早期版《欢乐颂》演示 · 02:19.90](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.mp4) · [听分弓与连弓的差别 · 01:45.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.mp4) · [自主选奏 · 01:37.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4) · [四弦《欢乐颂》 · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [双手学琴《小星星》 · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [按谱学琴 · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 轮长弓训练 · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [试听音轨](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [运行演示](#快速开始) · [实验结果](#结果与边界) · [参考来源](#参考来源)
 
-[![四弦演奏《欢乐颂》，同步显示五指握弓力、双臂和琴谱](docs/media/grip-stage.jpg)](docs/media/grip-stage.jpg)
+[![四弦演奏《欢乐颂》，同步显示五指握弓力、双臂和琴谱](docs/media/free-stage.jpg)](docs/media/free-stage.jpg)
 
 </div>
 
-### 第四阶段 · 换一首曲子，能少练多少次？
+### 第四阶段 · 撤掉导轨，右手能握住琴弓吗？
 
-[听新版《欢乐颂》 · 01:36](docs/media/grip.wav) · [握弓特写](docs/media/grip-close.jpg) · [触肩后的侧倾](docs/media/grip-reaction.jpg) · [逐次试奏](evidence/grip.json) · [网格复核](evidence/grip-geometry.json)
+[看失误、重试与演奏片段 · 00:20](docs/media/free.mp4) · [听完整《欢乐颂》 · 01:36](docs/media/free.wav) · [握弓特写](docs/media/free-close.jpg) · [触肩反馈](docs/media/free-reaction.jpg) · [逐次试奏](evidence/free.json) · [网格复核](evidence/free-geometry.json) · [电机对照实验](evidence/free-ablation.json)
+
+**先让机器人松手。** 稳定握弓时，琴弓在 30 毫秒内只移动了 0.002 毫米。张开手指后，五个指腹全部脱离弓根，琴弓下落 4.23 毫米。单独关闭手指、腕、肘、肩电机，同样时间内琴弓分别移动 1.33、2.28、0.97 和 3.36 毫米。
+
+[自由琴弓模型](monobow/freebow.py)移除了运弓滑台和四个导轨驱动。琴弓有六个自由度，受重力、指腹接触力和琴弦作用力影响。机器人用右手 10 个指关节和肩、肘、腕共 7 个轴带动琴弓。弓根滑移时，控制器根据仿真测量值微调腕高和指姿。学习器听取录音，比较握力、指间分配、指法、弓速、触弦位置和节奏。底层控制仍使用逆运动学。31 克刚性琴弓从预弯的手指之间起步，初始不接触指腹，五指在重力下合拢。尚未模拟从桌面取弓，左手仍有移把机构。
+
+**听第 6 音。** 视频开头这次 G4 只有 13/25 个稳定窗通过。机器人受击后从 3 指换成 2 指，移动左手，把目标握力从 5.55 N 降到 4.80 N，同时调整起弓时机，重试通过了全部 25 个窗。第 91 音另有一次试奏听音合格，仍因弓压和偏移双双超限被淘汰。
+
+| 种子 | 迁移动作 | 耳测标定 | 试奏次数 | 听音失误 | 换弦次数 | 连续复演 | 稳定窗 |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 17 | 60 | 22 | 201 | 104 | 36 | 94/94 | 2546/2546 |
+
+最终演奏从初始状态连续执行选定动作 96 秒，保留底层反馈，途中不重试，结束后重新读取 WAV 逐音验收。384,000 个物理步中，弓压峰值 0.967 N，最低对握力 2.977 N，允许接触处的最大重叠量为 0.0304 mm（限值 0.060 mm）。按 1 kHz 采样，五指同时受力的采样点有 95,995/96,000 个。第 63 和 80 音共出现 5 个无名指或小指卸力的采样点，拇指与对侧手指始终保持对握。弓根在第 93 音偏移最大，达到 **1.9765 mm**，接近 2 mm 的淘汰线。右肘屈曲范围为 44.3° 至 117.4°。网格检查覆盖练习、独立仿真的受击回弹与最终演奏，共 30,780 帧。对指定部件做了 23,854,500 次配对检查，未发现意外相交、穿地或关节反弯。右腕与握弓手连接点的最大回放误差为 0.070 mm。104 次听音失误均触发触肩、侧倾、回弹和复位。
+
+按快速开始安装依赖后，使用新目录运行。离线打开 `MonoBow-Free.html`，选择「握弓」查看特写。最后一条命令在 Linux 上用 Chromium、EGL 和 FFmpeg 录制重试过程和完整演奏。去掉 `--full` 可录制短片。
+
+```bash
+python -m monobow.transfer --free --memory evidence/grip.json --seed 17 --out run_free
+python -m tools.free_audit --run run_free --out run_free/free-ablation.json
+npm ci --prefix tools
+node tools/arm_audit.cjs run_free/MonoBow-Free.html
+python -m pip install -r tools/studio-requirements.txt
+python -m playwright install chromium
+python -m tools.screenshots run_free/MonoBow-Free.html
+python -m tools.dashboard_film run_free/MonoBow-Free.html run_free/frames --full
+```
+
+### 第四阶段 · 有导轨的技能迁移对照
+
+[听导轨版《欢乐颂》 · 01:36](docs/media/grip.wav) · [握弓特写](docs/media/grip-close.jpg) · [触肩后的侧倾](docs/media/grip-reaction.jpg) · [逐次试奏](evidence/grip.json) · [网格复核](evidence/grip-geometry.json)
 
 **先听第一音。** 机器人从上一版《欢乐颂》带来 58 个独立运弓动作。右手改成接触握弓后，沿用的第一弓没有一个稳定窗通过。保持左手、弓速和起收弓指令不变，将目标握力从 4.80 N 调到 5.55 N，食指分配从 28% 调到 24.5%，第二次就通过了全部 25 个窗。点击网页中的「握弓」可跟随弓根，逐指查看法向力。
 

@@ -385,6 +385,9 @@
   .handPanel.dex:not([hidden]) {
     grid-template-columns: 1.08fr repeat(6, 1fr);
   }
+  .handPanel.freeBow:not([hidden]) {
+    grid-template-columns: 1.2fr repeat(7, 1fr);
+  }
 }
 #pressurePanel:not([hidden]) {
   display: grid;

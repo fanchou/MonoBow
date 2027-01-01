@@ -15,13 +15,17 @@ def capture_grip(p, out):
     assert p.evaluate("""current.run && current.bowForce && !$('gripPanel').hidden &&
         $('armPanel').getBoundingClientRect().bottom <= innerHeight &&
         Array.from({length:5}, (_,i)=>parseFloat($('grip'+i).textContent)).every(Number.isFinite)""")
-    p.screenshot(path=out / "grip-stage.jpg", quality=95)
+    slug = "free" if p.evaluate("!!DATA.free_safety") else "grip"
+    if slug == "free":
+        assert p.evaluate("""Number.isFinite(parseFloat($('gripSlip').textContent))
+          && $('stageLabel').textContent.includes('自由运弓')""")
+    p.screenshot(path=out / f"{slug}-stage.jpg", quality=95)
     p.click("#views button:nth-child(6)")
     p.mouse.move(0, 0)
     assert p.evaluate(
         "camera === 7 && document.querySelector('#views .on').textContent === '握弓'"
     )
-    p.locator("#space").screenshot(path=out / "grip-close.jpg", quality=95)
+    p.locator("#space").screenshot(path=out / f"{slug}-close.jpg", quality=95)
     failed = p.evaluate("takes.find(r=>r.event.impact!=null)?.event.impact")
     if failed is None:
         return
@@ -30,7 +34,7 @@ def capture_grip(p, out):
     assert p.evaluate(
         "parseFloat($('waistRoll').textContent) <= -6 && document.querySelector('#views .on').textContent === '全景'"
     )
-    p.locator("#space").screenshot(path=out / "grip-reaction.jpg", quality=95)
+    p.locator("#space").screenshot(path=out / f"{slug}-reaction.jpg", quality=95)
     p.evaluate("frame=>seek(frame/fps)", failed + 25)
     assert p.evaluate("parseFloat($('waistRoll').textContent)>0")
     p.evaluate("seek(current.event.ready/fps)")

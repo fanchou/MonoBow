@@ -252,11 +252,15 @@ class HandViolin(Violin):
         self.points = np.array(
             [m.body(f"{n}_{i}").id for n in DIGITS for i in range(1, 5)]
         )
-        self.angles = np.array([m.joint(f"{n}_{a}").id for n in DIGITS for a in JOINTS])
+        self.angles = m.jnt_qposadr[
+            [m.joint(f"{n}_{a}").id for n in DIGITS for a in JOINTS]
+        ]
         self.rest = hover(0.0)
-        d.ctrl[:4] = d.qpos[:4]
+        if not self.q_offset:
+            d.ctrl[:4] = d.qpos[:4]
+        u = self.motor_offset
         d.qpos[self.angles] = [*self.rest.ravel(), *grasp(0)]
-        d.ctrl[5:25] = d.qpos[self.angles]
+        d.ctrl[5 + u : 25 + u] = d.qpos[self.angles]
         self.last = 0.055
         self.count = 0
         self.allowed = -1
@@ -265,7 +269,8 @@ class HandViolin(Violin):
         self.preload = 7.0
         self.feedback = 0.0
         for k in range(360):
-            d.ctrl[21:25] = grasp(7.0 * smooth(k / 210))
+            d.ctrl[21 + u : 25 + u] = grasp(7.0 * smooth(k / 210))
+            self.settle(k)
             mj.mj_step(m, d)
             self.inspect(np.zeros(self.columns), np.zeros(6))
             self.check_limits(d.qpos)
@@ -275,11 +280,18 @@ class HandViolin(Violin):
     def __init__(self, rig=None):
         super().__init__(rig or model())
 
+    def settle(self, k):
+        """Apply optional actuator commands during preloading."""
+
     def setup_grip(self, add):
         """Optional contacts on the bow side of the instrument."""
 
     def initial_hand(self):
-        return self.d.ctrl[5:21].reshape(4, 4).copy()
+        return (
+            self.d.ctrl[5 + self.motor_offset : 21 + self.motor_offset]
+            .reshape(4, 4)
+            .copy()
+        )
 
     def loaded(self):
         return self.d.ncon != 1 or self.support_id not in self.d.contact.geom[0]
@@ -326,11 +338,12 @@ class HandViolin(Violin):
         if incoming or outgoing:
             raise ValueError("This hand uses detached strokes")
         m, d = self.m, self.d
-        q = d.qpos
+        q = d.qpos[self.q_offset :]
         # Translate while clear of the strings, then flex the selected digit.
         move = smooth(t / 0.052)
         self.allowed = j = b.finger - 1
-        arms = d.ctrl[5:21].reshape(4, 4)
+        u = self.motor_offset
+        arms = d.ctrl[5 + u : 21 + u].reshape(4, 4)
         if k == 0:
             self.rest = hover(b.lateral)
         if move < 1:
@@ -360,9 +373,9 @@ class HandViolin(Violin):
         # A slow support loop uses the actual reaction and load. The fast
         # response is passive through the unactuated vertical wrist spring.
         self.preload = min(10.0, max(4.0, self.preload + 0.075 * self.feedback))
-        d.ctrl[21:25] = grasp(self.preload)
+        d.ctrl[21 + u : 25 + u] = grasp(self.preload)
         for i, bend in enumerate(q[WIRE : WIRE + 4].tolist()):
-            d.qfrc_applied[WIRE + i] -= (
+            d.qfrc_applied[WIRE + self.dof_offset + i] -= (
                 TENSIONS[i]
                 * bend
                 * (1 / hypot(self.last, bend) + 1 / hypot(LENGTH - self.last, bend))
@@ -372,13 +385,13 @@ class HandViolin(Violin):
             if tick == SUBSTEPS - 1:
                 # MuJoCo computes contacts and transforms before integration.
                 # Record hinge states at that same instant for FK checks.
-                row[105:125] = q[self.angles]
+                row[105:125] = d.qpos[self.angles]
                 row[125] = q[30]
                 row[44] = q[5]
                 row[26:30] = q[10:30:5]
                 row[35] = q[4]
             mj.mj_step(m, d)
-            limits[k * SUBSTEPS + tick] = q
+            limits[k * SUBSTEPS + tick] = d.qpos
             support.append(self.inspect(row, wrench))
         row[43] = support[-1]
         row[127:129] = min(support), max(support)

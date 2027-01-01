@@ -25,10 +25,11 @@ def packet(pipe):
 
 
 class Film:
-    def __init__(self, pipe, width, samples):
+    def __init__(self, pipe, width, samples, *, height=None, background=(0.985,) * 3):
         self.pipe = pipe
         self.c = c = gl.create_standalone_context(backend="egl")
-        self.width, self.height = sz = width, width * 9 // 16
+        self.width, self.height = sz = width, height or width * 9 // 16
+        self.background = background
         args = packet(pipe)
         self.sun = matrix(args["sun"])
         vertex = """#version 330
@@ -89,7 +90,7 @@ void main(){gl_Position=mvp*vec4(position,1.0);}
             self.depth["mvp"].write((self.sun @ model).T.copy())
             shadow.render()
         self.fb.use()
-        self.fb.clear(0.985, 0.985, 0.985)
+        self.fb.clear(*self.background)
         self.tex.use(0)
         view = matrix(frame["view"])
         self.shader["projectionMatrix"].write(matrix(frame["proj"]).T.copy())

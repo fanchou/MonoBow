@@ -14,13 +14,42 @@ MonoBow is a violin robot that learns by ear in MuJoCo. It starts with one open 
 
 [Earlier Ode to Joy demo · 02:19.90](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/dex.mp4) · [Compare two bowings · 01:45.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/concert.mp4) · [Score-only performance · 01:37.80](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/solo.mp4) · [Ode to Joy on four strings · 01:58.55](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/ode.mp4) · [Twinkle, Twinkle, Little Star · 01:22.95](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/twinkle.mp4) · [Learning a melody · 01:03.05](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/melody.mp4) · [40 open-string rounds · 02:58.5](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/preview.mp4) · [Audio only](https://raw.githubusercontent.com/fanchou/MonoBow/main/docs/media/studio.mp3) · [Quick start](#quick-start) · [Results](#results-and-limits) · [Inspiration](#inspiration)
 
-[![Ode to Joy with live grip forces, joint angles and score](docs/media/grip-stage.jpg)](docs/media/grip-stage.jpg)
+[![Ode to Joy with live grip forces, joint angles and score](docs/media/free-stage.jpg)](docs/media/free-stage.jpg)
 
 </div>
 
-### Stage IV · How much practice carries over to a new score?
+### Stage IV · Can the hand hold a free bow?
 
-[Listen to the new Ode · 01:36](docs/media/grip.wav) · [Bow grip](docs/media/grip-close.jpg) · [Shoulder response](docs/media/grip-reaction.jpg) · [Every audition](evidence/grip.json) · [Mesh audit](evidence/grip-geometry.json)
+[Watch the retry and recital excerpt · 00:20](docs/media/free.mp4) · [Full Ode · 01:36](docs/media/free.wav) · [Grip close-up](docs/media/free-close.jpg) · [Shoulder response](docs/media/free-reaction.jpg) · [Every trial](evidence/free.json) · [Mesh audit](evidence/free-geometry.json) · [Motor controls](evidence/free-ablation.json)
+
+**Open the hand.** With a steady grip the bow moved 0.002 mm in 30 ms. Opening the fingers broke contact with all five pads and the bow fell 4.23 mm. Disabling the finger, wrist, elbow or shoulder motors separately displaced the bow by 1.33, 2.28, 0.97 and 3.36 mm respectively over the same interval.
+
+The [free bow](monobow/freebow.py) has six degrees of freedom. We removed all four guide drives and the carriage. Gravity, finger contact and string forces act on the bow. Ten finger hinges and seven shoulder, elbow and wrist axes drive the right hand. A feedback controller corrects wrist height and finger posture as the frog slips. The learner uses recordings to choose grip force, finger loading, fingering, bow speed, contact point and timing. The controller uses measured simulator states and inverse kinematics. The 31 g rigid bow starts between pre-curled fingers, clear of the pads. The hand closes under gravity. Picking up a bow from a table and unassisted left-hand shifts are outside this experiment.
+
+**Listen to note 6.** In the clip the first G4 attempt shown passes 13 of 25 windows. The robot reacts to the mistake, changes from finger 3 to 2, shifts its hand, lowers the grip target from 5.55 to 4.80 N and revises the attack. The retry passes all 25 windows. On note 91 an acoustically successful trial still failed both the force and slip checks.
+
+| Seed | Prior gestures | Calibration probes | Auditions | Audio failures | String changes | Continuous take | Stable windows |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 17 | 60 | 22 | 201 | 104 | 36 | 94/94 | 2546/2546 |
+
+The final take restarts from the initial state and executes the selected gestures over 96 seconds without retries. Local feedback stays active. Each note is rescored from the saved WAV. Across 384,000 physics steps the peak bow force was 0.967 N, minimum opposing force 2.977 N and maximum intended contact overlap 0.0304 mm (limit 0.060 mm). Of 96,000 samples at 1 kHz, 95,995 show all five pads loaded. The ring or little finger unloaded at five samples on notes 63 and 80. The thumb maintained opposition throughout. The maximum frog displacement was **1.9765 mm** on note 93, close to the 2 mm rejection threshold. The right elbow flexed from 44.3° to 117.4°. The mesh audit covers 30,780 playback frames, including practice and the separate recoil simulation. Across 23,854,500 pair checks on the monitored parts, we found no unintended intersections, floor crossings or joint hyperextension. The largest mismatch between the wrist and hand in playback was 0.070 mm. All 104 listening failures produced shoulder contact, recoil, rebound and reset.
+
+After the quick start, use a new output directory. Open `MonoBow-Free.html` locally and select 握弓 for the close-up. The last command records the retry and the complete take using Chromium, EGL and FFmpeg on Linux. Omit `--full` for the short preview.
+
+```bash
+python -m monobow.transfer --free --memory evidence/grip.json --seed 17 --out run_free
+python -m tools.free_audit --run run_free --out run_free/free-ablation.json
+npm ci --prefix tools
+node tools/arm_audit.cjs run_free/MonoBow-Free.html
+python -m pip install -r tools/studio-requirements.txt
+python -m playwright install chromium
+python -m tools.screenshots run_free/MonoBow-Free.html
+python -m tools.dashboard_film run_free/MonoBow-Free.html run_free/frames --full
+```
+
+### Stage IV · Skill transfer with the guide installed
+
+[Listen to the guided Ode · 01:36](docs/media/grip.wav) · [Bow grip](docs/media/grip-close.jpg) · [Shoulder response](docs/media/grip-reaction.jpg) · [Every audition](evidence/grip.json) · [Mesh audit](evidence/grip-geometry.json)
 
 **Listen to the first note.** The robot brought 58 individual bow strokes from the previous Ode. With the new contact grip, the first attempt missed every stable window. It left the fingering, bow speed and timing commands unchanged, raised target grip force from 4.80 N to 5.55 N and reduced the index finger’s share from 28% to 24.5%. All 25 windows passed on the second attempt. Select 握弓 to follow the frog and read each finger’s normal force.
 
