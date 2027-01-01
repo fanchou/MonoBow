@@ -18,6 +18,48 @@ MonoBow is a violin robot that learns by ear in MuJoCo. It starts with one open 
 
 </div>
 
+### Stage XV · Stabilizing the attack after a pressure change
+
+[Matched training](evidence/launch-training.json) · [Frozen policy](evidence/launch-policy.json) · [All 32 pairs](evidence/launch-evaluation.json)
+
+**Neither controller reached 94/94.** Both peaked at 93/94. Fewer cascades came with more isolated misses and more weak windows after pressure changes. Adaptive launch remains an optional experiment.
+
+[Matched post-hoc replay](evidence/launch-followup.json) selected the intervention with the most new successor misses, at note 40. With only this launch withdrawn, the controller continued to use fresh feedback for the next two notes in each of 31 scenes. Pass counts at notes 40–42 went from 31, 0, 31 to 29, 31, 31. A blanket rollback would harm two stable notes. These offline branches never count as qualifying takes.
+
+| Metric | Delayed confirmation | Adaptive launch |
+|---|---:|---:|
+| Whole passes / scheduled | 0/32 | 0/32 |
+| Mechanical passes / completed | 29/31 | 28/31 |
+| Accepted notes | 2799/2914 | 2809/2914 |
+| Stable windows | 77289/78926 | 77549/78926 |
+| Weak early windows | 645/28396 | 656/28396 |
+| Misses after pressure changes | 96/2043 | 89/2043 |
+| Weak early windows after pressure changes | 580/19872 | 596/19872 |
+| Notes crossing below threshold after pressure changes | 10 | 1 |
+| Isolated misses / cascade starts | 84 / 16 | 101 / 2 |
+
+Accepted notes increased in 10 scenes, tied in 10 and fell in 11 (two-sided paired sign test p = 1). At matching score positions 96 notes recovered and 86 regressed, including 85 new isolated misses. There were 0 new whole passes and 0 lost passes. The denominator retains 1 pickup rejection per arm. Earlier actions change the hand and string state, so individual differences can reflect upstream choices.
+
+**Choosing the stroke.** In 24 previous performances each of 648 shared starting states had 10 candidate contact points, pressures, onsets, acceleration times and finger supports. Of those, 6,449 ran and 31 were unavailable. A candidate needs support from at least 16 scenes, no lost passes, safe grip and no increase in early weak windows or drops. The last three notes contribute stability, fundamental energy, pitch error, slip, finger load and peak bow force. The player checks rack clearance on the incoming path and conserves bow travel on the 1 ms control clock. It made 648 changes. Removing audio similarity, removing hand similarity or keeping just the last note changed 65, 15 and 6 launch choices on recorded histories. These are decision checks, without rolling out altered trajectories.
+
+**Qualification.** Isolation requires no other miss within two notes on either side. A miss followed by another within two notes starts a cascade. The frozen comparison covers 78000–78031. Four half-second open-string calibration probes precede a single uninterrupted take. All recording, pitch, timing, grasp and joint gates are unchanged. Both arms use the positions where adjacent control pressures differ by at least 20 mN. We count windows below 38% fundamental energy in the first 200 ms of scored sustain, clipped to the scored region on short notes. A separate count identifies notes crossing from above to below the threshold.
+
+**Reproduction.** Use the full checkout, locked dependencies, Python 3.12, LF and Bash, plus FFmpeg for the listening page. Full Windows discovery ran 327 tests. All 32 additions passed. The same 16 failure records remain. Regrading 10 older recordings reproduced all 784 verdicts and stable-window counts. Floating-point fields differed on 414 notes.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+root=run_xv
+python -m tools.launch_train --root "$root/train"
+python -m tools.launch_fit --root "$root/train"
+for mode in control launch; do
+    python -m tools.launch_trial --root "$root/trial" --mode "$mode"
+done
+python -m tools.launch_report --root "$root/trial"
+python -m tools.launch_followup --root "$root/trial"
+python -m tools.launch_view --root "$root/trial" --html launch.html
+python -m unittest discover -s tests -v
+```
+
 ### Stage XIV · Does a fading fundamental need immediate pressure correction?
 
 [Matched trials](evidence/decay-training.json) · [Initial policy](evidence/decay-policy.json) · [64 pairs](evidence/decay-evaluation.json) · [Delayed confirmation](evidence/decay-confirm.json) · [24 new pairs](evidence/decay-confirmation.json)

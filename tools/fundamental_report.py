@@ -39,31 +39,50 @@ class Check:
         if self.model != reconstruct(self.model):
             raise ValueError("Cannot reconstruct frozen policy")
 
-    def replay(self, rows, plan, phrase):
+    def replay(self, rows, plan, phrase, *, launch=None):
         from monobow.reserve import Secured
 
-        player = (Secured if self.recovery_rules is not None else Fundamental)(
-            phrase, self.model
-        )
+        player = launch or (
+            Secured if self.recovery_rules is not None else Fundamental
+        )(phrase, self.model)
         expected = list(plan)
         changes, decisions = {}, []
         diagnostics = dict(no_audio=[], no_touch=[], one_previous=[])
+        launch_diagnostics = {k: [] for k in diagnostics}
         for i, row in enumerate(rows):
             args = NOTES[i : i + MEMORY], plan[i : i + MEMORY]
+            if launch is not None:
+                player.path(
+                    expected[i - 1] if i else None, rows[i - 1]["x_end"] if i else 0.0
+                )
             action, decision = player.choose(*args)
             if row["phrase"] != decision:
                 raise ValueError("Decision does not follow the sensor history")
+
+            def compare_choice(
+                key, alt, log, pos=i + 1, actual=action, original=decision
+            ):
+                if alt != actual:
+                    diagnostics[key].append(pos)
+                if launch is not None and log.get("launch", {}).get(
+                    "spec"
+                ) != original.get("launch", {}).get("spec"):
+                    launch_diagnostics[key].append(pos)
+
             for key, kwargs in (
                 ("no_audio", dict(sound=False)),
                 ("no_touch", dict(touch=False)),
             ):
-                if player.choose(*args, **kwargs)[0] != action:
-                    diagnostics[key].append(i + 1)
+                compare_choice(key, *player.choose(*args, **kwargs))
             saved = player.history
             player.history = saved[-1:]
-            if player.choose(*args)[0] != action:
-                diagnostics["one_previous"].append(i + 1)
+            if launch is not None:
+                earlier = player.base.history
+                player.base.history = earlier[-1:]
+            compare_choice("one_previous", *player.choose(*args))
             player.history = saved
+            if launch is not None:
+                player.base.history = earlier
             if action != plan[i]:
                 changes[str(i + 1)] = dict(
                     pressure_N=action.stroke.load, accent=action.stroke.accent
@@ -76,6 +95,7 @@ class Check:
             minimum_N=[r["load_N"] for r in rows],
             changes=changes,
             diagnostics=diagnostics,
+            launch_diagnostics=launch_diagnostics,
             decisions=decisions,
         )
 

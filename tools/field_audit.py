@@ -242,6 +242,7 @@ def run(
             raise ValueError("Wrong debut partition or policy")
         report["debut_sha256"] = hashlib.sha256(raw).hexdigest()
     player = None
+    use_launch = False
     capture = None
     horizon = HORIZON
     if protect and not coordination:
@@ -313,6 +314,12 @@ def run(
                         from monobow.reserve import Secured, recovery
 
                         player = Secured(learned, policy_data)
+                        use_launch = "launch" in policy_data
+                        if use_launch and (
+                            "decay" not in policy_data
+                            or not policy_data.get("confirmation")
+                        ):
+                            raise ValueError("Launch requires delayed confirmation")
                         capture.recovery = partial(recovery, player.rules)
                         if "decay" in policy_data:
                             from monobow.decay import Decay
@@ -385,6 +392,12 @@ def run(
                     rig.target, rig.yaw, plan, swivel_limit
                 )
                 rig.score_swivel = report["postures"][-1]["swivel"]
+                if use_launch:
+                    from monobow.launch import LaunchPlayer
+
+                    player = LaunchPlayer(
+                        learned, policy_data, report["scan"], rig.score_swivel
+                    )
                 if settle:
                     from monobow.traction import prepare_crossings
 
@@ -434,6 +447,8 @@ def run(
                 plan[i] = place(plan[i], rig.x, rig.travel_limit)
             action = plan[i]
             if player:
+                if use_launch:
+                    player.path(plan[i - 1] if i else None, rig.x)
                 action, decision = player.choose(
                     notes[i : i + horizon], plan[i : i + horizon]
                 )

@@ -94,8 +94,12 @@ def examine(seed, root, *, review=None):
         or poses != data["postures"]
     ):
         raise ValueError("Preparation mismatch")
+    phrase = json.loads(POLICY.read_bytes())
+    launch = None
+    if review and hasattr(review, "launch_player"):
+        launch = review.launch_player(phrase, scan, poses[-1]["swivel"])
     expected, history = check.replay(
-        data["rows"], prepare_crossings(plan), json.loads(POLICY.read_bytes())
+        data["rows"], prepare_crossings(plan), phrase, launch=launch
     )
     result = verify_take(data, path, expected, [], bank)
     if not result["completed"]:

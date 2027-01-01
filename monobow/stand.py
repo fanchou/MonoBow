@@ -36,10 +36,13 @@ def blend(t):
     return u**3 * (10 + u * (6 * u - 15))
 
 
-def sweep(plan):
+def sweep(plan, *, previous=None, x=0.0):
     """Nominal score samples, including the roll between consecutive strings."""
-    x = t = old_angle = 0.0
-    old_dist = 0.055
+    # A mid-phrase check starts at the actual previous command. At least
+    # two notes have elapsed so the planned shoulder swivel is fully engaged.
+    t = RAMP if previous is not None else 0.0
+    old_angle = previous.angle if previous is not None else 0.0
+    old_dist = previous.stroke.distance if previous is not None else 0.055
     for b in plan:
         a = b.angle
         dist = b.stroke.distance
@@ -61,9 +64,9 @@ def sweep(plan):
         x, old_angle, old_dist = end, a, dist
 
 
-def assess(target, yaw, plan, trials):
+def assess(target, yaw, plan, trials, *, previous=None, x=0.0):
     """No privileged fixture coordinates. Reconstruct the rack in the sensed frame."""
-    samples = list(sweep(plan))
+    samples = list(sweep(plan, previous=previous, x=x))
     points = np.stack([pt for pt, _, _ in samples])
     low, high = np.array(BOUNDS).T
     along = np.linspace(ELBOW_TRIM, BOW.v - WRIST_TRIM, 112) / BOW.v
