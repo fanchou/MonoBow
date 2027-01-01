@@ -2,7 +2,6 @@
 
 import json
 import shutil
-import subprocess
 import unittest
 from dataclasses import asdict, replace
 from pathlib import Path
@@ -30,6 +29,7 @@ from monobow.ode import audit, score, verify_contacts
 from monobow.physics import Stroke
 from monobow.solo import read_score
 from monobow.violin import PhraseGesture, X
+from tools.node_check import run_node
 
 ROOT = Path(__file__).resolve().parents[1]
 WAV = ROOT / "docs/media/dex.wav"
@@ -326,9 +326,9 @@ class Recital(unittest.TestCase):
         script = "\n".join(
             (WEB / p).read_text(encoding="utf8") for p in ("sculpt.js", "director.js")
         )
-        subprocess.run(
-            ["node", "-e", script + code],
-            input=json.dumps(
+        run_node(
+            script + code,
+            json.dumps(
                 dict(
                     fps=FPS,
                     frames=row["frames"],
@@ -336,8 +336,6 @@ class Recital(unittest.TestCase):
                     hand_geometry=hand_geometry(),
                 )
             ),
-            text=True,
-            check=True,
             cwd=WEB,
         )
 

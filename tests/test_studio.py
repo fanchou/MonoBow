@@ -1,7 +1,6 @@
 import base64
 import json
 import shutil
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,6 +10,7 @@ from scipy.io import wavfile
 
 from monobow.build import WEB, enrich, page
 from monobow.studio import build, montage, reaction, render_reference
+from tools.node_check import run_node
 
 ROOT = WEB.parents[1]
 
@@ -183,9 +183,7 @@ class StudioTimeline(unittest.TestCase):
         script = "\n".join(
             (WEB / p).read_text(encoding="utf8") for p in ("director.js", "score.js")
         )
-        subprocess.run(
-            ["node", "-e", script + js], input=json.dumps(data), text=True, check=True
-        )
+        run_node(script + js, json.dumps(data))
 
     def test_only_failed_reports_can_trigger(self):
         for urgency in (0.0, 0.5, 1.0):
@@ -310,11 +308,9 @@ class StudioTimeline(unittest.TestCase):
         script = "\n".join(
             (WEB / p).read_text(encoding="utf8") for p in ("sculpt.js", "director.js")
         )
-        subprocess.run(
-            ["node", "-e", script + code],
-            input=json.dumps(edit),
-            text=True,
-            check=True,
+        run_node(
+            script + code,
+            json.dumps(edit),
             cwd=WEB,
         )
 
@@ -347,10 +343,8 @@ class StudioTimeline(unittest.TestCase):
         script = "\n".join(
             (WEB / p).read_text(encoding="utf8") for p in ("sculpt.js", "director.js")
         )
-        subprocess.run(
-            ["node", "-e", script + code],
-            input=json.dumps(edit),
-            text=True,
-            check=True,
+        run_node(
+            script + code,
+            json.dumps(edit),
             cwd=WEB,
         )
