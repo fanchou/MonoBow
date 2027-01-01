@@ -18,6 +18,52 @@ MonoBow is a violin robot that learns by ear in MuJoCo. It starts with one open 
 
 </div>
 
+### Stage XVI · Protecting the next two notes
+
+[Hear the original WAV](docs/media/continuation.wav) · [Commands and sensor readings](evidence/continuation-example.json) · [Three-note training](evidence/continuation-training.json) · [Frozen policy](evidence/continuation-policy.json) · [All 32 three-way comparisons](evidence/continuation-evaluation.json)
+
+**94/94 without rehearsal in 9/32 scheduled scenes.** Scene 79002 is the earliest new pass relative to XIV with an executed continuation. The three controllers passed 89, 91 and 94 notes there. The continuous 96 seconds contain 8 interventions, 2546/2546 stable windows and 93/93 matched state transitions. Independent replay verified every command and identical PCM samples.
+
+| Metric | XIV · Delayed | XV · Launch | XVI · Three notes |
+|---|---:|---:|---:|
+| Whole passes / scheduled | 2/32 | 0/32 | 9/32 |
+| Mechanical passes / completed | 31/32 | 32/32 | 32/32 |
+| Accepted notes | 2894/3008 | 2911/3008 | 2969/3008 |
+| Stable windows | 79384/81472 | 79986/81472 | 80758/81472 |
+| All-pass three-note windows | 2629/2944 | 2659/2944 | 2827/2944 |
+| Isolated misses / cascade starts | 78 / 19 | 91 / 3 | 39 / 0 |
+| Weak early windows | 705/29312 | 678/29312 | 245/29312 |
+| Misses after pressure changes | 90/2115 | 75/2115 | 25/2115 |
+| Weak early windows after pressure changes | 598/20574 | 603/20574 | 174/20574 |
+| Notes crossing below threshold after pressure changes | 11 | 2 | 4 |
+
+**Preservation.** Relative to XIV, 2859/2894 previously accepted notes stayed accepted. There were 110 recoveries and 35 regressions, including 35 new isolated misses. Across originally accepted positions, early weak windows fell by 3 at some positions and rose by 219 at others. Accepted counts rose in 25 scenes, tied in 6 and fell in 1 (two-sided paired sign test p = 8.047e-07). There were 8 new full passes and 1 lost passes. The previous full pass at 79019 missed notes 22 and 48 with this policy.
+
+**Revisiting note 41.** Pass counts at notes 40, 41 and 42 in these fresh scenes were 32 / 0 / 32 under XV and 32 / 32 / 32 under XVI. Early weak windows at note 41 went from 256 to 0. Across the score, 91 notes recovered and 33 regressed relative to XV, including 33 new isolated misses. Individual differences can reflect earlier actions through the continuous hand and string state.
+
+**Transient decay.** On the same positions, the number of already weak first windows went from 64 to 18. Early downward crossings that recovered within 120 ms before the scored region ended went from 2 to 1. Other crossings went from 9 to 3. Under each arm's own pressure commands, early weak windows were 598/20574 for XIV and 143/17690 for XVI. The 120 ms definition is diagnostic only.
+
+**Three-note protection.** Offline training used 31 completed XV takes. From 930 starts, 3717 alternatives gave 3213 complete three-note branches without a lost pass or unsafe contact. Only the first command is replaced. The next two decisions use the branch's own sound and hand feedback. Leave-one-scene-out selection chose at least 30 nearby scenes. Any incomplete, unsafe or regressing neighbour vetoes a candidate. The player checks rack clearance and bow travel, acts for one note and updates from three notes of stability, fundamental energy, pitch, drift and contact force. It intervened 256 times. Removing sound similarity, removing hand similarity or keeping only one preceding note changed 0, 0 and 0 decisions on recorded histories. The same eight positions were selected in every scene. Across the full launch controller these checks changed 76, 11 and 2 decisions respectively. Decision checks cannot isolate causal effects on whole takes.
+
+**Fixed qualification.** Offline learning uses the same score. Scenes 79000–79031 were held out. Four half-second open-string probes precede a single uninterrupted performance. All three arms completed all pickups and performances. The table uses positions with a pressure step of at least 20 mN under XIV. Minimum fundamental energy remains 38% and minimum stability 95%, with unchanged pitch, level, timing, vibrato, grip and joint criteria. Early windows cover the first 200 ms of scored sustain, clipped on short notes. Isolation uses a radius of two notes.
+
+**Reproduction.** Use the full repository, locked dependencies, Python 3.12, LF and Bash with a fresh run directory. The listening page also requires FFmpeg. Windows discovery ran 363 tests. All 36 additions passed, with the same 16 earlier failure records. All 32 prior comparisons were independently verified again.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+root=run_xvi
+python -m tools.continuation_train --root "$root/train"
+python -m tools.continuation_fit --root "$root/train"
+for mode in control launch continuation; do
+    python -m tools.continuation_trial --root "$root/trial" --mode "$mode"
+done
+python -m tools.continuation_report --root "$root/trial"
+python -m tools.continuation_example --export "$root/trial"
+python -m tools.continuation_example --repeat "$root/repeat"
+python -m tools.continuation_view --root "$root/trial" --html continuation.html
+python -m unittest discover -s tests -v
+```
+
 ### Stage XV · Stabilizing the attack after a pressure change
 
 [Matched training](evidence/launch-training.json) · [Frozen policy](evidence/launch-policy.json) · [All 32 pairs](evidence/launch-evaluation.json)

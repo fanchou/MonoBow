@@ -110,6 +110,7 @@ class Review:
                 self.diagnostics["no_touch"].append(i + 1)
             if act(cue, h[-1:]) != code:
                 self.diagnostics["one_previous"].append(i + 1)
+        return track
 
     def finish(self, result, history):
         result.update(

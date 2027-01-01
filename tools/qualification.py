@@ -43,6 +43,11 @@ def examine(seed, root, *, review=None):
     if (
         data["world"] != json.loads(json.dumps(asdict(World.draw(seed))))
         or seed in check.model["development"]
+        or (
+            review is not None
+            and hasattr(review, "model")
+            and seed in review.model["development"]
+        )
         or any(data[k] != v for k, v in hashes.items())
         or "practice" in data
         or data["mode"] != "debut"

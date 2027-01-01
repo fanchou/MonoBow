@@ -49,6 +49,14 @@ class Check:
         changes, decisions = {}, []
         diagnostics = dict(no_audio=[], no_touch=[], one_previous=[])
         launch_diagnostics = {k: [] for k in diagnostics}
+        continuation_diagnostics = {k: [] for k in diagnostics}
+
+        def continuation(record):
+            item = record.get("launch", {})
+            if "previous" in item:
+                return item["reason"], item["spec"]
+            return None
+
         for i, row in enumerate(rows):
             args = NOTES[i : i + MEMORY], plan[i : i + MEMORY]
             if launch is not None:
@@ -68,6 +76,8 @@ class Check:
                     "spec"
                 ) != original.get("launch", {}).get("spec"):
                     launch_diagnostics[key].append(pos)
+                if continuation(log) != continuation(original):
+                    continuation_diagnostics[key].append(pos)
 
             for key, kwargs in (
                 ("no_audio", dict(sound=False)),
@@ -96,6 +106,7 @@ class Check:
             changes=changes,
             diagnostics=diagnostics,
             launch_diagnostics=launch_diagnostics,
+            continuation_diagnostics=continuation_diagnostics,
             decisions=decisions,
         )
 

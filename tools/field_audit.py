@@ -393,9 +393,9 @@ def run(
                 )
                 rig.score_swivel = report["postures"][-1]["swivel"]
                 if use_launch:
-                    from monobow.launch import LaunchPlayer
+                    from monobow.continuation import performer
 
-                    player = LaunchPlayer(
+                    player = performer(
                         learned, policy_data, report["scan"], rig.score_swivel
                     )
                 if settle:

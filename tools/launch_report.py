@@ -10,8 +10,8 @@ import numpy as np
 from scipy.io import wavfile
 from scipy.stats import binomtest
 
+from monobow.continuation import performer
 from monobow.decay import Decay
-from monobow.launch import LaunchPlayer
 from monobow.listener import GATES
 from monobow.string import SR
 from tools.decay_report import Review, changes, summary
@@ -36,15 +36,16 @@ def transitions(rows):
 
 def prefix(left, right):
     for i, (a, b) in enumerate(zip(left, right, strict=True), 1):
-        info = b["phrase"].copy()
+        origin, info = a["phrase"].copy(), b["phrase"].copy()
+        old = origin.pop("launch", {})
         record = info.pop("launch", {})
-        if a["entry"] != b["entry"] or a["phrase"] != info:
+        if a["entry"] != b["entry"] or origin != info:
             raise ValueError("Different history before the first change")
-        if record.get("spec"):
+        if old.get("spec") != record.get("spec"):
             if a["bow"] == b["bow"]:
                 raise ValueError("Unexecuted launch")
             return i
-        if a != dict(b, phrase=info):
+        if dict(a, phrase=origin) != dict(b, phrase=info):
             raise ValueError("Unannounced intervention")
     return None
 
@@ -58,7 +59,7 @@ class Replay(Review):
 
     def launch_player(self, phrase, scan, swivel):
         if "launch" in self.model:
-            return LaunchPlayer(phrase, self.model, scan, swivel)
+            return performer(phrase, self.model, scan, swivel)
         return None
 
     def finish(self, result, history):
@@ -74,9 +75,8 @@ class Replay(Review):
         result.pop("checks")
 
 
-def pair(seed, root, *, models=(CONFIRM, MODEL), modes=MODES, review=Replay):
-    paths = [root / m / f"{seed}.json" for m in modes]
-    a, b = (json.loads(p.read_bytes()) for p in paths)
+def compare(a, b, left, right, paths):
+    """Compare two arms that have each passed independent command replay."""
     if any(
         a.get(k) != b.get(k)
         for k in (
@@ -90,14 +90,10 @@ def pair(seed, root, *, models=(CONFIRM, MODEL), modes=MODES, review=Replay):
         )
     ):
         raise ValueError("Different fixture or calibration")
-    result = dict(seed=seed)
-    for name, model in zip(modes, models, strict=True):
-        result[name] = examine(seed, root / name, review=review(model))
-    left, right = [result[m] for m in modes]
     if not left["completed"] or not right["completed"]:
         if left != right:
             raise ValueError("Different pickup outcomes")
-        return result
+        return {}
     first = prefix(a["rows"], b["rows"])
     stop = first - 1 if first else len(NOTES)
     samples = round(sum(n.duration for n in NOTES[:stop]) * SR)
@@ -111,13 +107,23 @@ def pair(seed, root, *, models=(CONFIRM, MODEL), modes=MODES, review=Replay):
     if delta > 1e-9:
         raise ValueError("Changed integrated bow travel")
     diff = changes(left, right)
-    result.update(
+    return dict(
         first=first,
         prefix_samples=samples,
         max_travel_delta_m=delta,
         change=diff,
         after_pressure=transitions(a["rows"]),
     )
+
+
+def pair(seed, root, *, models=(CONFIRM, MODEL), modes=MODES, review=Replay):
+    paths = [root / m / f"{seed}.json" for m in modes]
+    a, b = (json.loads(p.read_bytes()) for p in paths)
+    result = dict(seed=seed)
+    for name, model in zip(modes, models, strict=True):
+        result[name] = examine(seed, root / name, review=review(model))
+    left, right = [result[m] for m in modes]
+    result.update(compare(a, b, left, right, paths))
     return result
 
 
