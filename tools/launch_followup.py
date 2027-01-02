@@ -9,8 +9,9 @@ from copy import copy
 from functools import partial
 from pathlib import Path
 
+from monobow.continuation import performer
 from monobow.decay import Decay
-from monobow.launch import LaunchPlayer, clear
+from monobow.launch import clear
 from monobow.reserve import Secured, recovery
 from tools.field_audit import boundary
 from tools.fundamental_fit import BASE, NOTES, POLICY, sha, store
@@ -47,7 +48,7 @@ def prepare(seed, model=MODEL):
     rig, bank, plan, _ = setup(seed)
     scan = dict(target=rig.target.tolist(), yaw=rig.yaw)
     data = json.loads(model.read_bytes())
-    player = LaunchPlayer(json.loads(POLICY.read_bytes()), data, scan, rig.score_swivel)
+    player = performer(json.loads(POLICY.read_bytes()), data, scan, rig.score_swivel)
     observer = Decay(data["decay"])
     bind(rig, player, observer)
     return rig, bank, plan, player, observer

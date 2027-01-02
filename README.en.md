@@ -18,6 +18,56 @@ MonoBow is a violin robot that learns by ear in MuJoCo. It starts with one open 
 
 </div>
 
+### Stage XVII · Choosing the next stroke from three notes of sound and touch
+
+[Original 96-second take](docs/media/response.wav) · [Continuous trace](evidence/response-example.json) · [Three-stroke branches](evidence/response-training.json) · [Frozen policy](evidence/response-policy.json) · [Development replay](evidence/response-development.json) · [Held-out comparisons](evidence/response-evaluation.json)
+
+**94/94 on the first take in 8/32 scenes.** Scene 80002 was the first new whole pass relative to XVI with a recorded response. The three policies accepted 86 → 93 → 94 notes in that scene. The last take used 6 response changes, with 2546/2546 stable windows, 93/93 continuous transitions and 0 unloaded steps. An independent repeat from pickup reproduced both the recording and the command log byte for byte.
+
+| Metric | XIV Confirmation | XVI Two protected successors | XVII Sensor feedback |
+|---|---:|---:|---:|
+| Whole passes / scheduled | 1/32 | 6/32 | 8/32 |
+| Mechanical passes / completed | 28/30 | 28/30 | 28/30 |
+| Accepted notes | 2703/2820 | 2767/2820 | 2782/2820 |
+| Stable windows | 74418/76380 | 75602/76380 | 75767/76380 |
+| All-pass three-note windows | 2451/2760 | 2615/2760 | 2654/2760 |
+| Isolated misses / cascade starts | 72 / 25 | 44 / 5 | 33 / 3 |
+| Weak early windows | 713/27480 | 344/27480 | 263/27480 |
+| Misses after pressure changes | 86/1977 | 32/1977 | 28/1977 |
+| Weak early windows after pressure changes | 599/19230 | 214/19230 | 217/19230 |
+| Notes with an early fall after pressure changes | 11 | 5 | 3 |
+
+**Preserving prior successes.** Relative to XVI, 2742/2767 previously accepted notes passed again. There were 40 recoveries and 25 regressions, including 23 new isolated misses. Accepted counts improved in 12 scenes, tied in 11 and fell in 7. Whole passes were gained in 5 scenes and lost in 3. Pass counts at notes 22, 48 and 72 changed from 29 / 30 / 24 to 29 / 30 / 22. Counting from the most recent response, recoveries at the intervention, on its next two notes and farther away numbered 7 / 5 / 28. Regressions numbered 1 / 2 / 22. Of those, 1 / 2 / 20 were new isolated misses. These distances describe where changes occurred without assigning cause.
+
+**After pressure changes.** The table fixes the comparison at XIV transitions. Holding XVI transitions fixed instead, the weak-window count worsened from XVI to XVII, 204 → 213 out of 16590. There were 24 → 22 notes weak on entry, 0 → 0 falls below 38% recovering within 120 ms before scoring ended and 3 → 2 other falls. Each policy’s own transitions yielded 204/16590 → 203/16400 weak windows. Across the score, 124 → 98 notes dipped below a 45% fundamental energy share in sustain. The 45% margin and 120 ms interval serve only as diagnostics.
+
+**Choosing the next movement.** 4832 alternatives started at 512 matched states from 79000–79031. Each branch changes the first action, then listens and replans twice. Losing a pass, adding weak frames or drops to either successor, poor grip or a blocked path vetoes the candidate. At least 30 distinct scenes are required. Earlier changes are preserved. Leave-one-scene-out selection gave 8 neighbours plus ties. The distance uses levels and changes in stability, fundamental share, pitch error, slip, pad force and bow pressure over the preceding three notes. Of 180 new actions taken, 9, 17 and 17 choices respectively changed on removing sound similarity, removing touch similarity or retaining just the last note. These are decision checks along observed histories. They cannot establish a whole-song gain from either channel.
+
+**Full development replay.** The complete set of screened motions and a subset requiring direct recoveries in two distinct scenes retained 1 and 5 prior full passes and lost 20 and 21 prior accepted notes, respectively. Selection prioritised preserving whole passes, previously accepted notes and avoiding new isolated misses, in that order. The selected policy was the replicated subset. Development replays yielded 9 → 15 whole passes and 92 → 94 notes at 79019. Note 73 at 79019 had 8/8 stable windows in both variants. Using every option gave a level standard deviation of 1.244 dB, above the 1.2 dB limit. Requiring replication reduced it to 0.267 dB. All development replays are excluded from qualification.
+
+**Qualification.** Scenes 80000–80031 used the same score, pickup conditions and four half-second open-string probes across the three policies. The performance runs straight through without rehearsal or rewind. Carry collisions stopped 80011 and 80013. Two completed takes, 80005 and 80025, failed the grip check. All four remain in the whole-pass denominator. The original gates require at least 95% stable windows and 38% fundamental share, with pitch, level, periodicity, timing, vibrato and mechanical checks intact. Pressure changes are at least 20 mN between nominal loads. Early windows cover the first 200 ms of scoring, truncated at the end of short notes. Isolated misses have no other miss within two notes on either side.
+
+**Regression.** All 42 new tests passed. Of 405 tests, the same 16 as at XIV still fail. Ten compare historical audio metrics with exact floating-point equality and six cover earlier physical scenarios.
+
+**Reproduction.** Use the complete repository with Python 3.12, locked dependencies, LF line endings and Bash. The listening page also requires FFmpeg.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+root=run_xvii
+python -m tools.response_train --root "$root/train"
+python -m tools.response_select --train "$root/train" --root "$root/study"
+python -m tools.response_fit
+for mode in control continuation response; do
+  python -m tools.response_trial --root "$root/trial" --mode "$mode"
+done
+python -m tools.response_report --root "$root/trial"
+python -m tools.response_view --root "$root/trial" --html "$root/listen.html"
+python -m tools.response_example
+python -m tools.response_example --repeat "$root/repeated"
+python -m unittest discover -s tests -p test_response.py -v
+python -m unittest discover -s tests -v
+```
+
 ### Stage XVI · Protecting the next two notes
 
 [Hear the original WAV](docs/media/continuation.wav) · [Commands and sensor readings](evidence/continuation-example.json) · [Three-note training](evidence/continuation-training.json) · [Frozen policy](evidence/continuation-policy.json) · [All 32 three-way comparisons](evidence/continuation-evaluation.json)

@@ -53,6 +53,7 @@ class Review(Replay):
             raise ValueError("Early decay intervals disagree with the existing count")
         self.windows[-1].update(extra)
         self.rows.append(row)
+        return track
 
     def finish(self, result, history):
         super().finish(result, history)
@@ -61,12 +62,12 @@ class Review(Replay):
         result["continued"] = [q["note"] for q in result["launches"] if "previous" in q]
 
 
-def assess(seed, root, models=MODELS):
+def assess(seed, root, models=MODELS, review=Review):
     paths = {m: root / m / f"{seed}.json" for m in models}
     original = {m: json.loads(f.read_bytes()) for m, f in paths.items()}
     result = dict(seed=seed, pairs={})
     for m, model in models.items():
-        result[m] = examine(seed, root / m, review=Review(model))
+        result[m] = examine(seed, root / m, review=review(model))
     for a, b in combinations(models, 2):
         result["pairs"][f"{a}-{b}"] = compare(
             original[a], original[b], result[a], result[b], [paths[a], paths[b]]
@@ -196,28 +197,34 @@ def verify(data, block=BLOCK, models=MODELS, version=FORMAT):
                 raise ValueError("Invalid pickup rejection")
 
 
-def report(root, jobs):
-    if fit() != json.loads(MODEL.read_bytes()):
-        raise ValueError("Controller cannot be rebuilt")
+def campaign(root, jobs, models, block, snapshot, version, review=Review):
+    """Accept only unchanged executables, controllers and complete paired blocks."""
     manifests = {}
-    for mode, model in MODELS.items():
+    for mode, model in models.items():
         frozen = json.loads((root / mode / "frozen.json").read_bytes())
         if frozen != snapshot(model):
             raise ValueError("Controller or roster changed")
         manifests[mode] = frozen
+    task = partial(assess, root=root, models=models, review=review)
     with ProcessPoolExecutor(max_workers=jobs) as pool:
-        cases = list(pool.map(partial(assess, root=root), BLOCK))
+        cases = list(pool.map(task, block))
     data = dict(
-        format=FORMAT,
+        format=version,
         gate=GATES,
         frozen=manifests,
         notes=[dict(name=n.name, bar=n.bar, duration=n.duration) for n in NOTES],
         cases=cases,
-        totals=summarize(cases),
-        effects=effects(cases, MODES[-1]),
+        totals=summarize(cases, models),
+        effects=effects(cases, tuple(models)[-1]),
     )
-    verify(data)
+    verify(data, block, models, version)
     return data
+
+
+def report(root, jobs):
+    if fit() != json.loads(MODEL.read_bytes()):
+        raise ValueError("Controller cannot be rebuilt")
+    return campaign(root, jobs, MODELS, BLOCK, snapshot, FORMAT)
 
 
 if __name__ == "__main__":

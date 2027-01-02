@@ -264,5 +264,9 @@ class Continuation(LaunchPlayer):
 
 
 def performer(phrase, model, scan, swivel):
+    if "response" in model:
+        from .response import Response
+
+        return Response(phrase, model, scan, swivel)
     cls = Continuation if "continuation" in model else LaunchPlayer
     return cls(phrase, model, scan, swivel)

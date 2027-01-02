@@ -32,16 +32,20 @@ def trial(root, mode, jobs):
     if mode == "continuation" and fit() != data:
         raise ValueError("Continuation fit does not match")
     roster(data["development"])
+    run_frozen(root, mode, jobs, model, BLOCK, snapshot)
+
+
+def run_frozen(root, mode, jobs, model, block, stamp):
     folder = root / mode
-    frozen = snapshot(model)
+    frozen = stamp(model)
     folder.mkdir(parents=True, exist_ok=False)
     store(folder / "frozen.json", frozen)
     with ProcessPoolExecutor(max_workers=jobs) as pool:
         for result in pool.map(
-            perform, [(s, folder, model, frozen["policy"]) for s in BLOCK]
+            perform, [(s, folder, model, frozen["policy"]) for s in block]
         ):
             print("complete", result, flush=True)
-    if snapshot(model) != frozen:
+    if stamp(model) != frozen:
         raise ValueError("Controller or model changed during qualification")
 
 

@@ -55,13 +55,15 @@ def attempt(rig, bank, player, observer, i, plan, b, ref):
     return dict(results=results)
 
 
-def collect(case, root, offered, exposed):
+def collect(
+    case, root, offered, exposed, *, parent=MODEL, arm="launch", choices=library
+):
     seed = case["seed"]
-    ref = case["launch"]
+    ref = case[arm]
     if not ref["completed"]:
         store(root / f"{seed}.json", dict(seed=seed, rejection=ref["error"]))
         return seed, 0
-    rig, bank, plan, player, observer = prepare(seed)
+    rig, bank, plan, player, observer = prepare(seed, parent)
     passed = [str(i + 1) not in ref["failed"] for i in range(len(NOTES))]
     digest = hashlib.sha256()
     rows = []
@@ -84,7 +86,7 @@ def collect(case, root, offered, exposed):
             if item["actual"] and b != original:
                 candidates.append(([], original))
             if i in offered:
-                for spec in library(original):
+                for spec in choices(original):
                     change = launch(original, spec)
                     if change != b and change != original:
                         candidates.append((list(spec), change))
@@ -122,7 +124,7 @@ def collect(case, root, offered, exposed):
                     raise ValueError("Different bow endpoints")
     store(
         root / f"{seed}.json",
-        dict(seed=seed, policy=sha(MODEL), pcm=ref["pcm"], rows=rows),
+        dict(seed=seed, policy=sha(parent), pcm=ref["pcm"], rows=rows),
     )
     return seed, count
 

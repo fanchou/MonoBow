@@ -48,9 +48,16 @@ def collect(worlds):
     if old["policy"] != sha(PARENT) or tuple(w["seed"] for w in worlds) != BLOCK:
         raise ValueError("Wrong continuation development partition")
     offered, exposed = starting_points(old["cases"])
+    return matched(
+        worlds, old["cases"], old["policy"], "launch", offered, exposed, label
+    )
+
+
+def matched(worlds, cases, policy, arm, offered, exposed, evaluate):
+    """Reconcile every parent trajectory before deriving offline labels."""
     groups = defaultdict(list)
-    for w, case in zip(worlds, old["cases"], strict=True):
-        ref = case["launch"]
+    for w, case in zip(worlds, cases, strict=True):
+        ref = case[arm]
         if case["seed"] != w["seed"]:
             raise ValueError("Mismatched scene")
         if not ref["completed"]:
@@ -60,7 +67,7 @@ def collect(worlds):
         rows = w["rows"]
         if (
             w["pcm"] != ref["pcm"]
-            or w["policy"] != old["policy"]
+            or w["policy"] != policy
             or len(rows) != len(NOTES)
             or {i for i, r in enumerate(rows) if "trials" in r} != offered | exposed
         ):
@@ -99,10 +106,11 @@ def collect(worlds):
             previous = rows[i - 1]["score"]
             score = [s["score"] for s in segment]
             base = [s["base"] for s in segment]
-            labels = {tuple(t["spec"]): label(base, t) for t in trials}
+            labels = {tuple(t["spec"]): evaluate(base, t) for t in trials}
             groups[route(previous, score)].append(
                 dict(
                     seed=w["seed"],
+                    entry=r["entry"]["motion"],
                     state=state(hist),
                     previous=previous,
                     score=score,
