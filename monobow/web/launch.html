@@ -21,6 +21,8 @@ button:disabled{opacity:.38;cursor:default}button[aria-pressed=true]{border-colo
 #grid button.mark:after{position:absolute;content:"";height:2px;bottom:4px;left:30%;width:40%;background:currentColor}
 #grid button.triad:after{background:var(--mint);left:13%;width:74%;height:3px}
 #grid button.response:after{background:var(--blue)}
+#grid button.rescue:before{position:absolute;content:"";height:6px;width:6px;top:3px;right:3px;border-radius:50%;background:#ffe09a}
+#cueSummary{color:#ffe09a}#cueSummary:empty{display:none}
 #triplet{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px;font-size:13px}
 #triplet button{font-size:13px}#batch{max-width:100%}
 #grid button[aria-pressed=true]{outline:2px solid white;outline-offset:1px}#grid button.playing{border-color:var(--mint);box-shadow:inset 0 0 0 1px var(--mint)}
@@ -40,6 +42,7 @@ footer{padding:18px 0 45px}summary{cursor:pointer}details p{max-width:88ch;margi
 <section>
 <div class="row"><h1>《欢乐颂》零复练整曲对照</h1><div class="tools"><b class="a" id="legendA"></b><b class="b" id="legendB"></b></div></div>
 <p id="summary" class="muted"></p><div class="metrics" id="metrics"></div><p id="more" class="muted"></p><div class="row"><p id="decay" class="muted"></p><div class="tools"><button id="entry" hidden>下一处弱起音</button><button id="fall" hidden>下一次短时跌落</button></div></div><p class="muted" id="where"></p>
+<div class="row" id="pulseInfo" hidden><p id="cueSummary"></p><div class="tools"><button id="rescue">下一次提前纠偏</button><button id="rising">下一处保留原动作</button></div></div>
 </section>
 <section>
 <div class="row"><div class="tools"><h2>逐音比较</h2><select id="scene" aria-label="选择场景"></select></div><div class="tools"><button id="perfect">新增整曲达标</button><button id="any">整曲达标</button><button id="fault">新增分散失误</button><button id="down">退步场次</button></div></div>
@@ -62,7 +65,7 @@ footer{padding:18px 0 45px}summary{cursor:pointer}details p{max-width:88ch;margi
 <footer>独立取弓与四根空弦各半秒校准后，连续演奏 96 秒。试听使用压缩副本，判分使用 24 kHz 原始 PCM。每次演奏检查 44 个关节与指腹接触。<details><summary>验收方法与统计口径</summary>
 <p>整曲必须 94 个音全部通过并满足机械条件。取弓失败保留在整曲分母。稳定窗比例至少 95%，基频能量占比至少 38%，同时检查音准、音量、周期性、起收音与揉弦。按 60 毫秒窗、20 毫秒步长，统计计分持续段前 200 毫秒内的低基频窗，半秒短音截到持续段末尾。</p>
 <p>调压后指标固定在 A 组相邻两音目标弓压差至少 20 毫牛的谱位。连锁起点指某音失败且后两音内再次失误。分散失误要求前后各两音均无其他失误。新增分散失误还要求同谱位的 A 组原来通过。手和弦的状态一直延续，后续音的变化也可能来自前面的动作。</p>
-<p>有三音保护记录的批次还会单列前段跌落。基频能量占比由达标降至 38% 以下时开始计数。在后续 120 毫秒内且计分结束前恢复的归为短时，其余单列。第一个计分窗已经偏弱的音另计，可能同时发生跌落。120 毫秒只用于诊断。</p><p>选择“反馈选弓”可以逐个查看机器人根据连续三音的变化选出的动作。下方的去除反馈检查只重算此刻的决策，之后的声音与手部轨迹仍来自原演奏。</p></details></footer>
+<p>有三音保护记录的批次还会单列前段跌落。基频能量占比由达标降至 38% 以下时开始计数。在后续 120 毫秒内且计分结束前恢复的归为短时，其余单列。第一个计分窗已经偏弱的音另计，可能同时发生跌落。120 毫秒只用于诊断。</p><p>选择“反馈选弓”可以逐个查看机器人根据连续三音的变化选出的动作。下方的去除反馈检查只重算此刻的决策，之后的声音与手部轨迹仍来自原演奏。</p><p id="pulseMethod" hidden>附有提前纠偏记录时，金线标出 200 毫秒的决策时刻。控制器使用当时已经收到的声音和前面三个音的手部与声音反馈。图上的曲线用居中窗重新评分，决策读数来自当时已接收的音频，两者的时间范围不同。预测恢复只用于决定是否改变动作，验收门槛始终不变。</p></details></footer>
 <script>
 const reports=__TRIALS__, clips=__MUSIC__;
 const el=id=>document.getElementById(id),show=(id,s)=>el(id).textContent=s;
@@ -86,7 +89,23 @@ function batch(i){
  show('decay',t.decay?'固定调压位置　·　首窗已偏弱 '+transitions('weak_entry')+' 音　·　120 ms 内恢复的跌落 '+transitions('brief')+' 次　·　其余跌落 '+transitions('persistent')+' 次':'');
  const near=current.proximity;
  const around=key=>['current','successors','later'].map(position=>near[position][key]).join(' / ');
- show('where',near?'按最近一次反馈选弓区分当音、后两音、更远的音　·　改善 '+around('recovered')+'　·　退步 '+around('regressed')+'　·　新增分散失误 '+around('new_isolated'):'');
+ show('where',near?'按最近一次'+(current.pulses?'提前纠偏':'反馈选弓')+'区分当音、后两音、更远的音　·　改善 '+around('recovered')+'　·　退步 '+around('regressed')+'　·　新增分散失误 '+around('new_isolated'):'');
+ el('pulseInfo').hidden=el('pulseMethod').hidden=!current.pulses;
+ if(current.pulses){
+  const p=current.pulse_effects;
+  show('cueSummary','金点为 200 ms 纠偏　·　'+p.interventions+' 次干预，涉及 '+p.scenes+' 场　·　预计能恢复而保留原动作 '+p.recovering+' 次');
+  function visit(id,test){
+   const list=[];
+   group.forEach((c,i)=>(c[modes[1]].probes_200||[]).forEach(r=>{if(test(r))list.push([i,r.note-1])}));
+   el(id).disabled=!list.length;
+   el(id).onclick=()=>{
+     const here=group.indexOf(pair);
+     const next=list.find(([i,j])=>i>here||(i===here&&j>index))||list[0];
+     if(next)scene(...next);
+   };
+  }
+  visit('rescue',q=>q.code);visit('rising',q=>q.rising);
+ }
  function browse(id,kind){
    const button=el(id),events=[];
    if(t.decay)group.forEach((c,i)=>{
@@ -111,7 +130,7 @@ function batch(i){
  const won=cycle('perfect',q=>t.new_perfect.includes(q.seed)),perfect=cycle('any',q=>q[modes[1]].passed);
  cycle('fault',q=>q.change?.new_isolated?.length,true);
  cycle('down',q=>q.change&&q[modes[1]].accepted<q[modes[0]].accepted);
- const best=won.find(c=>c[modes[1]].responses?.length)||won[0]||perfect[0]||group.find(c=>c[modes[1]].completed&&c[modes[1]].accepted===b.best)||group[0];
+ const best=won.find(c=>c[modes[1]].catches?.length)||won.find(c=>c[modes[1]].responses?.length)||won[0]||perfect[0]||group.find(c=>c[modes[1]].completed&&c[modes[1]].accepted===b.best)||group[0];
  scene(group.indexOf(best));
 }
 function jump(id,arr){
@@ -127,14 +146,15 @@ function scene(i,focus=null){
  el('protect').hidden=!b.continued?.length;jump('protect',b.continued||[]);
  el('response').hidden=!b.responses?.length;jump('response',b.responses||[]);
  show('case',(b.passed?'整曲通过':b.error?'机械未通过':'整曲未通过')+'　'+a.accepted+' → '+b.accepted+' / 94　·　改善 '+z.recovered.length+' 音，退步 '+z.regressed.length+' 音　·　B 组起弓调整 '+b.altered.length+' 次'+(b.continued?.length?'　·　三音保护 '+b.continued.length+' 次':'')+(b.responses?.length?'，其中蓝色下划线标记反馈选弓 '+b.responses.length+' 次':''));
- show('safety','B 组峰值滑移 '+fmt(b.peak_slip_mm,3)+' mm　·　指腹卸力 '+b.unloaded+' 步　·　衔接 '+b.links+' / 93　·　'+(pair.first?'第 '+pair.first+' 音首次改变动作，之前录音一致':'两份录音完全一致')+(b.error?'　·　'+b.error:''));
+ show('safety','B 组峰值滑移 '+fmt(b.peak_slip_mm,3)+' mm　·　指腹卸力 '+b.unloaded+' 步　·　衔接 '+b.links+' / 93　·　'+(pair.first?'第 '+pair.first+' 音'+(pair.ms?' '+pair.ms+' ms':'')+' 首次改变动作，之前录音一致':'两份录音完全一致')+(b.error?'　·　'+b.error:''));
  el('grid').replaceChildren(...notes.map((n,j)=>{
   const v=j+1,btn=document.createElement('button'),state=z.recovered.includes(v)?'win':z.regressed.includes(v)?'loss':a.failed[v]?'both':'';
   btn.textContent=v;btn.onclick=()=>note(j);btn.title='第 '+v+' 音　'+n.name+'　'+({win:'改善',loss:'退步',both:'两组未过'}[state]||'两组通过');
   if(b.responses?.includes(v))btn.title+='　反馈选弓';else if(b.continued?.includes(v))btn.title+='　三音保护';
-  btn.setAttribute('aria-label',btn.title);btn.className=state+(b.responses?.includes(v)?' mark triad response':b.continued?.includes(v)?' mark triad':b.altered.includes(v)?' mark':'');return btn;
+  if(b.catches?.includes(v))btn.title+='　200 ms 提前纠偏';
+  btn.setAttribute('aria-label',btn.title);btn.className=state+(b.catches?.includes(v)?' rescue':'')+(b.responses?.includes(v)?' mark triad response':b.continued?.includes(v)?' mark triad':b.altered.includes(v)?' mark':'');return btn;
  }));
- note(focus??((z.recovered.find(v=>b.responses?.includes(v))||z.recovered.find(v=>b.continued?.includes(v))||z.recovered.find(v=>b.altered.includes(v))||z.recovered[0]||z.new_isolated[0]||b.altered[0]||1)-1));
+ note(focus??((b.catches?.[0]||z.recovered.find(v=>b.responses?.includes(v))||z.recovered.find(v=>b.continued?.includes(v))||z.recovered.find(v=>b.altered.includes(v))||z.recovered[0]||z.new_isolated[0]||b.altered[0]||1)-1));
 }
 function note(j){
  stop();index=j;const v=j+1,n=notes[j],[a,b]=modes.map(k=>pair[k]);
@@ -154,6 +174,7 @@ function note(j){
  if(a.reserve&&b.reserve)rows.splice(2,0,['前段最低基频占比',(_,t)=>fmt(100*t.reserve[j].early_minimum,2)+'%'],['持续段最低占比',(_,t)=>fmt(100*t.reserve[j].minimum,2)+'%']);
  if(current.totals.decay)rows.splice(2,0,['短时 / 其余跌落',(_,t)=>t.early[j].brief+' / '+t.early[j].persistent]);
  el('stats').innerHTML=rows.map(([label,f])=>'<tr><td>'+label+'</td>'+[a,b].map(t=>'<td>'+f(t.signals[j],t)+'</td>').join('')+'</tr>').join('');
+ const probe=b.probes_200?.find(r=>r.note===v);
  const event=b.launches.find(q=>q.note===v),spec=event?.spec;
  let desc=spec?'B 组在 '+spec[2]+' ms 开始运弓，经过 '+spec[3]+' ms 加速，距琴桥 '+spec[0]+' mm，目标弓压 '+spec[1]+' mN。'+(spec[4]?'同时提前支撑握弓。':''):'本音未触发新起弓动作。';
  if(event?.blocked)desc+=' 弓架间隙检查拦下 '+event.blocked+' 个候选。';
@@ -168,6 +189,16 @@ function note(j){
  if(b.launch_diagnostics.no_audio.includes(v))desc+=' 去掉声音相似度会改变选择。';
  if(b.launch_diagnostics.no_touch.includes(v))desc+=' 去掉手部相似度会改变选择。';
  if(b.launch_diagnostics.one_previous.includes(v))desc+=' 只保留上一音会改变选择。';
+ if(probe){
+  const [start,last]=probe.cue.frames;
+  const levels='180 → 200 ms 的基频占比 '+fmt(start[4]*100,2)+'% → '+fmt(last[4]*100,2)+'%，弓根滑移 '+fmt(probe.cue.drift,3)+' mm。';
+  if(probe.code){
+   const [shift,target,dip,rise]=current.pulses[probe.code-1];
+   desc=levels+' B 组提前纠偏，短暂卸弓压 '+dip+' ms，再用 '+rise+' ms 调至 '+Math.round(target*1000)+' mN。'+(shift?'触弦点移动 '+shift+' mm。':'触弦点保持不变。')+' '+desc;
+  }else if(probe.rising){
+   desc=levels+' 按这 20 ms 的回升速度推算，300 ms 时可达到 38%，保留原动作。'+desc;
+  }else desc=levels+' 这一处没有发出提前纠偏指令。'+desc;
+ }
  show('explain',desc);
  el('hist').replaceChildren(...notes.slice(Math.max(0,j-3),j+1).map((p,h)=>{
   const u=Math.max(0,j-3)+h, s=b.signals[u],btn=document.createElement('button');
@@ -179,6 +210,10 @@ function note(j){
  for(let f of [0,38,70,100])svg+='<text x="0" y="'+(y(f)+4)+'">'+f+'%</text><path stroke="'+(f===38?'#edce81':'#394945')+'" stroke-dasharray="5 4" d="M45 '+y(f)+'H625"/>';
  for(let h=0;h<=4;h++)svg+='<text x="'+x(n.duration*h/4)+'" y="207" text-anchor="middle">'+n.duration*h*250+'</text>';
  [a,b].forEach((r,i)=>{svg+='<polyline fill="none" stroke="'+(i?'#8de6b8':'#92bcf8')+'" stroke-linejoin="round" stroke-width="'+(i?2.5:4)+'" points="'+r.fundamentals[j].map((f,h)=>x(.03+.02*h)+','+y(f)).join(' ')+'"/>'});
+ if(probe){
+   const pos=x(.20);
+   svg+='<path id="cueMark" stroke="#ffe09a" stroke-width="1.8" stroke-dasharray="3 3" d="M'+pos+' 19V185"/><text x="'+(pos+7)+'" y="30" fill="#ffe09a">200 ms '+(probe.code?'纠偏':'保留')+'</text>';
+ }
  el('plot').innerHTML=svg+'<line id="marker" x1="0" x2="0" y1="12" y2="185" stroke="white" visibility="hidden"/></g>';
  limits();attach();
 }

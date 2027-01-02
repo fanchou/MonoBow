@@ -17,7 +17,9 @@ from tools.launch_train import play
 REPORT = BASE / "response-development.json"
 
 
-def replay(case, root, *, model, parent="continuation", reason="response"):
+def replay(
+    case, root, *, model, parent="continuation", reason="response", observe=None
+):
     seed = case["seed"]
     ref = case[parent]
     if not ref["completed"]:
@@ -31,9 +33,13 @@ def replay(case, root, *, model, parent="continuation", reason="response"):
         player.path(previous, rig.x)
         b, info = player.choose(NOTES[i : i + 3], plan[i : i + 3])
         launch = info.get("launch", {})
-        if launch.get("reason") == reason:
+        if observe is None and launch.get("reason") == reason:
             actions.append(dict(note=i + 1, **launch))
         row, wave, result = play(rig, b, n, bank)
+        if observe is not None:
+            action = observe(rig.monitor.checks, player.history, row, wave)
+            if action:
+                actions.append(dict(note=i + 1, **action))
         if not safe(result["signals"]):
             raise ValueError(f"Unsafe development replay in {seed}, stroke {i + 1}")
         audio.update(wave.tobytes())

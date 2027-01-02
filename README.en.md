@@ -18,6 +18,54 @@ MonoBow is a violin robot that learns by ear in MuJoCo. It starts with one open 
 
 </div>
 
+### Stage XVIII · Listening for recovery after a change in bow pressure
+
+[Original 96-second take](docs/media/catch.wav) · [Continuous trace](evidence/catch-example.json) · [Matched trials](evidence/catch-training.json) · [Frozen policy](evidence/catch-policy.json) · [Development replay](evidence/catch-development.json) · [Held-out comparisons](evidence/catch-evaluation.json)
+
+**94/94 without rehearsal. Whole passes rose from 19/64 to 23/64.** In 81013, the first new pass, both recordings match through the first 1732800 samples, 200 ms into note 72. Pitch had settled but fundamental energy fell from 16.20% to 13.01% while peak grip displacement reached 1.121 mm. The robot briefly eased and restored pressure while preserving contact position and bow travel. The note improved from 0/25 to 24/25 stable windows. The take improved from 93 to 94 accepted notes with 2545/2546 stable windows, 93/93 continuous transitions and zero unloaded finger-pad steps. A fresh simulation from pickup reproduced both files byte for byte.
+
+| Matched scenes | XVII Stroke selection | XVIII Early correction |
+|---|---:|---:|
+| Whole passes / scheduled | 19/64 | 23/64 |
+| Mechanical passes / completed | 64/64 | 64/64 |
+| Accepted notes | 5946/6016 | 5954/6016 |
+| Stable windows | 161671/162944 | 161843/162944 |
+| Isolated misses / cascade starts | 68 / 1 | 60 / 1 |
+| Weak early windows overall | 501/58624 | 437/58624 |
+| Misses after pressure changes | 55/3606 | 48/3606 |
+| Weak early windows after pressure changes | 410/34908 | 348/34908 |
+| Weak first scored windows after pressure changes | 49 | 44 |
+| Brief / other drops after pressure changes | 0 / 1 | 0 / 1 |
+
+**Protecting accepted notes.** The controller kept 5944 of 5946 previous passes. It rescued 10 notes and lost 2, both new isolated misses. In 81017 note 72 would have recovered on its own. In 81047 note 93 failed 21 notes after the intervention. Grouping by the current note, the next two and later notes gives 8 / 1 / 1 gains and 1 / 0 / 1 losses. These distances describe timing only. Previously accepted notes gained 18 weak early windows. Five new whole passes came with one lost pass. Accepted counts improved in 10 scenes, tied in 52 and fell in 2.
+
+**When to intervene.** Development used 79000–79031 and 80000–80031 including two rejected pickups. The robot tested 12 bounded pulses at each of 83 matched starts, 996 trials in total, choosing both following actions in the closed loop. The screen vetoed unsafe contact, lost passes and increases in early weak windows or drops on previously accepted notes or either successor. It grouped starts by contact conditions. The controller receives no scene ID or score index. Leaving out one entire scene at a time, the trend check allowed 10 interventions with 7 direct recoveries and 1 safety or quality veto. Without the trend check the only intervention failed screening. All four affected XVII development replays improved in aggregate from 370 to 373 accepted notes with no lost pass.
+
+Existing commands take priority. The robot uses stability, fundamental share, pitch error, grip displacement, finger-pad force and bow load from the last three notes, current grip and the 180 and 200 ms sound frames. It keeps the original motion when the trend predicts 38% by scoring onset. Of 91 observations, 51 predicted recovery and 16 led to a pulse, all after pressure changes. Only one pulse survived screening. It eases pressure for 26 ms and ramps to 95 mN over 12 ms. Keeping the safety and trend checks, removing audio or touch from similarity, or comparing only the last note changed none of these 16 pulses. The same checks changed 24, 37 and 35 underlying stroke choices respectively.
+
+**Scope.** Both arms ran the predeclared MuJoCo scenes 81000–81063 from pickup, calibrating on four open strings for half a second each. Each take ran once without retries. The original 24 kHz recordings face the existing 95% stability, 38% fundamental share and all other acoustic and mechanical gates. A change of at least 20 mN between nominal loads marks a pressure transition. Fixed XVII positions and each arm’s own positions yield identical counts. Early windows cover the first 200 ms of scoring, clipped to the note's scored interval. A drop crosses below 38% and counts as brief if it recovers within 120 ms by the end of scoring. Fewer notes began scoring below threshold. Brief drops did not decrease.
+
+**Regression and reproduction.** All 35 new tests passed. The full suite of 440 retains the same 16 failures as XVII, comprising 10 exact floating-point comparisons on archived recordings and 6 earlier physical scenarios. Use the full checkout, Python 3.12, locked dependencies, LF endings and Bash. The player export also requires FFmpeg.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+root=run_xviii
+for mode in continuation response; do
+  python -m tools.catch_train --root "$root/pulse-training/$mode" --mode "$mode"
+done
+python -m tools.catch_fit --root "$root/pulse-training"
+python -m tools.catch_check --root "$root/study/rows"
+for mode in response catch; do
+  python -m tools.catch_trial --root "$root/trial" --mode "$mode"
+done
+python -m tools.catch_report --root "$root/trial"
+python -m tools.catch_view --root "$root/trial" --html "$root/listen.html"
+python -m tools.catch_example
+python -m tools.catch_example --repeat "$root/repeated"
+python -m unittest discover -s tests -p test_catch.py -v
+python -m unittest discover -s tests -v
+```
+
 ### Stage XVII · Choosing the next stroke from three notes of sound and touch
 
 [Original 96-second take](docs/media/response.wav) · [Continuous trace](evidence/response-example.json) · [Three-stroke branches](evidence/response-training.json) · [Frozen policy](evidence/response-policy.json) · [Development replay](evidence/response-development.json) · [Held-out comparisons](evidence/response-evaluation.json)

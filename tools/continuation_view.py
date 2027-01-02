@@ -1,4 +1,4 @@
-"""Create one offline listening page across all three matched pairings."""
+"""Create one offline listening page for two or three matching controllers."""
 
 import argparse
 import json
@@ -12,6 +12,8 @@ NAMES = {"control": "延迟调压", "launch": "自适应起弓", "continuation":
 
 
 def groups(root, data, modes, names, audio, label):
+    if len(modes) not in (2, 3) or len(set(modes)) != len(modes):
+        raise ValueError("A listening trial requires two or three distinct policies")
     for c in data["cases"]:
         for mode in modes:
             row = c[mode]
@@ -20,7 +22,10 @@ def groups(root, data, modes, names, audio, label):
                 verified_wav(wav, row["pcm"])
                 audio[row["pcm"]] = wav
     result = []
-    for a, b in ((modes[0], modes[1]), (modes[1], modes[2]), (modes[0], modes[2])):
+    pairs = [(modes[0], modes[1])]
+    if len(modes) == 3:
+        pairs.extend([(modes[1], modes[2]), (modes[0], modes[2])])
+    for a, b in pairs:
         pair = (a, b)
         result.append(
             dict(

@@ -121,6 +121,11 @@ class Decay:
             or not 0.25 <= data["threshold"] <= 0.9
         ):
             raise ValueError("Incompatible pressure library")
+        self.catch = None
+        if "catch" in data:
+            from .catch import Catch
+
+            self.catch = Catch(data["catch"])
         self.threshold = data["threshold"]
         self.library = {}
         for e in data["examples"]:
@@ -131,10 +136,13 @@ class Decay:
     def choose(self, cue, history, **kwargs):
         if not all(safe(r) for r in history):
             return 0
-        return decide(
+        code = decide(
             cue,
             state(history),
             self.library.get(family(cue), []),
             threshold=self.threshold,
             **kwargs,
         )
+        if code or self.catch is None:
+            return code
+        return self.catch.choose(cue, history, **kwargs)

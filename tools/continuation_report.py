@@ -62,14 +62,14 @@ class Review(Replay):
         result["continued"] = [q["note"] for q in result["launches"] if "previous" in q]
 
 
-def assess(seed, root, models=MODELS, review=Review):
+def assess(seed, root, models=MODELS, review=Review, *, compare_fn=compare):
     paths = {m: root / m / f"{seed}.json" for m in models}
     original = {m: json.loads(f.read_bytes()) for m, f in paths.items()}
     result = dict(seed=seed, pairs={})
     for m, model in models.items():
         result[m] = examine(seed, root / m, review=review(model))
     for a, b in combinations(models, 2):
-        result["pairs"][f"{a}-{b}"] = compare(
+        result["pairs"][f"{a}-{b}"] = compare_fn(
             original[a], original[b], result[a], result[b], [paths[a], paths[b]]
         )
     return result
@@ -197,7 +197,9 @@ def verify(data, block=BLOCK, models=MODELS, version=FORMAT):
                 raise ValueError("Invalid pickup rejection")
 
 
-def campaign(root, jobs, models, block, snapshot, version, review=Review):
+def campaign(
+    root, jobs, models, block, snapshot, version, review=Review, *, compare_fn=compare
+):
     """Accept only unchanged executables, controllers and complete paired blocks."""
     manifests = {}
     for mode, model in models.items():
@@ -205,7 +207,9 @@ def campaign(root, jobs, models, block, snapshot, version, review=Review):
         if frozen != snapshot(model):
             raise ValueError("Controller or roster changed")
         manifests[mode] = frozen
-    task = partial(assess, root=root, models=models, review=review)
+    task = partial(
+        assess, root=root, models=models, review=review, compare_fn=compare_fn
+    )
     with ProcessPoolExecutor(max_workers=jobs) as pool:
         cases = list(pool.map(task, block))
     data = dict(

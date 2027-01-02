@@ -18,6 +18,54 @@ MonoBow 让机器人在 MuJoCo 中听着自己的琴声练琴。从一根空弦�
 
 </div>
 
+### 第十八阶段 · 跨音调压后，先听基频能否自行回升
+
+[听 96 秒原音](docs/media/catch.wav) · [连续动作记录](evidence/catch-example.json) · [同起点试验](evidence/catch-training.json) · [冻结策略](evidence/catch-policy.json) · [开发集整曲复演](evidence/catch-development.json) · [新场景逐音对照](evidence/catch-evaluation.json)
+
+**零复练 94/94，整曲通过从 19/64 升至 23/64。** 新通过的第一场是 81013。两版从取弓到第 72 音的 200 毫秒处，前 1732800 个录音采样点完全一致。此时音准已稳，基频能量占比却从 16.20% 降至 13.01%，弓根最大滑移 1.121 毫米。机器人短暂减小弓压再回升，保持触弦点和运弓行程。该音的稳定窗从 0/25 升到 24/25，整曲从 93 音升到 94 音通过，稳定窗 2545/2546，连续衔接 93/93，指腹卸力 0 步。独立从取弓重跑，原音和动作记录逐字节一致。
+
+| 同一批场景 | XVII 反馈选弓 | XVIII 提前纠偏 |
+|---|---:|---:|
+| 整曲通过 / 全部场景 | 19/64 | 23/64 |
+| 机械通过 / 完奏 | 64/64 | 64/64 |
+| 通过音符 | 5946/6016 | 5954/6016 |
+| 稳定窗 | 161671/162944 | 161843/162944 |
+| 分散失误 / 连锁起点 | 68 / 1 | 60 / 1 |
+| 全曲前段弱基频窗 | 501/58624 | 437/58624 |
+| 调压后未过音符 | 55/3606 | 48/3606 |
+| 调压后前段弱基频窗 | 410/34908 | 348/34908 |
+| 调压后首个计分窗已弱的音 | 49 | 44 |
+| 调压后短时恢复 / 其余跌落 | 0 / 1 | 0 / 1 |
+
+**稳定音保护。** 原先通过的 5946 音保住 5944 音。共挽回 10 音，损失 2 音，均为新增分散失误。81017 的第 72 音本能自行回升，提前干预后失败。81047 的第 93 音在干预后第 21 音才退步。按干预当音、随后两音、更晚的音分组，挽回 8 / 1 / 1 音，退步 1 / 0 / 1 音。时间距离只用于定位。原先通过的音新增 18 个前段弱窗。整曲新增 5 场通过，失去 1 场。10 场通过音数提高、52 场持平、2 场减少。
+
+**何时动手。** 开发集沿用 79000–79031 和 80000–80031 的原始场景，包括 2 场取弓拒绝。对 83 处起点分别尝试 12 种受限调压动作，合计 996 次，按原策略继续决定后两音的动作。拒绝损坏原通过音、接触不安全或让原通过音及后两音前段弱窗或跌落增加的候选。按触弦条件分组，不向控制器提供场景号或音序。逐场留出验证时，考虑回升趋势后共干预 10 次，直接挽回 7 音，仍有 1 次未通过保护检查。去掉趋势判断只干预 1 次且未通过保护检查。开发集整曲复演覆盖 XVII 预计会改变的 4 场，370 → 373 音通过，未损失原通过音。
+
+演奏时，机器人保留已有动作的优先权。它结合前三音的稳定率、基频、音准、滑移、指腹力及弓压，检查当前音的接触和 180、200 毫秒两帧声音。预计计分开始时能恢复到 38% 的音保留原动作。新场景中有 91 次符合观察条件，51 次预计能恢复，16 次实际纠偏，全部发生在跨音调压后。只有一种压力动作通过开发筛选，短暂减压 26 毫秒，再用 12 毫秒调至 95 mN。保留安全和趋势检查，分别从相似度中去掉声音、去掉手部、只比较上一音，均未改变这 16 次纠偏。相同三种检查对原反馈选弓分别改变 24、37、35 次选择。
+
+**验收边界。** MuJoCo 仿真中预先固定 81000–81063，两组各自取弓，四根空弦各校准半秒，随后整曲不试拉、不回退。采用原 24 kHz 录音、95% 稳定窗、38% 基频能量占比及全部原声学和机械门槛。相邻目标弓压相差至少 20 mN 计入调压，固定在 XVII 的位置与按两版各自位置统计结果一致。前段指计分开始后前 200 毫秒，短音截至计分结束。跌落指从线以上降到 38% 以下，在 120 毫秒内且计分结束前恢复单列。改善主要发生在首个计分窗，未观察到短时跌落次数减少。
+
+**回归和复现。** 新增 35 项测试全部通过。全套 440 项中原有 16 项仍失败，10 项为历史录音浮点结果的精确比较，6 项涉及早期物理场景。失败清单与 XVII 相同。完整仓库使用 Python 3.12、锁定依赖、LF 换行及 Bash。试听页需要 FFmpeg。
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+root=run_xviii
+for mode in continuation response; do
+  python -m tools.catch_train --root "$root/pulse-training/$mode" --mode "$mode"
+done
+python -m tools.catch_fit --root "$root/pulse-training"
+python -m tools.catch_check --root "$root/study/rows"
+for mode in response catch; do
+  python -m tools.catch_trial --root "$root/trial" --mode "$mode"
+done
+python -m tools.catch_report --root "$root/trial"
+python -m tools.catch_view --root "$root/trial" --html "$root/listen.html"
+python -m tools.catch_example
+python -m tools.catch_example --repeat "$root/repeated"
+python -m unittest discover -s tests -p test_catch.py -v
+python -m unittest discover -s tests -v
+```
+
 ### 第十七阶段 · 从前三音的声音和手感选择弓法
 
 [听 96 秒原音](docs/media/response.wav) · [连续动作记录](evidence/response-example.json) · [三音分支](evidence/response-training.json) · [冻结策略](evidence/response-policy.json) · [开发集整曲复演](evidence/response-development.json) · [新场景逐音对照](evidence/response-evaluation.json)

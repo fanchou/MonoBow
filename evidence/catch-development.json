@@ -1,0 +1,174 @@
+{
+ "format": "monobow.development-replay/1",
+ "gate": {
+  "stable_min": 0.95,
+  "pitch_p95_max": 15.0,
+  "level_std_max": 1.2,
+  "level_min": -30.0,
+  "level_max": -19.0,
+  "fundamental_min": 0.38,
+  "coherence_min": 0.9,
+  "peak_max": 0.99
+ },
+ "prior": "81726cf71de96c2ba817e8d6b06e95d92eb97389ac3754e4c33f1c721f875bc1",
+ "policy": "3d1aa97730514f61a301d80bc794cf4db30032265e56454bf2fbd4b9c9b7e8e9",
+ "cases": [
+  {
+   "seed": 80000,
+   "parent_pcm": "7430104aae755c9733e0ec886de57fcf49bc745d17c6e39934bb89240425aed9",
+   "pcm": "4b1adc907148753f679441d7459cc0c374ae96aec097ce847b9b19f84f04720b",
+   "before": 93,
+   "after": 94,
+   "actions": [
+    72
+   ],
+   "change": {
+    "recovered": [
+     72
+    ],
+    "regressed": [],
+    "new_isolated": [],
+    "separated": []
+   },
+   "failed": [],
+   "low": [
+    10,
+    0
+   ],
+   "drop": [
+    0,
+    0
+   ]
+  },
+  {
+   "seed": 80017,
+   "parent_pcm": "ed42bc653478c61012bf2abdd8ef122fc19a2770f3fe78b60ab16fb77fe8dfda",
+   "pcm": "4066ec4f83bce9baef1e6d00d2c29629347d35c1005ba9f28b6e7192d366f73f",
+   "before": 93,
+   "after": 94,
+   "actions": [
+    72
+   ],
+   "change": {
+    "recovered": [
+     72
+    ],
+    "regressed": [],
+    "new_isolated": [],
+    "separated": []
+   },
+   "failed": [],
+   "low": [
+    10,
+    1
+   ],
+   "drop": [
+    0,
+    0
+   ]
+  },
+  {
+   "seed": 80027,
+   "parent_pcm": "4dbd4cf65b89d8e1b00cdc34b860b24cec359925da97e72cb1a5068666c5932c",
+   "pcm": "eaaa2c430d1c9b9cea704f57fa6d918fa3326635bf26379c1d442e6913127fa6",
+   "before": 93,
+   "after": 94,
+   "actions": [
+    72
+   ],
+   "change": {
+    "recovered": [
+     72
+    ],
+    "regressed": [],
+    "new_isolated": [],
+    "separated": []
+   },
+   "failed": [],
+   "low": [
+    10,
+    0
+   ],
+   "drop": [
+    0,
+    0
+   ]
+  },
+  {
+   "seed": 80028,
+   "parent_pcm": "c6b447efe7116e817197b6e9e9bc987a4175b96604674b2fb99f649b406680e4",
+   "pcm": "941fce9d6f4c0779f97d3f6288ec88d2084603440e4ef115273940d746dad114",
+   "before": 91,
+   "after": 91,
+   "actions": [
+    72
+   ],
+   "change": {
+    "recovered": [],
+    "regressed": [],
+    "new_isolated": [],
+    "separated": []
+   },
+   "failed": [
+    10,
+    25,
+    72
+   ],
+   "low": [
+    12,
+    12
+   ],
+   "drop": [
+    0,
+    0
+   ]
+  }
+ ],
+ "totals": {
+  "scheduled": 4,
+  "played": 4,
+  "accepted": [
+   370,
+   373
+  ],
+  "perfect": [
+   0,
+   3
+  ],
+  "lost_perfect": [],
+  "actions": 4,
+  "recovered": 3,
+  "regressed": 0,
+  "new_isolated": 0,
+  "low": [
+   42,
+   13
+  ],
+  "drop": [
+   0,
+   0
+  ]
+ },
+ "first": [
+  {
+   "note": 72,
+   "code": 9,
+   "prefix": "4aa58d984c8c5e7616ceccc49fb4803a3921696afc62c54e5f3cd4393909aa58"
+  },
+  {
+   "note": 72,
+   "code": 9,
+   "prefix": "59b0cfef1d5f765d59fa2b584da63efedeef6ae344054851d6684330e458348e"
+  },
+  {
+   "note": 72,
+   "code": 9,
+   "prefix": "7085b6b43cdf88e5fc31758316f4a1209c7bbfc9b47136115ef1e1f3f5aeb87c"
+  },
+  {
+   "note": 72,
+   "code": 9,
+   "prefix": "7f3d75d4d7c5e09a628c06a4940a74d0a183d38f50d17d781324bc4574808d28"
+  }
+ ]
+}

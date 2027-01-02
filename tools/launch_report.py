@@ -75,7 +75,7 @@ class Replay(Review):
         result.pop("checks")
 
 
-def compare(a, b, left, right, paths):
+def compare(a, b, left, right, paths, *, clock=None):
     """Compare two arms that have each passed independent command replay."""
     if any(
         a.get(k) != b.get(k)
@@ -94,9 +94,12 @@ def compare(a, b, left, right, paths):
         if left != right:
             raise ValueError("Different pickup outcomes")
         return {}
-    first = prefix(a["rows"], b["rows"])
+    if clock is None:
+        first, ms = prefix(a["rows"], b["rows"]), 0
+    else:
+        first, ms = clock(a["rows"], b["rows"])
     stop = first - 1 if first else len(NOTES)
-    samples = round(sum(n.duration for n in NOTES[:stop]) * SR)
+    samples = round((sum(n.duration for n in NOTES[:stop]) + (ms or 0) / 1000) * SR)
     x, y = [wavfile.read(p.with_suffix(".wav"))[1] for p in paths]
     if not np.array_equal(x[:samples], y[:samples]):
         raise ValueError("Different sound before first change")
@@ -109,6 +112,7 @@ def compare(a, b, left, right, paths):
     diff = changes(left, right)
     return dict(
         first=first,
+        **({"ms": ms} if clock is not None else {}),
         prefix_samples=samples,
         max_travel_delta_m=delta,
         change=diff,
